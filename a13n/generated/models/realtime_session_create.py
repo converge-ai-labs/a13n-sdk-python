@@ -27,6 +27,7 @@ class RealtimeSessionCreate:
         agent_revision_id (None | str | Unset):
         audio (bool | Unset):
         draft (str | Unset):
+        draft_asset_ids (list[str] | Unset):
         environments (list[MountCreate] | Unset):
         fork_run_id (None | str | Unset):
         fresh_environments (bool | Unset):
@@ -44,6 +45,7 @@ class RealtimeSessionCreate:
     agent_revision_id: str | Unset | None = UNSET
     audio: bool | Unset = UNSET
     draft: str | Unset = UNSET
+    draft_asset_ids: list[str] | Unset = UNSET
     environments: list[MountCreate] | Unset = UNSET
     fork_run_id: str | Unset | None = UNSET
     fresh_environments: bool | Unset = UNSET
@@ -70,6 +72,10 @@ class RealtimeSessionCreate:
         audio = self.audio
 
         draft = self.draft
+
+        draft_asset_ids: list[str] | Unset = UNSET
+        if not isinstance(self.draft_asset_ids, Unset):
+            draft_asset_ids = self.draft_asset_ids
 
         environments: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.environments, Unset):
@@ -142,6 +148,8 @@ class RealtimeSessionCreate:
             field_dict["audio"] = audio
         if draft is not UNSET:
             field_dict["draft"] = draft
+        if draft_asset_ids is not UNSET:
+            field_dict["draft_asset_ids"] = draft_asset_ids
         if environments is not UNSET:
             field_dict["environments"] = environments
         if fork_run_id is not UNSET:
@@ -188,6 +196,8 @@ class RealtimeSessionCreate:
         audio = d.pop("audio", UNSET)
 
         draft = d.pop("draft", UNSET)
+
+        draft_asset_ids = cast(list[str], d.pop("draft_asset_ids", UNSET))
 
         _environments = d.pop("environments", UNSET)
         environments: list[MountCreate] | Unset = UNSET
@@ -291,6 +301,7 @@ class RealtimeSessionCreate:
             agent_revision_id=agent_revision_id,
             audio=audio,
             draft=draft,
+            draft_asset_ids=draft_asset_ids,
             environments=environments,
             fork_run_id=fork_run_id,
             fresh_environments=fresh_environments,

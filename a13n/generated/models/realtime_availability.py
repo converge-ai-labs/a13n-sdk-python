@@ -23,6 +23,7 @@ class RealtimeAvailability:
         can_start (bool | Unset):
         maturity (Literal['alpha'] | Unset):
         max_duration_seconds (int | None | Unset):
+        max_images_per_input (int | Unset):
         realtime (bool | Unset):
         reason (None | str | Unset):
         supported_image_types (list[str] | Unset):
@@ -37,6 +38,7 @@ class RealtimeAvailability:
     can_start: bool | Unset = UNSET
     maturity: Literal["alpha"] | Unset = UNSET
     max_duration_seconds: int | Unset | None = UNSET
+    max_images_per_input: int | Unset = UNSET
     realtime: bool | Unset = UNSET
     reason: str | Unset | None = UNSET
     supported_image_types: list[str] | Unset = UNSET
@@ -70,6 +72,8 @@ class RealtimeAvailability:
             max_duration_seconds = UNSET
         else:
             max_duration_seconds = self.max_duration_seconds
+
+        max_images_per_input = self.max_images_per_input
 
         realtime = self.realtime
 
@@ -109,6 +113,8 @@ class RealtimeAvailability:
             field_dict["maturity"] = maturity
         if max_duration_seconds is not UNSET:
             field_dict["max_duration_seconds"] = max_duration_seconds
+        if max_images_per_input is not UNSET:
+            field_dict["max_images_per_input"] = max_images_per_input
         if realtime is not UNSET:
             field_dict["realtime"] = realtime
         if reason is not UNSET:
@@ -162,6 +168,8 @@ class RealtimeAvailability:
 
         max_duration_seconds = _parse_max_duration_seconds(d.pop("max_duration_seconds", UNSET))
 
+        max_images_per_input = d.pop("max_images_per_input", UNSET)
+
         realtime = d.pop("realtime", UNSET)
 
         def _parse_reason(data: object) -> str | Unset | None:
@@ -194,6 +202,7 @@ class RealtimeAvailability:
             can_start=can_start,
             maturity=maturity,
             max_duration_seconds=max_duration_seconds,
+            max_images_per_input=max_images_per_input,
             realtime=realtime,
             reason=reason,
             supported_image_types=supported_image_types,
