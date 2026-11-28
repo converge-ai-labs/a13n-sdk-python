@@ -110,9 +110,9 @@ def sync_detailed(
     model: str | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | RealtimeAvailability]:
-    """Realtime Availability
+    """Check Realtime availability (Alpha)
 
-     Report realtime input for the selected Agent and Thread.
+     Report Alpha native live API capabilities for the selected Agent and Thread.
 
     Args:
         agent_id (str):
@@ -158,9 +158,9 @@ def sync(
     model: str | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | RealtimeAvailability | None:
-    """Realtime Availability
+    """Check Realtime availability (Alpha)
 
-     Report realtime input for the selected Agent and Thread.
+     Report Alpha native live API capabilities for the selected Agent and Thread.
 
     Args:
         agent_id (str):
@@ -201,9 +201,9 @@ async def asyncio_detailed(
     model: str | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | RealtimeAvailability]:
-    """Realtime Availability
+    """Check Realtime availability (Alpha)
 
-     Report realtime input for the selected Agent and Thread.
+     Report Alpha native live API capabilities for the selected Agent and Thread.
 
     Args:
         agent_id (str):
@@ -247,9 +247,9 @@ async def asyncio(
     model: str | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | RealtimeAvailability | None:
-    """Realtime Availability
+    """Check Realtime availability (Alpha)
 
-     Report realtime input for the selected Agent and Thread.
+     Report Alpha native live API capabilities for the selected Agent and Thread.
 
     Args:
         agent_id (str):

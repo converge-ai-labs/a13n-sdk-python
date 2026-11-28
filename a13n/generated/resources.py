@@ -5989,7 +5989,7 @@ class Realtime(Resource):
         model: str | Unset | None = UNSET,
         x_workspace_id: str | Unset | None = UNSET,
     ) -> Result[wire.RealtimeAvailability]:
-        """Realtime Availability. One HTTP request; no automatic replay."""
+        """Check Realtime availability (Alpha). One HTTP request; no automatic replay."""
         return await self._call(
             lambda client: realtime_availability.asyncio_detailed(
                 client=client,
@@ -6013,7 +6013,7 @@ class RealtimeSessions(Resource):
     async def create(
         self, *, body: wire.RealtimeSessionCreate, x_workspace_id: str | Unset | None = UNSET
     ) -> Result[wire.RealtimeSessionTicket]:
-        """Create Realtime Session. One HTTP request; no automatic replay."""
+        """Create a Realtime session ticket (Alpha). One HTTP request; no automatic replay."""
         return await self._call(
             lambda client: create_realtime_session.asyncio_detailed(
                 client=client, body=body, x_workspace_id=x_workspace_id

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -16,24 +16,60 @@ T = TypeVar("T", bound="RealtimeAvailability")
 class RealtimeAvailability:
     """
     Attributes:
+        accepts_images (bool | Unset):
         accepts_text (bool | Unset):
+        audio_input_hz (int | None | Unset):
+        audio_output_hz (int | None | Unset):
         can_start (bool | Unset):
+        maturity (Literal['alpha'] | Unset):
+        max_duration_seconds (int | None | Unset):
         realtime (bool | Unset):
         reason (None | str | Unset):
+        supported_image_types (list[str] | Unset):
+        supports_interruption (bool | Unset):
         transports (list[Transport] | Unset):
     """
 
+    accepts_images: bool | Unset = UNSET
     accepts_text: bool | Unset = UNSET
+    audio_input_hz: int | Unset | None = UNSET
+    audio_output_hz: int | Unset | None = UNSET
     can_start: bool | Unset = UNSET
+    maturity: Literal["alpha"] | Unset = UNSET
+    max_duration_seconds: int | Unset | None = UNSET
     realtime: bool | Unset = UNSET
     reason: str | Unset | None = UNSET
+    supported_image_types: list[str] | Unset = UNSET
+    supports_interruption: bool | Unset = UNSET
     transports: list[Transport] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        accepts_images = self.accepts_images
+
         accepts_text = self.accepts_text
 
+        audio_input_hz: int | Unset | None
+        if isinstance(self.audio_input_hz, Unset):
+            audio_input_hz = UNSET
+        else:
+            audio_input_hz = self.audio_input_hz
+
+        audio_output_hz: int | Unset | None
+        if isinstance(self.audio_output_hz, Unset):
+            audio_output_hz = UNSET
+        else:
+            audio_output_hz = self.audio_output_hz
+
         can_start = self.can_start
+
+        maturity = self.maturity
+
+        max_duration_seconds: int | Unset | None
+        if isinstance(self.max_duration_seconds, Unset):
+            max_duration_seconds = UNSET
+        else:
+            max_duration_seconds = self.max_duration_seconds
 
         realtime = self.realtime
 
@@ -42,6 +78,12 @@ class RealtimeAvailability:
             reason = UNSET
         else:
             reason = self.reason
+
+        supported_image_types: list[str] | Unset = UNSET
+        if not isinstance(self.supported_image_types, Unset):
+            supported_image_types = self.supported_image_types
+
+        supports_interruption = self.supports_interruption
 
         transports: list[str] | Unset = UNSET
         if not isinstance(self.transports, Unset):
@@ -53,14 +95,28 @@ class RealtimeAvailability:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
+        if accepts_images is not UNSET:
+            field_dict["accepts_images"] = accepts_images
         if accepts_text is not UNSET:
             field_dict["accepts_text"] = accepts_text
+        if audio_input_hz is not UNSET:
+            field_dict["audio_input_hz"] = audio_input_hz
+        if audio_output_hz is not UNSET:
+            field_dict["audio_output_hz"] = audio_output_hz
         if can_start is not UNSET:
             field_dict["can_start"] = can_start
+        if maturity is not UNSET:
+            field_dict["maturity"] = maturity
+        if max_duration_seconds is not UNSET:
+            field_dict["max_duration_seconds"] = max_duration_seconds
         if realtime is not UNSET:
             field_dict["realtime"] = realtime
         if reason is not UNSET:
             field_dict["reason"] = reason
+        if supported_image_types is not UNSET:
+            field_dict["supported_image_types"] = supported_image_types
+        if supports_interruption is not UNSET:
+            field_dict["supports_interruption"] = supports_interruption
         if transports is not UNSET:
             field_dict["transports"] = transports
 
@@ -69,9 +125,42 @@ class RealtimeAvailability:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
+        accepts_images = d.pop("accepts_images", UNSET)
+
         accepts_text = d.pop("accepts_text", UNSET)
 
+        def _parse_audio_input_hz(data: object) -> int | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | Unset | None, data)
+
+        audio_input_hz = _parse_audio_input_hz(d.pop("audio_input_hz", UNSET))
+
+        def _parse_audio_output_hz(data: object) -> int | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | Unset | None, data)
+
+        audio_output_hz = _parse_audio_output_hz(d.pop("audio_output_hz", UNSET))
+
         can_start = d.pop("can_start", UNSET)
+
+        maturity = cast(Literal["alpha"] | Unset, d.pop("maturity", UNSET))
+        if maturity != "alpha" and not isinstance(maturity, Unset):
+            raise ValueError(f"maturity must match const 'alpha', got '{maturity}'")
+
+        def _parse_max_duration_seconds(data: object) -> int | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | Unset | None, data)
+
+        max_duration_seconds = _parse_max_duration_seconds(d.pop("max_duration_seconds", UNSET))
 
         realtime = d.pop("realtime", UNSET)
 
@@ -84,6 +173,10 @@ class RealtimeAvailability:
 
         reason = _parse_reason(d.pop("reason", UNSET))
 
+        supported_image_types = cast(list[str], d.pop("supported_image_types", UNSET))
+
+        supports_interruption = d.pop("supports_interruption", UNSET)
+
         _transports = d.pop("transports", UNSET)
         transports: list[Transport] | Unset = UNSET
         if _transports is not UNSET:
@@ -94,10 +187,17 @@ class RealtimeAvailability:
                 transports.append(transports_item)
 
         realtime_availability = cls(
+            accepts_images=accepts_images,
             accepts_text=accepts_text,
+            audio_input_hz=audio_input_hz,
+            audio_output_hz=audio_output_hz,
             can_start=can_start,
+            maturity=maturity,
+            max_duration_seconds=max_duration_seconds,
             realtime=realtime,
             reason=reason,
+            supported_image_types=supported_image_types,
+            supports_interruption=supports_interruption,
             transports=transports,
         )
 

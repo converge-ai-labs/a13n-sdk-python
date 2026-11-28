@@ -369,6 +369,7 @@ from .health_response_health import HealthResponseHealth
 from .historical_desktop_pending import HistoricalDesktopPending
 from .history import History
 from .history_purge import HistoryPurge
+from .ice_server import IceServer
 from .image_input_policy import ImageInputPolicy
 from .inbox_order import InboxOrder
 from .initial_run import InitialRun
@@ -1357,6 +1358,7 @@ __all__ = (
     "HistoricalDesktopPending",
     "History",
     "HistoryPurge",
+    "IceServer",
     "ImageInputPolicy",
     "InboxOrder",
     "InitialRun",

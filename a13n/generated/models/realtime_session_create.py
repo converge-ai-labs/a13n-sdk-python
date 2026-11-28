@@ -30,6 +30,7 @@ class RealtimeSessionCreate:
         environments (list[MountCreate] | Unset):
         fork_run_id (None | str | Unset):
         fresh_environments (bool | Unset):
+        max_duration_seconds (int | None | Unset):
         max_usage (None | Unset | UsageLimit):
         memories (list[MemoryMount] | Unset):
         memory (None | SessionMemorySettings | Unset):
@@ -46,6 +47,7 @@ class RealtimeSessionCreate:
     environments: list[MountCreate] | Unset = UNSET
     fork_run_id: str | Unset | None = UNSET
     fresh_environments: bool | Unset = UNSET
+    max_duration_seconds: int | Unset | None = UNSET
     max_usage: Unset | UsageLimit | None = UNSET
     memories: list[MemoryMount] | Unset = UNSET
     memory: SessionMemorySettings | Unset | None = UNSET
@@ -83,6 +85,12 @@ class RealtimeSessionCreate:
             fork_run_id = self.fork_run_id
 
         fresh_environments = self.fresh_environments
+
+        max_duration_seconds: int | Unset | None
+        if isinstance(self.max_duration_seconds, Unset):
+            max_duration_seconds = UNSET
+        else:
+            max_duration_seconds = self.max_duration_seconds
 
         max_usage: dict[str, Any] | Unset | None
         if isinstance(self.max_usage, Unset):
@@ -140,6 +148,8 @@ class RealtimeSessionCreate:
             field_dict["fork_run_id"] = fork_run_id
         if fresh_environments is not UNSET:
             field_dict["fresh_environments"] = fresh_environments
+        if max_duration_seconds is not UNSET:
+            field_dict["max_duration_seconds"] = max_duration_seconds
         if max_usage is not UNSET:
             field_dict["max_usage"] = max_usage
         if memories is not UNSET:
@@ -200,6 +210,15 @@ class RealtimeSessionCreate:
         fork_run_id = _parse_fork_run_id(d.pop("fork_run_id", UNSET))
 
         fresh_environments = d.pop("fresh_environments", UNSET)
+
+        def _parse_max_duration_seconds(data: object) -> int | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | Unset | None, data)
+
+        max_duration_seconds = _parse_max_duration_seconds(d.pop("max_duration_seconds", UNSET))
 
         def _parse_max_usage(data: object) -> Unset | UsageLimit | None:
             if data is None:
@@ -275,6 +294,7 @@ class RealtimeSessionCreate:
             environments=environments,
             fork_run_id=fork_run_id,
             fresh_environments=fresh_environments,
+            max_duration_seconds=max_duration_seconds,
             max_usage=max_usage,
             memories=memories,
             memory=memory,

@@ -72,9 +72,10 @@ def sync_detailed(
     body: RealtimeSessionCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | RealtimeSessionTicket]:
-    """Create Realtime Session
+    """Create a Realtime session ticket (Alpha)
 
-     Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+     Issue a single-use ticket for the Alpha Realtime WebSocket at
+    `/api/v1/workspaces/{workspace_id}/realtime`.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
@@ -108,9 +109,10 @@ def sync(
     body: RealtimeSessionCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | RealtimeSessionTicket | None:
-    """Create Realtime Session
+    """Create a Realtime session ticket (Alpha)
 
-     Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+     Issue a single-use ticket for the Alpha Realtime WebSocket at
+    `/api/v1/workspaces/{workspace_id}/realtime`.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
@@ -139,9 +141,10 @@ async def asyncio_detailed(
     body: RealtimeSessionCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | RealtimeSessionTicket]:
-    """Create Realtime Session
+    """Create a Realtime session ticket (Alpha)
 
-     Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+     Issue a single-use ticket for the Alpha Realtime WebSocket at
+    `/api/v1/workspaces/{workspace_id}/realtime`.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
@@ -173,9 +176,10 @@ async def asyncio(
     body: RealtimeSessionCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | RealtimeSessionTicket | None:
-    """Create Realtime Session
+    """Create a Realtime session ticket (Alpha)
 
-     Issue a one-use WebSocket ticket for the selected Agent and optional Thread.
+     Issue a single-use ticket for the Alpha Realtime WebSocket at
+    `/api/v1/workspaces/{workspace_id}/realtime`.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
