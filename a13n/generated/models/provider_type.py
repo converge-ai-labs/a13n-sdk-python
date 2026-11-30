@@ -46,6 +46,7 @@ class ProviderType:
         settings_schemas (None | ProviderTypeSettingsSchemasType0 | Unset):
         supports_destroy (bool | None | Unset):
         supports_model_discovery (bool | Unset):
+        supports_restricted_scrape (bool | None | Unset):
         supports_stop (bool | None | Unset):
         supports_viewer (bool | None | Unset):
     """
@@ -70,6 +71,7 @@ class ProviderType:
     settings_schemas: ProviderTypeSettingsSchemasType0 | Unset | None = UNSET
     supports_destroy: bool | Unset | None = UNSET
     supports_model_discovery: bool | Unset = UNSET
+    supports_restricted_scrape: bool | Unset | None = UNSET
     supports_stop: bool | Unset | None = UNSET
     supports_viewer: bool | Unset | None = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -194,6 +196,12 @@ class ProviderType:
 
         supports_model_discovery = self.supports_model_discovery
 
+        supports_restricted_scrape: bool | Unset | None
+        if isinstance(self.supports_restricted_scrape, Unset):
+            supports_restricted_scrape = UNSET
+        else:
+            supports_restricted_scrape = self.supports_restricted_scrape
+
         supports_stop: bool | Unset | None
         if isinstance(self.supports_stop, Unset):
             supports_stop = UNSET
@@ -244,6 +252,8 @@ class ProviderType:
             field_dict["supports_destroy"] = supports_destroy
         if supports_model_discovery is not UNSET:
             field_dict["supports_model_discovery"] = supports_model_discovery
+        if supports_restricted_scrape is not UNSET:
+            field_dict["supports_restricted_scrape"] = supports_restricted_scrape
         if supports_stop is not UNSET:
             field_dict["supports_stop"] = supports_stop
         if supports_viewer is not UNSET:
@@ -473,6 +483,15 @@ class ProviderType:
 
         supports_model_discovery = d.pop("supports_model_discovery", UNSET)
 
+        def _parse_supports_restricted_scrape(data: object) -> bool | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | Unset | None, data)
+
+        supports_restricted_scrape = _parse_supports_restricted_scrape(d.pop("supports_restricted_scrape", UNSET))
+
         def _parse_supports_stop(data: object) -> bool | Unset | None:
             if data is None:
                 return data
@@ -512,6 +531,7 @@ class ProviderType:
             settings_schemas=settings_schemas,
             supports_destroy=supports_destroy,
             supports_model_discovery=supports_model_discovery,
+            supports_restricted_scrape=supports_restricted_scrape,
             supports_stop=supports_stop,
             supports_viewer=supports_viewer,
         )
