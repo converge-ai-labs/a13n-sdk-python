@@ -5,6 +5,7 @@ class PlatformGroup(StrEnum):
     AGENTS = "agents"
     CONNECTIONS = "connections"
     EGRESS_CREDENTIALS = "egress_credentials"
+    ENVIRONMENTS = "environments"
     ENVIRONMENT_TEMPLATES = "environment_templates"
     EXECUTION = "execution"
     MODELS = "models"
