@@ -8,6 +8,7 @@ class PlatformGroup(StrEnum):
     ENVIRONMENTS = "environments"
     ENVIRONMENT_TEMPLATES = "environment_templates"
     EXECUTION = "execution"
+    EXECUTION_CONTROL = "execution_control"
     MODELS = "models"
     PROVIDERS = "providers"
     SCHEDULES = "schedules"

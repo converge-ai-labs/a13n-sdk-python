@@ -8012,7 +8012,7 @@ class Threads(Resource):
 class Thread(Resource):
     """Bound Native resource: /threads / {thread_id}."""
 
-    async def get(self, *, x_workspace_id: str | Unset | None = UNSET) -> Result[wire.ThreadView]:
+    async def get(self, *, x_workspace_id: str | Unset | None = UNSET) -> Result[wire.ThreadDetail]:
         """Get Thread. One HTTP request; no automatic replay."""
         return await self._call(
             lambda client: get_thread.asyncio_detailed(

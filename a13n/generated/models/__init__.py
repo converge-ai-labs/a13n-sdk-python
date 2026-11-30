@@ -886,6 +886,12 @@ from .template_update_labels_type_0 import TemplateUpdateLabelsType0
 from .text_part import TextPart
 from .text_read import TextRead
 from .text_read_media_type import TextReadMediaType
+from .thread_detail import ThreadDetail
+from .thread_detail_labels import ThreadDetailLabels
+from .thread_detail_mcp_headers import ThreadDetailMcpHeaders
+from .thread_detail_mcp_headers_additional_property import ThreadDetailMcpHeadersAdditionalProperty
+from .thread_detail_origin import ThreadDetailOrigin
+from .thread_detail_purpose import ThreadDetailPurpose
 from .thread_navigation import ThreadNavigation
 from .thread_navigation_origin import ThreadNavigationOrigin
 from .thread_navigation_page import ThreadNavigationPage
@@ -1875,6 +1881,12 @@ __all__ = (
     "TextPart",
     "TextRead",
     "TextReadMediaType",
+    "ThreadDetail",
+    "ThreadDetailLabels",
+    "ThreadDetailMcpHeaders",
+    "ThreadDetailMcpHeadersAdditionalProperty",
+    "ThreadDetailOrigin",
+    "ThreadDetailPurpose",
     "ThreadNavigation",
     "ThreadNavigationOrigin",
     "ThreadNavigationPage",
