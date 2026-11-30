@@ -9,6 +9,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.event_thread_target import EventThreadTarget
+    from ..models.existing_thread_target import ExistingThreadTarget
     from ..models.store_only import StoreOnly
 
 
@@ -20,14 +21,15 @@ class TriggerUpdate:
     """
     Attributes:
         name (None | str | Unset):
-        target (EventThreadTarget | None | StoreOnly | Unset):
+        target (EventThreadTarget | ExistingThreadTarget | None | StoreOnly | Unset):
     """
 
     name: str | Unset | None = UNSET
-    target: EventThreadTarget | StoreOnly | Unset | None = UNSET
+    target: EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset | None = UNSET
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.event_thread_target import EventThreadTarget
+        from ..models.existing_thread_target import ExistingThreadTarget
         from ..models.store_only import StoreOnly
 
         name: str | Unset | None
@@ -42,6 +44,8 @@ class TriggerUpdate:
         elif isinstance(self.target, StoreOnly):
             target = self.target.to_dict()
         elif isinstance(self.target, EventThreadTarget):
+            target = self.target.to_dict()
+        elif isinstance(self.target, ExistingThreadTarget):
             target = self.target.to_dict()
         else:
             target = self.target
@@ -59,6 +63,7 @@ class TriggerUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.event_thread_target import EventThreadTarget
+        from ..models.existing_thread_target import ExistingThreadTarget
         from ..models.store_only import StoreOnly
 
         d = dict(src_dict)
@@ -72,7 +77,7 @@ class TriggerUpdate:
 
         name = _parse_name(d.pop("name", UNSET))
 
-        def _parse_target(data: object) -> EventThreadTarget | StoreOnly | Unset | None:
+        def _parse_target(data: object) -> EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset | None:
             if data is None:
                 return data
             if isinstance(data, Unset):
@@ -93,7 +98,15 @@ class TriggerUpdate:
                 return componentsschemas_target_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EventThreadTarget | StoreOnly | Unset | None, data)
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
+
+                return componentsschemas_target_type_2
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset | None, data)
 
         target = _parse_target(d.pop("target", UNSET))
 

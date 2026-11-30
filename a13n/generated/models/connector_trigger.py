@@ -12,8 +12,9 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.connector_trigger_parameters import ConnectorTriggerParameters
-    from ..models.event_thread_target import EventThreadTarget
     from ..models.event_type import EventType
+    from ..models.existing_thread_target import ExistingThreadTarget
+    from ..models.saved_new_thread_target import SavedNewThreadTarget
     from ..models.store_only import StoreOnly
 
 
@@ -36,7 +37,7 @@ class ConnectorTrigger:
         provider_id (str):
         remote_id (None | str):
         state (ConnectorTriggerState):
-        target (EventThreadTarget | StoreOnly):
+        target (ExistingThreadTarget | SavedNewThreadTarget | StoreOnly):
         updated_at (datetime.datetime):
         version (int):
         workspace_id (str):
@@ -55,7 +56,7 @@ class ConnectorTrigger:
     provider_id: str
     remote_id: str | None
     state: ConnectorTriggerState
-    target: EventThreadTarget | StoreOnly
+    target: ExistingThreadTarget | SavedNewThreadTarget | StoreOnly
     updated_at: datetime.datetime
     version: int
     workspace_id: str
@@ -63,6 +64,7 @@ class ConnectorTrigger:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.saved_new_thread_target import SavedNewThreadTarget
         from ..models.store_only import StoreOnly
 
         connection_id = self.connection_id
@@ -94,6 +96,8 @@ class ConnectorTrigger:
 
         target: dict[str, Any]
         if isinstance(self.target, StoreOnly):
+            target = self.target.to_dict()
+        elif isinstance(self.target, SavedNewThreadTarget):
             target = self.target.to_dict()
         else:
             target = self.target.to_dict()
@@ -136,8 +140,9 @@ class ConnectorTrigger:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.connector_trigger_parameters import ConnectorTriggerParameters
-        from ..models.event_thread_target import EventThreadTarget
         from ..models.event_type import EventType
+        from ..models.existing_thread_target import ExistingThreadTarget
+        from ..models.saved_new_thread_target import SavedNewThreadTarget
         from ..models.store_only import StoreOnly
 
         d = dict(src_dict)
@@ -180,20 +185,28 @@ class ConnectorTrigger:
 
         state = ConnectorTriggerState(d.pop("state"))
 
-        def _parse_target(data: object) -> EventThreadTarget | StoreOnly:
+        def _parse_target(data: object) -> ExistingThreadTarget | SavedNewThreadTarget | StoreOnly:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                componentsschemas_target_type_0 = StoreOnly.from_dict(data)
+                componentsschemas_saved_target_type_0 = StoreOnly.from_dict(data)
 
-                return componentsschemas_target_type_0
+                return componentsschemas_saved_target_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_saved_target_type_1 = SavedNewThreadTarget.from_dict(data)
+
+                return componentsschemas_saved_target_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             if not isinstance(data, dict):
                 raise TypeError()
-            componentsschemas_target_type_1 = EventThreadTarget.from_dict(data)
+            componentsschemas_saved_target_type_2 = ExistingThreadTarget.from_dict(data)
 
-            return componentsschemas_target_type_1
+            return componentsschemas_saved_target_type_2
 
         target = _parse_target(d.pop("target"))
 

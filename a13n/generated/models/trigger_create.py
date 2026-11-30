@@ -9,6 +9,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.event_thread_target import EventThreadTarget
+    from ..models.existing_thread_target import ExistingThreadTarget
     from ..models.store_only import StoreOnly
     from ..models.trigger_create_parameters import TriggerCreateParameters
 
@@ -24,16 +25,17 @@ class TriggerCreate:
         event_type (str):
         name (str):
         parameters (TriggerCreateParameters | Unset):
-        target (EventThreadTarget | StoreOnly | Unset):
+        target (EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset):
     """
 
     connection_id: str
     event_type: str
     name: str
     parameters: TriggerCreateParameters | Unset = UNSET
-    target: EventThreadTarget | StoreOnly | Unset = UNSET
+    target: EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.event_thread_target import EventThreadTarget
         from ..models.store_only import StoreOnly
 
         connection_id = self.connection_id
@@ -50,6 +52,8 @@ class TriggerCreate:
         if isinstance(self.target, Unset):
             target = UNSET
         elif isinstance(self.target, StoreOnly):
+            target = self.target.to_dict()
+        elif isinstance(self.target, EventThreadTarget):
             target = self.target.to_dict()
         else:
             target = self.target.to_dict()
@@ -73,6 +77,7 @@ class TriggerCreate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.event_thread_target import EventThreadTarget
+        from ..models.existing_thread_target import ExistingThreadTarget
         from ..models.store_only import StoreOnly
         from ..models.trigger_create_parameters import TriggerCreateParameters
 
@@ -90,7 +95,7 @@ class TriggerCreate:
         else:
             parameters = TriggerCreateParameters.from_dict(_parameters)
 
-        def _parse_target(data: object) -> EventThreadTarget | StoreOnly | Unset:
+        def _parse_target(data: object) -> EventThreadTarget | ExistingThreadTarget | StoreOnly | Unset:
             if isinstance(data, Unset):
                 return data
             try:
@@ -101,11 +106,19 @@ class TriggerCreate:
                 return componentsschemas_target_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_target_type_1 = EventThreadTarget.from_dict(data)
+
+                return componentsschemas_target_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
             if not isinstance(data, dict):
                 raise TypeError()
-            componentsschemas_target_type_1 = EventThreadTarget.from_dict(data)
+            componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
 
-            return componentsschemas_target_type_1
+            return componentsschemas_target_type_2
 
         target = _parse_target(d.pop("target", UNSET))
 

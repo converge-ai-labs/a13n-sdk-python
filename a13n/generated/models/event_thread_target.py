@@ -16,6 +16,7 @@ class EventThreadTarget:
     Attributes:
         agent_id (str):
         principal_id (str):
+        session_id (str):
         agent_revision_id (None | str | Unset):
         instruction (str | Unset):
         mode (Literal['new_thread'] | Unset):
@@ -23,6 +24,7 @@ class EventThreadTarget:
 
     agent_id: str
     principal_id: str
+    session_id: str
     agent_revision_id: str | Unset | None = UNSET
     instruction: str | Unset = UNSET
     mode: Literal["new_thread"] | Unset = UNSET
@@ -31,6 +33,8 @@ class EventThreadTarget:
         agent_id = self.agent_id
 
         principal_id = self.principal_id
+
+        session_id = self.session_id
 
         agent_revision_id: str | Unset | None
         if isinstance(self.agent_revision_id, Unset):
@@ -48,6 +52,7 @@ class EventThreadTarget:
             {
                 "agent_id": agent_id,
                 "principal_id": principal_id,
+                "session_id": session_id,
             }
         )
         if agent_revision_id is not UNSET:
@@ -65,6 +70,8 @@ class EventThreadTarget:
         agent_id = d.pop("agent_id")
 
         principal_id = d.pop("principal_id")
+
+        session_id = d.pop("session_id")
 
         def _parse_agent_revision_id(data: object) -> str | Unset | None:
             if data is None:
@@ -84,6 +91,7 @@ class EventThreadTarget:
         event_thread_target = cls(
             agent_id=agent_id,
             principal_id=principal_id,
+            session_id=session_id,
             agent_revision_id=agent_revision_id,
             instruction=instruction,
             mode=mode,

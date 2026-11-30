@@ -321,6 +321,7 @@ from .execution_view import ExecutionView
 from .execution_view_status import ExecutionViewStatus
 from .existing_run_environment_input import ExistingRunEnvironmentInput
 from .existing_run_environment_output import ExistingRunEnvironmentOutput
+from .existing_thread_target import ExistingThreadTarget
 from .export import Export
 from .export_health import ExportHealth
 from .export_protocol import ExportProtocol
@@ -738,6 +739,7 @@ from .run_view_labels import RunViewLabels
 from .run_view_revision_selection import RunViewRevisionSelection
 from .run_view_usage_at_seal_type_0 import RunViewUsageAtSealType0
 from .sandbox_grant import SandboxGrant
+from .saved_new_thread_target import SavedNewThreadTarget
 from .schedule import Schedule
 from .schedule_command import ScheduleCommand
 from .schedule_configuration import ScheduleConfiguration
@@ -1310,6 +1312,7 @@ __all__ = (
     "ExecutionViewStatus",
     "ExistingRunEnvironmentInput",
     "ExistingRunEnvironmentOutput",
+    "ExistingThreadTarget",
     "Export",
     "ExportHealth",
     "ExportProtocol",
@@ -1725,6 +1728,7 @@ __all__ = (
     "RunViewRevisionSelection",
     "RunViewUsageAtSealType0",
     "SandboxGrant",
+    "SavedNewThreadTarget",
     "Schedule",
     "ScheduleCommand",
     "ScheduleConfiguration",
