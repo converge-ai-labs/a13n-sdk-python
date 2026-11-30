@@ -2339,7 +2339,7 @@ class ConnectorProvidersProviderIdApps(Resource):
         cursor: str | Unset | None = UNSET,
         refresh: bool | Unset = UNSET,
         x_workspace_id: str | Unset | None = UNSET,
-    ) -> AsyncIterator[wire.ConnectorApp]:
+    ) -> AsyncIterator[wire.ConnectorAppSummary]:
         """Yield ordinary wire values lazily with a filter snapshot and server order."""
         return (
             item

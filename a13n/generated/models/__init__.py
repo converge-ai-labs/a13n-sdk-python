@@ -180,6 +180,7 @@ from .connector_action_page import ConnectorActionPage
 from .connector_app import ConnectorApp
 from .connector_app_page import ConnectorAppPage
 from .connector_app_setup_schema import ConnectorAppSetupSchema
+from .connector_app_summary import ConnectorAppSummary
 from .connector_config import ConnectorConfig
 from .connector_config_setup import ConnectorConfigSetup
 from .connector_event import ConnectorEvent
@@ -1184,6 +1185,7 @@ __all__ = (
     "ConnectorApp",
     "ConnectorAppPage",
     "ConnectorAppSetupSchema",
+    "ConnectorAppSummary",
     "ConnectorConfig",
     "ConnectorConfigSetup",
     "ConnectorEvent",
