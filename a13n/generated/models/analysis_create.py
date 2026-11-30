@@ -17,6 +17,8 @@ class AnalysisCreate:
     """
     Attributes:
         agent_id (None | str | Unset):
+        attribute (list[str] | Unset): Root-span key:value selectors matching the trace listing rules, combined with
+            AND. With agent_id, searches the Agent's newest 100 ended Runs in the window.
         instructions (str | Unset):
         max_traces (int | Unset):
         presets (list[Preset] | Unset):
@@ -27,6 +29,7 @@ class AnalysisCreate:
     """
 
     agent_id: str | Unset | None = UNSET
+    attribute: list[str] | Unset = UNSET
     instructions: str | Unset = UNSET
     max_traces: int | Unset = UNSET
     presets: list[Preset] | Unset = UNSET
@@ -41,6 +44,10 @@ class AnalysisCreate:
             agent_id = UNSET
         else:
             agent_id = self.agent_id
+
+        attribute: list[str] | Unset = UNSET
+        if not isinstance(self.attribute, Unset):
+            attribute = self.attribute
 
         instructions = self.instructions
 
@@ -84,6 +91,8 @@ class AnalysisCreate:
         field_dict.update({})
         if agent_id is not UNSET:
             field_dict["agent_id"] = agent_id
+        if attribute is not UNSET:
+            field_dict["attribute"] = attribute
         if instructions is not UNSET:
             field_dict["instructions"] = instructions
         if max_traces is not UNSET:
@@ -113,6 +122,8 @@ class AnalysisCreate:
             return cast(str | Unset | None, data)
 
         agent_id = _parse_agent_id(d.pop("agent_id", UNSET))
+
+        attribute = cast(list[str], d.pop("attribute", UNSET))
 
         instructions = d.pop("instructions", UNSET)
 
@@ -174,6 +185,7 @@ class AnalysisCreate:
 
         analysis_create = cls(
             agent_id=agent_id,
+            attribute=attribute,
             instructions=instructions,
             max_traces=max_traces,
             presets=presets,
