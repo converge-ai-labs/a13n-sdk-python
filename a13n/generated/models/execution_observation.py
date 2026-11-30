@@ -21,7 +21,8 @@ T = TypeVar("T", bound="ExecutionObservation")
 class ExecutionObservation:
     """
     Attributes:
-        execution (ExecutionView): Run identity is the Service Run; attempt and worker identify the retained owner.
+        execution (ExecutionView): Attempt identifies the origin. Worker identifies the owner of a worker-backed
+            execution.
         source (ExecutionObservationSource):
         shell (None | ShellPreview | Unset):
     """

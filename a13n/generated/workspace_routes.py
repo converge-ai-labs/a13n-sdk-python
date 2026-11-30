@@ -233,6 +233,7 @@ WORKSPACE_PATHS = (
     re.compile("/api/v1/threads/[^/]+/tool\\-executions/[^/]+\\Z"),
     re.compile("/api/v1/threads/[^/]+/tool\\-executions/[^/]+/cancel\\Z"),
     re.compile("/api/v1/threads/[^/]+/tool\\-executions/[^/]+/observation\\Z"),
+    re.compile("/api/v1/threads/[^/]+/tool\\-executions/[^/]+/respond\\Z"),
     re.compile("/api/v1/threads/[^/]+/tool\\-executions/[^/]+/result\\Z"),
     re.compile("/api/v1/toolsets\\Z"),
     re.compile("/api/v1/toolsets/definitions\\Z"),

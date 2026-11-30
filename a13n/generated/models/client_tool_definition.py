@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.client_tool_definition_mode import ClientToolDefinitionMode
 from ..models.client_tool_definition_permission import ClientToolDefinitionPermission
 from ..types import UNSET, Unset
 
@@ -26,6 +27,7 @@ class ClientToolDefinition:
         parameters_json_schema (ClientToolDefinitionParametersJsonSchema):
         instruction (None | str | Unset):
         metadata (ClientToolDefinitionMetadata | Unset):
+        mode (ClientToolDefinitionMode | Unset):
         permission (ClientToolDefinitionPermission | Unset):
     """
 
@@ -34,6 +36,7 @@ class ClientToolDefinition:
     parameters_json_schema: ClientToolDefinitionParametersJsonSchema
     instruction: str | Unset | None = UNSET
     metadata: ClientToolDefinitionMetadata | Unset = UNSET
+    mode: ClientToolDefinitionMode | Unset = UNSET
     permission: ClientToolDefinitionPermission | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
@@ -53,6 +56,10 @@ class ClientToolDefinition:
         if not isinstance(self.metadata, Unset):
             metadata = self.metadata.to_dict()
 
+        mode: str | Unset = UNSET
+        if not isinstance(self.mode, Unset):
+            mode = self.mode.value
+
         permission: str | Unset = UNSET
         if not isinstance(self.permission, Unset):
             permission = self.permission.value
@@ -70,6 +77,8 @@ class ClientToolDefinition:
             field_dict["instruction"] = instruction
         if metadata is not UNSET:
             field_dict["metadata"] = metadata
+        if mode is not UNSET:
+            field_dict["mode"] = mode
         if permission is not UNSET:
             field_dict["permission"] = permission
 
@@ -105,6 +114,13 @@ class ClientToolDefinition:
         else:
             metadata = ClientToolDefinitionMetadata.from_dict(_metadata)
 
+        _mode = d.pop("mode", UNSET)
+        mode: ClientToolDefinitionMode | Unset
+        if isinstance(_mode, Unset):
+            mode = UNSET
+        else:
+            mode = ClientToolDefinitionMode(_mode)
+
         _permission = d.pop("permission", UNSET)
         permission: ClientToolDefinitionPermission | Unset
         if isinstance(_permission, Unset):
@@ -118,6 +134,7 @@ class ClientToolDefinition:
             parameters_json_schema=parameters_json_schema,
             instruction=instruction,
             metadata=metadata,
+            mode=mode,
             permission=permission,
         )
 

@@ -144,6 +144,7 @@ from .client_output_alternative_resources import ClientOutputAlternativeResource
 from .client_output_alternative_schema import ClientOutputAlternativeSchema
 from .client_tool_definition import ClientToolDefinition
 from .client_tool_definition_metadata import ClientToolDefinitionMetadata
+from .client_tool_definition_mode import ClientToolDefinitionMode
 from .client_tool_definition_parameters_json_schema import ClientToolDefinitionParametersJsonSchema
 from .client_tool_definition_permission import ClientToolDefinitionPermission
 from .collection import Collection
@@ -313,6 +314,7 @@ from .event_type_config_schema import EventTypeConfigSchema
 from .event_type_page import EventTypePage
 from .event_type_payload_schema_type_0 import EventTypePayloadSchemaType0
 from .evidence import Evidence
+from .execution_kind import ExecutionKind
 from .execution_observation import ExecutionObservation
 from .execution_observation_source import ExecutionObservationSource
 from .execution_override import ExecutionOverride
@@ -325,9 +327,13 @@ from .existing_thread_target import ExistingThreadTarget
 from .export import Export
 from .export_health import ExportHealth
 from .export_protocol import ExportProtocol
+from .external_execution_kind import ExternalExecutionKind
+from .external_execution_view import ExternalExecutionView
+from .external_execution_view_arguments import ExternalExecutionViewArguments
 from .external_target_create import ExternalTargetCreate
 from .external_target_create_metrics_labels import ExternalTargetCreateMetricsLabels
 from .failed import Failed
+from .failed_response import FailedResponse
 from .failure import Failure
 from .failure_summary import FailureSummary
 from .file_memory_guidance import FileMemoryGuidance
@@ -868,6 +874,7 @@ from .subscription_create import SubscriptionCreate
 from .subscription_filter import SubscriptionFilter
 from .subscription_page import SubscriptionPage
 from .subscription_update import SubscriptionUpdate
+from .successful_response import SuccessfulResponse
 from .system_info import SystemInfo
 from .system_metrics import SystemMetrics
 from .system_preset import SystemPreset
@@ -1141,6 +1148,7 @@ __all__ = (
     "ClientOutputAlternativeSchema",
     "ClientToolDefinition",
     "ClientToolDefinitionMetadata",
+    "ClientToolDefinitionMode",
     "ClientToolDefinitionParametersJsonSchema",
     "ClientToolDefinitionPermission",
     "Collection",
@@ -1310,6 +1318,7 @@ __all__ = (
     "EventTypePage",
     "EventTypePayloadSchemaType0",
     "Evidence",
+    "ExecutionKind",
     "ExecutionObservation",
     "ExecutionObservationSource",
     "ExecutionOverride",
@@ -1322,9 +1331,13 @@ __all__ = (
     "Export",
     "ExportHealth",
     "ExportProtocol",
+    "ExternalExecutionKind",
+    "ExternalExecutionView",
+    "ExternalExecutionViewArguments",
     "ExternalTargetCreate",
     "ExternalTargetCreateMetricsLabels",
     "Failed",
+    "FailedResponse",
     "Failure",
     "FailureSummary",
     "FileMemoryGuidance",
@@ -1863,6 +1876,7 @@ __all__ = (
     "SubscriptionFilter",
     "SubscriptionPage",
     "SubscriptionUpdate",
+    "SuccessfulResponse",
     "SystemInfo",
     "SystemMetrics",
     "SystemPreset",

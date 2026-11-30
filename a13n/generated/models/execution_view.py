@@ -2,20 +2,25 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.execution_view_status import ExecutionViewStatus
+from ..models.external_execution_kind import ExternalExecutionKind
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.external_execution_view import ExternalExecutionView
+
 
 T = TypeVar("T", bound="ExecutionView")
 
 
 @_attrs_define(repr=False)
 class ExecutionView:
-    """Run identity is the Service Run; attempt and worker identify the retained owner.
+    """Attempt identifies the origin. Worker identifies the owner of a worker-backed execution.
 
     Attributes:
         attempt_id (str):
@@ -27,15 +32,17 @@ class ExecutionView:
         thread_id (str):
         tool_call_id (str):
         tool_name (str):
-        worker_id (str):
         cancel_requested (bool | Unset):
         completed_at (datetime.datetime | None | Unset):
         created_at (datetime.datetime | Unset):
         delivery_acknowledged (bool | Unset):
         error (None | str | Unset):
+        external (ExternalExecutionView | None | Unset):
+        external_kind (ExternalExecutionKind | None | Unset):
         foreground_released (bool | Unset):
         result_available (bool | Unset):
         status (ExecutionViewStatus | Unset):
+        worker_id (None | str | Unset):
     """
 
     attempt_id: str
@@ -47,18 +54,22 @@ class ExecutionView:
     thread_id: str
     tool_call_id: str
     tool_name: str
-    worker_id: str
     cancel_requested: bool | Unset = UNSET
     completed_at: datetime.datetime | Unset | None = UNSET
     created_at: datetime.datetime | Unset = UNSET
     delivery_acknowledged: bool | Unset = UNSET
     error: str | Unset | None = UNSET
+    external: ExternalExecutionView | Unset | None = UNSET
+    external_kind: ExternalExecutionKind | Unset | None = UNSET
     foreground_released: bool | Unset = UNSET
     result_available: bool | Unset = UNSET
     status: ExecutionViewStatus | Unset = UNSET
+    worker_id: str | Unset | None = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.external_execution_view import ExternalExecutionView
+
         attempt_id = self.attempt_id
 
         cancel_requested_at: str | None
@@ -89,8 +100,6 @@ class ExecutionView:
 
         tool_name = self.tool_name
 
-        worker_id = self.worker_id
-
         cancel_requested = self.cancel_requested
 
         completed_at: str | Unset | None
@@ -113,6 +122,22 @@ class ExecutionView:
         else:
             error = self.error
 
+        external: dict[str, Any] | Unset | None
+        if isinstance(self.external, Unset):
+            external = UNSET
+        elif isinstance(self.external, ExternalExecutionView):
+            external = self.external.to_dict()
+        else:
+            external = self.external
+
+        external_kind: str | Unset | None
+        if isinstance(self.external_kind, Unset):
+            external_kind = UNSET
+        elif isinstance(self.external_kind, ExternalExecutionKind):
+            external_kind = self.external_kind.value
+        else:
+            external_kind = self.external_kind
+
         foreground_released = self.foreground_released
 
         result_available = self.result_available
@@ -120,6 +145,12 @@ class ExecutionView:
         status: str | Unset = UNSET
         if not isinstance(self.status, Unset):
             status = self.status.value
+
+        worker_id: str | Unset | None
+        if isinstance(self.worker_id, Unset):
+            worker_id = UNSET
+        else:
+            worker_id = self.worker_id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -134,7 +165,6 @@ class ExecutionView:
                 "thread_id": thread_id,
                 "tool_call_id": tool_call_id,
                 "tool_name": tool_name,
-                "worker_id": worker_id,
             }
         )
         if cancel_requested is not UNSET:
@@ -147,17 +177,25 @@ class ExecutionView:
             field_dict["delivery_acknowledged"] = delivery_acknowledged
         if error is not UNSET:
             field_dict["error"] = error
+        if external is not UNSET:
+            field_dict["external"] = external
+        if external_kind is not UNSET:
+            field_dict["external_kind"] = external_kind
         if foreground_released is not UNSET:
             field_dict["foreground_released"] = foreground_released
         if result_available is not UNSET:
             field_dict["result_available"] = result_available
         if status is not UNSET:
             field_dict["status"] = status
+        if worker_id is not UNSET:
+            field_dict["worker_id"] = worker_id
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.external_execution_view import ExternalExecutionView
+
         d = dict(src_dict)
         attempt_id = d.pop("attempt_id")
 
@@ -216,8 +254,6 @@ class ExecutionView:
 
         tool_name = d.pop("tool_name")
 
-        worker_id = d.pop("worker_id")
-
         cancel_requested = d.pop("cancel_requested", UNSET)
 
         def _parse_completed_at(data: object) -> datetime.datetime | Unset | None:
@@ -255,6 +291,40 @@ class ExecutionView:
 
         error = _parse_error(d.pop("error", UNSET))
 
+        def _parse_external(data: object) -> ExternalExecutionView | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                external_type_0 = ExternalExecutionView.from_dict(data)
+
+                return external_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ExternalExecutionView | Unset | None, data)
+
+        external = _parse_external(d.pop("external", UNSET))
+
+        def _parse_external_kind(data: object) -> ExternalExecutionKind | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                external_kind_type_0 = ExternalExecutionKind(data)
+
+                return external_kind_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(ExternalExecutionKind | Unset | None, data)
+
+        external_kind = _parse_external_kind(d.pop("external_kind", UNSET))
+
         foreground_released = d.pop("foreground_released", UNSET)
 
         result_available = d.pop("result_available", UNSET)
@@ -266,6 +336,15 @@ class ExecutionView:
         else:
             status = ExecutionViewStatus(_status)
 
+        def _parse_worker_id(data: object) -> str | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(str | Unset | None, data)
+
+        worker_id = _parse_worker_id(d.pop("worker_id", UNSET))
+
         execution_view = cls(
             attempt_id=attempt_id,
             cancel_requested_at=cancel_requested_at,
@@ -276,15 +355,17 @@ class ExecutionView:
             thread_id=thread_id,
             tool_call_id=tool_call_id,
             tool_name=tool_name,
-            worker_id=worker_id,
             cancel_requested=cancel_requested,
             completed_at=completed_at,
             created_at=created_at,
             delivery_acknowledged=delivery_acknowledged,
             error=error,
+            external=external,
+            external_kind=external_kind,
             foreground_released=foreground_released,
             result_available=result_available,
             status=status,
+            worker_id=worker_id,
         )
 
         execution_view.additional_properties = d

@@ -374,6 +374,7 @@ from .api.runs import (
     read_span_content,
     reorder_inbox,
     respond_to_mcp_input,
+    respond_to_tool_execution,
     resume_run,
     run_image,
     search_traces,
@@ -8602,6 +8603,7 @@ class ThreadsThreadIdToolExecutions(Resource):
         active: bool | Unset | None = UNSET,
         limit: int | Unset = UNSET,
         cursor: str | Unset | None = UNSET,
+        kind: wire.ExecutionKind | Unset | None = UNSET,
         x_workspace_id: str | Unset | None = UNSET,
     ) -> Result[wire.ExecutionPage]:
         """List Tool Executions. One HTTP request; no automatic replay."""
@@ -8613,6 +8615,7 @@ class ThreadsThreadIdToolExecutions(Resource):
                 active=active,
                 limit=limit,
                 cursor=cursor,
+                kind=kind,
                 x_workspace_id=x_workspace_id,
             )
         )
@@ -8624,12 +8627,13 @@ class ThreadsThreadIdToolExecutions(Resource):
         active: bool | Unset | None = UNSET,
         limit: int | Unset = UNSET,
         cursor: str | Unset | None = UNSET,
+        kind: wire.ExecutionKind | Unset | None = UNSET,
         x_workspace_id: str | Unset | None = UNSET,
     ) -> AsyncIterator[Result[wire.ExecutionPage]]:
         """Iterate lazily with a filter snapshot, retaining each page and HTTP evidence."""
         return pages(
             lambda next_cursor: self.list(
-                run_id=run_id, active=active, limit=limit, x_workspace_id=x_workspace_id, cursor=next_cursor
+                run_id=run_id, active=active, limit=limit, kind=kind, x_workspace_id=x_workspace_id, cursor=next_cursor
             ),
             lambda value: value.next_cursor,
             cursor,
@@ -8642,13 +8646,14 @@ class ThreadsThreadIdToolExecutions(Resource):
         active: bool | Unset | None = UNSET,
         limit: int | Unset = UNSET,
         cursor: str | Unset | None = UNSET,
+        kind: wire.ExecutionKind | Unset | None = UNSET,
         x_workspace_id: str | Unset | None = UNSET,
     ) -> AsyncIterator[wire.ExecutionView]:
         """Yield ordinary wire values lazily with a filter snapshot and server order."""
         return (
             item
             async for page in self.pages(
-                run_id=run_id, active=active, limit=limit, cursor=cursor, x_workspace_id=x_workspace_id
+                run_id=run_id, active=active, limit=limit, cursor=cursor, kind=kind, x_workspace_id=x_workspace_id
             )
             for item in page.value.items
         )
@@ -8685,6 +8690,20 @@ class ThreadsThreadIdToolExecutionsExecutionId(Resource):
     @property
     def observation(self) -> ThreadsThreadIdToolExecutionsExecutionIdObservation:
         return ThreadsThreadIdToolExecutionsExecutionIdObservation(self._client, self._bindings)
+
+    async def respond(
+        self, *, body: wire.FailedResponse | wire.SuccessfulResponse, x_workspace_id: str | Unset | None = UNSET
+    ) -> Result[wire.ExecutionView]:
+        """Respond To Tool Execution. One HTTP request; no automatic replay."""
+        return await self._call(
+            lambda client: respond_to_tool_execution.asyncio_detailed(
+                client=client,
+                thread_id=self._bindings["thread_id"],
+                execution_id=self._bindings["execution_id"],
+                body=body,
+                x_workspace_id=x_workspace_id,
+            )
+        )
 
     @property
     def result(self) -> ThreadsThreadIdToolExecutionsExecutionIdResult:
