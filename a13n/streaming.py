@@ -214,6 +214,7 @@ class RunStream:
         self._poll = poll_interval
         self._entry: ThreadsThreadIdInboxEntryId | None = None
         self._observed: Run | None = None
+        self._thread_stream: ThreadStream | None = None
         self._events: AsyncGenerator[AGUIEvent | ObservationGap] | None = None
         self._lock = asyncio.Lock()
         self._closed = False
@@ -238,11 +239,26 @@ class RunStream:
                     raise APITimeoutError("Inbox entry was not consumed before the deadline") from exc
             return self._run
 
+    async def _open_thread(self) -> ThreadStream:
+        async with self._lock:
+            if self._thread_stream is None:
+                await self._submission()
+                if self._entry is not None:
+                    stream = self._entry._client.threads(self._entry.thread_id).stream()
+                else:
+                    assert self._run is not None
+                    run = await self._run._get_run()
+                    stream = self._run._client.threads(run.thread_id).stream()
+                self._thread_stream = await stream.__aenter__()
+            return self._thread_stream
+
     async def __aenter__(self) -> Self:
         if self._closed:
             raise RuntimeError("Run stream is closed")
-        async with self._lock:
-            await self._submission()
+        if self._submit is not None:
+            # The Thread feed can stop delivering a Run as soon as it seals.
+            # Attach with the receipt's Thread ID before waiting to bind a Run ID.
+            await self._open_thread()
         return self
 
     async def __aexit__(self, *_args: object) -> None:
@@ -250,8 +266,12 @@ class RunStream:
 
     async def aclose(self) -> None:
         self._closed = True
-        if self._events is not None:
-            await self._events.aclose()
+        try:
+            if self._events is not None:
+                await self._events.aclose()
+        finally:
+            if self._thread_stream is not None:
+                await self._thread_stream.aclose()
 
     async def result(self, *, timeout: float | None = None, poll_interval: float | None = None) -> Run:
         if self._observed is None:
@@ -269,44 +289,65 @@ class RunStream:
             self._events = self._observe()
         return self._events
 
+    @staticmethod
+    def _event_for_run(frame: ThreadFrame, run_id: str) -> AGUIEvent | ObservationGap | None:
+        if isinstance(frame.event, ObservationGap) and not frame.data:
+            return frame.event
+        if frame.data.get("run_id") != run_id:
+            return None
+        if frame.event_type in {"reset", "gap"}:
+            return ObservationGap(frame.event_type)
+        return frame.event
+
     async def _observe(self) -> AsyncGenerator[AGUIEvent | ObservationGap]:
-        handle = await self._bind_run()
-        thread_id = self._entry.thread_id if self._entry else (await handle._get_run()).thread_id
-        async with handle._client.threads(thread_id).stream() as stream:
-            final = asyncio.create_task(self.result())
-            read: asyncio.Task[ThreadFrame] | None = None
-            try:
-                while True:
+        stream = await self._open_thread()
+        read: asyncio.Task[ThreadFrame] | None = asyncio.create_task(anext(stream))
+        binding = asyncio.create_task(self._bind_run())
+        final: asyncio.Task[Run] | None = None
+        try:
+            buffered = []
+            # Pull early output while the inbox entry is still provisional.
+            # Bound the local buffer and let the HTTP connection exert backpressure.
+            while read is not None and not binding.done() and len(buffered) < 64:
+                await asyncio.wait((read, binding), return_when=asyncio.FIRST_COMPLETED)
+                if not read.done():
+                    break
+                try:
+                    buffered.append(read.result())
+                except StopAsyncIteration:
+                    read = None
+                else:
                     read = asyncio.create_task(anext(stream))
-                    if not final.done():
-                        await asyncio.wait((read, final), return_when=asyncio.FIRST_COMPLETED)
-                    if final.done():
-                        final.result()
-                        # Consume already available replay without waiting forever
-                        # for an otherwise idle, long-lived Thread stream.
-                        if not (await asyncio.wait((read,), timeout=0.1))[0]:
-                            break
-                    try:
-                        frame = read.result()
-                    except StopAsyncIteration:
+
+            handle = await binding
+            final = asyncio.create_task(self.result())
+            for frame in buffered:
+                if (event := self._event_for_run(frame, handle.id)) is not None:
+                    yield event
+
+            while read is not None:
+                if not final.done():
+                    await asyncio.wait((read, final), return_when=asyncio.FIRST_COMPLETED)
+                if final.done():
+                    final.result()
+                    # Consume already available replay without waiting forever
+                    # for an otherwise idle, long-lived Thread stream.
+                    if not (await asyncio.wait((read,), timeout=0.1))[0]:
                         break
-                    if isinstance(frame.event, ObservationGap) and not frame.data:
-                        yield frame.event
-                        continue
-                    if frame.data.get("run_id") != handle.id:
-                        continue
-                    if frame.event_type in {"reset", "gap"}:
-                        yield ObservationGap(frame.event_type)
-                    elif frame.event is not None:
-                        yield frame.event
-            finally:
-                outstanding: list[asyncio.Task[Any]] = [final]
-                if read is not None:
-                    outstanding.append(read)
-                for task in outstanding:
-                    if not task.done():
-                        task.cancel()
-                await asyncio.gather(*outstanding, return_exceptions=True)
+                try:
+                    frame = read.result()
+                except StopAsyncIteration:
+                    break
+                if (event := self._event_for_run(frame, handle.id)) is not None:
+                    yield event
+                read = asyncio.create_task(anext(stream))
+        finally:
+            outstanding: list[asyncio.Task[Any]] = [task for task in (binding, final, read) if task is not None]
+            for task in outstanding:
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(*outstanding, return_exceptions=True)
+            await stream.aclose()
 
     @property
     def text_stream(self) -> AsyncIterator[str]:

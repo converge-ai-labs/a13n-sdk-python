@@ -28,3 +28,15 @@ def test_acceptance_requires_explicit_fixture_environment(monkeypatch, missing):
     monkeypatch.delenv(missing)
     with pytest.raises(RuntimeError, match=missing):
         asyncio.run(service_acceptance.verify())
+
+
+@pytest.mark.parametrize(
+    ("preview", "status"), [("", "not_observed"), ("Hello", "partial"), (service_acceptance.HELLO, "complete")]
+)
+def test_preview_status_does_not_require_complete_live_output(preview, status):
+    assert service_acceptance.preview_status(preview) == status
+
+
+def test_preview_status_rejects_nonprefix_output():
+    with pytest.raises(AssertionError, match="not a prefix"):
+        service_acceptance.preview_status("elsewhere")

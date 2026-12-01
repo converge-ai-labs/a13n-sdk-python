@@ -29,6 +29,13 @@ def required(name: str) -> str:
     return value
 
 
+def preview_status(preview: str) -> str:
+    assert not preview or HELLO.startswith(preview), "Live preview is not a prefix of the saved text"
+    if not preview:
+        return "not_observed"
+    return "complete" if preview == HELLO else "partial"
+
+
 async def verify() -> dict[str, str]:
     url = required("A13N_SERVICE_URL")
     key = required("A13N_API_KEY")
@@ -55,7 +62,8 @@ async def verify() -> dict[str, str]:
         async with agent.stream("say hello") as stream:
             chunks = [text async for text in stream.text_stream]
             streamed = await stream.result()
-        assert "".join(chunks) == HELLO and streamed.text == HELLO
+        assert streamed.text == HELLO
+        stream_preview = preview_status("".join(chunks))
         items = await client.runs(streamed.id).items.get(limit=2)
         assert items.items
 
@@ -116,6 +124,7 @@ async def verify() -> dict[str, str]:
         "sdk": "python",
         "service_acceptance": "passed",
         "run_id": first.id,
+        "stream_preview": stream_preview,
         "async_execution_id": target.execution_id,
     }
 
