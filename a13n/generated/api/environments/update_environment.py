@@ -91,9 +91,9 @@ def sync_detailed(
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (EnvironmentUpdate): Fields left out stay unchanged. Only an external target has an
-            endpoint and token; a new endpoint comes with
-            its token, so a stored token never reaches an endpoint it was not entered for.
+        body (EnvironmentUpdate): Omitted fields stay unchanged. Null idle_policy restores
+            template inheritance. A new external endpoint
+            requires its token.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -134,9 +134,9 @@ def sync(
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (EnvironmentUpdate): Fields left out stay unchanged. Only an external target has an
-            endpoint and token; a new endpoint comes with
-            its token, so a stored token never reaches an endpoint it was not entered for.
+        body (EnvironmentUpdate): Omitted fields stay unchanged. Null idle_policy restores
+            template inheritance. A new external endpoint
+            requires its token.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -172,9 +172,9 @@ async def asyncio_detailed(
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (EnvironmentUpdate): Fields left out stay unchanged. Only an external target has an
-            endpoint and token; a new endpoint comes with
-            its token, so a stored token never reaches an endpoint it was not entered for.
+        body (EnvironmentUpdate): Omitted fields stay unchanged. Null idle_policy restores
+            template inheritance. A new external endpoint
+            requires its token.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -213,9 +213,9 @@ async def asyncio(
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (EnvironmentUpdate): Fields left out stay unchanged. Only an external target has an
-            endpoint and token; a new endpoint comes with
-            its token, so a stored token never reaches an endpoint it was not entered for.
+        body (EnvironmentUpdate): Omitted fields stay unchanged. Null idle_policy restores
+            template inheritance. A new external endpoint
+            requires its token.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

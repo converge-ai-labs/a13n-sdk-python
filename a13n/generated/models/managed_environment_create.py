@@ -8,6 +8,7 @@ from attrs import define as _attrs_define
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.idle_policy import IdlePolicy
     from ..models.managed_environment_create_metrics_labels import ManagedEnvironmentCreateMetricsLabels
     from ..models.recipe_overrides import RecipeOverrides
 
@@ -21,6 +22,7 @@ class ManagedEnvironmentCreate:
 
     Attributes:
         template_id (str):
+        idle_policy (IdlePolicy | None | Unset):
         metrics_data_source_id (None | str | Unset):
         metrics_labels (ManagedEnvironmentCreateMetricsLabels | Unset):
         name (None | str | Unset):
@@ -28,13 +30,24 @@ class ManagedEnvironmentCreate:
     """
 
     template_id: str
+    idle_policy: IdlePolicy | Unset | None = UNSET
     metrics_data_source_id: str | Unset | None = UNSET
     metrics_labels: ManagedEnvironmentCreateMetricsLabels | Unset = UNSET
     name: str | Unset | None = UNSET
     recipe_overrides: RecipeOverrides | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.idle_policy import IdlePolicy
+
         template_id = self.template_id
+
+        idle_policy: dict[str, Any] | Unset | None
+        if isinstance(self.idle_policy, Unset):
+            idle_policy = UNSET
+        elif isinstance(self.idle_policy, IdlePolicy):
+            idle_policy = self.idle_policy.to_dict()
+        else:
+            idle_policy = self.idle_policy
 
         metrics_data_source_id: str | Unset | None
         if isinstance(self.metrics_data_source_id, Unset):
@@ -63,6 +76,8 @@ class ManagedEnvironmentCreate:
                 "template_id": template_id,
             }
         )
+        if idle_policy is not UNSET:
+            field_dict["idle_policy"] = idle_policy
         if metrics_data_source_id is not UNSET:
             field_dict["metrics_data_source_id"] = metrics_data_source_id
         if metrics_labels is not UNSET:
@@ -76,6 +91,7 @@ class ManagedEnvironmentCreate:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.idle_policy import IdlePolicy
         from ..models.managed_environment_create_metrics_labels import (
             ManagedEnvironmentCreateMetricsLabels,
         )
@@ -83,6 +99,23 @@ class ManagedEnvironmentCreate:
 
         d = dict(src_dict)
         template_id = d.pop("template_id")
+
+        def _parse_idle_policy(data: object) -> IdlePolicy | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                idle_policy_type_0 = IdlePolicy.from_dict(data)
+
+                return idle_policy_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(IdlePolicy | Unset | None, data)
+
+        idle_policy = _parse_idle_policy(d.pop("idle_policy", UNSET))
 
         def _parse_metrics_data_source_id(data: object) -> str | Unset | None:
             if data is None:
@@ -118,6 +151,7 @@ class ManagedEnvironmentCreate:
 
         managed_environment_create = cls(
             template_id=template_id,
+            idle_policy=idle_policy,
             metrics_data_source_id=metrics_data_source_id,
             metrics_labels=metrics_labels,
             name=name,

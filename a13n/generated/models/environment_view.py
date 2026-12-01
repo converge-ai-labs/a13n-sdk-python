@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from ..models.environment_failure import EnvironmentFailure
     from ..models.environment_state import EnvironmentState
     from ..models.environment_view_metrics_labels import EnvironmentViewMetricsLabels
+    from ..models.idle_policy import IdlePolicy
     from ..models.metrics_application import MetricsApplication
     from ..models.reclamation import Reclamation
 
@@ -50,6 +51,7 @@ class EnvironmentView:
         client_connection (ClientConnectionObservation | None | Unset):
         debug_hold_until (datetime.datetime | None | Unset):
         desktop_preview (EnvironmentViewDesktopPreview | Unset):
+        idle_policy (IdlePolicy | None | Unset):
         metrics_application (MetricsApplication | None | Unset):
         metrics_data_source_id (None | str | Unset):
         metrics_labels (EnvironmentViewMetricsLabels | Unset):
@@ -82,6 +84,7 @@ class EnvironmentView:
     client_connection: ClientConnectionObservation | Unset | None = UNSET
     debug_hold_until: datetime.datetime | Unset | None = UNSET
     desktop_preview: EnvironmentViewDesktopPreview | Unset = UNSET
+    idle_policy: IdlePolicy | Unset | None = UNSET
     metrics_application: MetricsApplication | Unset | None = UNSET
     metrics_data_source_id: str | Unset | None = UNSET
     metrics_labels: EnvironmentViewMetricsLabels | Unset = UNSET
@@ -95,6 +98,7 @@ class EnvironmentView:
         from ..models.client_connection_observation import ClientConnectionObservation
         from ..models.environment_failure import EnvironmentFailure
         from ..models.environment_state import EnvironmentState
+        from ..models.idle_policy import IdlePolicy
         from ..models.metrics_application import MetricsApplication
         from ..models.reclamation import Reclamation
 
@@ -180,6 +184,14 @@ class EnvironmentView:
         if not isinstance(self.desktop_preview, Unset):
             desktop_preview = self.desktop_preview.value
 
+        idle_policy: dict[str, Any] | Unset | None
+        if isinstance(self.idle_policy, Unset):
+            idle_policy = UNSET
+        elif isinstance(self.idle_policy, IdlePolicy):
+            idle_policy = self.idle_policy.to_dict()
+        else:
+            idle_policy = self.idle_policy
+
         metrics_application: dict[str, Any] | Unset | None
         if isinstance(self.metrics_application, Unset):
             metrics_application = UNSET
@@ -263,6 +275,8 @@ class EnvironmentView:
             field_dict["debug_hold_until"] = debug_hold_until
         if desktop_preview is not UNSET:
             field_dict["desktop_preview"] = desktop_preview
+        if idle_policy is not UNSET:
+            field_dict["idle_policy"] = idle_policy
         if metrics_application is not UNSET:
             field_dict["metrics_application"] = metrics_application
         if metrics_data_source_id is not UNSET:
@@ -286,6 +300,7 @@ class EnvironmentView:
         from ..models.environment_failure import EnvironmentFailure
         from ..models.environment_state import EnvironmentState
         from ..models.environment_view_metrics_labels import EnvironmentViewMetricsLabels
+        from ..models.idle_policy import IdlePolicy
         from ..models.metrics_application import MetricsApplication
         from ..models.reclamation import Reclamation
 
@@ -447,6 +462,23 @@ class EnvironmentView:
         else:
             desktop_preview = EnvironmentViewDesktopPreview(_desktop_preview)
 
+        def _parse_idle_policy(data: object) -> IdlePolicy | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                idle_policy_type_0 = IdlePolicy.from_dict(data)
+
+                return idle_policy_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(IdlePolicy | Unset | None, data)
+
+        idle_policy = _parse_idle_policy(d.pop("idle_policy", UNSET))
+
         def _parse_metrics_application(data: object) -> MetricsApplication | Unset | None:
             if data is None:
                 return data
@@ -572,6 +604,7 @@ class EnvironmentView:
             client_connection=client_connection,
             debug_hold_until=debug_hold_until,
             desktop_preview=desktop_preview,
+            idle_policy=idle_policy,
             metrics_application=metrics_application,
             metrics_data_source_id=metrics_data_source_id,
             metrics_labels=metrics_labels,

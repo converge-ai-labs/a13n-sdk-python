@@ -109,6 +109,7 @@ WORKSPACE_PATHS = (
     re.compile("/api/v1/environments/[^/]+/metrics/collector\\Z"),
     re.compile("/api/v1/environments/[^/]+/metrics/query\\Z"),
     re.compile("/api/v1/environments/[^/]+/retry\\-creation\\Z"),
+    re.compile("/api/v1/environments/[^/]+/start\\Z"),
     re.compile("/api/v1/environments/[^/]+/stop\\Z"),
     re.compile("/api/v1/finding\\-agent\\Z"),
     re.compile("/api/v1/finding\\-analyses\\Z"),

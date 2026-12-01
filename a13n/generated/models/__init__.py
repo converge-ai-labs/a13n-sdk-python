@@ -378,9 +378,13 @@ from .historical_desktop_pending import HistoricalDesktopPending
 from .history import History
 from .history_purge import HistoryPurge
 from .ice_server import IceServer
+from .idle_policy import IdlePolicy
 from .image_input_policy import ImageInputPolicy
 from .inbox_order import InboxOrder
 from .initial_run import InitialRun
+from .inline_environment_create import InlineEnvironmentCreate
+from .inline_environment_create_metrics_labels import InlineEnvironmentCreateMetricsLabels
+from .inline_environment_create_recipe import InlineEnvironmentCreateRecipe
 from .instance_diagnostics import InstanceDiagnostics
 from .instant_query import InstantQuery
 from .instrumentation_scope import InstrumentationScope
@@ -1383,9 +1387,13 @@ __all__ = (
     "History",
     "HistoryPurge",
     "IceServer",
+    "IdlePolicy",
     "ImageInputPolicy",
     "InboxOrder",
     "InitialRun",
+    "InlineEnvironmentCreate",
+    "InlineEnvironmentCreateMetricsLabels",
+    "InlineEnvironmentCreateRecipe",
     "InstanceDiagnostics",
     "InstantQuery",
     "InstrumentationScope",

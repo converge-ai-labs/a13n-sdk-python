@@ -181,6 +181,7 @@ from .api.environments import (
     return_desktop_control,
     select_metrics_source,
     set_environment_debug_hold,
+    start_environment,
     stop_environment,
     take_over_desktop,
     update_environment,
@@ -3279,7 +3280,7 @@ class Environments(Resource):
     async def create(
         self,
         *,
-        body: wire.ExternalTargetCreate | wire.ManagedEnvironmentCreate,
+        body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate,
         x_workspace_id: str | Unset | None = UNSET,
     ) -> Result[wire.EnvironmentView]:
         """Create Environment. One HTTP request; no automatic replay."""
@@ -3385,6 +3386,19 @@ class EnvironmentsEnvironmentId(Resource):
         """Retry Environment Creation. One HTTP request; no automatic replay."""
         return await self._call(
             lambda client: retry_environment_creation.asyncio_detailed(
+                client=client,
+                environment_id=self._bindings["environment_id"],
+                if_match=if_match,
+                x_workspace_id=x_workspace_id,
+            )
+        )
+
+    async def start(
+        self, *, if_match: str | Unset | None = UNSET, x_workspace_id: str | Unset | None = UNSET
+    ) -> Result[wire.EnvironmentView]:
+        """Start Environment. One HTTP request; no automatic replay."""
+        return await self._call(
+            lambda client: start_environment.asyncio_detailed(
                 client=client,
                 environment_id=self._bindings["environment_id"],
                 if_match=if_match,
