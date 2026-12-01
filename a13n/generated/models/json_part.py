@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
+from attrs import field as _attrs_field
 
 T = TypeVar("T", bound="JsonPart")
 
@@ -16,7 +17,7 @@ class JsonPart:
         value (Any):
     """
 
-    type_: Literal["json"]
+    type_: Literal["json"] = _attrs_field(default="json", kw_only=True)
     value: Any
 
     def to_dict(self) -> dict[str, Any]:

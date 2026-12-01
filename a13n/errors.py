@@ -1,73 +1,134 @@
-"""Public failure categories shared by transport, protocol, and resources."""
+"""Errors raised by the client, distinct from a Run's reported status."""
 
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
-
-from pydantic import JsonValue
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from ._resources import Result
-    from .generated.models import EntryView
+    from .types import InboxEntry, Run
 
 
 class A13nError(Exception):
-    """Base for SDK failures; observed Run failures remain outcomes."""
+    """Base class for SDK errors."""
 
 
-class ProtocolError(A13nError):
-    """A malformed or oversized Service response."""
+class APIError(A13nError):
+    """A Service request failed."""
 
 
-class TransportError(A13nError, RuntimeError):
-    """Transport failed; a mutation's outcome can be unknown."""
+class APIConnectionError(APIError):
+    """The Service connection failed."""
 
 
-@dataclass(repr=False)
-class UnknownOutcomeError(TransportError):
-    """A dispatched mutation has no trustworthy acknowledgement; never auto-retried."""
-
-    idempotency_key: str
-    operation: str
-    thread_id: str | None = None
-    run_id: str | None = None
-    evidence: object | None = None
-
-    def __str__(self) -> str:
-        return f"{self.operation} acknowledgement unavailable; mutation outcome is unknown"
+class APITimeoutError(APIConnectionError):
+    """The request or its deadline timed out."""
 
 
-@dataclass(repr=False)
-class PreviewInterrupted(A13nError):
-    reason: str
-    run_id: str
-
-    def __str__(self) -> str:
-        return f"Text preview interrupted: {self.reason}"
-
-
-@dataclass(repr=False)
-class SubmissionError(A13nError):
-    """An exact inbox entry settled without incorporation into a Run."""
-
-    thread_id: str
-    entry_id: str
-    entry: "Result[EntryView]"
-
-    def __str__(self) -> str:
-        return f"Submission {self.entry_id} ended as {self.entry.value.status}"
-
-
-@dataclass(repr=False)
-class ApiError(A13nError):
-    status: int
-    code: str
-    message: str
-    details: dict[str, JsonValue] = field(default_factory=dict)
-    request_id: str | None = None
-    retry_after: str | None = None
-
-    def __str__(self) -> str:
-        return f"{self.code}: {self.message} ({self.status})"
+class APIStatusError(APIError):
+    def __init__(
+        self,
+        status_code: int,
+        *,
+        code: str,
+        message: str,
+        request_id: str | None = None,
+        details: dict[str, Any] | None = None,
+    ) -> None:
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.request_id = request_id
+        self.details = details if details is not None else {}
+        self.reason = self.details.get("reason")
+        summary = f"{status_code} {code}: {message}"
+        if request_id:
+            summary += f" (request_id={request_id})"
+        if status_code == 412 and (etag := self.details.get("current_etag")) is not None:
+            summary += f"; read the current resource before retrying (current_etag={etag})"
+        super().__init__(summary)
 
     def __repr__(self) -> str:
-        return f"ApiError(status={self.status}, code={self.code!r})"
+        return f"{type(self).__name__}(status_code={self.status_code}, code={self.code!r})"
+
+
+class BadRequestError(APIStatusError): ...
+
+
+class AuthenticationError(APIStatusError): ...
+
+
+class PermissionDeniedError(APIStatusError): ...
+
+
+class NotFoundError(APIStatusError): ...
+
+
+class ConflictError(APIStatusError): ...
+
+
+class PreconditionFailedError(APIStatusError): ...
+
+
+class UnprocessableEntityError(APIStatusError): ...
+
+
+class PreconditionRequiredError(APIStatusError): ...
+
+
+class RateLimitError(APIStatusError): ...
+
+
+class InternalServerError(APIStatusError): ...
+
+
+_STATUS_ERRORS = {
+    400: BadRequestError,
+    401: AuthenticationError,
+    403: PermissionDeniedError,
+    404: NotFoundError,
+    409: ConflictError,
+    412: PreconditionFailedError,
+    422: UnprocessableEntityError,
+    428: PreconditionRequiredError,
+    429: RateLimitError,
+}
+
+
+def status_error(status_code: int, body: Any, request_id: str | None) -> APIStatusError:
+    error = body.get("error") if isinstance(body, dict) else None
+    error = error if isinstance(error, dict) else {}
+    details = error.get("details")
+    cls = _STATUS_ERRORS.get(status_code, InternalServerError if status_code >= 500 else APIStatusError)
+    return cls(
+        status_code,
+        code=error.get("code", "http_error"),
+        message=error.get("message", "Service did not return an error envelope"),
+        request_id=request_id or error.get("request_id"),
+        details=details if isinstance(details, dict) else None,
+    )
+
+
+class UnexpectedResponseError(APIError):
+    def __init__(self, message: str, *, status_code: int | None = None, request_id: str | None = None) -> None:
+        self.status_code = status_code
+        self.request_id = request_id
+        if request_id:
+            message += f" (request_id={request_id})"
+        super().__init__(message)
+
+
+class UnknownOutcomeError(APIError):
+    """A dispatched write could not be confirmed."""
+
+    def __init__(self, *, idempotency_key: str | None, evidence: object | None = None) -> None:
+        self.idempotency_key = idempotency_key
+        self.evidence = evidence
+        message = "The write outcome is unknown; check the resource before issuing a new write"
+        if idempotency_key is not None:
+            message += f"; retain idempotency_key={idempotency_key!r} for recovery"
+        super().__init__(message)
+
+
+class InboxEntryError(A13nError):
+    def __init__(self, entry: "InboxEntry", run: "Run | None" = None) -> None:
+        self.entry = entry
+        self.run = run
+        super().__init__(f"Inbox entry {entry.id} is {entry.status}; it was not consumed")

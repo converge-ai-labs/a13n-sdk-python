@@ -7,7 +7,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.metrics_application_collection import MetricsApplicationCollection
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MetricsApplication")
 
@@ -21,14 +21,14 @@ class MetricsApplication:
         sample_interval_ms (int):
         source_id (str):
         source_version (int):
-        applied_at (datetime.datetime | None | Unset):
+        applied_at (datetime.datetime | None | Omit):
     """
 
     collection: MetricsApplicationCollection
     sample_interval_ms: int
     source_id: str
     source_version: int
-    applied_at: datetime.datetime | Unset | None = UNSET
+    applied_at: datetime.datetime | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         collection = self.collection.value
@@ -39,9 +39,9 @@ class MetricsApplication:
 
         source_version = self.source_version
 
-        applied_at: str | Unset | None
-        if isinstance(self.applied_at, Unset):
-            applied_at = UNSET
+        applied_at: str | Omit | None
+        if isinstance(self.applied_at, Omit):
+            applied_at = OMIT
         elif isinstance(self.applied_at, datetime.datetime):
             applied_at = self.applied_at.isoformat()
         else:
@@ -57,7 +57,7 @@ class MetricsApplication:
                 "source_version": source_version,
             }
         )
-        if applied_at is not UNSET:
+        if applied_at is not OMIT:
             field_dict["applied_at"] = applied_at
 
         return field_dict
@@ -73,10 +73,10 @@ class MetricsApplication:
 
         source_version = d.pop("source_version")
 
-        def _parse_applied_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_applied_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -86,9 +86,9 @@ class MetricsApplication:
                 return applied_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        applied_at = _parse_applied_at(d.pop("applied_at", UNSET))
+        applied_at = _parse_applied_at(d.pop("applied_at", OMIT))
 
         metrics_application = cls(
             collection=collection,

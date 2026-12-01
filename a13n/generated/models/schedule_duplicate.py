@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.schedule_duplicate_labels_type_0 import ScheduleDuplicateLabelsType0
@@ -19,44 +19,44 @@ T = TypeVar("T", bound="ScheduleDuplicate")
 class ScheduleDuplicate:
     """
     Attributes:
-        description (None | str | Unset):
-        labels (None | ScheduleDuplicateLabelsType0 | Unset):
-        name (None | str | Unset):
-        target (None | ScheduleTarget | Unset):
+        description (None | str | Omit):
+        labels (None | ScheduleDuplicateLabelsType0 | Omit):
+        name (None | str | Omit):
+        target (None | ScheduleTarget | Omit):
     """
 
-    description: str | Unset | None = UNSET
-    labels: ScheduleDuplicateLabelsType0 | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    target: ScheduleTarget | Unset | None = UNSET
+    description: str | Omit | None = OMIT
+    labels: ScheduleDuplicateLabelsType0 | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    target: ScheduleTarget | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.schedule_duplicate_labels_type_0 import ScheduleDuplicateLabelsType0
         from ..models.schedule_target import ScheduleTarget
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        labels: dict[str, Any] | Unset | None
-        if isinstance(self.labels, Unset):
-            labels = UNSET
+        labels: dict[str, Any] | Omit | None
+        if isinstance(self.labels, Omit):
+            labels = OMIT
         elif isinstance(self.labels, ScheduleDuplicateLabelsType0):
             labels = self.labels.to_dict()
         else:
             labels = self.labels
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        target: dict[str, Any] | Unset | None
-        if isinstance(self.target, Unset):
-            target = UNSET
+        target: dict[str, Any] | Omit | None
+        if isinstance(self.target, Omit):
+            target = OMIT
         elif isinstance(self.target, ScheduleTarget):
             target = self.target.to_dict()
         else:
@@ -65,13 +65,13 @@ class ScheduleDuplicate:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if target is not UNSET:
+        if target is not OMIT:
             field_dict["target"] = target
 
         return field_dict
@@ -83,19 +83,19 @@ class ScheduleDuplicate:
 
         d = dict(src_dict)
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_labels(data: object) -> ScheduleDuplicateLabelsType0 | Unset | None:
+        def _parse_labels(data: object) -> ScheduleDuplicateLabelsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -105,23 +105,23 @@ class ScheduleDuplicate:
                 return labels_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleDuplicateLabelsType0 | Unset | None, data)
+            return cast(ScheduleDuplicateLabelsType0 | Omit | None, data)
 
-        labels = _parse_labels(d.pop("labels", UNSET))
+        labels = _parse_labels(d.pop("labels", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_target(data: object) -> ScheduleTarget | Unset | None:
+        def _parse_target(data: object) -> ScheduleTarget | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -131,9 +131,9 @@ class ScheduleDuplicate:
                 return target_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleTarget | Unset | None, data)
+            return cast(ScheduleTarget | Omit | None, data)
 
-        target = _parse_target(d.pop("target", UNSET))
+        target = _parse_target(d.pop("target", OMIT))
 
         schedule_duplicate = cls(
             description=description,

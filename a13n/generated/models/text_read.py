@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.text_read_media_type import TextReadMediaType
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="TextRead")
 
@@ -25,10 +25,10 @@ class TextRead:
         text (str):
         total_chars (int):
         version (str):
-        match_offset (int | None | Unset):
-        query (None | str | Unset):
-        representation (Literal['fragment'] | Unset):
-        source_truncated (bool | Unset):
+        match_offset (int | None | Omit):
+        query (None | str | Omit):
+        representation (Literal['fragment'] | Omit):
+        source_truncated (bool | Omit):
     """
 
     has_more: bool
@@ -39,10 +39,10 @@ class TextRead:
     text: str
     total_chars: int
     version: str
-    match_offset: int | Unset | None = UNSET
-    query: str | Unset | None = UNSET
-    representation: Literal["fragment"] | Unset = UNSET
-    source_truncated: bool | Unset = UNSET
+    match_offset: int | Omit | None = OMIT
+    query: str | Omit | None = OMIT
+    representation: Literal["fragment"] | Omit = OMIT
+    source_truncated: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -63,15 +63,15 @@ class TextRead:
 
         version = self.version
 
-        match_offset: int | Unset | None
-        if isinstance(self.match_offset, Unset):
-            match_offset = UNSET
+        match_offset: int | Omit | None
+        if isinstance(self.match_offset, Omit):
+            match_offset = OMIT
         else:
             match_offset = self.match_offset
 
-        query: str | Unset | None
-        if isinstance(self.query, Unset):
-            query = UNSET
+        query: str | Omit | None
+        if isinstance(self.query, Omit):
+            query = OMIT
         else:
             query = self.query
 
@@ -93,13 +93,13 @@ class TextRead:
                 "version": version,
             }
         )
-        if match_offset is not UNSET:
+        if match_offset is not OMIT:
             field_dict["match_offset"] = match_offset
-        if query is not UNSET:
+        if query is not OMIT:
             field_dict["query"] = query
-        if representation is not UNSET:
+        if representation is not OMIT:
             field_dict["representation"] = representation
-        if source_truncated is not UNSET:
+        if source_truncated is not OMIT:
             field_dict["source_truncated"] = source_truncated
 
         return field_dict
@@ -128,29 +128,29 @@ class TextRead:
 
         version = d.pop("version")
 
-        def _parse_match_offset(data: object) -> int | Unset | None:
+        def _parse_match_offset(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        match_offset = _parse_match_offset(d.pop("match_offset", UNSET))
+        match_offset = _parse_match_offset(d.pop("match_offset", OMIT))
 
-        def _parse_query(data: object) -> str | Unset | None:
+        def _parse_query(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        query = _parse_query(d.pop("query", UNSET))
+        query = _parse_query(d.pop("query", OMIT))
 
-        representation = cast(Literal["fragment"] | Unset, d.pop("representation", UNSET))
-        if representation != "fragment" and not isinstance(representation, Unset):
+        representation = cast(Literal["fragment"] | Omit, d.pop("representation", OMIT))
+        if representation != "fragment" and not isinstance(representation, Omit):
             raise ValueError(f"representation must match const 'fragment', got '{representation}'")
 
-        source_truncated = d.pop("source_truncated", UNSET)
+        source_truncated = d.pop("source_truncated", OMIT)
 
         text_read = cls(
             has_more=has_more,

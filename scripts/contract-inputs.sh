@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Shared input selection for local imports and automatic proposals.
 files='{
-  "openapi.json": "proto/a13n-service/openapi.json",
-  "thread-stream.schema.json": "proto/a13n-service/thread-stream.schema.json",
-  "session-stream.schema.json": "proto/a13n-service/session-stream.schema.json",
-  "semantics/api-conventions.md": "spec/api-conventions.md",
-  "semantics/runs.md": "spec/a13n-service/05-runs.md",
-  "semantics/facts-and-delivery.md": "spec/a13n-service/07-facts-and-delivery.md",
-  "semantics/api.md": "spec/a13n-service/10-api.md"
+  "service-080-contract/openapi.json": "proto/a13n-service/openapi.json",
+  "service-080-contract/thread-stream.schema.json": "proto/a13n-service/thread-stream.schema.json",
+  "service-080-contract/session-stream.schema.json": "proto/a13n-service/session-stream.schema.json",
+  "service-080-contract/semantics/api-conventions.md": "spec/api-conventions.md",
+  "service-080-contract/semantics/runs.md": "spec/a13n-service/05-runs.md",
+  "service-080-contract/semantics/facts-and-delivery.md": "spec/a13n-service/07-facts-and-delivery.md",
+  "service-080-contract/semantics/api.md": "spec/a13n-service/10-api.md"
 }'
 
 contract_input_selection_matches() {

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.plugin_selection_config import PluginSelectionConfig
@@ -21,20 +21,20 @@ class PluginSelection:
     Attributes:
         instance_name (str):
         plugin_key (str):
-        config (PluginSelectionConfig | Unset):
+        config (PluginSelectionConfig | Omit):
     """
 
     instance_name: str
     plugin_key: str
-    config: PluginSelectionConfig | Unset = UNSET
+    config: PluginSelectionConfig | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         instance_name = self.instance_name
 
         plugin_key = self.plugin_key
 
-        config: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.config, Unset):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -45,7 +45,7 @@ class PluginSelection:
                 "plugin_key": plugin_key,
             }
         )
-        if config is not UNSET:
+        if config is not OMIT:
             field_dict["config"] = config
 
         return field_dict
@@ -59,10 +59,10 @@ class PluginSelection:
 
         plugin_key = d.pop("plugin_key")
 
-        _config = d.pop("config", UNSET)
-        config: PluginSelectionConfig | Unset
-        if isinstance(_config, Unset):
-            config = UNSET
+        _config = d.pop("config", OMIT)
+        config: PluginSelectionConfig | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
         else:
             config = PluginSelectionConfig.from_dict(_config)
 

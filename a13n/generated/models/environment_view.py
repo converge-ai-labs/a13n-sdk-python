@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.environment_view_desktop_preview import EnvironmentViewDesktopPreview
 from ..models.environment_view_kind import EnvironmentViewKind
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.client_connection_observation import ClientConnectionObservation
@@ -46,17 +46,17 @@ class EnvironmentView:
         updated_at (datetime.datetime):
         version (int):
         workspace_id (str):
-        app_id (None | str | Unset):
-        client_connection (ClientConnectionObservation | None | Unset):
-        debug_hold_until (datetime.datetime | None | Unset):
-        desktop_preview (EnvironmentViewDesktopPreview | Unset):
-        metrics_application (MetricsApplication | None | Unset):
-        metrics_data_source_id (None | str | Unset):
-        metrics_labels (EnvironmentViewMetricsLabels | Unset):
-        preparation_deadline (datetime.datetime | None | Unset):
-        preparation_failed_at (datetime.datetime | None | Unset):
-        reclamation (None | Reclamation | Unset):
-        retirement_state (EnvironmentState | None | Unset):
+        app_id (None | str | Omit):
+        client_connection (ClientConnectionObservation | None | Omit):
+        debug_hold_until (datetime.datetime | None | Omit):
+        desktop_preview (EnvironmentViewDesktopPreview | Omit):
+        metrics_application (MetricsApplication | None | Omit):
+        metrics_data_source_id (None | str | Omit):
+        metrics_labels (EnvironmentViewMetricsLabels | Omit):
+        preparation_deadline (datetime.datetime | None | Omit):
+        preparation_failed_at (datetime.datetime | None | Omit):
+        reclamation (None | Reclamation | Omit):
+        retirement_state (EnvironmentState | None | Omit):
     """
 
     created_at: datetime.datetime
@@ -78,17 +78,17 @@ class EnvironmentView:
     updated_at: datetime.datetime
     version: int
     workspace_id: str
-    app_id: str | Unset | None = UNSET
-    client_connection: ClientConnectionObservation | Unset | None = UNSET
-    debug_hold_until: datetime.datetime | Unset | None = UNSET
-    desktop_preview: EnvironmentViewDesktopPreview | Unset = UNSET
-    metrics_application: MetricsApplication | Unset | None = UNSET
-    metrics_data_source_id: str | Unset | None = UNSET
-    metrics_labels: EnvironmentViewMetricsLabels | Unset = UNSET
-    preparation_deadline: datetime.datetime | Unset | None = UNSET
-    preparation_failed_at: datetime.datetime | Unset | None = UNSET
-    reclamation: Reclamation | Unset | None = UNSET
-    retirement_state: EnvironmentState | Unset | None = UNSET
+    app_id: str | Omit | None = OMIT
+    client_connection: ClientConnectionObservation | Omit | None = OMIT
+    debug_hold_until: datetime.datetime | Omit | None = OMIT
+    desktop_preview: EnvironmentViewDesktopPreview | Omit = OMIT
+    metrics_application: MetricsApplication | Omit | None = OMIT
+    metrics_data_source_id: str | Omit | None = OMIT
+    metrics_labels: EnvironmentViewMetricsLabels | Omit = OMIT
+    preparation_deadline: datetime.datetime | Omit | None = OMIT
+    preparation_failed_at: datetime.datetime | Omit | None = OMIT
+    reclamation: Reclamation | Omit | None = OMIT
+    retirement_state: EnvironmentState | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -154,77 +154,77 @@ class EnvironmentView:
 
         workspace_id = self.workspace_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
-        client_connection: dict[str, Any] | Unset | None
-        if isinstance(self.client_connection, Unset):
-            client_connection = UNSET
+        client_connection: dict[str, Any] | Omit | None
+        if isinstance(self.client_connection, Omit):
+            client_connection = OMIT
         elif isinstance(self.client_connection, ClientConnectionObservation):
             client_connection = self.client_connection.to_dict()
         else:
             client_connection = self.client_connection
 
-        debug_hold_until: str | Unset | None
-        if isinstance(self.debug_hold_until, Unset):
-            debug_hold_until = UNSET
+        debug_hold_until: str | Omit | None
+        if isinstance(self.debug_hold_until, Omit):
+            debug_hold_until = OMIT
         elif isinstance(self.debug_hold_until, datetime.datetime):
             debug_hold_until = self.debug_hold_until.isoformat()
         else:
             debug_hold_until = self.debug_hold_until
 
-        desktop_preview: str | Unset = UNSET
-        if not isinstance(self.desktop_preview, Unset):
+        desktop_preview: str | Omit = OMIT
+        if not isinstance(self.desktop_preview, Omit):
             desktop_preview = self.desktop_preview.value
 
-        metrics_application: dict[str, Any] | Unset | None
-        if isinstance(self.metrics_application, Unset):
-            metrics_application = UNSET
+        metrics_application: dict[str, Any] | Omit | None
+        if isinstance(self.metrics_application, Omit):
+            metrics_application = OMIT
         elif isinstance(self.metrics_application, MetricsApplication):
             metrics_application = self.metrics_application.to_dict()
         else:
             metrics_application = self.metrics_application
 
-        metrics_data_source_id: str | Unset | None
-        if isinstance(self.metrics_data_source_id, Unset):
-            metrics_data_source_id = UNSET
+        metrics_data_source_id: str | Omit | None
+        if isinstance(self.metrics_data_source_id, Omit):
+            metrics_data_source_id = OMIT
         else:
             metrics_data_source_id = self.metrics_data_source_id
 
-        metrics_labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.metrics_labels, Unset):
+        metrics_labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.metrics_labels, Omit):
             metrics_labels = self.metrics_labels.to_dict()
 
-        preparation_deadline: str | Unset | None
-        if isinstance(self.preparation_deadline, Unset):
-            preparation_deadline = UNSET
+        preparation_deadline: str | Omit | None
+        if isinstance(self.preparation_deadline, Omit):
+            preparation_deadline = OMIT
         elif isinstance(self.preparation_deadline, datetime.datetime):
             preparation_deadline = self.preparation_deadline.isoformat()
         else:
             preparation_deadline = self.preparation_deadline
 
-        preparation_failed_at: str | Unset | None
-        if isinstance(self.preparation_failed_at, Unset):
-            preparation_failed_at = UNSET
+        preparation_failed_at: str | Omit | None
+        if isinstance(self.preparation_failed_at, Omit):
+            preparation_failed_at = OMIT
         elif isinstance(self.preparation_failed_at, datetime.datetime):
             preparation_failed_at = self.preparation_failed_at.isoformat()
         else:
             preparation_failed_at = self.preparation_failed_at
 
-        reclamation: dict[str, Any] | Unset | None
-        if isinstance(self.reclamation, Unset):
-            reclamation = UNSET
+        reclamation: dict[str, Any] | Omit | None
+        if isinstance(self.reclamation, Omit):
+            reclamation = OMIT
         elif isinstance(self.reclamation, Reclamation):
             reclamation = self.reclamation.to_dict()
         else:
             reclamation = self.reclamation
 
-        retirement_state: dict[str, Any] | Unset | None
-        if isinstance(self.retirement_state, Unset):
-            retirement_state = UNSET
+        retirement_state: dict[str, Any] | Omit | None
+        if isinstance(self.retirement_state, Omit):
+            retirement_state = OMIT
         elif isinstance(self.retirement_state, EnvironmentState):
             retirement_state = self.retirement_state.to_dict()
         else:
@@ -255,27 +255,27 @@ class EnvironmentView:
                 "workspace_id": workspace_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
-        if client_connection is not UNSET:
+        if client_connection is not OMIT:
             field_dict["client_connection"] = client_connection
-        if debug_hold_until is not UNSET:
+        if debug_hold_until is not OMIT:
             field_dict["debug_hold_until"] = debug_hold_until
-        if desktop_preview is not UNSET:
+        if desktop_preview is not OMIT:
             field_dict["desktop_preview"] = desktop_preview
-        if metrics_application is not UNSET:
+        if metrics_application is not OMIT:
             field_dict["metrics_application"] = metrics_application
-        if metrics_data_source_id is not UNSET:
+        if metrics_data_source_id is not OMIT:
             field_dict["metrics_data_source_id"] = metrics_data_source_id
-        if metrics_labels is not UNSET:
+        if metrics_labels is not OMIT:
             field_dict["metrics_labels"] = metrics_labels
-        if preparation_deadline is not UNSET:
+        if preparation_deadline is not OMIT:
             field_dict["preparation_deadline"] = preparation_deadline
-        if preparation_failed_at is not UNSET:
+        if preparation_failed_at is not OMIT:
             field_dict["preparation_failed_at"] = preparation_failed_at
-        if reclamation is not UNSET:
+        if reclamation is not OMIT:
             field_dict["reclamation"] = reclamation
-        if retirement_state is not UNSET:
+        if retirement_state is not OMIT:
             field_dict["retirement_state"] = retirement_state
 
         return field_dict
@@ -397,19 +397,19 @@ class EnvironmentView:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
-        def _parse_client_connection(data: object) -> ClientConnectionObservation | Unset | None:
+        def _parse_client_connection(data: object) -> ClientConnectionObservation | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -419,14 +419,14 @@ class EnvironmentView:
                 return client_connection_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ClientConnectionObservation | Unset | None, data)
+            return cast(ClientConnectionObservation | Omit | None, data)
 
-        client_connection = _parse_client_connection(d.pop("client_connection", UNSET))
+        client_connection = _parse_client_connection(d.pop("client_connection", OMIT))
 
-        def _parse_debug_hold_until(data: object) -> datetime.datetime | Unset | None:
+        def _parse_debug_hold_until(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -436,21 +436,21 @@ class EnvironmentView:
                 return debug_hold_until_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        debug_hold_until = _parse_debug_hold_until(d.pop("debug_hold_until", UNSET))
+        debug_hold_until = _parse_debug_hold_until(d.pop("debug_hold_until", OMIT))
 
-        _desktop_preview = d.pop("desktop_preview", UNSET)
-        desktop_preview: EnvironmentViewDesktopPreview | Unset
-        if isinstance(_desktop_preview, Unset):
-            desktop_preview = UNSET
+        _desktop_preview = d.pop("desktop_preview", OMIT)
+        desktop_preview: EnvironmentViewDesktopPreview | Omit
+        if isinstance(_desktop_preview, Omit):
+            desktop_preview = OMIT
         else:
             desktop_preview = EnvironmentViewDesktopPreview(_desktop_preview)
 
-        def _parse_metrics_application(data: object) -> MetricsApplication | Unset | None:
+        def _parse_metrics_application(data: object) -> MetricsApplication | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -460,30 +460,30 @@ class EnvironmentView:
                 return metrics_application_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(MetricsApplication | Unset | None, data)
+            return cast(MetricsApplication | Omit | None, data)
 
-        metrics_application = _parse_metrics_application(d.pop("metrics_application", UNSET))
+        metrics_application = _parse_metrics_application(d.pop("metrics_application", OMIT))
 
-        def _parse_metrics_data_source_id(data: object) -> str | Unset | None:
+        def _parse_metrics_data_source_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", UNSET))
+        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", OMIT))
 
-        _metrics_labels = d.pop("metrics_labels", UNSET)
-        metrics_labels: EnvironmentViewMetricsLabels | Unset
-        if isinstance(_metrics_labels, Unset):
-            metrics_labels = UNSET
+        _metrics_labels = d.pop("metrics_labels", OMIT)
+        metrics_labels: EnvironmentViewMetricsLabels | Omit
+        if isinstance(_metrics_labels, Omit):
+            metrics_labels = OMIT
         else:
             metrics_labels = EnvironmentViewMetricsLabels.from_dict(_metrics_labels)
 
-        def _parse_preparation_deadline(data: object) -> datetime.datetime | Unset | None:
+        def _parse_preparation_deadline(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -493,14 +493,14 @@ class EnvironmentView:
                 return preparation_deadline_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        preparation_deadline = _parse_preparation_deadline(d.pop("preparation_deadline", UNSET))
+        preparation_deadline = _parse_preparation_deadline(d.pop("preparation_deadline", OMIT))
 
-        def _parse_preparation_failed_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_preparation_failed_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -510,14 +510,14 @@ class EnvironmentView:
                 return preparation_failed_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        preparation_failed_at = _parse_preparation_failed_at(d.pop("preparation_failed_at", UNSET))
+        preparation_failed_at = _parse_preparation_failed_at(d.pop("preparation_failed_at", OMIT))
 
-        def _parse_reclamation(data: object) -> Reclamation | Unset | None:
+        def _parse_reclamation(data: object) -> Reclamation | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -527,14 +527,14 @@ class EnvironmentView:
                 return reclamation_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Reclamation | Unset | None, data)
+            return cast(Reclamation | Omit | None, data)
 
-        reclamation = _parse_reclamation(d.pop("reclamation", UNSET))
+        reclamation = _parse_reclamation(d.pop("reclamation", OMIT))
 
-        def _parse_retirement_state(data: object) -> EnvironmentState | Unset | None:
+        def _parse_retirement_state(data: object) -> EnvironmentState | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -544,9 +544,9 @@ class EnvironmentView:
                 return retirement_state_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EnvironmentState | Unset | None, data)
+            return cast(EnvironmentState | Omit | None, data)
 
-        retirement_state = _parse_retirement_state(d.pop("retirement_state", UNSET))
+        retirement_state = _parse_retirement_state(d.pop("retirement_state", OMIT))
 
         environment_view = cls(
             created_at=created_at,
@@ -599,3 +599,7 @@ class EnvironmentView:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

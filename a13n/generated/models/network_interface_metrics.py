@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="NetworkInterfaceMetrics")
 
@@ -15,74 +15,74 @@ class NetworkInterfaceMetrics:
     """
     Attributes:
         identity (str):
-        receive_drops (int | None | Unset):
-        receive_errors (int | None | Unset):
-        received_bytes (int | None | Unset):
-        received_packets (int | None | Unset):
-        transmit_drops (int | None | Unset):
-        transmit_errors (int | None | Unset):
-        transmitted_bytes (int | None | Unset):
-        transmitted_packets (int | None | Unset):
+        receive_drops (int | None | Omit):
+        receive_errors (int | None | Omit):
+        received_bytes (int | None | Omit):
+        received_packets (int | None | Omit):
+        transmit_drops (int | None | Omit):
+        transmit_errors (int | None | Omit):
+        transmitted_bytes (int | None | Omit):
+        transmitted_packets (int | None | Omit):
     """
 
     identity: str
-    receive_drops: int | Unset | None = UNSET
-    receive_errors: int | Unset | None = UNSET
-    received_bytes: int | Unset | None = UNSET
-    received_packets: int | Unset | None = UNSET
-    transmit_drops: int | Unset | None = UNSET
-    transmit_errors: int | Unset | None = UNSET
-    transmitted_bytes: int | Unset | None = UNSET
-    transmitted_packets: int | Unset | None = UNSET
+    receive_drops: int | Omit | None = OMIT
+    receive_errors: int | Omit | None = OMIT
+    received_bytes: int | Omit | None = OMIT
+    received_packets: int | Omit | None = OMIT
+    transmit_drops: int | Omit | None = OMIT
+    transmit_errors: int | Omit | None = OMIT
+    transmitted_bytes: int | Omit | None = OMIT
+    transmitted_packets: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         identity = self.identity
 
-        receive_drops: int | Unset | None
-        if isinstance(self.receive_drops, Unset):
-            receive_drops = UNSET
+        receive_drops: int | Omit | None
+        if isinstance(self.receive_drops, Omit):
+            receive_drops = OMIT
         else:
             receive_drops = self.receive_drops
 
-        receive_errors: int | Unset | None
-        if isinstance(self.receive_errors, Unset):
-            receive_errors = UNSET
+        receive_errors: int | Omit | None
+        if isinstance(self.receive_errors, Omit):
+            receive_errors = OMIT
         else:
             receive_errors = self.receive_errors
 
-        received_bytes: int | Unset | None
-        if isinstance(self.received_bytes, Unset):
-            received_bytes = UNSET
+        received_bytes: int | Omit | None
+        if isinstance(self.received_bytes, Omit):
+            received_bytes = OMIT
         else:
             received_bytes = self.received_bytes
 
-        received_packets: int | Unset | None
-        if isinstance(self.received_packets, Unset):
-            received_packets = UNSET
+        received_packets: int | Omit | None
+        if isinstance(self.received_packets, Omit):
+            received_packets = OMIT
         else:
             received_packets = self.received_packets
 
-        transmit_drops: int | Unset | None
-        if isinstance(self.transmit_drops, Unset):
-            transmit_drops = UNSET
+        transmit_drops: int | Omit | None
+        if isinstance(self.transmit_drops, Omit):
+            transmit_drops = OMIT
         else:
             transmit_drops = self.transmit_drops
 
-        transmit_errors: int | Unset | None
-        if isinstance(self.transmit_errors, Unset):
-            transmit_errors = UNSET
+        transmit_errors: int | Omit | None
+        if isinstance(self.transmit_errors, Omit):
+            transmit_errors = OMIT
         else:
             transmit_errors = self.transmit_errors
 
-        transmitted_bytes: int | Unset | None
-        if isinstance(self.transmitted_bytes, Unset):
-            transmitted_bytes = UNSET
+        transmitted_bytes: int | Omit | None
+        if isinstance(self.transmitted_bytes, Omit):
+            transmitted_bytes = OMIT
         else:
             transmitted_bytes = self.transmitted_bytes
 
-        transmitted_packets: int | Unset | None
-        if isinstance(self.transmitted_packets, Unset):
-            transmitted_packets = UNSET
+        transmitted_packets: int | Omit | None
+        if isinstance(self.transmitted_packets, Omit):
+            transmitted_packets = OMIT
         else:
             transmitted_packets = self.transmitted_packets
 
@@ -93,21 +93,21 @@ class NetworkInterfaceMetrics:
                 "identity": identity,
             }
         )
-        if receive_drops is not UNSET:
+        if receive_drops is not OMIT:
             field_dict["receive_drops"] = receive_drops
-        if receive_errors is not UNSET:
+        if receive_errors is not OMIT:
             field_dict["receive_errors"] = receive_errors
-        if received_bytes is not UNSET:
+        if received_bytes is not OMIT:
             field_dict["received_bytes"] = received_bytes
-        if received_packets is not UNSET:
+        if received_packets is not OMIT:
             field_dict["received_packets"] = received_packets
-        if transmit_drops is not UNSET:
+        if transmit_drops is not OMIT:
             field_dict["transmit_drops"] = transmit_drops
-        if transmit_errors is not UNSET:
+        if transmit_errors is not OMIT:
             field_dict["transmit_errors"] = transmit_errors
-        if transmitted_bytes is not UNSET:
+        if transmitted_bytes is not OMIT:
             field_dict["transmitted_bytes"] = transmitted_bytes
-        if transmitted_packets is not UNSET:
+        if transmitted_packets is not OMIT:
             field_dict["transmitted_packets"] = transmitted_packets
 
         return field_dict
@@ -117,77 +117,77 @@ class NetworkInterfaceMetrics:
         d = dict(src_dict)
         identity = d.pop("identity")
 
-        def _parse_receive_drops(data: object) -> int | Unset | None:
+        def _parse_receive_drops(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        receive_drops = _parse_receive_drops(d.pop("receive_drops", UNSET))
+        receive_drops = _parse_receive_drops(d.pop("receive_drops", OMIT))
 
-        def _parse_receive_errors(data: object) -> int | Unset | None:
+        def _parse_receive_errors(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        receive_errors = _parse_receive_errors(d.pop("receive_errors", UNSET))
+        receive_errors = _parse_receive_errors(d.pop("receive_errors", OMIT))
 
-        def _parse_received_bytes(data: object) -> int | Unset | None:
+        def _parse_received_bytes(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        received_bytes = _parse_received_bytes(d.pop("received_bytes", UNSET))
+        received_bytes = _parse_received_bytes(d.pop("received_bytes", OMIT))
 
-        def _parse_received_packets(data: object) -> int | Unset | None:
+        def _parse_received_packets(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        received_packets = _parse_received_packets(d.pop("received_packets", UNSET))
+        received_packets = _parse_received_packets(d.pop("received_packets", OMIT))
 
-        def _parse_transmit_drops(data: object) -> int | Unset | None:
+        def _parse_transmit_drops(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        transmit_drops = _parse_transmit_drops(d.pop("transmit_drops", UNSET))
+        transmit_drops = _parse_transmit_drops(d.pop("transmit_drops", OMIT))
 
-        def _parse_transmit_errors(data: object) -> int | Unset | None:
+        def _parse_transmit_errors(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        transmit_errors = _parse_transmit_errors(d.pop("transmit_errors", UNSET))
+        transmit_errors = _parse_transmit_errors(d.pop("transmit_errors", OMIT))
 
-        def _parse_transmitted_bytes(data: object) -> int | Unset | None:
+        def _parse_transmitted_bytes(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        transmitted_bytes = _parse_transmitted_bytes(d.pop("transmitted_bytes", UNSET))
+        transmitted_bytes = _parse_transmitted_bytes(d.pop("transmitted_bytes", OMIT))
 
-        def _parse_transmitted_packets(data: object) -> int | Unset | None:
+        def _parse_transmitted_packets(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        transmitted_packets = _parse_transmitted_packets(d.pop("transmitted_packets", UNSET))
+        transmitted_packets = _parse_transmitted_packets(d.pop("transmitted_packets", OMIT))
 
         network_interface_metrics = cls(
             identity=identity,

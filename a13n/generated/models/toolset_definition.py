@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.builtin_toolset_key import BuiltinToolsetKey
 from ..models.platform_group import PlatformGroup
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.tool_definition import ToolDefinition
@@ -26,8 +26,8 @@ class ToolsetDefinition:
         display_name (str):
         key (BuiltinToolsetKey | PlatformGroup):
         tools (list[ToolDefinition]):
-        description (str | Unset):
-        platform (bool | Unset):
+        description (str | Omit):
+        platform (bool | Omit):
     """
 
     config_schema: ToolsetDefinitionConfigSchema
@@ -35,8 +35,8 @@ class ToolsetDefinition:
     display_name: str
     key: BuiltinToolsetKey | PlatformGroup
     tools: list[ToolDefinition]
-    description: str | Unset = UNSET
-    platform: bool | Unset = UNSET
+    description: str | Omit = OMIT
+    platform: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         config_schema = self.config_schema.to_dict()
@@ -71,9 +71,9 @@ class ToolsetDefinition:
                 "tools": tools,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if platform is not UNSET:
+        if platform is not OMIT:
             field_dict["platform"] = platform
 
         return field_dict
@@ -114,9 +114,9 @@ class ToolsetDefinition:
 
             tools.append(tools_item)
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
-        platform = d.pop("platform", UNSET)
+        platform = d.pop("platform", OMIT)
 
         toolset_definition = cls(
             config_schema=config_schema,

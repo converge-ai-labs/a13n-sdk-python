@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.creation_progress_profile import CreationProgressProfile
 from ..models.creation_progress_stage import CreationProgressStage
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="CreationProgress")
 
@@ -22,16 +22,16 @@ class CreationProgress:
         profile (CreationProgressProfile):
         stage (CreationProgressStage):
         started_at (datetime.datetime):
-        ended_at (datetime.datetime | None | Unset):
-        retryable (bool | Unset):
+        ended_at (datetime.datetime | None | Omit):
+        retryable (bool | Omit):
     """
 
     observed_at: datetime.datetime
     profile: CreationProgressProfile
     stage: CreationProgressStage
     started_at: datetime.datetime
-    ended_at: datetime.datetime | Unset | None = UNSET
-    retryable: bool | Unset = UNSET
+    ended_at: datetime.datetime | Omit | None = OMIT
+    retryable: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,9 +43,9 @@ class CreationProgress:
 
         started_at = self.started_at.isoformat()
 
-        ended_at: str | Unset | None
-        if isinstance(self.ended_at, Unset):
-            ended_at = UNSET
+        ended_at: str | Omit | None
+        if isinstance(self.ended_at, Omit):
+            ended_at = OMIT
         elif isinstance(self.ended_at, datetime.datetime):
             ended_at = self.ended_at.isoformat()
         else:
@@ -63,9 +63,9 @@ class CreationProgress:
                 "started_at": started_at,
             }
         )
-        if ended_at is not UNSET:
+        if ended_at is not OMIT:
             field_dict["ended_at"] = ended_at
-        if retryable is not UNSET:
+        if retryable is not OMIT:
             field_dict["retryable"] = retryable
 
         return field_dict
@@ -81,10 +81,10 @@ class CreationProgress:
 
         started_at = datetime.datetime.fromisoformat(d.pop("started_at"))
 
-        def _parse_ended_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_ended_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -94,11 +94,11 @@ class CreationProgress:
                 return ended_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        ended_at = _parse_ended_at(d.pop("ended_at", UNSET))
+        ended_at = _parse_ended_at(d.pop("ended_at", OMIT))
 
-        retryable = d.pop("retryable", UNSET)
+        retryable = d.pop("retryable", OMIT)
 
         creation_progress = cls(
             observed_at=observed_at,

@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.resource_disposition import ResourceDisposition
 from ..models.resource_kind import ResourceKind
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Resource")
 
@@ -18,33 +18,33 @@ class Resource:
     Attributes:
         kind (ResourceKind):
         name (str):
-        disposition (ResourceDisposition | Unset):
-        sub_paths (list[str] | Unset):
-        uid (None | str | Unset):
+        disposition (ResourceDisposition | Omit):
+        sub_paths (list[str] | Omit):
+        uid (None | str | Omit):
     """
 
     kind: ResourceKind
     name: str
-    disposition: ResourceDisposition | Unset = UNSET
-    sub_paths: list[str] | Unset = UNSET
-    uid: str | Unset | None = UNSET
+    disposition: ResourceDisposition | Omit = OMIT
+    sub_paths: list[str] | Omit = OMIT
+    uid: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         kind = self.kind.value
 
         name = self.name
 
-        disposition: str | Unset = UNSET
-        if not isinstance(self.disposition, Unset):
+        disposition: str | Omit = OMIT
+        if not isinstance(self.disposition, Omit):
             disposition = self.disposition.value
 
-        sub_paths: list[str] | Unset = UNSET
-        if not isinstance(self.sub_paths, Unset):
+        sub_paths: list[str] | Omit = OMIT
+        if not isinstance(self.sub_paths, Omit):
             sub_paths = self.sub_paths
 
-        uid: str | Unset | None
-        if isinstance(self.uid, Unset):
-            uid = UNSET
+        uid: str | Omit | None
+        if isinstance(self.uid, Omit):
+            uid = OMIT
         else:
             uid = self.uid
 
@@ -56,11 +56,11 @@ class Resource:
                 "name": name,
             }
         )
-        if disposition is not UNSET:
+        if disposition is not OMIT:
             field_dict["disposition"] = disposition
-        if sub_paths is not UNSET:
+        if sub_paths is not OMIT:
             field_dict["sub_paths"] = sub_paths
-        if uid is not UNSET:
+        if uid is not OMIT:
             field_dict["uid"] = uid
 
         return field_dict
@@ -72,23 +72,23 @@ class Resource:
 
         name = d.pop("name")
 
-        _disposition = d.pop("disposition", UNSET)
-        disposition: ResourceDisposition | Unset
-        if isinstance(_disposition, Unset):
-            disposition = UNSET
+        _disposition = d.pop("disposition", OMIT)
+        disposition: ResourceDisposition | Omit
+        if isinstance(_disposition, Omit):
+            disposition = OMIT
         else:
             disposition = ResourceDisposition(_disposition)
 
-        sub_paths = cast(list[str], d.pop("sub_paths", UNSET))
+        sub_paths = cast(list[str], d.pop("sub_paths", OMIT))
 
-        def _parse_uid(data: object) -> str | Unset | None:
+        def _parse_uid(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        uid = _parse_uid(d.pop("uid", UNSET))
+        uid = _parse_uid(d.pop("uid", OMIT))
 
         resource = cls(
             kind=kind,

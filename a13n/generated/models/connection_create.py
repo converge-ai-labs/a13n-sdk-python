@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.connection_auth import ConnectionAuth
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.bearer_credential import BearerCredential
@@ -25,19 +25,19 @@ class ConnectionCreate:
         config (ConnectorConfig | McpConfig):
         name (str):
         type_ (str):
-        auth (ConnectionAuth | Unset):
-        client_secret (None | str | Unset):
-        connector_provider_id (None | str | Unset):
-        credential (BearerCredential | HeadersCredential | None | Unset):
+        auth (ConnectionAuth | Omit):
+        client_secret (None | str | Omit):
+        connector_provider_id (None | str | Omit):
+        credential (BearerCredential | HeadersCredential | None | Omit):
     """
 
     config: ConnectorConfig | McpConfig
     name: str
     type_: str
-    auth: ConnectionAuth | Unset = UNSET
-    client_secret: str | Unset | None = UNSET
-    connector_provider_id: str | Unset | None = UNSET
-    credential: BearerCredential | HeadersCredential | Unset | None = UNSET
+    auth: ConnectionAuth | Omit = OMIT
+    client_secret: str | Omit | None = OMIT
+    connector_provider_id: str | Omit | None = OMIT
+    credential: BearerCredential | HeadersCredential | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.bearer_credential import BearerCredential
@@ -54,25 +54,25 @@ class ConnectionCreate:
 
         type_ = self.type_
 
-        auth: str | Unset = UNSET
-        if not isinstance(self.auth, Unset):
+        auth: str | Omit = OMIT
+        if not isinstance(self.auth, Omit):
             auth = self.auth.value
 
-        client_secret: str | Unset | None
-        if isinstance(self.client_secret, Unset):
-            client_secret = UNSET
+        client_secret: str | Omit | None
+        if isinstance(self.client_secret, Omit):
+            client_secret = OMIT
         else:
             client_secret = self.client_secret
 
-        connector_provider_id: str | Unset | None
-        if isinstance(self.connector_provider_id, Unset):
-            connector_provider_id = UNSET
+        connector_provider_id: str | Omit | None
+        if isinstance(self.connector_provider_id, Omit):
+            connector_provider_id = OMIT
         else:
             connector_provider_id = self.connector_provider_id
 
-        credential: dict[str, Any] | Unset | None
-        if isinstance(self.credential, Unset):
-            credential = UNSET
+        credential: dict[str, Any] | Omit | None
+        if isinstance(self.credential, Omit):
+            credential = OMIT
         elif isinstance(self.credential, BearerCredential):
             credential = self.credential.to_dict()
         elif isinstance(self.credential, HeadersCredential):
@@ -89,13 +89,13 @@ class ConnectionCreate:
                 "type": type_,
             }
         )
-        if auth is not UNSET:
+        if auth is not OMIT:
             field_dict["auth"] = auth
-        if client_secret is not UNSET:
+        if client_secret is not OMIT:
             field_dict["client_secret"] = client_secret
-        if connector_provider_id is not UNSET:
+        if connector_provider_id is not OMIT:
             field_dict["connector_provider_id"] = connector_provider_id
-        if credential is not UNSET:
+        if credential is not OMIT:
             field_dict["credential"] = credential
 
         return field_dict
@@ -130,35 +130,35 @@ class ConnectionCreate:
 
         type_ = d.pop("type")
 
-        _auth = d.pop("auth", UNSET)
-        auth: ConnectionAuth | Unset
-        if isinstance(_auth, Unset):
-            auth = UNSET
+        _auth = d.pop("auth", OMIT)
+        auth: ConnectionAuth | Omit
+        if isinstance(_auth, Omit):
+            auth = OMIT
         else:
             auth = ConnectionAuth(_auth)
 
-        def _parse_client_secret(data: object) -> str | Unset | None:
+        def _parse_client_secret(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        client_secret = _parse_client_secret(d.pop("client_secret", UNSET))
+        client_secret = _parse_client_secret(d.pop("client_secret", OMIT))
 
-        def _parse_connector_provider_id(data: object) -> str | Unset | None:
+        def _parse_connector_provider_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        connector_provider_id = _parse_connector_provider_id(d.pop("connector_provider_id", UNSET))
+        connector_provider_id = _parse_connector_provider_id(d.pop("connector_provider_id", OMIT))
 
-        def _parse_credential(data: object) -> BearerCredential | HeadersCredential | Unset | None:
+        def _parse_credential(data: object) -> BearerCredential | HeadersCredential | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -176,9 +176,9 @@ class ConnectionCreate:
                 return componentsschemas_entered_credential_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(BearerCredential | HeadersCredential | Unset | None, data)
+            return cast(BearerCredential | HeadersCredential | Omit | None, data)
 
-        credential = _parse_credential(d.pop("credential", UNSET))
+        credential = _parse_credential(d.pop("credential", OMIT))
 
         connection_create = cls(
             config=config,

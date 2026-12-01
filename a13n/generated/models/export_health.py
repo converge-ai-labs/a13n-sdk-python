@@ -7,7 +7,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ExportHealth")
 
@@ -16,18 +16,18 @@ T = TypeVar("T", bound="ExportHealth")
 class ExportHealth:
     """
     Attributes:
-        dropped (int | Unset):
-        exported (int | Unset):
-        failed (int | Unset):
-        last_success_at (datetime.datetime | None | Unset):
-        queued (int | Unset):
+        dropped (int | Omit):
+        exported (int | Omit):
+        failed (int | Omit):
+        last_success_at (datetime.datetime | None | Omit):
+        queued (int | Omit):
     """
 
-    dropped: int | Unset = UNSET
-    exported: int | Unset = UNSET
-    failed: int | Unset = UNSET
-    last_success_at: datetime.datetime | Unset | None = UNSET
-    queued: int | Unset = UNSET
+    dropped: int | Omit = OMIT
+    exported: int | Omit = OMIT
+    failed: int | Omit = OMIT
+    last_success_at: datetime.datetime | Omit | None = OMIT
+    queued: int | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -37,9 +37,9 @@ class ExportHealth:
 
         failed = self.failed
 
-        last_success_at: str | Unset | None
-        if isinstance(self.last_success_at, Unset):
-            last_success_at = UNSET
+        last_success_at: str | Omit | None
+        if isinstance(self.last_success_at, Omit):
+            last_success_at = OMIT
         elif isinstance(self.last_success_at, datetime.datetime):
             last_success_at = self.last_success_at.isoformat()
         else:
@@ -50,15 +50,15 @@ class ExportHealth:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
-        if dropped is not UNSET:
+        if dropped is not OMIT:
             field_dict["dropped"] = dropped
-        if exported is not UNSET:
+        if exported is not OMIT:
             field_dict["exported"] = exported
-        if failed is not UNSET:
+        if failed is not OMIT:
             field_dict["failed"] = failed
-        if last_success_at is not UNSET:
+        if last_success_at is not OMIT:
             field_dict["last_success_at"] = last_success_at
-        if queued is not UNSET:
+        if queued is not OMIT:
             field_dict["queued"] = queued
 
         return field_dict
@@ -66,16 +66,16 @@ class ExportHealth:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        dropped = d.pop("dropped", UNSET)
+        dropped = d.pop("dropped", OMIT)
 
-        exported = d.pop("exported", UNSET)
+        exported = d.pop("exported", OMIT)
 
-        failed = d.pop("failed", UNSET)
+        failed = d.pop("failed", OMIT)
 
-        def _parse_last_success_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_last_success_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -85,11 +85,11 @@ class ExportHealth:
                 return last_success_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        last_success_at = _parse_last_success_at(d.pop("last_success_at", UNSET))
+        last_success_at = _parse_last_success_at(d.pop("last_success_at", OMIT))
 
-        queued = d.pop("queued", UNSET)
+        queued = d.pop("queued", OMIT)
 
         export_health = cls(
             dropped=dropped,

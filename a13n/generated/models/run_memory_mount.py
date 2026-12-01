@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.memory_access import MemoryAccess
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="RunMemoryMount")
 
@@ -20,17 +20,17 @@ class RunMemoryMount:
         access (MemoryAccess):
         memory_id (str):
         name (str):
-        recall (bool | Unset):
-        roots (list[str] | Unset):
-        space_id (None | str | Unset):
+        recall (bool | Omit):
+        roots (list[str] | Omit):
+        space_id (None | str | Omit):
     """
 
     access: MemoryAccess
     memory_id: str
     name: str
-    recall: bool | Unset = UNSET
-    roots: list[str] | Unset = UNSET
-    space_id: str | Unset | None = UNSET
+    recall: bool | Omit = OMIT
+    roots: list[str] | Omit = OMIT
+    space_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,13 +42,13 @@ class RunMemoryMount:
 
         recall = self.recall
 
-        roots: list[str] | Unset = UNSET
-        if not isinstance(self.roots, Unset):
+        roots: list[str] | Omit = OMIT
+        if not isinstance(self.roots, Omit):
             roots = self.roots
 
-        space_id: str | Unset | None
-        if isinstance(self.space_id, Unset):
-            space_id = UNSET
+        space_id: str | Omit | None
+        if isinstance(self.space_id, Omit):
+            space_id = OMIT
         else:
             space_id = self.space_id
 
@@ -61,11 +61,11 @@ class RunMemoryMount:
                 "name": name,
             }
         )
-        if recall is not UNSET:
+        if recall is not OMIT:
             field_dict["recall"] = recall
-        if roots is not UNSET:
+        if roots is not OMIT:
             field_dict["roots"] = roots
-        if space_id is not UNSET:
+        if space_id is not OMIT:
             field_dict["space_id"] = space_id
 
         return field_dict
@@ -79,18 +79,18 @@ class RunMemoryMount:
 
         name = d.pop("name")
 
-        recall = d.pop("recall", UNSET)
+        recall = d.pop("recall", OMIT)
 
-        roots = cast(list[str], d.pop("roots", UNSET))
+        roots = cast(list[str], d.pop("roots", OMIT))
 
-        def _parse_space_id(data: object) -> str | Unset | None:
+        def _parse_space_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        space_id = _parse_space_id(d.pop("space_id", UNSET))
+        space_id = _parse_space_id(d.pop("space_id", OMIT))
 
         run_memory_mount = cls(
             access=access,

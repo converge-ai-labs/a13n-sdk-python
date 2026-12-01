@@ -17,12 +17,12 @@ generate:
 	uv run --locked python codegen/generate.py
 
 format:
-	git ls-files -z -- '*.md' ':!:contract/semantics/**' | xargs -0 uv run --locked mdformat --number
+	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-080-contract/**' | xargs -0 uv run --locked mdformat --number
 	uv run --locked ruff check --fix .
 	uv run --locked ruff format .
 
 lint:
-	git ls-files -z -- '*.md' ':!:contract/semantics/**' | xargs -0 uv run --locked mdformat --check --number
+	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-080-contract/**' | xargs -0 uv run --locked mdformat --check --number
 	uv run --locked ruff check --no-fix .
 	uv run --locked ruff format --check .
 

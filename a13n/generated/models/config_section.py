@@ -3,6 +3,7 @@ from enum import StrEnum
 
 class ConfigSection(StrEnum):
     ALL = "all"
+    ASYNC_USER_QUESTIONS = "async_user_questions"
     BUILTIN_SKILLS = "builtin_skills"
     CLIENT_TOOLS = "client_tools"
     CONNECTION_TOOLS = "connection_tools"
@@ -30,3 +31,12 @@ class ConfigSection(StrEnum):
 
     def __str__(self) -> str:
         return str(self.value)
+
+    @classmethod
+    def _missing_(cls, value: object) -> "ConfigSection | None":
+        if not isinstance(value, str):
+            return None
+        member = str.__new__(cls, value)
+        member._name_ = value
+        member._value_ = value
+        return member

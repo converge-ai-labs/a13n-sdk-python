@@ -11,7 +11,7 @@ from ..models.lineage import Lineage
 from ..models.run_status import RunStatus
 from ..models.trigger import Trigger
 from ..models.wait_reason import WaitReason
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.run_input_preview import RunInputPreview
@@ -51,8 +51,8 @@ class ThreadRunItem:
         version (int):
         wait_reason (None | WaitReason):
         workspace_id (str):
-        app_id (None | str | Unset):
-        trigger_app_id (None | str | Unset):
+        app_id (None | str | Omit):
+        trigger_app_id (None | str | Omit):
     """
 
     agent_id: str
@@ -81,8 +81,8 @@ class ThreadRunItem:
     version: int
     wait_reason: WaitReason | None
     workspace_id: str
-    app_id: str | Unset | None = UNSET
-    trigger_app_id: str | Unset | None = UNSET
+    app_id: str | Omit | None = OMIT
+    trigger_app_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -155,15 +155,15 @@ class ThreadRunItem:
 
         workspace_id = self.workspace_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
-        trigger_app_id: str | Unset | None
-        if isinstance(self.trigger_app_id, Unset):
-            trigger_app_id = UNSET
+        trigger_app_id: str | Omit | None
+        if isinstance(self.trigger_app_id, Omit):
+            trigger_app_id = OMIT
         else:
             trigger_app_id = self.trigger_app_id
 
@@ -199,9 +199,9 @@ class ThreadRunItem:
                 "workspace_id": workspace_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
-        if trigger_app_id is not UNSET:
+        if trigger_app_id is not OMIT:
             field_dict["trigger_app_id"] = trigger_app_id
 
         return field_dict
@@ -327,23 +327,23 @@ class ThreadRunItem:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
-        def _parse_trigger_app_id(data: object) -> str | Unset | None:
+        def _parse_trigger_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        trigger_app_id = _parse_trigger_app_id(d.pop("trigger_app_id", UNSET))
+        trigger_app_id = _parse_trigger_app_id(d.pop("trigger_app_id", OMIT))
 
         thread_run_item = cls(
             agent_id=agent_id,
@@ -394,3 +394,7 @@ class ThreadRunItem:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

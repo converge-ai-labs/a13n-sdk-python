@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.vm_backend import VmBackend
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.vm_mount import VmMount
@@ -24,7 +24,7 @@ class VmIsolation:
         image (str):
         memory_mib (int):
         mode (Literal['vm']):
-        mounts (list[VmMount] | Unset):
+        mounts (list[VmMount] | Omit):
     """
 
     backend: VmBackend
@@ -32,7 +32,7 @@ class VmIsolation:
     image: str
     memory_mib: int
     mode: Literal["vm"]
-    mounts: list[VmMount] | Unset = UNSET
+    mounts: list[VmMount] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         backend = self.backend.value
@@ -45,8 +45,8 @@ class VmIsolation:
 
         mode = self.mode
 
-        mounts: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.mounts, Unset):
+        mounts: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.mounts, Omit):
             mounts = []
             for mounts_item_data in self.mounts:
                 mounts_item = mounts_item_data.to_dict()
@@ -63,7 +63,7 @@ class VmIsolation:
                 "mode": mode,
             }
         )
-        if mounts is not UNSET:
+        if mounts is not OMIT:
             field_dict["mounts"] = mounts
 
         return field_dict
@@ -85,9 +85,9 @@ class VmIsolation:
         if mode != "vm":
             raise ValueError(f"mode must match const 'vm', got '{mode}'")
 
-        _mounts = d.pop("mounts", UNSET)
-        mounts: list[VmMount] | Unset = UNSET
-        if _mounts is not UNSET:
+        _mounts = d.pop("mounts", OMIT)
+        mounts: list[VmMount] | Omit = OMIT
+        if _mounts is not OMIT:
             mounts = []
             for mounts_item_data in _mounts:
                 mounts_item = VmMount.from_dict(mounts_item_data)

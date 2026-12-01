@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.memory_record_provenance import MemoryRecordProvenance
@@ -23,16 +23,16 @@ class MemoryRecordView:
     Attributes:
         id (str):
         text (str):
-        provenance (MemoryRecordProvenance | None | Unset):
-        score (float | None | Unset):
-        updated_at (datetime.datetime | None | Unset):
+        provenance (MemoryRecordProvenance | None | Omit):
+        score (float | None | Omit):
+        updated_at (datetime.datetime | None | Omit):
     """
 
     id: str
     text: str
-    provenance: MemoryRecordProvenance | Unset | None = UNSET
-    score: float | Unset | None = UNSET
-    updated_at: datetime.datetime | Unset | None = UNSET
+    provenance: MemoryRecordProvenance | Omit | None = OMIT
+    score: float | Omit | None = OMIT
+    updated_at: datetime.datetime | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,23 +42,23 @@ class MemoryRecordView:
 
         text = self.text
 
-        provenance: dict[str, Any] | Unset | None
-        if isinstance(self.provenance, Unset):
-            provenance = UNSET
+        provenance: dict[str, Any] | Omit | None
+        if isinstance(self.provenance, Omit):
+            provenance = OMIT
         elif isinstance(self.provenance, MemoryRecordProvenance):
             provenance = self.provenance.to_dict()
         else:
             provenance = self.provenance
 
-        score: float | Unset | None
-        if isinstance(self.score, Unset):
-            score = UNSET
+        score: float | Omit | None
+        if isinstance(self.score, Omit):
+            score = OMIT
         else:
             score = self.score
 
-        updated_at: str | Unset | None
-        if isinstance(self.updated_at, Unset):
-            updated_at = UNSET
+        updated_at: str | Omit | None
+        if isinstance(self.updated_at, Omit):
+            updated_at = OMIT
         elif isinstance(self.updated_at, datetime.datetime):
             updated_at = self.updated_at.isoformat()
         else:
@@ -72,11 +72,11 @@ class MemoryRecordView:
                 "text": text,
             }
         )
-        if provenance is not UNSET:
+        if provenance is not OMIT:
             field_dict["provenance"] = provenance
-        if score is not UNSET:
+        if score is not OMIT:
             field_dict["score"] = score
-        if updated_at is not UNSET:
+        if updated_at is not OMIT:
             field_dict["updated_at"] = updated_at
 
         return field_dict
@@ -90,10 +90,10 @@ class MemoryRecordView:
 
         text = d.pop("text")
 
-        def _parse_provenance(data: object) -> MemoryRecordProvenance | Unset | None:
+        def _parse_provenance(data: object) -> MemoryRecordProvenance | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -103,23 +103,23 @@ class MemoryRecordView:
                 return provenance_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(MemoryRecordProvenance | Unset | None, data)
+            return cast(MemoryRecordProvenance | Omit | None, data)
 
-        provenance = _parse_provenance(d.pop("provenance", UNSET))
+        provenance = _parse_provenance(d.pop("provenance", OMIT))
 
-        def _parse_score(data: object) -> float | Unset | None:
+        def _parse_score(data: object) -> float | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(float | Unset | None, data)
+            return cast(float | Omit | None, data)
 
-        score = _parse_score(d.pop("score", UNSET))
+        score = _parse_score(d.pop("score", OMIT))
 
-        def _parse_updated_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_updated_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -129,9 +129,9 @@ class MemoryRecordView:
                 return updated_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        updated_at = _parse_updated_at(d.pop("updated_at", UNSET))
+        updated_at = _parse_updated_at(d.pop("updated_at", OMIT))
 
         memory_record_view = cls(
             id=id,

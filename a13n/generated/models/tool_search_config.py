@@ -5,8 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..._validation import validate_model
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ToolSearchConfig")
 
@@ -16,24 +15,24 @@ class ToolSearchConfig:
     """Names and bounded discovery settings for one Agent's proxy surface.
 
     Attributes:
-        call_name (str | Unset):
-        describe_name (str | Unset):
-        groups_name (str | Unset):
-        list_name (str | Unset):
-        max_results (int | Unset):
-        max_search_bytes (int | Unset):
-        mode (Literal['proxy'] | Unset):
-        search_name (str | Unset):
+        call_name (str | Omit):
+        describe_name (str | Omit):
+        groups_name (str | Omit):
+        list_name (str | Omit):
+        max_results (int | Omit):
+        max_search_bytes (int | Omit):
+        mode (Literal['proxy'] | Omit):
+        search_name (str | Omit):
     """
 
-    call_name: str | Unset = UNSET
-    describe_name: str | Unset = UNSET
-    groups_name: str | Unset = UNSET
-    list_name: str | Unset = UNSET
-    max_results: int | Unset = UNSET
-    max_search_bytes: int | Unset = UNSET
-    mode: Literal["proxy"] | Unset = UNSET
-    search_name: str | Unset = UNSET
+    call_name: str | Omit = OMIT
+    describe_name: str | Omit = OMIT
+    groups_name: str | Omit = OMIT
+    list_name: str | Omit = OMIT
+    max_results: int | Omit = OMIT
+    max_search_bytes: int | Omit = OMIT
+    mode: Literal["proxy"] | Omit = OMIT
+    search_name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         call_name = self.call_name
@@ -55,47 +54,45 @@ class ToolSearchConfig:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if call_name is not UNSET:
+        if call_name is not OMIT:
             field_dict["call_name"] = call_name
-        if describe_name is not UNSET:
+        if describe_name is not OMIT:
             field_dict["describe_name"] = describe_name
-        if groups_name is not UNSET:
+        if groups_name is not OMIT:
             field_dict["groups_name"] = groups_name
-        if list_name is not UNSET:
+        if list_name is not OMIT:
             field_dict["list_name"] = list_name
-        if max_results is not UNSET:
+        if max_results is not OMIT:
             field_dict["max_results"] = max_results
-        if max_search_bytes is not UNSET:
+        if max_search_bytes is not OMIT:
             field_dict["max_search_bytes"] = max_search_bytes
-        if mode is not UNSET:
+        if mode is not OMIT:
             field_dict["mode"] = mode
-        if search_name is not UNSET:
+        if search_name is not OMIT:
             field_dict["search_name"] = search_name
 
-        validate_model("ToolSearchConfig", field_dict)
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        validate_model("ToolSearchConfig", src_dict)
         d = dict(src_dict)
-        call_name = d.pop("call_name", UNSET)
+        call_name = d.pop("call_name", OMIT)
 
-        describe_name = d.pop("describe_name", UNSET)
+        describe_name = d.pop("describe_name", OMIT)
 
-        groups_name = d.pop("groups_name", UNSET)
+        groups_name = d.pop("groups_name", OMIT)
 
-        list_name = d.pop("list_name", UNSET)
+        list_name = d.pop("list_name", OMIT)
 
-        max_results = d.pop("max_results", UNSET)
+        max_results = d.pop("max_results", OMIT)
 
-        max_search_bytes = d.pop("max_search_bytes", UNSET)
+        max_search_bytes = d.pop("max_search_bytes", OMIT)
 
-        mode = cast(Literal["proxy"] | Unset, d.pop("mode", UNSET))
-        if mode != "proxy" and not isinstance(mode, Unset):
+        mode = cast(Literal["proxy"] | Omit, d.pop("mode", OMIT))
+        if mode != "proxy" and not isinstance(mode, Omit):
             raise ValueError(f"mode must match const 'proxy', got '{mode}'")
 
-        search_name = d.pop("search_name", UNSET)
+        search_name = d.pop("search_name", OMIT)
 
         tool_search_config = cls(
             call_name=call_name,

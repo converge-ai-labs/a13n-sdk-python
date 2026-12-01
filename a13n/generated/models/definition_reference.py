@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DefinitionReference")
 
@@ -18,13 +18,13 @@ class DefinitionReference:
         name (str):
         size_chars (int):
         version (str):
-        instruction (str | Unset):
+        instruction (str | Omit):
     """
 
     name: str
     size_chars: int
     version: str
-    instruction: str | Unset = UNSET
+    instruction: str | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -45,7 +45,7 @@ class DefinitionReference:
                 "version": version,
             }
         )
-        if instruction is not UNSET:
+        if instruction is not OMIT:
             field_dict["instruction"] = instruction
 
         return field_dict
@@ -59,7 +59,7 @@ class DefinitionReference:
 
         version = d.pop("version")
 
-        instruction = d.pop("instruction", UNSET)
+        instruction = d.pop("instruction", OMIT)
 
         definition_reference = cls(
             name=name,

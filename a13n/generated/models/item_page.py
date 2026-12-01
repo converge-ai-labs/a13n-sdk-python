@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.item_page_view import ItemPageView
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.item import Item
@@ -26,16 +26,16 @@ class ItemPage:
         items (list[Item | ItemSummary]):
         run (RunSummary):
         view (ItemPageView):
-        next_after (int | None | Unset):
-        next_before (int | None | Unset):
+        next_after (int | None | Omit):
+        next_before (int | None | Omit):
     """
 
     complete: bool
     items: list[Item | ItemSummary]
     run: RunSummary
     view: ItemPageView
-    next_after: int | Unset | None = UNSET
-    next_before: int | Unset | None = UNSET
+    next_after: int | Omit | None = OMIT
+    next_before: int | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -57,15 +57,15 @@ class ItemPage:
 
         view = self.view.value
 
-        next_after: int | Unset | None
-        if isinstance(self.next_after, Unset):
-            next_after = UNSET
+        next_after: int | Omit | None
+        if isinstance(self.next_after, Omit):
+            next_after = OMIT
         else:
             next_after = self.next_after
 
-        next_before: int | Unset | None
-        if isinstance(self.next_before, Unset):
-            next_before = UNSET
+        next_before: int | Omit | None
+        if isinstance(self.next_before, Omit):
+            next_before = OMIT
         else:
             next_before = self.next_before
 
@@ -79,9 +79,9 @@ class ItemPage:
                 "view": view,
             }
         )
-        if next_after is not UNSET:
+        if next_after is not OMIT:
             field_dict["next_after"] = next_after
-        if next_before is not UNSET:
+        if next_before is not OMIT:
             field_dict["next_before"] = next_before
 
         return field_dict
@@ -122,23 +122,23 @@ class ItemPage:
 
         view = ItemPageView(d.pop("view"))
 
-        def _parse_next_after(data: object) -> int | Unset | None:
+        def _parse_next_after(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        next_after = _parse_next_after(d.pop("next_after", UNSET))
+        next_after = _parse_next_after(d.pop("next_after", OMIT))
 
-        def _parse_next_before(data: object) -> int | Unset | None:
+        def _parse_next_before(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        next_before = _parse_next_before(d.pop("next_before", UNSET))
+        next_before = _parse_next_before(d.pop("next_before", OMIT))
 
         item_page = cls(
             complete=complete,

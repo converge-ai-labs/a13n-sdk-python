@@ -5,7 +5,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="RetryConfig")
 
@@ -14,12 +14,12 @@ T = TypeVar("T", bound="RetryConfig")
 class RetryConfig:
     """
     Attributes:
-        output (int | Unset):
-        tools (int | Unset):
+        output (int | Omit):
+        tools (int | Omit):
     """
 
-    output: int | Unset = UNSET
-    tools: int | Unset = UNSET
+    output: int | Omit = OMIT
+    tools: int | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         output = self.output
@@ -29,9 +29,9 @@ class RetryConfig:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if output is not UNSET:
+        if output is not OMIT:
             field_dict["output"] = output
-        if tools is not UNSET:
+        if tools is not OMIT:
             field_dict["tools"] = tools
 
         return field_dict
@@ -39,9 +39,9 @@ class RetryConfig:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        output = d.pop("output", UNSET)
+        output = d.pop("output", OMIT)
 
-        tools = d.pop("tools", UNSET)
+        tools = d.pop("tools", OMIT)
 
         retry_config = cls(
             output=output,

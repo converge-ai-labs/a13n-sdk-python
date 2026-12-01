@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
+    from ..models.harness_model_characteristics import HarnessModelCharacteristics
 
 
 T = TypeVar("T", bound="ProviderModel")
@@ -22,25 +22,25 @@ class ProviderModel:
     Attributes:
         display_name (str):
         slug (str):
-        characteristics (HarnessModelCharacteristicsOutput | None | Unset):
+        characteristics (HarnessModelCharacteristics | None | Omit):
     """
 
     display_name: str
     slug: str
-    characteristics: HarnessModelCharacteristicsOutput | Unset | None = UNSET
+    characteristics: HarnessModelCharacteristics | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
+        from ..models.harness_model_characteristics import HarnessModelCharacteristics
 
         display_name = self.display_name
 
         slug = self.slug
 
-        characteristics: dict[str, Any] | Unset | None
-        if isinstance(self.characteristics, Unset):
-            characteristics = UNSET
-        elif isinstance(self.characteristics, HarnessModelCharacteristicsOutput):
+        characteristics: dict[str, Any] | Omit | None
+        if isinstance(self.characteristics, Omit):
+            characteristics = OMIT
+        elif isinstance(self.characteristics, HarnessModelCharacteristics):
             characteristics = self.characteristics.to_dict()
         else:
             characteristics = self.characteristics
@@ -53,36 +53,36 @@ class ProviderModel:
                 "slug": slug,
             }
         )
-        if characteristics is not UNSET:
+        if characteristics is not OMIT:
             field_dict["characteristics"] = characteristics
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
+        from ..models.harness_model_characteristics import HarnessModelCharacteristics
 
         d = dict(src_dict)
         display_name = d.pop("display_name")
 
         slug = d.pop("slug")
 
-        def _parse_characteristics(data: object) -> HarnessModelCharacteristicsOutput | Unset | None:
+        def _parse_characteristics(data: object) -> HarnessModelCharacteristics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                characteristics_type_0 = HarnessModelCharacteristicsOutput.from_dict(data)
+                characteristics_type_0 = HarnessModelCharacteristics.from_dict(data)
 
                 return characteristics_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(HarnessModelCharacteristicsOutput | Unset | None, data)
+            return cast(HarnessModelCharacteristics | Omit | None, data)
 
-        characteristics = _parse_characteristics(d.pop("characteristics", UNSET))
+        characteristics = _parse_characteristics(d.pop("characteristics", OMIT))
 
         provider_model = cls(
             display_name=display_name,

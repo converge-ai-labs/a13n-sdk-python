@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.query_data import QueryData
@@ -21,14 +21,14 @@ class QueryResult:
     Attributes:
         data (QueryData):
         status (Literal['success']):
-        infos (list[str] | Unset):
-        warnings (list[str] | Unset):
+        infos (list[str] | Omit):
+        warnings (list[str] | Omit):
     """
 
     data: QueryData
     status: Literal["success"]
-    infos: list[str] | Unset = UNSET
-    warnings: list[str] | Unset = UNSET
+    infos: list[str] | Omit = OMIT
+    warnings: list[str] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -36,12 +36,12 @@ class QueryResult:
 
         status = self.status
 
-        infos: list[str] | Unset = UNSET
-        if not isinstance(self.infos, Unset):
+        infos: list[str] | Omit = OMIT
+        if not isinstance(self.infos, Omit):
             infos = self.infos
 
-        warnings: list[str] | Unset = UNSET
-        if not isinstance(self.warnings, Unset):
+        warnings: list[str] | Omit = OMIT
+        if not isinstance(self.warnings, Omit):
             warnings = self.warnings
 
         field_dict: dict[str, Any] = {}
@@ -52,9 +52,9 @@ class QueryResult:
                 "status": status,
             }
         )
-        if infos is not UNSET:
+        if infos is not OMIT:
             field_dict["infos"] = infos
-        if warnings is not UNSET:
+        if warnings is not OMIT:
             field_dict["warnings"] = warnings
 
         return field_dict
@@ -70,9 +70,9 @@ class QueryResult:
         if status != "success":
             raise ValueError(f"status must match const 'success', got '{status}'")
 
-        infos = cast(list[str], d.pop("infos", UNSET))
+        infos = cast(list[str], d.pop("infos", OMIT))
 
-        warnings = cast(list[str], d.pop("warnings", UNSET))
+        warnings = cast(list[str], d.pop("warnings", OMIT))
 
         query_result = cls(
             data=data,

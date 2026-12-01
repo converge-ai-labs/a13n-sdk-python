@@ -1,123 +1,63 @@
-"""Shared mechanics for statically generated resource objects."""
+"""Resource bindings, parsed HTTP evidence and cursor pagination."""
 
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
-from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
-from types import MappingProxyType
-from typing import TYPE_CHECKING, Any
-
-import httpx2
-
-from .generated.client import AuthenticatedClient
-from .generated.models.error_envelope import ErrorEnvelope
-from .generated.types import Response, Unset
+from typing import TYPE_CHECKING, Any, cast
 
 if TYPE_CHECKING:
     from .client import Client
 
 
 @dataclass(frozen=True, repr=False)
-class Result[T]:
-    """A typed HTTP snapshot with evidence, never a live resource mirror."""
+class RawResponse[T]:
+    """HTTP evidence alongside the parsed Service result."""
 
-    value: T
     status_code: int
     headers: Mapping[str, str]
+    parsed: T
     content: bytes
-
-    @property
-    def etag(self) -> str | None:
-        return self.headers.get("etag")
 
     @property
     def request_id(self) -> str | None:
         return self.headers.get("x-request-id")
 
-    def __repr__(self) -> str:
-        return f"Result(status_code={self.status_code})"
-
 
 class Resource:
-    """A local identity binding. Construction never performs I/O."""
-
-    def __init__(self, client: "Client", bindings: Mapping[str, str] | None = None) -> None:
+    def __init__(self, client: "Client", bindings: Mapping[str, Any] | None = None) -> None:
         self._client = client
-        self._bindings = MappingProxyType(dict(bindings or {}))
+        self._bindings = dict(bindings or {})
 
-    @property
-    def client(self) -> "Client":
-        return self._client
-
-    @property
-    def selectors(self) -> Mapping[str, str]:
-        return self._bindings
-
-    @property
-    def id(self) -> str:
-        """Last bound selector; this may be a key, not a resolved immutable ID."""
-        if not self._bindings:
-            raise ValueError("This collection has no bound identity")
-        return self._bindings[next(reversed(self._bindings))]
-
-    def _bind(self, name: str, value: str) -> dict[str, str]:
-        if not isinstance(value, str) or not value or value in {".", ".."}:
-            raise ValueError("A nonblank resource selector is required")
+    def _bind(self, name: str, value: str | int) -> dict[str, Any]:
+        if value in ("", ".", ".."):
+            raise ValueError("Resource selectors cannot be empty or dot segments")
         return {**self._bindings, name: value}
 
-    async def _call[T](
-        self, operation: Callable[[AuthenticatedClient], Awaitable[Response[T | ErrorEnvelope] | Response[T]]]
-    ) -> Result[T]:
-        from .errors import ApiError, ProtocolError
 
-        response = await self._client.execute(operation)
-        parsed = response.parsed
-        if isinstance(parsed, ErrorEnvelope):
-            error = parsed.error
-            raise ApiError(
-                status=int(response.status_code),
-                code=error.code,
-                message=error.message,
-                details=error.details.to_dict(),
-                request_id=response.headers.get("x-request-id") or error.request_id,
-                retry_after=response.headers.get("retry-after"),
-            )
-        if not 200 <= response.status_code < 300:
-            raise ProtocolError("Service returned an unexpected response status")
-        # Generated parsers own body requirements. None is valid both for 204
-        # and JSON null (for example, accepted password/email change requests).
-        # A missing or malformed required model already failed during parsing.
-        from typing import cast
+class CursorPage[Page, Item]:
+    """Await the requested page, or iterate its items and subsequent pages."""
 
-        return Result(
-            cast("T", parsed),
-            int(response.status_code),
-            MappingProxyType(httpx2.Headers(response.headers)),
-            response.content,
-        )
+    def __init__(self, fetch: Callable[[Any], Awaitable[Page]], cursor: Any) -> None:
+        self._fetch = fetch
+        self._cursor = cursor
 
-    def _stream(self, request: dict[str, Any]) -> AbstractAsyncContextManager[httpx2.Response]:
-        return self._client.stream(request)
+    def __await__(self):
+        return self._fetch(self._cursor).__await__()
 
-    def __repr__(self) -> str:
-        return f"{type(self).__name__}()"
+    async def __aiter__(self) -> AsyncIterator[Item]:
+        from .errors import UnexpectedResponseError
 
-
-async def pages[T](
-    fetch: Callable[[str | Unset | None], Awaitable[Result[T]]],
-    cursor_of: Callable[[T], str | Unset | None],
-    cursor: str | Unset | None,
-) -> AsyncIterator[Result[T]]:
-    """Lazy, no prefetch, and never terminate on a short/empty page."""
-    from .errors import ProtocolError
-
-    seen: set[str] = {cursor} if isinstance(cursor, str) else set()
-    while True:
-        page = await fetch(cursor)
-        yield page
-        following = cursor_of(page.value)
-        if following is None or isinstance(following, Unset):
-            return
-        if following in seen:
-            raise ProtocolError("Service returned a repeated pagination cursor")
-        seen.add(following)
-        cursor = following
+        cursor = self._cursor
+        seen = {cursor} if isinstance(cursor, str) else set()
+        while True:
+            page = await self._fetch(cursor)
+            items = getattr(page, "items", None)
+            if items is None:
+                raise TypeError("The selected view is not an item collection; await the page directly")
+            for item in items:
+                yield cast("Item", item)
+            cursor = getattr(page, "next_cursor", None)
+            if not isinstance(cursor, str):
+                return
+            if cursor in seen:
+                raise UnexpectedResponseError("Service repeated a pagination cursor")
+            seen.add(cursor)

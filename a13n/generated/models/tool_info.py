@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.tool_info_annotations import ToolInfoAnnotations
@@ -25,19 +25,19 @@ class ToolInfo:
         description (None | str):
         input_schema (ToolInfoInputSchema):
         name (str):
-        annotations (ToolInfoAnnotations | Unset):
-        metadata (ToolInfoMetadata | Unset):
-        output_schema (None | ToolInfoOutputSchemaType0 | Unset):
-        provider_version (None | str | Unset):
+        annotations (ToolInfoAnnotations | Omit):
+        metadata (ToolInfoMetadata | Omit):
+        output_schema (None | ToolInfoOutputSchemaType0 | Omit):
+        provider_version (None | str | Omit):
     """
 
     description: str | None
     input_schema: ToolInfoInputSchema
     name: str
-    annotations: ToolInfoAnnotations | Unset = UNSET
-    metadata: ToolInfoMetadata | Unset = UNSET
-    output_schema: ToolInfoOutputSchemaType0 | Unset | None = UNSET
-    provider_version: str | Unset | None = UNSET
+    annotations: ToolInfoAnnotations | Omit = OMIT
+    metadata: ToolInfoMetadata | Omit = OMIT
+    output_schema: ToolInfoOutputSchemaType0 | Omit | None = OMIT
+    provider_version: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,25 +50,25 @@ class ToolInfo:
 
         name = self.name
 
-        annotations: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.annotations, Unset):
+        annotations: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.annotations, Omit):
             annotations = self.annotations.to_dict()
 
-        metadata: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.metadata, Unset):
+        metadata: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.metadata, Omit):
             metadata = self.metadata.to_dict()
 
-        output_schema: dict[str, Any] | Unset | None
-        if isinstance(self.output_schema, Unset):
-            output_schema = UNSET
+        output_schema: dict[str, Any] | Omit | None
+        if isinstance(self.output_schema, Omit):
+            output_schema = OMIT
         elif isinstance(self.output_schema, ToolInfoOutputSchemaType0):
             output_schema = self.output_schema.to_dict()
         else:
             output_schema = self.output_schema
 
-        provider_version: str | Unset | None
-        if isinstance(self.provider_version, Unset):
-            provider_version = UNSET
+        provider_version: str | Omit | None
+        if isinstance(self.provider_version, Omit):
+            provider_version = OMIT
         else:
             provider_version = self.provider_version
 
@@ -81,13 +81,13 @@ class ToolInfo:
                 "name": name,
             }
         )
-        if annotations is not UNSET:
+        if annotations is not OMIT:
             field_dict["annotations"] = annotations
-        if metadata is not UNSET:
+        if metadata is not OMIT:
             field_dict["metadata"] = metadata
-        if output_schema is not UNSET:
+        if output_schema is not OMIT:
             field_dict["output_schema"] = output_schema
-        if provider_version is not UNSET:
+        if provider_version is not OMIT:
             field_dict["provider_version"] = provider_version
 
         return field_dict
@@ -112,24 +112,24 @@ class ToolInfo:
 
         name = d.pop("name")
 
-        _annotations = d.pop("annotations", UNSET)
-        annotations: ToolInfoAnnotations | Unset
-        if isinstance(_annotations, Unset):
-            annotations = UNSET
+        _annotations = d.pop("annotations", OMIT)
+        annotations: ToolInfoAnnotations | Omit
+        if isinstance(_annotations, Omit):
+            annotations = OMIT
         else:
             annotations = ToolInfoAnnotations.from_dict(_annotations)
 
-        _metadata = d.pop("metadata", UNSET)
-        metadata: ToolInfoMetadata | Unset
-        if isinstance(_metadata, Unset):
-            metadata = UNSET
+        _metadata = d.pop("metadata", OMIT)
+        metadata: ToolInfoMetadata | Omit
+        if isinstance(_metadata, Omit):
+            metadata = OMIT
         else:
             metadata = ToolInfoMetadata.from_dict(_metadata)
 
-        def _parse_output_schema(data: object) -> ToolInfoOutputSchemaType0 | Unset | None:
+        def _parse_output_schema(data: object) -> ToolInfoOutputSchemaType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -139,18 +139,18 @@ class ToolInfo:
                 return output_schema_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ToolInfoOutputSchemaType0 | Unset | None, data)
+            return cast(ToolInfoOutputSchemaType0 | Omit | None, data)
 
-        output_schema = _parse_output_schema(d.pop("output_schema", UNSET))
+        output_schema = _parse_output_schema(d.pop("output_schema", OMIT))
 
-        def _parse_provider_version(data: object) -> str | Unset | None:
+        def _parse_provider_version(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        provider_version = _parse_provider_version(d.pop("provider_version", UNSET))
+        provider_version = _parse_provider_version(d.pop("provider_version", OMIT))
 
         tool_info = cls(
             description=description,

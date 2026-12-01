@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.panel_unit import PanelUnit
 from ..models.panel_visualization import PanelVisualization
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.position import Position
@@ -26,20 +26,20 @@ class Panel:
         position (Position):
         queries (list[PromQLQuery | TypedQuery]):
         title (str):
-        description (str | Unset):
-        legend (bool | Unset):
-        unit (PanelUnit | Unset):
-        visualization (PanelVisualization | Unset):
+        description (str | Omit):
+        legend (bool | Omit):
+        unit (PanelUnit | Omit):
+        visualization (PanelVisualization | Omit):
     """
 
     id: str
     position: Position
     queries: list[PromQLQuery | TypedQuery]
     title: str
-    description: str | Unset = UNSET
-    legend: bool | Unset = UNSET
-    unit: PanelUnit | Unset = UNSET
-    visualization: PanelVisualization | Unset = UNSET
+    description: str | Omit = OMIT
+    legend: bool | Omit = OMIT
+    unit: PanelUnit | Omit = OMIT
+    visualization: PanelVisualization | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.typed_query import TypedQuery
@@ -64,12 +64,12 @@ class Panel:
 
         legend = self.legend
 
-        unit: str | Unset = UNSET
-        if not isinstance(self.unit, Unset):
+        unit: str | Omit = OMIT
+        if not isinstance(self.unit, Omit):
             unit = self.unit.value
 
-        visualization: str | Unset = UNSET
-        if not isinstance(self.visualization, Unset):
+        visualization: str | Omit = OMIT
+        if not isinstance(self.visualization, Omit):
             visualization = self.visualization.value
 
         field_dict: dict[str, Any] = {}
@@ -82,13 +82,13 @@ class Panel:
                 "title": title,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if legend is not UNSET:
+        if legend is not OMIT:
             field_dict["legend"] = legend
-        if unit is not UNSET:
+        if unit is not OMIT:
             field_dict["unit"] = unit
-        if visualization is not UNSET:
+        if visualization is not OMIT:
             field_dict["visualization"] = visualization
 
         return field_dict
@@ -129,21 +129,21 @@ class Panel:
 
         title = d.pop("title")
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
-        legend = d.pop("legend", UNSET)
+        legend = d.pop("legend", OMIT)
 
-        _unit = d.pop("unit", UNSET)
-        unit: PanelUnit | Unset
-        if isinstance(_unit, Unset):
-            unit = UNSET
+        _unit = d.pop("unit", OMIT)
+        unit: PanelUnit | Omit
+        if isinstance(_unit, Omit):
+            unit = OMIT
         else:
             unit = PanelUnit(_unit)
 
-        _visualization = d.pop("visualization", UNSET)
-        visualization: PanelVisualization | Unset
-        if isinstance(_visualization, Unset):
-            visualization = UNSET
+        _visualization = d.pop("visualization", OMIT)
+        visualization: PanelVisualization | Omit
+        if isinstance(_visualization, Omit):
+            visualization = OMIT
         else:
             visualization = PanelVisualization(_visualization)
 

@@ -1,38 +1,35 @@
-from http import HTTPStatus
 from typing import Any
 
-import httpx2 as httpx
+import httpx
 
-from ...client import AuthenticatedClient, Client
 from ...models.agent_page import AgentPage
 from ...models.agent_source import AgentSource
-from ...models.error_envelope import ErrorEnvelope
 from ...models.preset_kind import PresetKind
-from ...types import UNSET, Response, Unset
+from ...types import OMIT, Omit
 
 
 def build_request(
     *,
-    label: list[str] | Unset | None = UNSET,
-    q: str | Unset | None = UNSET,
-    archived: bool | Unset | None = UNSET,
-    source: AgentSource | Unset | None = UNSET,
-    preset_kind: PresetKind | Unset | None = UNSET,
-    skill_id: str | Unset | None = UNSET,
-    skill_revision_id: str | Unset | None = UNSET,
-    limit: int | Unset = UNSET,
-    cursor: str | Unset | None = UNSET,
-    x_workspace_id: str | Unset | None = UNSET,
+    label: list[str] | Omit | None = OMIT,
+    q: str | Omit | None = OMIT,
+    archived: bool | Omit | None = OMIT,
+    source: AgentSource | Omit | None = OMIT,
+    preset_kind: PresetKind | Omit | None = OMIT,
+    skill_id: str | Omit | None = OMIT,
+    skill_revision_id: str | Omit | None = OMIT,
+    limit: int | Omit = OMIT,
+    cursor: str | Omit | None = OMIT,
+    x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
-    if not isinstance(x_workspace_id, Unset):
+    if x_workspace_id is not None and not isinstance(x_workspace_id, Omit):
         headers["X-Workspace-ID"] = x_workspace_id
 
     params: dict[str, Any] = {}
 
-    json_label: list[str] | Unset | None
-    if isinstance(label, Unset):
-        json_label = UNSET
+    json_label: list[str] | Omit | None
+    if isinstance(label, Omit):
+        json_label = OMIT
     elif isinstance(label, list):
         json_label = label
 
@@ -40,62 +37,62 @@ def build_request(
         json_label = label
     params["label"] = json_label
 
-    json_q: str | Unset | None
-    if isinstance(q, Unset):
-        json_q = UNSET
+    json_q: str | Omit | None
+    if isinstance(q, Omit):
+        json_q = OMIT
     else:
         json_q = q
     params["q"] = json_q
 
-    json_archived: bool | Unset | None
-    if isinstance(archived, Unset):
-        json_archived = UNSET
+    json_archived: bool | Omit | None
+    if isinstance(archived, Omit):
+        json_archived = OMIT
     else:
         json_archived = archived
     params["archived"] = json_archived
 
-    json_source: str | Unset | None
-    if isinstance(source, Unset):
-        json_source = UNSET
+    json_source: str | Omit | None
+    if isinstance(source, Omit):
+        json_source = OMIT
     elif isinstance(source, AgentSource):
-        json_source = source.value
+        json_source = str(source)
     else:
         json_source = source
     params["source"] = json_source
 
-    json_preset_kind: str | Unset | None
-    if isinstance(preset_kind, Unset):
-        json_preset_kind = UNSET
+    json_preset_kind: str | Omit | None
+    if isinstance(preset_kind, Omit):
+        json_preset_kind = OMIT
     elif isinstance(preset_kind, PresetKind):
-        json_preset_kind = preset_kind.value
+        json_preset_kind = str(preset_kind)
     else:
         json_preset_kind = preset_kind
     params["preset_kind"] = json_preset_kind
 
-    json_skill_id: str | Unset | None
-    if isinstance(skill_id, Unset):
-        json_skill_id = UNSET
+    json_skill_id: str | Omit | None
+    if isinstance(skill_id, Omit):
+        json_skill_id = OMIT
     else:
         json_skill_id = skill_id
     params["skill_id"] = json_skill_id
 
-    json_skill_revision_id: str | Unset | None
-    if isinstance(skill_revision_id, Unset):
-        json_skill_revision_id = UNSET
+    json_skill_revision_id: str | Omit | None
+    if isinstance(skill_revision_id, Omit):
+        json_skill_revision_id = OMIT
     else:
         json_skill_revision_id = skill_revision_id
     params["skill_revision_id"] = json_skill_revision_id
 
     params["limit"] = limit
 
-    json_cursor: str | Unset | None
-    if isinstance(cursor, Unset):
-        json_cursor = UNSET
+    json_cursor: str | Omit | None
+    if isinstance(cursor, Omit):
+        json_cursor = OMIT
     else:
         json_cursor = cursor
     params["cursor"] = json_cursor
 
-    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
+    params = {k: v for k, v in params.items() if v is not OMIT and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
@@ -107,275 +104,10 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(*, client: AuthenticatedClient | Client, response: httpx.Response) -> AgentPage | ErrorEnvelope:
+def _parse_response(response: httpx.Response) -> AgentPage:
     if response.status_code == 200:
         response_200 = AgentPage.from_dict(response.json())
 
         return response_200
 
-    if response.status_code == 400:
-        response_400 = ErrorEnvelope.from_dict(response.json())
-
-        return response_400
-
-    response_default = ErrorEnvelope.from_dict(response.json())
-
-    return response_default
-
-
-def _build_response(
-    *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[AgentPage | ErrorEnvelope]:
-    from ....errors import ProtocolError
-
-    try:
-        return Response(
-            status_code=HTTPStatus(response.status_code),
-            content=response.content,
-            headers=response.headers,
-            parsed=_parse_response(client=client, response=response),
-        )
-    except (ValueError, KeyError, TypeError, AttributeError):
-        raise ProtocolError("Malformed Service response") from None
-
-
-def sync_detailed(
-    *,
-    client: AuthenticatedClient,
-    label: list[str] | Unset | None = UNSET,
-    q: str | Unset | None = UNSET,
-    archived: bool | Unset | None = UNSET,
-    source: AgentSource | Unset | None = UNSET,
-    preset_kind: PresetKind | Unset | None = UNSET,
-    skill_id: str | Unset | None = UNSET,
-    skill_revision_id: str | Unset | None = UNSET,
-    limit: int | Unset = UNSET,
-    cursor: str | Unset | None = UNSET,
-    x_workspace_id: str | Unset | None = UNSET,
-) -> Response[AgentPage | ErrorEnvelope]:
-    """List Agents
-
-     Agents of the workspace. `q` matches the name or description, ignoring case; `archived` keeps only
-    archived agents, or only open ones; `source=builtin` finds managed presets; the skill filters keep
-    those
-    with a revision pinning that skill or that skill revision.
-
-    Args:
-        label (list[str] | None | Unset):
-        q (None | str | Unset):
-        archived (bool | None | Unset):
-        source (AgentSource | None | Unset):
-        preset_kind (None | PresetKind | Unset):
-        skill_id (None | str | Unset):
-        skill_revision_id (None | str | Unset):
-        limit (int | Unset):
-        cursor (None | str | Unset):
-        x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
-            with a login session. An API key acts in its own workspace and needs none; naming another
-            is forbidden.
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        Response[AgentPage | ErrorEnvelope]
-    """
-
-    kwargs = build_request(
-        label=label,
-        q=q,
-        archived=archived,
-        source=source,
-        preset_kind=preset_kind,
-        skill_id=skill_id,
-        skill_revision_id=skill_revision_id,
-        limit=limit,
-        cursor=cursor,
-        x_workspace_id=x_workspace_id,
-    )
-
-    response = client.get_httpx_client().request(
-        **kwargs,
-    )
-
-    return _build_response(client=client, response=response)
-
-
-def sync(
-    *,
-    client: AuthenticatedClient,
-    label: list[str] | Unset | None = UNSET,
-    q: str | Unset | None = UNSET,
-    archived: bool | Unset | None = UNSET,
-    source: AgentSource | Unset | None = UNSET,
-    preset_kind: PresetKind | Unset | None = UNSET,
-    skill_id: str | Unset | None = UNSET,
-    skill_revision_id: str | Unset | None = UNSET,
-    limit: int | Unset = UNSET,
-    cursor: str | Unset | None = UNSET,
-    x_workspace_id: str | Unset | None = UNSET,
-) -> AgentPage | ErrorEnvelope | None:
-    """List Agents
-
-     Agents of the workspace. `q` matches the name or description, ignoring case; `archived` keeps only
-    archived agents, or only open ones; `source=builtin` finds managed presets; the skill filters keep
-    those
-    with a revision pinning that skill or that skill revision.
-
-    Args:
-        label (list[str] | None | Unset):
-        q (None | str | Unset):
-        archived (bool | None | Unset):
-        source (AgentSource | None | Unset):
-        preset_kind (None | PresetKind | Unset):
-        skill_id (None | str | Unset):
-        skill_revision_id (None | str | Unset):
-        limit (int | Unset):
-        cursor (None | str | Unset):
-        x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
-            with a login session. An API key acts in its own workspace and needs none; naming another
-            is forbidden.
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        AgentPage | ErrorEnvelope
-    """
-
-    return sync_detailed(
-        client=client,
-        label=label,
-        q=q,
-        archived=archived,
-        source=source,
-        preset_kind=preset_kind,
-        skill_id=skill_id,
-        skill_revision_id=skill_revision_id,
-        limit=limit,
-        cursor=cursor,
-        x_workspace_id=x_workspace_id,
-    ).parsed
-
-
-async def asyncio_detailed(
-    *,
-    client: AuthenticatedClient,
-    label: list[str] | Unset | None = UNSET,
-    q: str | Unset | None = UNSET,
-    archived: bool | Unset | None = UNSET,
-    source: AgentSource | Unset | None = UNSET,
-    preset_kind: PresetKind | Unset | None = UNSET,
-    skill_id: str | Unset | None = UNSET,
-    skill_revision_id: str | Unset | None = UNSET,
-    limit: int | Unset = UNSET,
-    cursor: str | Unset | None = UNSET,
-    x_workspace_id: str | Unset | None = UNSET,
-) -> Response[AgentPage | ErrorEnvelope]:
-    """List Agents
-
-     Agents of the workspace. `q` matches the name or description, ignoring case; `archived` keeps only
-    archived agents, or only open ones; `source=builtin` finds managed presets; the skill filters keep
-    those
-    with a revision pinning that skill or that skill revision.
-
-    Args:
-        label (list[str] | None | Unset):
-        q (None | str | Unset):
-        archived (bool | None | Unset):
-        source (AgentSource | None | Unset):
-        preset_kind (None | PresetKind | Unset):
-        skill_id (None | str | Unset):
-        skill_revision_id (None | str | Unset):
-        limit (int | Unset):
-        cursor (None | str | Unset):
-        x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
-            with a login session. An API key acts in its own workspace and needs none; naming another
-            is forbidden.
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        Response[AgentPage | ErrorEnvelope]
-    """
-
-    kwargs = build_request(
-        label=label,
-        q=q,
-        archived=archived,
-        source=source,
-        preset_kind=preset_kind,
-        skill_id=skill_id,
-        skill_revision_id=skill_revision_id,
-        limit=limit,
-        cursor=cursor,
-        x_workspace_id=x_workspace_id,
-    )
-
-    response = await client.get_async_httpx_client().request(**kwargs)
-
-    return _build_response(client=client, response=response)
-
-
-async def asyncio(
-    *,
-    client: AuthenticatedClient,
-    label: list[str] | Unset | None = UNSET,
-    q: str | Unset | None = UNSET,
-    archived: bool | Unset | None = UNSET,
-    source: AgentSource | Unset | None = UNSET,
-    preset_kind: PresetKind | Unset | None = UNSET,
-    skill_id: str | Unset | None = UNSET,
-    skill_revision_id: str | Unset | None = UNSET,
-    limit: int | Unset = UNSET,
-    cursor: str | Unset | None = UNSET,
-    x_workspace_id: str | Unset | None = UNSET,
-) -> AgentPage | ErrorEnvelope | None:
-    """List Agents
-
-     Agents of the workspace. `q` matches the name or description, ignoring case; `archived` keeps only
-    archived agents, or only open ones; `source=builtin` finds managed presets; the skill filters keep
-    those
-    with a revision pinning that skill or that skill revision.
-
-    Args:
-        label (list[str] | None | Unset):
-        q (None | str | Unset):
-        archived (bool | None | Unset):
-        source (AgentSource | None | Unset):
-        preset_kind (None | PresetKind | Unset):
-        skill_id (None | str | Unset):
-        skill_revision_id (None | str | Unset):
-        limit (int | Unset):
-        cursor (None | str | Unset):
-        x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
-            with a login session. An API key acts in its own workspace and needs none; naming another
-            is forbidden.
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        AgentPage | ErrorEnvelope
-    """
-
-    return (
-        await asyncio_detailed(
-            client=client,
-            label=label,
-            q=q,
-            archived=archived,
-            source=source,
-            preset_kind=preset_kind,
-            skill_id=skill_id,
-            skill_revision_id=skill_revision_id,
-            limit=limit,
-            cursor=cursor,
-            x_workspace_id=x_workspace_id,
-        )
-    ).parsed
+    raise ValueError("No parser for accepted status")

@@ -7,7 +7,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Profile")
 
@@ -25,7 +25,7 @@ class Profile:
         status (str):
         updated_at (datetime.datetime):
         version (int):
-        oidc_email (None | str | Unset):
+        oidc_email (None | str | Omit):
     """
 
     created_at: datetime.datetime
@@ -37,7 +37,7 @@ class Profile:
     status: str
     updated_at: datetime.datetime
     version: int
-    oidc_email: str | Unset | None = UNSET
+    oidc_email: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -61,9 +61,9 @@ class Profile:
 
         version = self.version
 
-        oidc_email: str | Unset | None
-        if isinstance(self.oidc_email, Unset):
-            oidc_email = UNSET
+        oidc_email: str | Omit | None
+        if isinstance(self.oidc_email, Omit):
+            oidc_email = OMIT
         else:
             oidc_email = self.oidc_email
 
@@ -82,7 +82,7 @@ class Profile:
                 "version": version,
             }
         )
-        if oidc_email is not UNSET:
+        if oidc_email is not OMIT:
             field_dict["oidc_email"] = oidc_email
 
         return field_dict
@@ -118,14 +118,14 @@ class Profile:
 
         version = d.pop("version")
 
-        def _parse_oidc_email(data: object) -> str | Unset | None:
+        def _parse_oidc_email(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        oidc_email = _parse_oidc_email(d.pop("oidc_email", UNSET))
+        oidc_email = _parse_oidc_email(d.pop("oidc_email", OMIT))
 
         profile = cls(
             created_at=created_at,
@@ -158,3 +158,7 @@ class Profile:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

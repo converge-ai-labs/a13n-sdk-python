@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 
 from ..models.export_protocol import ExportProtocol
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Export")
 
@@ -16,21 +16,21 @@ class Export:
     """
     Attributes:
         endpoint (str):
-        interval_seconds (int | Unset):
-        protocol (ExportProtocol | Unset):
+        interval_seconds (int | Omit):
+        protocol (ExportProtocol | Omit):
     """
 
     endpoint: str
-    interval_seconds: int | Unset = UNSET
-    protocol: ExportProtocol | Unset = UNSET
+    interval_seconds: int | Omit = OMIT
+    protocol: ExportProtocol | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         endpoint = self.endpoint
 
         interval_seconds = self.interval_seconds
 
-        protocol: str | Unset = UNSET
-        if not isinstance(self.protocol, Unset):
+        protocol: str | Omit = OMIT
+        if not isinstance(self.protocol, Omit):
             protocol = self.protocol.value
 
         field_dict: dict[str, Any] = {}
@@ -40,9 +40,9 @@ class Export:
                 "endpoint": endpoint,
             }
         )
-        if interval_seconds is not UNSET:
+        if interval_seconds is not OMIT:
             field_dict["interval_seconds"] = interval_seconds
-        if protocol is not UNSET:
+        if protocol is not OMIT:
             field_dict["protocol"] = protocol
 
         return field_dict
@@ -52,12 +52,12 @@ class Export:
         d = dict(src_dict)
         endpoint = d.pop("endpoint")
 
-        interval_seconds = d.pop("interval_seconds", UNSET)
+        interval_seconds = d.pop("interval_seconds", OMIT)
 
-        _protocol = d.pop("protocol", UNSET)
-        protocol: ExportProtocol | Unset
-        if isinstance(_protocol, Unset):
-            protocol = UNSET
+        _protocol = d.pop("protocol", OMIT)
+        protocol: ExportProtocol | Omit
+        if isinstance(_protocol, Omit):
+            protocol = OMIT
         else:
             protocol = ExportProtocol(_protocol)
 

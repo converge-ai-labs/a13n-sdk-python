@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.application_status import ApplicationStatus
 from ..models.session_credential_credential_state import SessionCredentialCredentialState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SessionCredential")
 
@@ -36,8 +36,8 @@ class SessionCredential:
         session_version (int):
         status (ApplicationStatus):
         thread_id (str):
-        error_code (None | str | Unset):
-        retry_at (datetime.datetime | None | Unset):
+        error_code (None | str | Omit):
+        retry_at (datetime.datetime | None | Omit):
     """
 
     applied_at: datetime.datetime | None
@@ -58,8 +58,8 @@ class SessionCredential:
     session_version: int
     status: ApplicationStatus
     thread_id: str
-    error_code: str | Unset | None = UNSET
-    retry_at: datetime.datetime | Unset | None = UNSET
+    error_code: str | Omit | None = OMIT
+    retry_at: datetime.datetime | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -107,15 +107,15 @@ class SessionCredential:
 
         thread_id = self.thread_id
 
-        error_code: str | Unset | None
-        if isinstance(self.error_code, Unset):
-            error_code = UNSET
+        error_code: str | Omit | None
+        if isinstance(self.error_code, Omit):
+            error_code = OMIT
         else:
             error_code = self.error_code
 
-        retry_at: str | Unset | None
-        if isinstance(self.retry_at, Unset):
-            retry_at = UNSET
+        retry_at: str | Omit | None
+        if isinstance(self.retry_at, Omit):
+            retry_at = OMIT
         elif isinstance(self.retry_at, datetime.datetime):
             retry_at = self.retry_at.isoformat()
         else:
@@ -145,9 +145,9 @@ class SessionCredential:
                 "thread_id": thread_id,
             }
         )
-        if error_code is not UNSET:
+        if error_code is not OMIT:
             field_dict["error_code"] = error_code
-        if retry_at is not UNSET:
+        if retry_at is not OMIT:
             field_dict["retry_at"] = retry_at
 
         return field_dict
@@ -225,19 +225,19 @@ class SessionCredential:
 
         thread_id = d.pop("thread_id")
 
-        def _parse_error_code(data: object) -> str | Unset | None:
+        def _parse_error_code(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        error_code = _parse_error_code(d.pop("error_code", UNSET))
+        error_code = _parse_error_code(d.pop("error_code", OMIT))
 
-        def _parse_retry_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_retry_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -247,9 +247,9 @@ class SessionCredential:
                 return retry_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        retry_at = _parse_retry_at(d.pop("retry_at", UNSET))
+        retry_at = _parse_retry_at(d.pop("retry_at", OMIT))
 
         session_credential = cls(
             applied_at=applied_at,

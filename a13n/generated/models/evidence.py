@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Evidence")
 
@@ -16,20 +16,20 @@ class Evidence:
     Attributes:
         run_id (str):
         trace_id (str):
-        span_ids (list[str] | Unset):
+        span_ids (list[str] | Omit):
     """
 
     run_id: str
     trace_id: str
-    span_ids: list[str] | Unset = UNSET
+    span_ids: list[str] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         run_id = self.run_id
 
         trace_id = self.trace_id
 
-        span_ids: list[str] | Unset = UNSET
-        if not isinstance(self.span_ids, Unset):
+        span_ids: list[str] | Omit = OMIT
+        if not isinstance(self.span_ids, Omit):
             span_ids = self.span_ids
 
         field_dict: dict[str, Any] = {}
@@ -40,7 +40,7 @@ class Evidence:
                 "trace_id": trace_id,
             }
         )
-        if span_ids is not UNSET:
+        if span_ids is not OMIT:
             field_dict["span_ids"] = span_ids
 
         return field_dict
@@ -52,7 +52,7 @@ class Evidence:
 
         trace_id = d.pop("trace_id")
 
-        span_ids = cast(list[str], d.pop("span_ids", UNSET))
+        span_ids = cast(list[str], d.pop("span_ids", OMIT))
 
         evidence = cls(
             run_id=run_id,

@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DesktopTakeover")
 
@@ -15,18 +15,18 @@ class DesktopTakeover:
     """
     Attributes:
         thread_id (str):
-        lease_seconds (int | None | Unset):
+        lease_seconds (int | None | Omit):
     """
 
     thread_id: str
-    lease_seconds: int | Unset | None = UNSET
+    lease_seconds: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         thread_id = self.thread_id
 
-        lease_seconds: int | Unset | None
-        if isinstance(self.lease_seconds, Unset):
-            lease_seconds = UNSET
+        lease_seconds: int | Omit | None
+        if isinstance(self.lease_seconds, Omit):
+            lease_seconds = OMIT
         else:
             lease_seconds = self.lease_seconds
 
@@ -37,7 +37,7 @@ class DesktopTakeover:
                 "thread_id": thread_id,
             }
         )
-        if lease_seconds is not UNSET:
+        if lease_seconds is not OMIT:
             field_dict["lease_seconds"] = lease_seconds
 
         return field_dict
@@ -47,14 +47,14 @@ class DesktopTakeover:
         d = dict(src_dict)
         thread_id = d.pop("thread_id")
 
-        def _parse_lease_seconds(data: object) -> int | Unset | None:
+        def _parse_lease_seconds(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        lease_seconds = _parse_lease_seconds(d.pop("lease_seconds", UNSET))
+        lease_seconds = _parse_lease_seconds(d.pop("lease_seconds", OMIT))
 
         desktop_takeover = cls(
             thread_id=thread_id,

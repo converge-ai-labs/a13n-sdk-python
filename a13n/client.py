@@ -1,255 +1,381 @@
-"""Bounded async Native transport. Mutations are never replayed automatically."""
+"""Async client, credential modes, and request policy."""
+
+from __future__ import annotations
 
 import asyncio
-import copy
+import inspect
+import logging
+import os
 import ssl
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
-from http.cookiejar import Cookie, CookieJar, DefaultCookiePolicy
-from typing import Any, Literal
-from urllib.parse import urlsplit
+from copy import copy
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
+from io import BytesIO
+from typing import Any, TypedDict, Unpack
 
-import httpx2
+import httpx
 
-from ._interaction import Agents, Runs, Threads
-from ._submission import mark_dispatch
-from .errors import TransportError
-from .generated.client import AuthenticatedClient
-from .generated.models import ErrorEnvelope
-from .generated.resources import ServiceResources
-from .generated.types import Response
-from .generated.workspace_routes import WORKSPACE_PATHS
+from ._resources import RawResponse
+from .errors import (
+    APIConnectionError,
+    APIStatusError,
+    APITimeoutError,
+    UnexpectedResponseError,
+    UnknownOutcomeError,
+    status_error,
+)
+from .generated.resources import RawServiceResources, ServiceResources
+
+_LOG = logging.getLogger("a13n")
+_AMBIGUOUS = {408, 500, 502, 503, 504}
+_RETRYABLE = _AMBIGUOUS | {429}
+_MAX_RETRY_DELAY = 60
+_UNSENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 
 
-class _RejectCookies(DefaultCookiePolicy):
-    def set_ok(self, cookie: Cookie, request: Any) -> bool:
+@dataclass(frozen=True)
+class HTTPEvent:
+    """Redacted metadata for a request or response hook."""
+
+    method: str
+    attempt: int
+    status_code: int | None = None
+    request_id: str | None = None
+
+
+async def _emit(hook: Callable[[HTTPEvent], Any] | None, event: HTTPEvent) -> None:
+    _LOG.debug("HTTP %s attempt=%d status=%s", event.method, event.attempt, event.status_code)
+    if hook is not None:
+        result = hook(event)
+        if inspect.isawaitable(result):
+            await result
+
+
+def _retry_delay(attempt: int, header: str | None) -> float:
+    if header is not None:
+        try:
+            delay = float(header)
+        except ValueError:
+            try:
+                delay = max(0, (parsedate_to_datetime(header) - datetime.now(UTC)).total_seconds())
+            except (ValueError, TypeError, OverflowError):
+                delay = -1
+        if delay >= 0:
+            return delay
+    return min(0.25 * (2**attempt), _MAX_RETRY_DELAY)
+
+
+def _http_failure(response: httpx.Response) -> tuple[APIStatusError | UnexpectedResponseError, bool]:
+    request_id = response.headers.get("x-request-id")
+    if response.status_code < 400:
+        return UnexpectedResponseError(
+            f"Unexpected HTTP status {response.status_code}",
+            status_code=response.status_code,
+            request_id=request_id,
+        ), False
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    error = body.get("error") if isinstance(body, dict) else None
+    service_envelope = (
+        isinstance(error, dict)
+        and all(isinstance(error.get(key), str) for key in ("code", "message", "request_id"))
+        and isinstance(error.get("details"), dict)
+    )
+    return status_error(response.status_code, body, request_id), service_envelope
+
+
+def _replayable(request: dict[str, Any]) -> bool:
+    # HTTPX rewinds BytesIO multipart parts before writing. Other caller-owned
+    # files or streaming bodies are single-use at this boundary.
+    if request.get("content") is not None and not isinstance(request["content"], (str, bytes)):
         return False
-
-    def return_ok(self, cookie: Cookie, request: Any) -> bool:
-        return False
+    return all(isinstance(part[1], (bytes, str, BytesIO)) for _, part in request.get("files", ()))
 
 
-@dataclass
-class _ManagedAuth(httpx2.Auth):
-    mode: Literal["public", "bearer", "session"]
-    token: str | None = field(default=None, repr=False)
-    origin: str | None = None
-    csrf_token: str | None = field(default=None, repr=False)
-    workspace_id: str | None = None
-    path_prefix: str = ""
-
-    def auth_flow(self, request: httpx2.Request):
-        if self.mode != "session":
-            request.headers.pop("Cookie", None)
-        if self.mode == "bearer":
-            assert self.token is not None
-            request.headers["Authorization"] = f"Bearer {self.token}"
-        elif self.mode == "session":
-            assert self.origin is not None
-            request.headers["Origin"] = self.origin
-            # Match route templates before decoding bound resource segments.
-            path = request.url.raw_path.split(b"?", 1)[0].decode("ascii")
-            if self.path_prefix:
-                path = path[len(self.path_prefix) :] if path.startswith(self.path_prefix + "/") else ""
-            if self.workspace_id is not None and any(pattern.fullmatch(path) for pattern in WORKSPACE_PATHS):
-                request.headers.setdefault("X-Workspace-ID", self.workspace_id)
-            if request.method not in {"GET", "HEAD", "OPTIONS"} and self.csrf_token is not None:
-                request.headers["X-CSRF-Token"] = self.csrf_token
-        mark_dispatch()
-        yield request
+@dataclass(repr=False)
+class _Auth:
+    api_key: str | None = None
+    session: bool = False
+    csrf: str | None = None
 
 
-class Client:
-    """Async Native client with one explicit credential mode and owned transport."""
+class _ClientOptions(TypedDict, total=False):
+    timeout: float
+    max_retries: int
+    ca_bundle: str | None
+    http_client: httpx.AsyncClient | None
+    transport: httpx.AsyncBaseTransport | None
+    on_request: Callable[[HTTPEvent], Any] | None
+    on_response: Callable[[HTTPEvent], Any] | None
+
+
+class Client(ServiceResources):
+    """Async Service client. Use Client.public(url) for anonymous requests."""
 
     def __init__(
         self,
-        base_url: str,
-        token: str | None = None,
+        service_url: str | None = None,
+        api_key: str | None = None,
         *,
         timeout: float = 30,
+        max_retries: int = 2,
         ca_bundle: str | None = None,
-        transport: httpx2.AsyncBaseTransport | None = None,
+        http_client: httpx.AsyncClient | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        on_request: Callable[[HTTPEvent], Any] | None = None,
+        on_response: Callable[[HTTPEvent], Any] | None = None,
     ) -> None:
-        self._initialize(
-            base_url,
-            _ManagedAuth("bearer" if token is not None else "public", token=token),
-            cookies=None,
+        if service_url is None:
+            service_url = os.getenv("A13N_SERVICE_URL")
+            if api_key is None:
+                api_key = os.getenv("A13N_API_KEY")
+        if not service_url or not api_key:
+            raise ValueError("Set A13N_SERVICE_URL and A13N_API_KEY, or pass service_url and api_key explicitly")
+        self._setup(
+            service_url,
+            _Auth(api_key=api_key),
             timeout=timeout,
+            max_retries=max_retries,
             ca_bundle=ca_bundle,
+            http_client=http_client,
             transport=transport,
+            on_request=on_request,
+            on_response=on_response,
         )
 
     @classmethod
-    def session(
-        cls,
-        base_url: str,
-        *,
-        origin: str,
-        cookies: httpx2.Cookies | None = None,
-        csrf_token: str | None = None,
-        workspace_id: str | None = None,
-        timeout: float = 30,
-        ca_bundle: str | None = None,
-        transport: httpx2.AsyncBaseTransport | None = None,
-    ) -> "Client":
-        if not origin:
-            raise ValueError("origin must be nonblank")
-        if workspace_id is not None and (not workspace_id or workspace_id in {".", ".."}):
-            raise ValueError("workspace_id must be a nonblank resource ID")
+    def public(cls, service_url: str, **options: Unpack[_ClientOptions]) -> Client:
         client = cls.__new__(cls)
-        managed_cookies = httpx2.Cookies()
-        if cookies is not None:
-            for cookie in cookies.jar:
-                managed_cookies.jar.set_cookie(copy.copy(cookie))
-        client._initialize(
-            base_url,
-            _ManagedAuth("session", origin=origin, csrf_token=csrf_token, workspace_id=workspace_id),
-            cookies=managed_cookies,
-            timeout=timeout,
-            ca_bundle=ca_bundle,
-            transport=transport,
-        )
+        client._setup(service_url, _Auth(), **options)
         return client
 
-    def _initialize(
-        self,
-        base_url: str,
-        auth: _ManagedAuth,
+    @classmethod
+    async def login_session(
+        cls,
+        service_url: str,
         *,
-        cookies: httpx2.Cookies | None,
-        timeout: float,
-        ca_bundle: str | None,
-        transport: httpx2.AsyncBaseTransport | None,
-    ) -> None:
-        url = urlsplit(base_url)
-        if (
-            url.scheme not in {"http", "https"}
-            or not url.netloc
-            or url.username
-            or url.password
-            or url.query
-            or url.fragment
-        ):
-            raise ValueError("base_url must be an HTTP(S) URL without credentials, query, or fragment")
-        if timeout <= 0:
-            raise ValueError("timeout must be positive")
-        self._timeout = timeout
-        auth.path_prefix = httpx2.URL(base_url).raw_path.split(b"?", 1)[0].decode("ascii").rstrip("/")
-        self._auth = auth
-        self._tasks: dict[asyncio.Task[Any], int] = {}
-        self._io_changed = asyncio.Event()
-        self._streams: set[httpx2.Response] = set()
-        self._closed = False
-        if auth.mode != "session":
-            cookies = httpx2.Cookies(CookieJar(policy=_RejectCookies()))
-        self._http = httpx2.AsyncClient(
-            base_url=base_url.rstrip("/") + "/",
-            auth=auth,
-            cookies=cookies,
-            timeout=timeout,
-            follow_redirects=False,
-            trust_env=False,
-            verify=ssl.create_default_context(cafile=ca_bundle) if ca_bundle is not None else True,
-            transport=transport,
-        )
-        self._api = AuthenticatedClient(base_url=base_url, token="").set_async_httpx_client(self._http)
+        email: str,
+        password: str,
+        **options: Unpack[_ClientOptions],
+    ) -> Client:
+        from .types import LoginInput
 
-    def set_csrf_token(self, value: str | None) -> None:
-        if self._auth.mode != "session":
-            raise RuntimeError("CSRF proof is available only for session clients")
-        if value is not None and not isinstance(value, str):
-            raise TypeError("csrf_token must be a string or None")
-        self._auth.csrf_token = value
-
-    @property
-    def api(self) -> ServiceResources:
-        """Complete generated Native Service API using this Client's transport and lifetime."""
-        return ServiceResources(self)
-
-    @property
-    def agents(self) -> Agents:
-        """Agent handles scoped by the credential (or session workspace context)."""
-        return Agents(self)
-
-    @property
-    def threads(self) -> Threads:
-        """Continuing Thread handles, independent of Agent selection."""
-        return Threads(self)
-
-    @property
-    def runs(self) -> Runs:
-        """Exact Run handles for observation and explicit control."""
-        return Runs(self)
-
-    def _enter_io(self) -> asyncio.Task[Any] | None:
-        if self._closed:
-            raise TransportError("Client is closed")
-        task = asyncio.current_task()
-        if task is not None:
-            self._tasks[task] = self._tasks.get(task, 0) + 1
-        return task
-
-    def _leave_io(self, task: asyncio.Task[Any] | None) -> None:
-        if task is None:
-            return
-        remaining = self._tasks[task] - 1
-        if remaining:
-            self._tasks[task] = remaining
-        else:
-            self._tasks.pop(task)
-            self._io_changed.set()
-
-    async def execute[T](
-        self, operation: Callable[[AuthenticatedClient], Awaitable[Response[T | ErrorEnvelope] | Response[T]]]
-    ) -> Response[T | ErrorEnvelope] | Response[T]:
-        """Execute one generated async operation without automatic replay."""
-        task = self._enter_io()
+        client = cls.__new__(cls)
+        client._setup(service_url, _Auth(session=True), **options)
         try:
-            async with asyncio.timeout(self._timeout):
-                return await operation(self._api)
-        except (httpx2.HTTPError, TimeoutError) as cause:
-            raise TransportError("Service transport failed; mutation outcome may be unknown") from cause
-        finally:
-            self._leave_io(task)
+            login = await client.auth.login(body=LoginInput(email=email, password=password))
+            client._auth.csrf = login.csrf_token
+        except BaseException:
+            await client.aclose()
+            raise
+        return client
+
+    def _setup(
+        self,
+        service_url: str,
+        auth: _Auth,
+        *,
+        timeout: float = 30,
+        max_retries: int = 2,
+        ca_bundle: str | None = None,
+        http_client: httpx.AsyncClient | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
+        on_request: Callable[[HTTPEvent], Any] | None = None,
+        on_response: Callable[[HTTPEvent], Any] | None = None,
+    ) -> None:
+        url = httpx.URL(service_url)
+        if url.scheme not in ("http", "https") or not url.host or url.userinfo or url.query or url.fragment:
+            raise ValueError("service_url must be an HTTP(S) URL without credentials, query or fragment")
+        if http_client is not None and (transport is not None or ca_bundle is not None):
+            raise ValueError("Configure the transport and CA bundle on the injected http_client")
+        if max_retries < 0:
+            raise ValueError("max_retries must be nonnegative")
+        self._base = url.copy_with(path=url.path.rstrip("/") + "/")
+        self._origin = str(url.copy_with(path="")).rstrip("/")
+        self._verify = ssl.create_default_context(cafile=ca_bundle) if ca_bundle else True
+        self._http = (
+            http_client
+            if http_client is not None
+            else httpx.AsyncClient(
+                verify=self._verify,
+                transport=transport,
+                follow_redirects=False,
+                trust_env=False,
+            )
+        )
+        self._owns_http = http_client is None
+        self._timeout = timeout
+        self._max_retries = max_retries
+        self._auth = auth
+        self._workspace: str | None = None
+        self._on_request = on_request
+        self._on_response = on_response
+        super().__init__(self)
+
+    def with_options(self, *, workspace: str) -> Client:
+        """Bind a workspace on a login session, sharing HTTP transport and cookies."""
+        if not self._auth.session:
+            raise ValueError("workspace scoping requires a login session")
+        scoped = copy(self)
+        scoped._client = scoped
+        scoped._workspace = workspace
+        scoped._owns_http = False
+        return scoped
+
+    @property
+    def with_raw_response(self) -> RawServiceResources:
+        return RawServiceResources(self)
+
+    def _build(self, request: dict[str, Any], workspace_scoped: bool, *, streaming: bool = False) -> httpx.Request:
+        kwargs = dict(request)
+        path = kwargs.pop("url")
+        url = self._base.join(path.lstrip("/"))
+        timeout = httpx.Timeout(self._timeout, read=None) if streaming else self._timeout
+        built = self._http.build_request(url=url, timeout=timeout, **kwargs)
+        # Credential mode is explicit even when a caller injects an HTTP client
+        # that has default headers, cookies, auth or redirect handling.
+        for name in ("authorization", "origin", "x-workspace-id", "x-csrf-token"):
+            built.headers.pop(name, None)
+        if not self._auth.session:
+            built.headers.pop("cookie", None)
+        if self._auth.api_key is not None:
+            built.headers["Authorization"] = f"Bearer {self._auth.api_key}"
+        if self._auth.session:
+            built.headers["Origin"] = self._origin
+            if workspace_scoped and self._workspace is not None:
+                built.headers["X-Workspace-ID"] = self._workspace
+            if self._auth.csrf is not None and built.method not in {"GET", "HEAD", "OPTIONS"}:
+                built.headers["X-CSRF-Token"] = self._auth.csrf
+        return built
+
+    async def _request[T](
+        self,
+        request: dict[str, Any],
+        parse: Callable[[httpx.Response], T],
+        success: tuple[int, ...],
+        workspace_scoped: bool,
+        retry: str,
+    ) -> RawResponse[T]:
+        headers = httpx.Headers(request.get("headers"))
+        method = request["method"].upper()
+        write = method not in {"GET", "HEAD", "OPTIONS"}
+        key = headers.get("idempotency-key")
+        can_retry = retry in {"safe_read", "safe_repeat_post"} or (retry == "idempotent_keyed_post" and key)
+        retries = self._max_retries if can_retry and "if-match" not in headers and _replayable(request) else 0
+        possibly_sent = False
+        ambiguous_response: APIStatusError | None = None
+        response: httpx.Response | None = None
+        in_flight = False
+        now = asyncio.get_running_loop().time
+        deadline = now() + self._timeout
+        try:
+            async with asyncio.timeout_at(deadline):
+                for attempt in range(retries + 1):
+                    built = self._build(request, workspace_scoped)
+                    await _emit(self._on_request, HTTPEvent(method, attempt + 1))
+                    try:
+                        in_flight = True
+                        response = await self._http.send(built, auth=None, follow_redirects=False)
+                        in_flight = False
+                    except httpx.TransportError as exc:
+                        in_flight = False
+                        if not isinstance(exc, _UNSENT):
+                            possibly_sent = True
+                        if attempt < retries and (delay := _retry_delay(attempt, None)) < deadline - now():
+                            await asyncio.sleep(delay)
+                            continue
+                        if write and possibly_sent:
+                            raise UnknownOutcomeError(idempotency_key=key, evidence=ambiguous_response) from exc
+                        cls = APITimeoutError if isinstance(exc, httpx.TimeoutException) else APIConnectionError
+                        raise cls("Service request failed; check the connection and timeout") from exc
+                    request_id = response.headers.get("x-request-id")
+                    await _emit(self._on_response, HTTPEvent(method, attempt + 1, response.status_code, request_id))
+                    if response.status_code not in success:
+                        failure, service_envelope = _http_failure(response)
+                        if write and response.status_code in _AMBIGUOUS and not service_envelope:
+                            possibly_sent = True
+                            assert isinstance(failure, APIStatusError)
+                            ambiguous_response = failure
+                        if response.status_code in _RETRYABLE and attempt < retries:
+                            delay = _retry_delay(attempt, response.headers.get("retry-after"))
+                            if delay <= _MAX_RETRY_DELAY and delay < deadline - now():
+                                await asyncio.sleep(delay)
+                                continue
+                        if write and possibly_sent:
+                            raise UnknownOutcomeError(idempotency_key=key, evidence=ambiguous_response) from failure
+                        raise failure
+                    try:
+                        parsed = parse(response)
+                    except (ValueError, KeyError, TypeError, AttributeError):
+                        evidence = UnexpectedResponseError(
+                            "Malformed Service response",
+                            status_code=response.status_code,
+                            request_id=request_id,
+                        )
+                        if write:
+                            raise UnknownOutcomeError(idempotency_key=key, evidence=evidence) from None
+                        raise evidence from None
+                    return RawResponse(response.status_code, response.headers, parsed, response.content)
+        except TimeoutError as exc:
+            if write and (in_flight or possibly_sent or response is not None):
+                raise UnknownOutcomeError(idempotency_key=key, evidence=ambiguous_response or response) from exc
+            raise APITimeoutError("Service request deadline expired") from exc
+        raise AssertionError("Request attempts exhausted")
 
     @asynccontextmanager
-    async def stream(self, request: dict[str, Any]) -> AsyncIterator[httpx2.Response]:
-        """Send a generated request without buffering its response body."""
-        task = self._enter_io()
+    async def _stream(
+        self,
+        request: dict[str, Any],
+        success: tuple[int, ...],
+        workspace_scoped: bool,
+        _retry: str = "none",
+    ) -> AsyncIterator[httpx.Response]:
+        built = self._build(request, workspace_scoped, streaming=True)
+        await _emit(self._on_request, HTTPEvent(built.method, 1))
         try:
-            async with self._http.stream(**request) as response:
-                self._streams.add(response)
-                try:
-                    yield response
-                finally:
-                    self._streams.discard(response)
-        finally:
-            self._leave_io(task)
+            # Establish headers under the HTTP deadline; ordinary reads on the
+            # long-lived stream still have no read deadline.
+            try:
+                async with asyncio.timeout(self._timeout):
+                    response = await self._http.send(built, auth=None, stream=True, follow_redirects=False)
+            except TimeoutError as exc:
+                raise APITimeoutError("Service stream did not establish before the deadline") from exc
+            try:
+                await _emit(
+                    self._on_response,
+                    HTTPEvent(
+                        built.method,
+                        1,
+                        response.status_code,
+                        response.headers.get("x-request-id"),
+                    ),
+                )
+                if response.status_code not in success:
+                    try:
+                        async with asyncio.timeout(self._timeout):
+                            await response.aread()
+                    except TimeoutError as exc:
+                        raise APITimeoutError("Service stream error response timed out") from exc
+                    raise _http_failure(response)[0]
+                yield response
+            finally:
+                await response.aclose()
+        except httpx.TimeoutException as exc:
+            raise APITimeoutError("Service stream timed out") from exc
+        except httpx.TransportError as exc:
+            raise APIConnectionError("Service stream disconnected") from exc
 
-    async def __aenter__(self) -> "Client":
+    async def __aenter__(self) -> Client:
         return self
 
     async def __aexit__(self, *_args: object) -> None:
         await self.aclose()
 
     async def aclose(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        current = asyncio.current_task()
-        active = tuple(task for task in self._tasks if task is not current)
-        for response in tuple(self._streams):
-            await response.aclose()
-        for task in active:
-            task.cancel()
-        # Cancellation ends owned I/O, not necessarily the caller's application task.
-        while any(task in self._tasks for task in active):
-            self._io_changed.clear()
-            await self._io_changed.wait()
-        self._auth.token = None
-        self._auth.csrf_token = None
-        self._http.headers.clear()
-        self._http.cookies.clear()
-        await self._http.aclose()
+        if self._owns_http:
+            await self._http.aclose()

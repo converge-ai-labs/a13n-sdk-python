@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config_input import AgentConfigInput
+    from ..models.agent_config import AgentConfig
     from ..models.agent_create_labels import AgentCreateLabels
 
 
@@ -19,16 +19,16 @@ T = TypeVar("T", bound="AgentCreate")
 class AgentCreate:
     """
     Attributes:
-        config (AgentConfigInput):
+        config (AgentConfig):
         name (str):
-        description (str | Unset):
-        labels (AgentCreateLabels | Unset):
+        description (str | Omit):
+        labels (AgentCreateLabels | Omit):
     """
 
-    config: AgentConfigInput
+    config: AgentConfig
     name: str
-    description: str | Unset = UNSET
-    labels: AgentCreateLabels | Unset = UNSET
+    description: str | Omit = OMIT
+    labels: AgentCreateLabels | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         config = self.config.to_dict()
@@ -37,8 +37,8 @@ class AgentCreate:
 
         description = self.description
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -49,29 +49,29 @@ class AgentCreate:
                 "name": name,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config_input import AgentConfigInput
+        from ..models.agent_config import AgentConfig
         from ..models.agent_create_labels import AgentCreateLabels
 
         d = dict(src_dict)
-        config = AgentConfigInput.from_dict(d.pop("config"))
+        config = AgentConfig.from_dict(d.pop("config"))
 
         name = d.pop("name")
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
-        _labels = d.pop("labels", UNSET)
-        labels: AgentCreateLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: AgentCreateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = AgentCreateLabels.from_dict(_labels)
 

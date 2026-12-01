@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.resource_observation_observation import ResourceObservationObservation
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.resource import Resource
@@ -23,20 +23,20 @@ class ResourceObservation:
     Attributes:
         observation (ResourceObservationObservation):
         reference (Resource):
-        created_at (None | str | Unset):
-        deleting_at (None | str | Unset):
-        finalizers (list[str] | Unset):
-        reason (None | str | Unset):
-        status (ResourceObservationStatus | Unset):
+        created_at (None | str | Omit):
+        deleting_at (None | str | Omit):
+        finalizers (list[str] | Omit):
+        reason (None | str | Omit):
+        status (ResourceObservationStatus | Omit):
     """
 
     observation: ResourceObservationObservation
     reference: Resource
-    created_at: str | Unset | None = UNSET
-    deleting_at: str | Unset | None = UNSET
-    finalizers: list[str] | Unset = UNSET
-    reason: str | Unset | None = UNSET
-    status: ResourceObservationStatus | Unset = UNSET
+    created_at: str | Omit | None = OMIT
+    deleting_at: str | Omit | None = OMIT
+    finalizers: list[str] | Omit = OMIT
+    reason: str | Omit | None = OMIT
+    status: ResourceObservationStatus | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -44,30 +44,30 @@ class ResourceObservation:
 
         reference = self.reference.to_dict()
 
-        created_at: str | Unset | None
-        if isinstance(self.created_at, Unset):
-            created_at = UNSET
+        created_at: str | Omit | None
+        if isinstance(self.created_at, Omit):
+            created_at = OMIT
         else:
             created_at = self.created_at
 
-        deleting_at: str | Unset | None
-        if isinstance(self.deleting_at, Unset):
-            deleting_at = UNSET
+        deleting_at: str | Omit | None
+        if isinstance(self.deleting_at, Omit):
+            deleting_at = OMIT
         else:
             deleting_at = self.deleting_at
 
-        finalizers: list[str] | Unset = UNSET
-        if not isinstance(self.finalizers, Unset):
+        finalizers: list[str] | Omit = OMIT
+        if not isinstance(self.finalizers, Omit):
             finalizers = self.finalizers
 
-        reason: str | Unset | None
-        if isinstance(self.reason, Unset):
-            reason = UNSET
+        reason: str | Omit | None
+        if isinstance(self.reason, Omit):
+            reason = OMIT
         else:
             reason = self.reason
 
-        status: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.status, Unset):
+        status: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.status, Omit):
             status = self.status.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -78,15 +78,15 @@ class ResourceObservation:
                 "reference": reference,
             }
         )
-        if created_at is not UNSET:
+        if created_at is not OMIT:
             field_dict["created_at"] = created_at
-        if deleting_at is not UNSET:
+        if deleting_at is not OMIT:
             field_dict["deleting_at"] = deleting_at
-        if finalizers is not UNSET:
+        if finalizers is not OMIT:
             field_dict["finalizers"] = finalizers
-        if reason is not UNSET:
+        if reason is not OMIT:
             field_dict["reason"] = reason
-        if status is not UNSET:
+        if status is not OMIT:
             field_dict["status"] = status
 
         return field_dict
@@ -101,39 +101,39 @@ class ResourceObservation:
 
         reference = Resource.from_dict(d.pop("reference"))
 
-        def _parse_created_at(data: object) -> str | Unset | None:
+        def _parse_created_at(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        created_at = _parse_created_at(d.pop("created_at", UNSET))
+        created_at = _parse_created_at(d.pop("created_at", OMIT))
 
-        def _parse_deleting_at(data: object) -> str | Unset | None:
+        def _parse_deleting_at(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        deleting_at = _parse_deleting_at(d.pop("deleting_at", UNSET))
+        deleting_at = _parse_deleting_at(d.pop("deleting_at", OMIT))
 
-        finalizers = cast(list[str], d.pop("finalizers", UNSET))
+        finalizers = cast(list[str], d.pop("finalizers", OMIT))
 
-        def _parse_reason(data: object) -> str | Unset | None:
+        def _parse_reason(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        reason = _parse_reason(d.pop("reason", UNSET))
+        reason = _parse_reason(d.pop("reason", OMIT))
 
-        _status = d.pop("status", UNSET)
-        status: ResourceObservationStatus | Unset
-        if isinstance(_status, Unset):
-            status = UNSET
+        _status = d.pop("status", OMIT)
+        status: ResourceObservationStatus | Omit
+        if isinstance(_status, Omit):
+            status = OMIT
         else:
             status = ResourceObservationStatus.from_dict(_status)
 

@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
+    from ..models.environment_permission_set import EnvironmentPermissionSet
     from ..models.session_configuration import SessionConfiguration
 
 
@@ -21,18 +21,18 @@ class MountCreate:
     Attributes:
         environment_id (str):
         name (str):
-        permission_ceiling (EnvironmentPermissionSetInput | Unset):
-        session_binding (str | Unset):
-        session_configuration (None | SessionConfiguration | Unset):
-        working_directory (None | str | Unset):
+        permission_ceiling (EnvironmentPermissionSet | Omit):
+        session_binding (str | Omit):
+        session_configuration (None | SessionConfiguration | Omit):
+        working_directory (None | str | Omit):
     """
 
     environment_id: str
     name: str
-    permission_ceiling: EnvironmentPermissionSetInput | Unset = UNSET
-    session_binding: str | Unset = UNSET
-    session_configuration: SessionConfiguration | Unset | None = UNSET
-    working_directory: str | Unset | None = UNSET
+    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    session_binding: str | Omit = OMIT
+    session_configuration: SessionConfiguration | Omit | None = OMIT
+    working_directory: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.session_configuration import SessionConfiguration
@@ -41,23 +41,23 @@ class MountCreate:
 
         name = self.name
 
-        permission_ceiling: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.permission_ceiling, Unset):
+        permission_ceiling: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.permission_ceiling, Omit):
             permission_ceiling = self.permission_ceiling.to_dict()
 
         session_binding = self.session_binding
 
-        session_configuration: dict[str, Any] | Unset | None
-        if isinstance(self.session_configuration, Unset):
-            session_configuration = UNSET
+        session_configuration: dict[str, Any] | Omit | None
+        if isinstance(self.session_configuration, Omit):
+            session_configuration = OMIT
         elif isinstance(self.session_configuration, SessionConfiguration):
             session_configuration = self.session_configuration.to_dict()
         else:
             session_configuration = self.session_configuration
 
-        working_directory: str | Unset | None
-        if isinstance(self.working_directory, Unset):
-            working_directory = UNSET
+        working_directory: str | Omit | None
+        if isinstance(self.working_directory, Omit):
+            working_directory = OMIT
         else:
             working_directory = self.working_directory
 
@@ -69,20 +69,20 @@ class MountCreate:
                 "name": name,
             }
         )
-        if permission_ceiling is not UNSET:
+        if permission_ceiling is not OMIT:
             field_dict["permission_ceiling"] = permission_ceiling
-        if session_binding is not UNSET:
+        if session_binding is not OMIT:
             field_dict["session_binding"] = session_binding
-        if session_configuration is not UNSET:
+        if session_configuration is not OMIT:
             field_dict["session_configuration"] = session_configuration
-        if working_directory is not UNSET:
+        if working_directory is not OMIT:
             field_dict["working_directory"] = working_directory
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
+        from ..models.environment_permission_set import EnvironmentPermissionSet
         from ..models.session_configuration import SessionConfiguration
 
         d = dict(src_dict)
@@ -90,19 +90,19 @@ class MountCreate:
 
         name = d.pop("name")
 
-        _permission_ceiling = d.pop("permission_ceiling", UNSET)
-        permission_ceiling: EnvironmentPermissionSetInput | Unset
-        if isinstance(_permission_ceiling, Unset):
-            permission_ceiling = UNSET
+        _permission_ceiling = d.pop("permission_ceiling", OMIT)
+        permission_ceiling: EnvironmentPermissionSet | Omit
+        if isinstance(_permission_ceiling, Omit):
+            permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSetInput.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
 
-        session_binding = d.pop("session_binding", UNSET)
+        session_binding = d.pop("session_binding", OMIT)
 
-        def _parse_session_configuration(data: object) -> SessionConfiguration | Unset | None:
+        def _parse_session_configuration(data: object) -> SessionConfiguration | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -112,18 +112,18 @@ class MountCreate:
                 return session_configuration_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SessionConfiguration | Unset | None, data)
+            return cast(SessionConfiguration | Omit | None, data)
 
-        session_configuration = _parse_session_configuration(d.pop("session_configuration", UNSET))
+        session_configuration = _parse_session_configuration(d.pop("session_configuration", OMIT))
 
-        def _parse_working_directory(data: object) -> str | Unset | None:
+        def _parse_working_directory(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        working_directory = _parse_working_directory(d.pop("working_directory", UNSET))
+        working_directory = _parse_working_directory(d.pop("working_directory", OMIT))
 
         mount_create = cls(
             environment_id=environment_id,

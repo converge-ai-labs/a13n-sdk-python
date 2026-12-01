@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..models.agent_reviewer_on_error import AgentReviewerOnError
 from ..models.agent_reviewer_on_flagged import AgentReviewerOnFlagged
 from ..models.tool_risk_level import ToolRiskLevel
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.agent_reviewer_model_settings_type_0 import AgentReviewerModelSettingsType0
@@ -24,64 +24,64 @@ class AgentReviewer:
 
     Attributes:
         model (str):
-        instruction (None | str | Unset):
-        model_settings (AgentReviewerModelSettingsType0 | None | Unset):
-        on_error (AgentReviewerOnError | Unset):
-        on_flagged (AgentReviewerOnFlagged | Unset):
-        risk_threshold (ToolRiskLevel | Unset):
-        rules (AgentReviewerRules | Unset):
-        shell_instruction (None | str | Unset):
-        timeout_seconds (float | Unset):
+        instruction (None | str | Omit):
+        model_settings (AgentReviewerModelSettingsType0 | None | Omit):
+        on_error (AgentReviewerOnError | Omit):
+        on_flagged (AgentReviewerOnFlagged | Omit):
+        risk_threshold (ToolRiskLevel | Omit):
+        rules (AgentReviewerRules | Omit):
+        shell_instruction (None | str | Omit):
+        timeout_seconds (float | Omit):
     """
 
     model: str
-    instruction: str | Unset | None = UNSET
-    model_settings: AgentReviewerModelSettingsType0 | Unset | None = UNSET
-    on_error: AgentReviewerOnError | Unset = UNSET
-    on_flagged: AgentReviewerOnFlagged | Unset = UNSET
-    risk_threshold: ToolRiskLevel | Unset = UNSET
-    rules: AgentReviewerRules | Unset = UNSET
-    shell_instruction: str | Unset | None = UNSET
-    timeout_seconds: float | Unset = UNSET
+    instruction: str | Omit | None = OMIT
+    model_settings: AgentReviewerModelSettingsType0 | Omit | None = OMIT
+    on_error: AgentReviewerOnError | Omit = OMIT
+    on_flagged: AgentReviewerOnFlagged | Omit = OMIT
+    risk_threshold: ToolRiskLevel | Omit = OMIT
+    rules: AgentReviewerRules | Omit = OMIT
+    shell_instruction: str | Omit | None = OMIT
+    timeout_seconds: float | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_reviewer_model_settings_type_0 import AgentReviewerModelSettingsType0
 
         model = self.model
 
-        instruction: str | Unset | None
-        if isinstance(self.instruction, Unset):
-            instruction = UNSET
+        instruction: str | Omit | None
+        if isinstance(self.instruction, Omit):
+            instruction = OMIT
         else:
             instruction = self.instruction
 
-        model_settings: dict[str, Any] | Unset | None
-        if isinstance(self.model_settings, Unset):
-            model_settings = UNSET
+        model_settings: dict[str, Any] | Omit | None
+        if isinstance(self.model_settings, Omit):
+            model_settings = OMIT
         elif isinstance(self.model_settings, AgentReviewerModelSettingsType0):
             model_settings = self.model_settings.to_dict()
         else:
             model_settings = self.model_settings
 
-        on_error: str | Unset = UNSET
-        if not isinstance(self.on_error, Unset):
+        on_error: str | Omit = OMIT
+        if not isinstance(self.on_error, Omit):
             on_error = self.on_error.value
 
-        on_flagged: str | Unset = UNSET
-        if not isinstance(self.on_flagged, Unset):
+        on_flagged: str | Omit = OMIT
+        if not isinstance(self.on_flagged, Omit):
             on_flagged = self.on_flagged.value
 
-        risk_threshold: str | Unset = UNSET
-        if not isinstance(self.risk_threshold, Unset):
+        risk_threshold: str | Omit = OMIT
+        if not isinstance(self.risk_threshold, Omit):
             risk_threshold = self.risk_threshold.value
 
-        rules: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.rules, Unset):
+        rules: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.rules, Omit):
             rules = self.rules.to_dict()
 
-        shell_instruction: str | Unset | None
-        if isinstance(self.shell_instruction, Unset):
-            shell_instruction = UNSET
+        shell_instruction: str | Omit | None
+        if isinstance(self.shell_instruction, Omit):
+            shell_instruction = OMIT
         else:
             shell_instruction = self.shell_instruction
 
@@ -94,21 +94,21 @@ class AgentReviewer:
                 "model": model,
             }
         )
-        if instruction is not UNSET:
+        if instruction is not OMIT:
             field_dict["instruction"] = instruction
-        if model_settings is not UNSET:
+        if model_settings is not OMIT:
             field_dict["model_settings"] = model_settings
-        if on_error is not UNSET:
+        if on_error is not OMIT:
             field_dict["on_error"] = on_error
-        if on_flagged is not UNSET:
+        if on_flagged is not OMIT:
             field_dict["on_flagged"] = on_flagged
-        if risk_threshold is not UNSET:
+        if risk_threshold is not OMIT:
             field_dict["risk_threshold"] = risk_threshold
-        if rules is not UNSET:
+        if rules is not OMIT:
             field_dict["rules"] = rules
-        if shell_instruction is not UNSET:
+        if shell_instruction is not OMIT:
             field_dict["shell_instruction"] = shell_instruction
-        if timeout_seconds is not UNSET:
+        if timeout_seconds is not OMIT:
             field_dict["timeout_seconds"] = timeout_seconds
 
         return field_dict
@@ -121,19 +121,19 @@ class AgentReviewer:
         d = dict(src_dict)
         model = d.pop("model")
 
-        def _parse_instruction(data: object) -> str | Unset | None:
+        def _parse_instruction(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        instruction = _parse_instruction(d.pop("instruction", UNSET))
+        instruction = _parse_instruction(d.pop("instruction", OMIT))
 
-        def _parse_model_settings(data: object) -> AgentReviewerModelSettingsType0 | Unset | None:
+        def _parse_model_settings(data: object) -> AgentReviewerModelSettingsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -143,48 +143,48 @@ class AgentReviewer:
                 return model_settings_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(AgentReviewerModelSettingsType0 | Unset | None, data)
+            return cast(AgentReviewerModelSettingsType0 | Omit | None, data)
 
-        model_settings = _parse_model_settings(d.pop("model_settings", UNSET))
+        model_settings = _parse_model_settings(d.pop("model_settings", OMIT))
 
-        _on_error = d.pop("on_error", UNSET)
-        on_error: AgentReviewerOnError | Unset
-        if isinstance(_on_error, Unset):
-            on_error = UNSET
+        _on_error = d.pop("on_error", OMIT)
+        on_error: AgentReviewerOnError | Omit
+        if isinstance(_on_error, Omit):
+            on_error = OMIT
         else:
             on_error = AgentReviewerOnError(_on_error)
 
-        _on_flagged = d.pop("on_flagged", UNSET)
-        on_flagged: AgentReviewerOnFlagged | Unset
-        if isinstance(_on_flagged, Unset):
-            on_flagged = UNSET
+        _on_flagged = d.pop("on_flagged", OMIT)
+        on_flagged: AgentReviewerOnFlagged | Omit
+        if isinstance(_on_flagged, Omit):
+            on_flagged = OMIT
         else:
             on_flagged = AgentReviewerOnFlagged(_on_flagged)
 
-        _risk_threshold = d.pop("risk_threshold", UNSET)
-        risk_threshold: ToolRiskLevel | Unset
-        if isinstance(_risk_threshold, Unset):
-            risk_threshold = UNSET
+        _risk_threshold = d.pop("risk_threshold", OMIT)
+        risk_threshold: ToolRiskLevel | Omit
+        if isinstance(_risk_threshold, Omit):
+            risk_threshold = OMIT
         else:
             risk_threshold = ToolRiskLevel(_risk_threshold)
 
-        _rules = d.pop("rules", UNSET)
-        rules: AgentReviewerRules | Unset
-        if isinstance(_rules, Unset):
-            rules = UNSET
+        _rules = d.pop("rules", OMIT)
+        rules: AgentReviewerRules | Omit
+        if isinstance(_rules, Omit):
+            rules = OMIT
         else:
             rules = AgentReviewerRules.from_dict(_rules)
 
-        def _parse_shell_instruction(data: object) -> str | Unset | None:
+        def _parse_shell_instruction(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        shell_instruction = _parse_shell_instruction(d.pop("shell_instruction", UNSET))
+        shell_instruction = _parse_shell_instruction(d.pop("shell_instruction", OMIT))
 
-        timeout_seconds = d.pop("timeout_seconds", UNSET)
+        timeout_seconds = d.pop("timeout_seconds", OMIT)
 
         agent_reviewer = cls(
             model=model,

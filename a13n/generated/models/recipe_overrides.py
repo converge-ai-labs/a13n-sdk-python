@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.boxd_volume_mount import BoxdVolumeMount
@@ -21,21 +21,21 @@ T = TypeVar("T", bound="RecipeOverrides")
 class RecipeOverrides:
     """
     Attributes:
-        volume_mounts (RecipeOverridesVolumeMounts | Unset):
-        volumes (list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Unset):
+        volume_mounts (RecipeOverridesVolumeMounts | Omit):
+        volumes (list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Omit):
     """
 
-    volume_mounts: RecipeOverridesVolumeMounts | Unset = UNSET
-    volumes: list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Unset = UNSET
+    volume_mounts: RecipeOverridesVolumeMounts | Omit = OMIT
+    volumes: list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        volume_mounts: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.volume_mounts, Unset):
+        volume_mounts: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.volume_mounts, Omit):
             volume_mounts = self.volume_mounts.to_dict()
 
-        volumes: list[dict[str, Any]] | Unset
-        if isinstance(self.volumes, Unset):
-            volumes = UNSET
+        volumes: list[dict[str, Any]] | Omit
+        if isinstance(self.volumes, Omit):
+            volumes = OMIT
         else:
             volumes = []
             for volumes_type_0_item_data in self.volumes:
@@ -45,9 +45,9 @@ class RecipeOverrides:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if volume_mounts is not UNSET:
+        if volume_mounts is not OMIT:
             field_dict["volume_mounts"] = volume_mounts
-        if volumes is not UNSET:
+        if volumes is not OMIT:
             field_dict["volumes"] = volumes
 
         return field_dict
@@ -60,17 +60,17 @@ class RecipeOverrides:
         from ..models.recipe_overrides_volume_mounts import RecipeOverridesVolumeMounts
 
         d = dict(src_dict)
-        _volume_mounts = d.pop("volume_mounts", UNSET)
-        volume_mounts: RecipeOverridesVolumeMounts | Unset
-        if isinstance(_volume_mounts, Unset):
-            volume_mounts = UNSET
+        _volume_mounts = d.pop("volume_mounts", OMIT)
+        volume_mounts: RecipeOverridesVolumeMounts | Omit
+        if isinstance(_volume_mounts, Omit):
+            volume_mounts = OMIT
         else:
             volume_mounts = RecipeOverridesVolumeMounts.from_dict(_volume_mounts)
 
         def _parse_volumes(
             data: object,
-        ) -> list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Unset:
-            if isinstance(data, Unset):
+        ) -> list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Omit:
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -109,7 +109,7 @@ class RecipeOverrides:
 
             return volumes_type_2
 
-        volumes = _parse_volumes(d.pop("volumes", UNSET))
+        volumes = _parse_volumes(d.pop("volumes", OMIT))
 
         recipe_overrides = cls(
             volume_mounts=volume_mounts,

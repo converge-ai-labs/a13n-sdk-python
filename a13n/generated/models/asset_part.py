@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
+from attrs import field as _attrs_field
 
 T = TypeVar("T", bound="AssetPart")
 
@@ -17,7 +18,7 @@ class AssetPart:
     """
 
     asset_id: str
-    type_: Literal["asset"]
+    type_: Literal["asset"] = _attrs_field(default="asset", kw_only=True)
 
     def to_dict(self) -> dict[str, Any]:
         asset_id = self.asset_id

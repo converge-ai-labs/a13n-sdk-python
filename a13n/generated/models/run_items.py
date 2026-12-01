@@ -8,7 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.item import Item
-    from ..models.run_view import RunView
+    from ..models.run import Run
 
 
 T = TypeVar("T", bound="RunItems")
@@ -22,12 +22,12 @@ class RunItems:
         Attributes:
             complete (bool):
             items (list[Item]):
-            run (RunView):
+            run (Run):
     """
 
     complete: bool
     items: list[Item]
-    run: RunView
+    run: Run
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -55,7 +55,7 @@ class RunItems:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.item import Item
-        from ..models.run_view import RunView
+        from ..models.run import Run
 
         d = dict(src_dict)
         complete = d.pop("complete")
@@ -67,7 +67,7 @@ class RunItems:
 
             items.append(items_item)
 
-        run = RunView.from_dict(d.pop("run"))
+        run = Run.from_dict(d.pop("run"))
 
         run_items = cls(
             complete=complete,

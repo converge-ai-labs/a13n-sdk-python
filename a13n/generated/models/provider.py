@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.provider_config import ProviderConfig
@@ -34,7 +34,7 @@ class Provider:
         updated_by_id (None | str):
         version (int):
         workspace_id (str):
-        managed_deployment (bool | Unset):
+        managed_deployment (bool | Omit):
     """
 
     config: ProviderConfig
@@ -51,7 +51,7 @@ class Provider:
     updated_by_id: str | None
     version: int
     workspace_id: str
-    managed_deployment: bool | Unset = UNSET
+    managed_deployment: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -107,7 +107,7 @@ class Provider:
                 "workspace_id": workspace_id,
             }
         )
-        if managed_deployment is not UNSET:
+        if managed_deployment is not OMIT:
             field_dict["managed_deployment"] = managed_deployment
 
         return field_dict
@@ -155,7 +155,7 @@ class Provider:
 
         workspace_id = d.pop("workspace_id")
 
-        managed_deployment = d.pop("managed_deployment", UNSET)
+        managed_deployment = d.pop("managed_deployment", OMIT)
 
         provider = cls(
             config=config,
@@ -193,3 +193,7 @@ class Provider:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

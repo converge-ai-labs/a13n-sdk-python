@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.mcp_elicitation_mode import McpElicitationMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.mcp_elicitation_schema_type_0 import McpElicitationSchemaType0
@@ -27,13 +27,13 @@ class McpElicitation:
         request_id (str):
         server_id (str):
         thread_id (str):
-        kind (Literal['mcp_elicitation'] | Unset):
-        run_id (None | str | Unset):
-        schema (McpElicitationSchemaType0 | None | Unset):
-        server_name (None | str | Unset):
-        tool_call_id (None | str | Unset):
-        url (None | str | Unset):
-        url_host (None | str | Unset):
+        kind (Literal['mcp_elicitation'] | Omit):
+        run_id (None | str | Omit):
+        schema (McpElicitationSchemaType0 | None | Omit):
+        server_name (None | str | Omit):
+        tool_call_id (None | str | Omit):
+        url (None | str | Omit):
+        url_host (None | str | Omit):
     """
 
     expires_at: datetime.datetime
@@ -42,13 +42,13 @@ class McpElicitation:
     request_id: str
     server_id: str
     thread_id: str
-    kind: Literal["mcp_elicitation"] | Unset = UNSET
-    run_id: str | Unset | None = UNSET
-    schema: McpElicitationSchemaType0 | Unset | None = UNSET
-    server_name: str | Unset | None = UNSET
-    tool_call_id: str | Unset | None = UNSET
-    url: str | Unset | None = UNSET
-    url_host: str | Unset | None = UNSET
+    kind: Literal["mcp_elicitation"] | Omit = OMIT
+    run_id: str | Omit | None = OMIT
+    schema: McpElicitationSchemaType0 | Omit | None = OMIT
+    server_name: str | Omit | None = OMIT
+    tool_call_id: str | Omit | None = OMIT
+    url: str | Omit | None = OMIT
+    url_host: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -68,41 +68,41 @@ class McpElicitation:
 
         kind = self.kind
 
-        run_id: str | Unset | None
-        if isinstance(self.run_id, Unset):
-            run_id = UNSET
+        run_id: str | Omit | None
+        if isinstance(self.run_id, Omit):
+            run_id = OMIT
         else:
             run_id = self.run_id
 
-        schema: dict[str, Any] | Unset | None
-        if isinstance(self.schema, Unset):
-            schema = UNSET
+        schema: dict[str, Any] | Omit | None
+        if isinstance(self.schema, Omit):
+            schema = OMIT
         elif isinstance(self.schema, McpElicitationSchemaType0):
             schema = self.schema.to_dict()
         else:
             schema = self.schema
 
-        server_name: str | Unset | None
-        if isinstance(self.server_name, Unset):
-            server_name = UNSET
+        server_name: str | Omit | None
+        if isinstance(self.server_name, Omit):
+            server_name = OMIT
         else:
             server_name = self.server_name
 
-        tool_call_id: str | Unset | None
-        if isinstance(self.tool_call_id, Unset):
-            tool_call_id = UNSET
+        tool_call_id: str | Omit | None
+        if isinstance(self.tool_call_id, Omit):
+            tool_call_id = OMIT
         else:
             tool_call_id = self.tool_call_id
 
-        url: str | Unset | None
-        if isinstance(self.url, Unset):
-            url = UNSET
+        url: str | Omit | None
+        if isinstance(self.url, Omit):
+            url = OMIT
         else:
             url = self.url
 
-        url_host: str | Unset | None
-        if isinstance(self.url_host, Unset):
-            url_host = UNSET
+        url_host: str | Omit | None
+        if isinstance(self.url_host, Omit):
+            url_host = OMIT
         else:
             url_host = self.url_host
 
@@ -118,19 +118,19 @@ class McpElicitation:
                 "thread_id": thread_id,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
-        if run_id is not UNSET:
+        if run_id is not OMIT:
             field_dict["run_id"] = run_id
-        if schema is not UNSET:
+        if schema is not OMIT:
             field_dict["schema"] = schema
-        if server_name is not UNSET:
+        if server_name is not OMIT:
             field_dict["server_name"] = server_name
-        if tool_call_id is not UNSET:
+        if tool_call_id is not OMIT:
             field_dict["tool_call_id"] = tool_call_id
-        if url is not UNSET:
+        if url is not OMIT:
             field_dict["url"] = url
-        if url_host is not UNSET:
+        if url_host is not OMIT:
             field_dict["url_host"] = url_host
 
         return field_dict
@@ -152,23 +152,23 @@ class McpElicitation:
 
         thread_id = d.pop("thread_id")
 
-        kind = cast(Literal["mcp_elicitation"] | Unset, d.pop("kind", UNSET))
-        if kind != "mcp_elicitation" and not isinstance(kind, Unset):
+        kind = cast(Literal["mcp_elicitation"] | Omit, d.pop("kind", OMIT))
+        if kind != "mcp_elicitation" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'mcp_elicitation', got '{kind}'")
 
-        def _parse_run_id(data: object) -> str | Unset | None:
+        def _parse_run_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        run_id = _parse_run_id(d.pop("run_id", UNSET))
+        run_id = _parse_run_id(d.pop("run_id", OMIT))
 
-        def _parse_schema(data: object) -> McpElicitationSchemaType0 | Unset | None:
+        def _parse_schema(data: object) -> McpElicitationSchemaType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -178,45 +178,45 @@ class McpElicitation:
                 return schema_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(McpElicitationSchemaType0 | Unset | None, data)
+            return cast(McpElicitationSchemaType0 | Omit | None, data)
 
-        schema = _parse_schema(d.pop("schema", UNSET))
+        schema = _parse_schema(d.pop("schema", OMIT))
 
-        def _parse_server_name(data: object) -> str | Unset | None:
+        def _parse_server_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        server_name = _parse_server_name(d.pop("server_name", UNSET))
+        server_name = _parse_server_name(d.pop("server_name", OMIT))
 
-        def _parse_tool_call_id(data: object) -> str | Unset | None:
+        def _parse_tool_call_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        tool_call_id = _parse_tool_call_id(d.pop("tool_call_id", UNSET))
+        tool_call_id = _parse_tool_call_id(d.pop("tool_call_id", OMIT))
 
-        def _parse_url(data: object) -> str | Unset | None:
+        def _parse_url(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        url = _parse_url(d.pop("url", UNSET))
+        url = _parse_url(d.pop("url", OMIT))
 
-        def _parse_url_host(data: object) -> str | Unset | None:
+        def _parse_url_host(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        url_host = _parse_url_host(d.pop("url_host", UNSET))
+        url_host = _parse_url_host(d.pop("url_host", OMIT))
 
         mcp_elicitation = cls(
             expires_at=expires_at,

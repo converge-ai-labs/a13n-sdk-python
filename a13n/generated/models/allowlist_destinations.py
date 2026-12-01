@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="AllowlistDestinations")
 
@@ -15,17 +15,17 @@ class AllowlistDestinations:
     """
     Attributes:
         mode (Literal['allowlist']):
-        hosts (list[str] | Unset):
+        hosts (list[str] | Omit):
     """
 
     mode: Literal["allowlist"]
-    hosts: list[str] | Unset = UNSET
+    hosts: list[str] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         mode = self.mode
 
-        hosts: list[str] | Unset = UNSET
-        if not isinstance(self.hosts, Unset):
+        hosts: list[str] | Omit = OMIT
+        if not isinstance(self.hosts, Omit):
             hosts = self.hosts
 
         field_dict: dict[str, Any] = {}
@@ -35,7 +35,7 @@ class AllowlistDestinations:
                 "mode": mode,
             }
         )
-        if hosts is not UNSET:
+        if hosts is not OMIT:
             field_dict["hosts"] = hosts
 
         return field_dict
@@ -47,7 +47,7 @@ class AllowlistDestinations:
         if mode != "allowlist":
             raise ValueError(f"mode must match const 'allowlist', got '{mode}'")
 
-        hosts = cast(list[str], d.pop("hosts", UNSET))
+        hosts = cast(list[str], d.pop("hosts", OMIT))
 
         allowlist_destinations = cls(
             mode=mode,

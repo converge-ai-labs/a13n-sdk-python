@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
@@ -22,12 +22,12 @@ class SchedulePreviewRequest:
     Attributes:
         after (datetime.datetime):
         schedule (CronSchedule | OnceSchedule):
-        count (int | Unset):
+        count (int | Omit):
     """
 
     after: datetime.datetime
     schedule: CronSchedule | OnceSchedule
-    count: int | Unset = UNSET
+    count: int | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
@@ -50,7 +50,7 @@ class SchedulePreviewRequest:
                 "schedule": schedule,
             }
         )
-        if count is not UNSET:
+        if count is not OMIT:
             field_dict["count"] = count
 
         return field_dict
@@ -80,7 +80,7 @@ class SchedulePreviewRequest:
 
         schedule = _parse_schedule(d.pop("schedule"))
 
-        count = d.pop("count", UNSET)
+        count = d.pop("count", OMIT)
 
         schedule_preview_request = cls(
             after=after,

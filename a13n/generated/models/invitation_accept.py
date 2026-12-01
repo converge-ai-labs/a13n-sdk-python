@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="InvitationAccept")
 
@@ -16,21 +16,21 @@ class InvitationAccept:
     Attributes:
         password (str):
         token (str):
-        name (None | str | Unset):
+        name (None | str | Omit):
     """
 
     password: str
     token: str
-    name: str | Unset | None = UNSET
+    name: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         password = self.password
 
         token = self.token
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
@@ -42,7 +42,7 @@ class InvitationAccept:
                 "token": token,
             }
         )
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
 
         return field_dict
@@ -54,14 +54,14 @@ class InvitationAccept:
 
         token = d.pop("token")
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
         invitation_accept = cls(
             password=password,

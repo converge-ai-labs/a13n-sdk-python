@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.schedule import Schedule
@@ -20,13 +20,13 @@ class SchedulePage:
     """
     Attributes:
         items (list[Schedule]):
-        next_cursor (None | str | Unset):
-        unavailable (list[UnavailableConfiguration] | Unset):
+        next_cursor (None | str | Omit):
+        unavailable (list[UnavailableConfiguration] | Omit):
     """
 
     items: list[Schedule]
-    next_cursor: str | Unset | None = UNSET
-    unavailable: list[UnavailableConfiguration] | Unset = UNSET
+    next_cursor: str | Omit | None = OMIT
+    unavailable: list[UnavailableConfiguration] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         items = []
@@ -34,14 +34,14 @@ class SchedulePage:
             items_item = items_item_data.to_dict()
             items.append(items_item)
 
-        next_cursor: str | Unset | None
-        if isinstance(self.next_cursor, Unset):
-            next_cursor = UNSET
+        next_cursor: str | Omit | None
+        if isinstance(self.next_cursor, Omit):
+            next_cursor = OMIT
         else:
             next_cursor = self.next_cursor
 
-        unavailable: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.unavailable, Unset):
+        unavailable: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.unavailable, Omit):
             unavailable = []
             for unavailable_item_data in self.unavailable:
                 unavailable_item = unavailable_item_data.to_dict()
@@ -54,9 +54,9 @@ class SchedulePage:
                 "items": items,
             }
         )
-        if next_cursor is not UNSET:
+        if next_cursor is not OMIT:
             field_dict["next_cursor"] = next_cursor
-        if unavailable is not UNSET:
+        if unavailable is not OMIT:
             field_dict["unavailable"] = unavailable
 
         return field_dict
@@ -74,18 +74,18 @@ class SchedulePage:
 
             items.append(items_item)
 
-        def _parse_next_cursor(data: object) -> str | Unset | None:
+        def _parse_next_cursor(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        next_cursor = _parse_next_cursor(d.pop("next_cursor", UNSET))
+        next_cursor = _parse_next_cursor(d.pop("next_cursor", OMIT))
 
-        _unavailable = d.pop("unavailable", UNSET)
-        unavailable: list[UnavailableConfiguration] | Unset = UNSET
-        if _unavailable is not UNSET:
+        _unavailable = d.pop("unavailable", OMIT)
+        unavailable: list[UnavailableConfiguration] | Omit = OMIT
+        if _unavailable is not OMIT:
             unavailable = []
             for unavailable_item_data in _unavailable:
                 unavailable_item = UnavailableConfiguration.from_dict(unavailable_item_data)

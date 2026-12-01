@@ -8,7 +8,7 @@ from attrs import field as _attrs_field
 
 from ..models.collector import Collector
 from ..models.collector_capability_reason_type_0 import CollectorCapabilityReasonType0
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="CollectorCapability")
 
@@ -19,12 +19,12 @@ class CollectorCapability:
     Attributes:
         available (bool):
         kind (Collector):
-        reason (CollectorCapabilityReasonType0 | None | Unset):
+        reason (CollectorCapabilityReasonType0 | None | Omit):
     """
 
     available: bool
     kind: Collector
-    reason: CollectorCapabilityReasonType0 | Unset | None = UNSET
+    reason: CollectorCapabilityReasonType0 | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -32,9 +32,9 @@ class CollectorCapability:
 
         kind = self.kind.value
 
-        reason: str | Unset | None
-        if isinstance(self.reason, Unset):
-            reason = UNSET
+        reason: str | Omit | None
+        if isinstance(self.reason, Omit):
+            reason = OMIT
         elif isinstance(self.reason, CollectorCapabilityReasonType0):
             reason = self.reason.value
         else:
@@ -48,7 +48,7 @@ class CollectorCapability:
                 "kind": kind,
             }
         )
-        if reason is not UNSET:
+        if reason is not OMIT:
             field_dict["reason"] = reason
 
         return field_dict
@@ -60,10 +60,10 @@ class CollectorCapability:
 
         kind = Collector(d.pop("kind"))
 
-        def _parse_reason(data: object) -> CollectorCapabilityReasonType0 | Unset | None:
+        def _parse_reason(data: object) -> CollectorCapabilityReasonType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -73,9 +73,9 @@ class CollectorCapability:
                 return reason_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(CollectorCapabilityReasonType0 | Unset | None, data)
+            return cast(CollectorCapabilityReasonType0 | Omit | None, data)
 
-        reason = _parse_reason(d.pop("reason", UNSET))
+        reason = _parse_reason(d.pop("reason", OMIT))
 
         collector_capability = cls(
             available=available,

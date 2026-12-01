@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="AppReference")
 
@@ -22,7 +22,7 @@ class AppReference:
         source_run_id (str):
         tool_call_id (str):
         tool_name (str):
-        unavailable (bool | Unset):
+        unavailable (bool | Omit):
     """
 
     agent_definition_id: str
@@ -32,7 +32,7 @@ class AppReference:
     source_run_id: str
     tool_call_id: str
     tool_name: str
-    unavailable: bool | Unset = UNSET
+    unavailable: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -65,7 +65,7 @@ class AppReference:
                 "tool_name": tool_name,
             }
         )
-        if unavailable is not UNSET:
+        if unavailable is not OMIT:
             field_dict["unavailable"] = unavailable
 
         return field_dict
@@ -87,7 +87,7 @@ class AppReference:
 
         tool_name = d.pop("tool_name")
 
-        unavailable = d.pop("unavailable", UNSET)
+        unavailable = d.pop("unavailable", OMIT)
 
         app_reference = cls(
             agent_definition_id=agent_definition_id,

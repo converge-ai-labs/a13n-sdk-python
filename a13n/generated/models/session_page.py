@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.session_view import SessionView
+    from ..models.session import Session
 
 
 T = TypeVar("T", bound="SessionPage")
@@ -17,11 +17,11 @@ T = TypeVar("T", bound="SessionPage")
 class SessionPage:
     """
     Attributes:
-        items (list[SessionView]):
+        items (list[Session]):
         next_cursor (None | str):
     """
 
-    items: list[SessionView]
+    items: list[Session]
     next_cursor: str | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -47,13 +47,13 @@ class SessionPage:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.session_view import SessionView
+        from ..models.session import Session
 
         d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
-            items_item = SessionView.from_dict(items_item_data)
+            items_item = Session.from_dict(items_item_data)
 
             items.append(items_item)
 

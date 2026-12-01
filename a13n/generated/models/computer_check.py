@@ -8,7 +8,7 @@ from attrs import field as _attrs_field
 
 from ..models.computer_check_status import ComputerCheckStatus
 from ..models.environment_action import EnvironmentAction
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ComputerCheck")
 
@@ -19,17 +19,17 @@ class ComputerCheck:
 
     Attributes:
         status (ComputerCheckStatus):
-        display_count (int | Unset):
-        input_ready (bool | Unset):
-        observe_ready (bool | Unset):
-        operations (list[EnvironmentAction] | Unset):
+        display_count (int | Omit):
+        input_ready (bool | Omit):
+        observe_ready (bool | Omit):
+        operations (list[EnvironmentAction] | Omit):
     """
 
     status: ComputerCheckStatus
-    display_count: int | Unset = UNSET
-    input_ready: bool | Unset = UNSET
-    observe_ready: bool | Unset = UNSET
-    operations: list[EnvironmentAction] | Unset = UNSET
+    display_count: int | Omit = OMIT
+    input_ready: bool | Omit = OMIT
+    observe_ready: bool | Omit = OMIT
+    operations: list[EnvironmentAction] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,8 +41,8 @@ class ComputerCheck:
 
         observe_ready = self.observe_ready
 
-        operations: list[str] | Unset = UNSET
-        if not isinstance(self.operations, Unset):
+        operations: list[str] | Omit = OMIT
+        if not isinstance(self.operations, Omit):
             operations = []
             for operations_item_data in self.operations:
                 operations_item = operations_item_data.value
@@ -55,13 +55,13 @@ class ComputerCheck:
                 "status": status,
             }
         )
-        if display_count is not UNSET:
+        if display_count is not OMIT:
             field_dict["display_count"] = display_count
-        if input_ready is not UNSET:
+        if input_ready is not OMIT:
             field_dict["input_ready"] = input_ready
-        if observe_ready is not UNSET:
+        if observe_ready is not OMIT:
             field_dict["observe_ready"] = observe_ready
-        if operations is not UNSET:
+        if operations is not OMIT:
             field_dict["operations"] = operations
 
         return field_dict
@@ -71,15 +71,15 @@ class ComputerCheck:
         d = dict(src_dict)
         status = ComputerCheckStatus(d.pop("status"))
 
-        display_count = d.pop("display_count", UNSET)
+        display_count = d.pop("display_count", OMIT)
 
-        input_ready = d.pop("input_ready", UNSET)
+        input_ready = d.pop("input_ready", OMIT)
 
-        observe_ready = d.pop("observe_ready", UNSET)
+        observe_ready = d.pop("observe_ready", OMIT)
 
-        _operations = d.pop("operations", UNSET)
-        operations: list[EnvironmentAction] | Unset = UNSET
-        if _operations is not UNSET:
+        _operations = d.pop("operations", OMIT)
+        operations: list[EnvironmentAction] | Omit = OMIT
+        if _operations is not OMIT:
             operations = []
             for operations_item_data in _operations:
                 operations_item = EnvironmentAction(operations_item_data)

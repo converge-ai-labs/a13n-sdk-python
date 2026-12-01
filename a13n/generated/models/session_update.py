@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.session_memory_settings import SessionMemorySettings
@@ -20,18 +20,18 @@ T = TypeVar("T", bound="SessionUpdate")
 class SessionUpdate:
     """
     Attributes:
-        auto_recreate_lost_environment (bool | Unset):
-        labels (None | SessionUpdateLabelsType0 | Unset):
-        memory (None | SessionMemorySettings | Unset):
-        origin (None | SessionOrigin | Unset):
-        title (None | str | Unset):
+        auto_recreate_lost_environment (bool | Omit):
+        labels (None | SessionUpdateLabelsType0 | Omit):
+        memory (None | SessionMemorySettings | Omit):
+        origin (None | SessionOrigin | Omit):
+        title (None | str | Omit):
     """
 
-    auto_recreate_lost_environment: bool | Unset = UNSET
-    labels: SessionUpdateLabelsType0 | Unset | None = UNSET
-    memory: SessionMemorySettings | Unset | None = UNSET
-    origin: SessionOrigin | Unset | None = UNSET
-    title: str | Unset | None = UNSET
+    auto_recreate_lost_environment: bool | Omit = OMIT
+    labels: SessionUpdateLabelsType0 | Omit | None = OMIT
+    memory: SessionMemorySettings | Omit | None = OMIT
+    origin: SessionOrigin | Omit | None = OMIT
+    title: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.session_memory_settings import SessionMemorySettings
@@ -40,48 +40,48 @@ class SessionUpdate:
 
         auto_recreate_lost_environment = self.auto_recreate_lost_environment
 
-        labels: dict[str, Any] | Unset | None
-        if isinstance(self.labels, Unset):
-            labels = UNSET
+        labels: dict[str, Any] | Omit | None
+        if isinstance(self.labels, Omit):
+            labels = OMIT
         elif isinstance(self.labels, SessionUpdateLabelsType0):
             labels = self.labels.to_dict()
         else:
             labels = self.labels
 
-        memory: dict[str, Any] | Unset | None
-        if isinstance(self.memory, Unset):
-            memory = UNSET
+        memory: dict[str, Any] | Omit | None
+        if isinstance(self.memory, Omit):
+            memory = OMIT
         elif isinstance(self.memory, SessionMemorySettings):
             memory = self.memory.to_dict()
         else:
             memory = self.memory
 
-        origin: dict[str, Any] | Unset | None
-        if isinstance(self.origin, Unset):
-            origin = UNSET
+        origin: dict[str, Any] | Omit | None
+        if isinstance(self.origin, Omit):
+            origin = OMIT
         elif isinstance(self.origin, SessionOrigin):
             origin = self.origin.to_dict()
         else:
             origin = self.origin
 
-        title: str | Unset | None
-        if isinstance(self.title, Unset):
-            title = UNSET
+        title: str | Omit | None
+        if isinstance(self.title, Omit):
+            title = OMIT
         else:
             title = self.title
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if auto_recreate_lost_environment is not UNSET:
+        if auto_recreate_lost_environment is not OMIT:
             field_dict["auto_recreate_lost_environment"] = auto_recreate_lost_environment
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if memory is not UNSET:
+        if memory is not OMIT:
             field_dict["memory"] = memory
-        if origin is not UNSET:
+        if origin is not OMIT:
             field_dict["origin"] = origin
-        if title is not UNSET:
+        if title is not OMIT:
             field_dict["title"] = title
 
         return field_dict
@@ -93,12 +93,12 @@ class SessionUpdate:
         from ..models.session_update_labels_type_0 import SessionUpdateLabelsType0
 
         d = dict(src_dict)
-        auto_recreate_lost_environment = d.pop("auto_recreate_lost_environment", UNSET)
+        auto_recreate_lost_environment = d.pop("auto_recreate_lost_environment", OMIT)
 
-        def _parse_labels(data: object) -> SessionUpdateLabelsType0 | Unset | None:
+        def _parse_labels(data: object) -> SessionUpdateLabelsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -108,14 +108,14 @@ class SessionUpdate:
                 return labels_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SessionUpdateLabelsType0 | Unset | None, data)
+            return cast(SessionUpdateLabelsType0 | Omit | None, data)
 
-        labels = _parse_labels(d.pop("labels", UNSET))
+        labels = _parse_labels(d.pop("labels", OMIT))
 
-        def _parse_memory(data: object) -> SessionMemorySettings | Unset | None:
+        def _parse_memory(data: object) -> SessionMemorySettings | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -125,14 +125,14 @@ class SessionUpdate:
                 return memory_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SessionMemorySettings | Unset | None, data)
+            return cast(SessionMemorySettings | Omit | None, data)
 
-        memory = _parse_memory(d.pop("memory", UNSET))
+        memory = _parse_memory(d.pop("memory", OMIT))
 
-        def _parse_origin(data: object) -> SessionOrigin | Unset | None:
+        def _parse_origin(data: object) -> SessionOrigin | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -142,18 +142,18 @@ class SessionUpdate:
                 return origin_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SessionOrigin | Unset | None, data)
+            return cast(SessionOrigin | Omit | None, data)
 
-        origin = _parse_origin(d.pop("origin", UNSET))
+        origin = _parse_origin(d.pop("origin", OMIT))
 
-        def _parse_title(data: object) -> str | Unset | None:
+        def _parse_title(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        title = _parse_title(d.pop("title", UNSET))
+        title = _parse_title(d.pop("title", OMIT))
 
         session_update = cls(
             auto_recreate_lost_environment=auto_recreate_lost_environment,

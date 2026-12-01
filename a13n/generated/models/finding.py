@@ -9,7 +9,7 @@ from attrs import define as _attrs_define
 from ..models.assessment import Assessment
 from ..models.category import Category
 from ..models.severity import Severity
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.evidence import Evidence
@@ -42,8 +42,8 @@ class Finding:
         updated_at (datetime.datetime):
         version (int):
         workspace_id (str):
-        limitations (str | Unset):
-        severity (Severity | Unset):
+        limitations (str | Omit):
+        severity (Severity | Omit):
     """
 
     agent_id: str
@@ -65,8 +65,8 @@ class Finding:
     updated_at: datetime.datetime
     version: int
     workspace_id: str
-    limitations: str | Unset = UNSET
-    severity: Severity | Unset = UNSET
+    limitations: str | Omit = OMIT
+    severity: Severity | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
@@ -115,8 +115,8 @@ class Finding:
 
         limitations = self.limitations
 
-        severity: str | Unset = UNSET
-        if not isinstance(self.severity, Unset):
+        severity: str | Omit = OMIT
+        if not isinstance(self.severity, Omit):
             severity = self.severity.value
 
         field_dict: dict[str, Any] = {}
@@ -144,9 +144,9 @@ class Finding:
                 "workspace_id": workspace_id,
             }
         )
-        if limitations is not UNSET:
+        if limitations is not OMIT:
             field_dict["limitations"] = limitations
-        if severity is not UNSET:
+        if severity is not OMIT:
             field_dict["severity"] = severity
 
         return field_dict
@@ -214,12 +214,12 @@ class Finding:
 
         workspace_id = d.pop("workspace_id")
 
-        limitations = d.pop("limitations", UNSET)
+        limitations = d.pop("limitations", OMIT)
 
-        _severity = d.pop("severity", UNSET)
-        severity: Severity | Unset
-        if isinstance(_severity, Unset):
-            severity = UNSET
+        _severity = d.pop("severity", OMIT)
+        severity: Severity | Omit
+        if isinstance(_severity, Omit):
+            severity = OMIT
         else:
             severity = Severity(_severity)
 
@@ -248,3 +248,7 @@ class Finding:
         )
 
         return finding
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
-    from ..models.model_config_input import ModelConfigInput
-    from ..models.model_pricing_entry_input import ModelPricingEntryInput
+    from ..models.model_config import ModelConfig
+    from ..models.model_pricing_entry import ModelPricingEntry
 
 
 T = TypeVar("T", bound="ModelUpdate")
@@ -20,64 +20,64 @@ T = TypeVar("T", bound="ModelUpdate")
 class ModelUpdate:
     """
     Attributes:
-        catalog_ref (CatalogRef | None | Unset):
-        config (ModelConfigInput | None | Unset):
-        description (None | str | Unset):
-        enabled (bool | None | Unset):
-        name (None | str | Unset):
-        pricing (ModelPricingEntryInput | None | Unset):
+        catalog_ref (CatalogRef | None | Omit):
+        config (ModelConfig | None | Omit):
+        description (None | str | Omit):
+        enabled (bool | None | Omit):
+        name (None | str | Omit):
+        pricing (ModelPricingEntry | None | Omit):
     """
 
-    catalog_ref: CatalogRef | Unset | None = UNSET
-    config: ModelConfigInput | Unset | None = UNSET
-    description: str | Unset | None = UNSET
-    enabled: bool | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    pricing: ModelPricingEntryInput | Unset | None = UNSET
+    catalog_ref: CatalogRef | Omit | None = OMIT
+    config: ModelConfig | Omit | None = OMIT
+    description: str | Omit | None = OMIT
+    enabled: bool | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    pricing: ModelPricingEntry | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config_input import ModelConfigInput
-        from ..models.model_pricing_entry_input import ModelPricingEntryInput
+        from ..models.model_config import ModelConfig
+        from ..models.model_pricing_entry import ModelPricingEntry
 
-        catalog_ref: dict[str, Any] | Unset | None
-        if isinstance(self.catalog_ref, Unset):
-            catalog_ref = UNSET
+        catalog_ref: dict[str, Any] | Omit | None
+        if isinstance(self.catalog_ref, Omit):
+            catalog_ref = OMIT
         elif isinstance(self.catalog_ref, CatalogRef):
             catalog_ref = self.catalog_ref.to_dict()
         else:
             catalog_ref = self.catalog_ref
 
-        config: dict[str, Any] | Unset | None
-        if isinstance(self.config, Unset):
-            config = UNSET
-        elif isinstance(self.config, ModelConfigInput):
+        config: dict[str, Any] | Omit | None
+        if isinstance(self.config, Omit):
+            config = OMIT
+        elif isinstance(self.config, ModelConfig):
             config = self.config.to_dict()
         else:
             config = self.config
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        enabled: bool | Unset | None
-        if isinstance(self.enabled, Unset):
-            enabled = UNSET
+        enabled: bool | Omit | None
+        if isinstance(self.enabled, Omit):
+            enabled = OMIT
         else:
             enabled = self.enabled
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        pricing: dict[str, Any] | Unset | None
-        if isinstance(self.pricing, Unset):
-            pricing = UNSET
-        elif isinstance(self.pricing, ModelPricingEntryInput):
+        pricing: dict[str, Any] | Omit | None
+        if isinstance(self.pricing, Omit):
+            pricing = OMIT
+        elif isinstance(self.pricing, ModelPricingEntry):
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
@@ -85,17 +85,17 @@ class ModelUpdate:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if catalog_ref is not UNSET:
+        if catalog_ref is not OMIT:
             field_dict["catalog_ref"] = catalog_ref
-        if config is not UNSET:
+        if config is not OMIT:
             field_dict["config"] = config
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if pricing is not UNSET:
+        if pricing is not OMIT:
             field_dict["pricing"] = pricing
 
         return field_dict
@@ -103,15 +103,15 @@ class ModelUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config_input import ModelConfigInput
-        from ..models.model_pricing_entry_input import ModelPricingEntryInput
+        from ..models.model_config import ModelConfig
+        from ..models.model_pricing_entry import ModelPricingEntry
 
         d = dict(src_dict)
 
-        def _parse_catalog_ref(data: object) -> CatalogRef | Unset | None:
+        def _parse_catalog_ref(data: object) -> CatalogRef | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -121,70 +121,70 @@ class ModelUpdate:
                 return catalog_ref_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(CatalogRef | Unset | None, data)
+            return cast(CatalogRef | Omit | None, data)
 
-        catalog_ref = _parse_catalog_ref(d.pop("catalog_ref", UNSET))
+        catalog_ref = _parse_catalog_ref(d.pop("catalog_ref", OMIT))
 
-        def _parse_config(data: object) -> ModelConfigInput | Unset | None:
+        def _parse_config(data: object) -> ModelConfig | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                config_type_0 = ModelConfigInput.from_dict(data)
+                config_type_0 = ModelConfig.from_dict(data)
 
                 return config_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelConfigInput | Unset | None, data)
+            return cast(ModelConfig | Omit | None, data)
 
-        config = _parse_config(d.pop("config", UNSET))
+        config = _parse_config(d.pop("config", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_enabled(data: object) -> bool | Unset | None:
+        def _parse_enabled(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        enabled = _parse_enabled(d.pop("enabled", UNSET))
+        enabled = _parse_enabled(d.pop("enabled", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_pricing(data: object) -> ModelPricingEntryInput | Unset | None:
+        def _parse_pricing(data: object) -> ModelPricingEntry | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                pricing_type_0 = ModelPricingEntryInput.from_dict(data)
+                pricing_type_0 = ModelPricingEntry.from_dict(data)
 
                 return pricing_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelPricingEntryInput | Unset | None, data)
+            return cast(ModelPricingEntry | Omit | None, data)
 
-        pricing = _parse_pricing(d.pop("pricing", UNSET))
+        pricing = _parse_pricing(d.pop("pricing", OMIT))
 
         model_update = cls(
             catalog_ref=catalog_ref,

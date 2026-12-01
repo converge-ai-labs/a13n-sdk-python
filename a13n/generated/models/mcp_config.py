@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.mcp_config_authority import McpConfigAuthority
 from ..models.startup_error_policy import StartupErrorPolicy
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.mcp_config_object_ref_tools import McpConfigObjectRefTools
@@ -22,64 +22,64 @@ class McpConfig:
     """
     Attributes:
         url (str):
-        authority (McpConfigAuthority | Unset):
-        durable_tasks (bool | Unset):
-        forward_context_headers (bool | Unset):
-        headers (list[str] | Unset):
-        oauth (None | OAuthSettings | Unset):
-        object_ref_tools (McpConfigObjectRefTools | Unset): Object Reference Transport rules by original tool name; '*'
+        authority (McpConfigAuthority | Omit):
+        durable_tasks (bool | Omit):
+        forward_context_headers (bool | Omit):
+        headers (list[str] | Omit):
+        oauth (None | OAuthSettings | Omit):
+        object_ref_tools (McpConfigObjectRefTools | Omit): Object Reference Transport rules by original tool name; '*'
             matches any characters. Exact names win, then more literal characters, with false winning equally specific
             patterns. Use {'*': true} to enable all tools; unmatched tools retain native metadata, defaulting to false.
-        on_error (StartupErrorPolicy | Unset):
-        tools (list[str] | None | Unset):
+        on_error (StartupErrorPolicy | Omit):
+        tools (list[str] | None | Omit):
     """
 
     url: str
-    authority: McpConfigAuthority | Unset = UNSET
-    durable_tasks: bool | Unset = UNSET
-    forward_context_headers: bool | Unset = UNSET
-    headers: list[str] | Unset = UNSET
-    oauth: OAuthSettings | Unset | None = UNSET
-    object_ref_tools: McpConfigObjectRefTools | Unset = UNSET
-    on_error: StartupErrorPolicy | Unset = UNSET
-    tools: list[str] | Unset | None = UNSET
+    authority: McpConfigAuthority | Omit = OMIT
+    durable_tasks: bool | Omit = OMIT
+    forward_context_headers: bool | Omit = OMIT
+    headers: list[str] | Omit = OMIT
+    oauth: OAuthSettings | Omit | None = OMIT
+    object_ref_tools: McpConfigObjectRefTools | Omit = OMIT
+    on_error: StartupErrorPolicy | Omit = OMIT
+    tools: list[str] | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.o_auth_settings import OAuthSettings
 
         url = self.url
 
-        authority: str | Unset = UNSET
-        if not isinstance(self.authority, Unset):
+        authority: str | Omit = OMIT
+        if not isinstance(self.authority, Omit):
             authority = self.authority.value
 
         durable_tasks = self.durable_tasks
 
         forward_context_headers = self.forward_context_headers
 
-        headers: list[str] | Unset = UNSET
-        if not isinstance(self.headers, Unset):
+        headers: list[str] | Omit = OMIT
+        if not isinstance(self.headers, Omit):
             headers = self.headers
 
-        oauth: dict[str, Any] | Unset | None
-        if isinstance(self.oauth, Unset):
-            oauth = UNSET
+        oauth: dict[str, Any] | Omit | None
+        if isinstance(self.oauth, Omit):
+            oauth = OMIT
         elif isinstance(self.oauth, OAuthSettings):
             oauth = self.oauth.to_dict()
         else:
             oauth = self.oauth
 
-        object_ref_tools: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.object_ref_tools, Unset):
+        object_ref_tools: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.object_ref_tools, Omit):
             object_ref_tools = self.object_ref_tools.to_dict()
 
-        on_error: str | Unset = UNSET
-        if not isinstance(self.on_error, Unset):
+        on_error: str | Omit = OMIT
+        if not isinstance(self.on_error, Omit):
             on_error = self.on_error.value
 
-        tools: list[str] | Unset | None
-        if isinstance(self.tools, Unset):
-            tools = UNSET
+        tools: list[str] | Omit | None
+        if isinstance(self.tools, Omit):
+            tools = OMIT
         elif isinstance(self.tools, list):
             tools = self.tools
 
@@ -93,21 +93,21 @@ class McpConfig:
                 "url": url,
             }
         )
-        if authority is not UNSET:
+        if authority is not OMIT:
             field_dict["authority"] = authority
-        if durable_tasks is not UNSET:
+        if durable_tasks is not OMIT:
             field_dict["durable_tasks"] = durable_tasks
-        if forward_context_headers is not UNSET:
+        if forward_context_headers is not OMIT:
             field_dict["forward_context_headers"] = forward_context_headers
-        if headers is not UNSET:
+        if headers is not OMIT:
             field_dict["headers"] = headers
-        if oauth is not UNSET:
+        if oauth is not OMIT:
             field_dict["oauth"] = oauth
-        if object_ref_tools is not UNSET:
+        if object_ref_tools is not OMIT:
             field_dict["object_ref_tools"] = object_ref_tools
-        if on_error is not UNSET:
+        if on_error is not OMIT:
             field_dict["on_error"] = on_error
-        if tools is not UNSET:
+        if tools is not OMIT:
             field_dict["tools"] = tools
 
         return field_dict
@@ -120,23 +120,23 @@ class McpConfig:
         d = dict(src_dict)
         url = d.pop("url")
 
-        _authority = d.pop("authority", UNSET)
-        authority: McpConfigAuthority | Unset
-        if isinstance(_authority, Unset):
-            authority = UNSET
+        _authority = d.pop("authority", OMIT)
+        authority: McpConfigAuthority | Omit
+        if isinstance(_authority, Omit):
+            authority = OMIT
         else:
             authority = McpConfigAuthority(_authority)
 
-        durable_tasks = d.pop("durable_tasks", UNSET)
+        durable_tasks = d.pop("durable_tasks", OMIT)
 
-        forward_context_headers = d.pop("forward_context_headers", UNSET)
+        forward_context_headers = d.pop("forward_context_headers", OMIT)
 
-        headers = cast(list[str], d.pop("headers", UNSET))
+        headers = cast(list[str], d.pop("headers", OMIT))
 
-        def _parse_oauth(data: object) -> OAuthSettings | Unset | None:
+        def _parse_oauth(data: object) -> OAuthSettings | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -146,28 +146,28 @@ class McpConfig:
                 return oauth_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(OAuthSettings | Unset | None, data)
+            return cast(OAuthSettings | Omit | None, data)
 
-        oauth = _parse_oauth(d.pop("oauth", UNSET))
+        oauth = _parse_oauth(d.pop("oauth", OMIT))
 
-        _object_ref_tools = d.pop("object_ref_tools", UNSET)
-        object_ref_tools: McpConfigObjectRefTools | Unset
-        if isinstance(_object_ref_tools, Unset):
-            object_ref_tools = UNSET
+        _object_ref_tools = d.pop("object_ref_tools", OMIT)
+        object_ref_tools: McpConfigObjectRefTools | Omit
+        if isinstance(_object_ref_tools, Omit):
+            object_ref_tools = OMIT
         else:
             object_ref_tools = McpConfigObjectRefTools.from_dict(_object_ref_tools)
 
-        _on_error = d.pop("on_error", UNSET)
-        on_error: StartupErrorPolicy | Unset
-        if isinstance(_on_error, Unset):
-            on_error = UNSET
+        _on_error = d.pop("on_error", OMIT)
+        on_error: StartupErrorPolicy | Omit
+        if isinstance(_on_error, Omit):
+            on_error = OMIT
         else:
             on_error = StartupErrorPolicy(_on_error)
 
-        def _parse_tools(data: object) -> list[str] | Unset | None:
+        def _parse_tools(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -177,9 +177,9 @@ class McpConfig:
                 return tools_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[str] | Unset | None, data)
+            return cast(list[str] | Omit | None, data)
 
-        tools = _parse_tools(d.pop("tools", UNSET))
+        tools = _parse_tools(d.pop("tools", OMIT))
 
         mcp_config = cls(
             url=url,

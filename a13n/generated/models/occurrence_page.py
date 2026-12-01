@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.occurrence_summary import OccurrenceSummary
@@ -19,11 +19,11 @@ class OccurrencePage:
     """
     Attributes:
         items (list[OccurrenceSummary]):
-        next_cursor (None | str | Unset):
+        next_cursor (None | str | Omit):
     """
 
     items: list[OccurrenceSummary]
-    next_cursor: str | Unset | None = UNSET
+    next_cursor: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         items = []
@@ -31,9 +31,9 @@ class OccurrencePage:
             items_item = items_item_data.to_dict()
             items.append(items_item)
 
-        next_cursor: str | Unset | None
-        if isinstance(self.next_cursor, Unset):
-            next_cursor = UNSET
+        next_cursor: str | Omit | None
+        if isinstance(self.next_cursor, Omit):
+            next_cursor = OMIT
         else:
             next_cursor = self.next_cursor
 
@@ -44,7 +44,7 @@ class OccurrencePage:
                 "items": items,
             }
         )
-        if next_cursor is not UNSET:
+        if next_cursor is not OMIT:
             field_dict["next_cursor"] = next_cursor
 
         return field_dict
@@ -61,14 +61,14 @@ class OccurrencePage:
 
             items.append(items_item)
 
-        def _parse_next_cursor(data: object) -> str | Unset | None:
+        def _parse_next_cursor(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        next_cursor = _parse_next_cursor(d.pop("next_cursor", UNSET))
+        next_cursor = _parse_next_cursor(d.pop("next_cursor", OMIT))
 
         occurrence_page = cls(
             items=items,

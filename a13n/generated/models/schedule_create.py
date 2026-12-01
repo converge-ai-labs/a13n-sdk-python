@@ -6,13 +6,13 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.schedule_create_state import ScheduleCreateState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
     from ..models.schedule_create_labels import ScheduleCreateLabels
-    from ..models.schedule_invocation_input import ScheduleInvocationInput
+    from ..models.schedule_invocation import ScheduleInvocation
     from ..models.schedule_target import ScheduleTarget
 
 
@@ -23,24 +23,24 @@ T = TypeVar("T", bound="ScheduleCreate")
 class ScheduleCreate:
     """
     Attributes:
-        invocation (ScheduleInvocationInput):
+        invocation (ScheduleInvocation):
         name (str):
         schedule (CronSchedule | OnceSchedule):
-        description (None | str | Unset):
-        labels (ScheduleCreateLabels | Unset):
-        max_lateness_seconds (int | Unset):
-        state (ScheduleCreateState | Unset):
-        target (ScheduleTarget | Unset): Omitted IDs create a session and, for thread mode, one empty reusable thread.
+        description (None | str | Omit):
+        labels (ScheduleCreateLabels | Omit):
+        max_lateness_seconds (int | Omit):
+        state (ScheduleCreateState | Omit):
+        target (ScheduleTarget | Omit): Omitted IDs create a session and, for thread mode, one empty reusable thread.
     """
 
-    invocation: ScheduleInvocationInput
+    invocation: ScheduleInvocation
     name: str
     schedule: CronSchedule | OnceSchedule
-    description: str | Unset | None = UNSET
-    labels: ScheduleCreateLabels | Unset = UNSET
-    max_lateness_seconds: int | Unset = UNSET
-    state: ScheduleCreateState | Unset = UNSET
-    target: ScheduleTarget | Unset = UNSET
+    description: str | Omit | None = OMIT
+    labels: ScheduleCreateLabels | Omit = OMIT
+    max_lateness_seconds: int | Omit = OMIT
+    state: ScheduleCreateState | Omit = OMIT
+    target: ScheduleTarget | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
@@ -55,24 +55,24 @@ class ScheduleCreate:
         else:
             schedule = self.schedule.to_dict()
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
         max_lateness_seconds = self.max_lateness_seconds
 
-        state: str | Unset = UNSET
-        if not isinstance(self.state, Unset):
+        state: str | Omit = OMIT
+        if not isinstance(self.state, Omit):
             state = self.state.value
 
-        target: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.target, Unset):
+        target: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.target, Omit):
             target = self.target.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -84,15 +84,15 @@ class ScheduleCreate:
                 "schedule": schedule,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if max_lateness_seconds is not UNSET:
+        if max_lateness_seconds is not OMIT:
             field_dict["max_lateness_seconds"] = max_lateness_seconds
-        if state is not UNSET:
+        if state is not OMIT:
             field_dict["state"] = state
-        if target is not UNSET:
+        if target is not OMIT:
             field_dict["target"] = target
 
         return field_dict
@@ -102,11 +102,11 @@ class ScheduleCreate:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
         from ..models.schedule_create_labels import ScheduleCreateLabels
-        from ..models.schedule_invocation_input import ScheduleInvocationInput
+        from ..models.schedule_invocation import ScheduleInvocation
         from ..models.schedule_target import ScheduleTarget
 
         d = dict(src_dict)
-        invocation = ScheduleInvocationInput.from_dict(d.pop("invocation"))
+        invocation = ScheduleInvocation.from_dict(d.pop("invocation"))
 
         name = d.pop("name")
 
@@ -127,35 +127,35 @@ class ScheduleCreate:
 
         schedule = _parse_schedule(d.pop("schedule"))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        _labels = d.pop("labels", UNSET)
-        labels: ScheduleCreateLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: ScheduleCreateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = ScheduleCreateLabels.from_dict(_labels)
 
-        max_lateness_seconds = d.pop("max_lateness_seconds", UNSET)
+        max_lateness_seconds = d.pop("max_lateness_seconds", OMIT)
 
-        _state = d.pop("state", UNSET)
-        state: ScheduleCreateState | Unset
-        if isinstance(_state, Unset):
-            state = UNSET
+        _state = d.pop("state", OMIT)
+        state: ScheduleCreateState | Omit
+        if isinstance(_state, Omit):
+            state = OMIT
         else:
             state = ScheduleCreateState(_state)
 
-        _target = d.pop("target", UNSET)
-        target: ScheduleTarget | Unset
-        if isinstance(_target, Unset):
-            target = UNSET
+        _target = d.pop("target", OMIT)
+        target: ScheduleTarget | Omit
+        if isinstance(_target, Omit):
+            target = OMIT
         else:
             target = ScheduleTarget.from_dict(_target)
 

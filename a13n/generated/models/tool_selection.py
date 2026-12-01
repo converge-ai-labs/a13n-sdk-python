@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.tool_permission_mode import ToolPermissionMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.tool_selection_config import ToolSelectionConfig
@@ -19,25 +19,25 @@ T = TypeVar("T", bound="ToolSelection")
 class ToolSelection:
     """
     Attributes:
-        config (ToolSelectionConfig | Unset):
-        enabled (bool | Unset):
-        permission (Literal['inherit'] | ToolPermissionMode | Unset):
+        config (ToolSelectionConfig | Omit):
+        enabled (bool | Omit):
+        permission (Literal['inherit'] | ToolPermissionMode | Omit):
     """
 
-    config: ToolSelectionConfig | Unset = UNSET
-    enabled: bool | Unset = UNSET
-    permission: Literal["inherit"] | ToolPermissionMode | Unset = UNSET
+    config: ToolSelectionConfig | Omit = OMIT
+    enabled: bool | Omit = OMIT
+    permission: Literal["inherit"] | ToolPermissionMode | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        config: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.config, Unset):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
 
         enabled = self.enabled
 
-        permission: Literal["inherit"] | str | Unset
-        if isinstance(self.permission, Unset):
-            permission = UNSET
+        permission: Literal["inherit"] | str | Omit
+        if isinstance(self.permission, Omit):
+            permission = OMIT
         elif isinstance(self.permission, ToolPermissionMode):
             permission = self.permission.value
         else:
@@ -46,11 +46,11 @@ class ToolSelection:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if config is not UNSET:
+        if config is not OMIT:
             field_dict["config"] = config
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if permission is not UNSET:
+        if permission is not OMIT:
             field_dict["permission"] = permission
 
         return field_dict
@@ -60,17 +60,17 @@ class ToolSelection:
         from ..models.tool_selection_config import ToolSelectionConfig
 
         d = dict(src_dict)
-        _config = d.pop("config", UNSET)
-        config: ToolSelectionConfig | Unset
-        if isinstance(_config, Unset):
-            config = UNSET
+        _config = d.pop("config", OMIT)
+        config: ToolSelectionConfig | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
         else:
             config = ToolSelectionConfig.from_dict(_config)
 
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        def _parse_permission(data: object) -> Literal["inherit"] | ToolPermissionMode | Unset:
-            if isinstance(data, Unset):
+        def _parse_permission(data: object) -> Literal["inherit"] | ToolPermissionMode | Omit:
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -87,7 +87,7 @@ class ToolSelection:
                 )
             return componentsschemas_tool_permission_setting_type_1
 
-        permission = _parse_permission(d.pop("permission", UNSET))
+        permission = _parse_permission(d.pop("permission", OMIT))
 
         tool_selection = cls(
             config=config,

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.filesystem_inventory_filesystems import FilesystemInventoryFilesystems
@@ -19,17 +19,17 @@ class FilesystemInventory:
     """
     Attributes:
         truncated (bool):
-        filesystems (FilesystemInventoryFilesystems | Unset):
+        filesystems (FilesystemInventoryFilesystems | Omit):
     """
 
     truncated: bool
-    filesystems: FilesystemInventoryFilesystems | Unset = UNSET
+    filesystems: FilesystemInventoryFilesystems | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         truncated = self.truncated
 
-        filesystems: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.filesystems, Unset):
+        filesystems: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.filesystems, Omit):
             filesystems = self.filesystems.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -39,7 +39,7 @@ class FilesystemInventory:
                 "truncated": truncated,
             }
         )
-        if filesystems is not UNSET:
+        if filesystems is not OMIT:
             field_dict["filesystems"] = filesystems
 
         return field_dict
@@ -51,10 +51,10 @@ class FilesystemInventory:
         d = dict(src_dict)
         truncated = d.pop("truncated")
 
-        _filesystems = d.pop("filesystems", UNSET)
-        filesystems: FilesystemInventoryFilesystems | Unset
-        if isinstance(_filesystems, Unset):
-            filesystems = UNSET
+        _filesystems = d.pop("filesystems", OMIT)
+        filesystems: FilesystemInventoryFilesystems | Omit
+        if isinstance(_filesystems, Omit):
+            filesystems = OMIT
         else:
             filesystems = FilesystemInventoryFilesystems.from_dict(_filesystems)
 

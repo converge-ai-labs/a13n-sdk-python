@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.thread_view import ThreadView
+    from ..models.thread import Thread
 
 
 T = TypeVar("T", bound="ThreadPage")
@@ -17,11 +17,11 @@ T = TypeVar("T", bound="ThreadPage")
 class ThreadPage:
     """
     Attributes:
-        items (list[ThreadView]):
+        items (list[Thread]):
         next_cursor (None | str):
     """
 
-    items: list[ThreadView]
+    items: list[Thread]
     next_cursor: str | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -47,13 +47,13 @@ class ThreadPage:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.thread_view import ThreadView
+        from ..models.thread import Thread
 
         d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
-            items_item = ThreadView.from_dict(items_item_data)
+            items_item = Thread.from_dict(items_item_data)
 
             items.append(items_item)
 

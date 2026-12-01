@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.authorization_status_state import AuthorizationStatusState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="AuthorizationStatus")
 
@@ -19,22 +19,22 @@ class AuthorizationStatus:
     Attributes:
         provider_id (str):
         state (AuthorizationStatusState):
-        client_id (None | str | Unset):
-        email (None | str | Unset):
-        expires_at (datetime.datetime | None | Unset):
-        message (None | str | Unset):
-        pending (bool | Unset):
-        subject (None | str | Unset):
+        client_id (None | str | Omit):
+        email (None | str | Omit):
+        expires_at (datetime.datetime | None | Omit):
+        message (None | str | Omit):
+        pending (bool | Omit):
+        subject (None | str | Omit):
     """
 
     provider_id: str
     state: AuthorizationStatusState
-    client_id: str | Unset | None = UNSET
-    email: str | Unset | None = UNSET
-    expires_at: datetime.datetime | Unset | None = UNSET
-    message: str | Unset | None = UNSET
-    pending: bool | Unset = UNSET
-    subject: str | Unset | None = UNSET
+    client_id: str | Omit | None = OMIT
+    email: str | Omit | None = OMIT
+    expires_at: datetime.datetime | Omit | None = OMIT
+    message: str | Omit | None = OMIT
+    pending: bool | Omit = OMIT
+    subject: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,37 +42,37 @@ class AuthorizationStatus:
 
         state = self.state.value
 
-        client_id: str | Unset | None
-        if isinstance(self.client_id, Unset):
-            client_id = UNSET
+        client_id: str | Omit | None
+        if isinstance(self.client_id, Omit):
+            client_id = OMIT
         else:
             client_id = self.client_id
 
-        email: str | Unset | None
-        if isinstance(self.email, Unset):
-            email = UNSET
+        email: str | Omit | None
+        if isinstance(self.email, Omit):
+            email = OMIT
         else:
             email = self.email
 
-        expires_at: str | Unset | None
-        if isinstance(self.expires_at, Unset):
-            expires_at = UNSET
+        expires_at: str | Omit | None
+        if isinstance(self.expires_at, Omit):
+            expires_at = OMIT
         elif isinstance(self.expires_at, datetime.datetime):
             expires_at = self.expires_at.isoformat()
         else:
             expires_at = self.expires_at
 
-        message: str | Unset | None
-        if isinstance(self.message, Unset):
-            message = UNSET
+        message: str | Omit | None
+        if isinstance(self.message, Omit):
+            message = OMIT
         else:
             message = self.message
 
         pending = self.pending
 
-        subject: str | Unset | None
-        if isinstance(self.subject, Unset):
-            subject = UNSET
+        subject: str | Omit | None
+        if isinstance(self.subject, Omit):
+            subject = OMIT
         else:
             subject = self.subject
 
@@ -84,17 +84,17 @@ class AuthorizationStatus:
                 "state": state,
             }
         )
-        if client_id is not UNSET:
+        if client_id is not OMIT:
             field_dict["client_id"] = client_id
-        if email is not UNSET:
+        if email is not OMIT:
             field_dict["email"] = email
-        if expires_at is not UNSET:
+        if expires_at is not OMIT:
             field_dict["expires_at"] = expires_at
-        if message is not UNSET:
+        if message is not OMIT:
             field_dict["message"] = message
-        if pending is not UNSET:
+        if pending is not OMIT:
             field_dict["pending"] = pending
-        if subject is not UNSET:
+        if subject is not OMIT:
             field_dict["subject"] = subject
 
         return field_dict
@@ -106,28 +106,28 @@ class AuthorizationStatus:
 
         state = AuthorizationStatusState(d.pop("state"))
 
-        def _parse_client_id(data: object) -> str | Unset | None:
+        def _parse_client_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        client_id = _parse_client_id(d.pop("client_id", UNSET))
+        client_id = _parse_client_id(d.pop("client_id", OMIT))
 
-        def _parse_email(data: object) -> str | Unset | None:
+        def _parse_email(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        email = _parse_email(d.pop("email", UNSET))
+        email = _parse_email(d.pop("email", OMIT))
 
-        def _parse_expires_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_expires_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -137,29 +137,29 @@ class AuthorizationStatus:
                 return expires_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        expires_at = _parse_expires_at(d.pop("expires_at", UNSET))
+        expires_at = _parse_expires_at(d.pop("expires_at", OMIT))
 
-        def _parse_message(data: object) -> str | Unset | None:
+        def _parse_message(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        message = _parse_message(d.pop("message", UNSET))
+        message = _parse_message(d.pop("message", OMIT))
 
-        pending = d.pop("pending", UNSET)
+        pending = d.pop("pending", OMIT)
 
-        def _parse_subject(data: object) -> str | Unset | None:
+        def _parse_subject(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        subject = _parse_subject(d.pop("subject", UNSET))
+        subject = _parse_subject(d.pop("subject", OMIT))
 
         authorization_status = cls(
             provider_id=provider_id,

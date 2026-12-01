@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.agent_duplicate_labels import AgentDuplicateLabels
@@ -20,28 +20,28 @@ class AgentDuplicate:
 
     Attributes:
         name (str):
-        description (str | Unset):
-        labels (AgentDuplicateLabels | Unset):
-        revision_id (None | str | Unset):
+        description (str | Omit):
+        labels (AgentDuplicateLabels | Omit):
+        revision_id (None | str | Omit):
     """
 
     name: str
-    description: str | Unset = UNSET
-    labels: AgentDuplicateLabels | Unset = UNSET
-    revision_id: str | Unset | None = UNSET
+    description: str | Omit = OMIT
+    labels: AgentDuplicateLabels | Omit = OMIT
+    revision_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         description = self.description
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
-        revision_id: str | Unset | None
-        if isinstance(self.revision_id, Unset):
-            revision_id = UNSET
+        revision_id: str | Omit | None
+        if isinstance(self.revision_id, Omit):
+            revision_id = OMIT
         else:
             revision_id = self.revision_id
 
@@ -52,11 +52,11 @@ class AgentDuplicate:
                 "name": name,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if revision_id is not UNSET:
+        if revision_id is not OMIT:
             field_dict["revision_id"] = revision_id
 
         return field_dict
@@ -68,23 +68,23 @@ class AgentDuplicate:
         d = dict(src_dict)
         name = d.pop("name")
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
-        _labels = d.pop("labels", UNSET)
-        labels: AgentDuplicateLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: AgentDuplicateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = AgentDuplicateLabels.from_dict(_labels)
 
-        def _parse_revision_id(data: object) -> str | Unset | None:
+        def _parse_revision_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        revision_id = _parse_revision_id(d.pop("revision_id", UNSET))
+        revision_id = _parse_revision_id(d.pop("revision_id", OMIT))
 
         agent_duplicate = cls(
             name=name,

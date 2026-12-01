@@ -6,7 +6,7 @@ from typing import Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="UnavailableConfiguration")
 
@@ -18,12 +18,12 @@ class UnavailableConfiguration:
     Attributes:
         id (str):
         kind (str):
-        reason (Literal['configuration_unavailable'] | Unset):
+        reason (Literal['configuration_unavailable'] | Omit):
     """
 
     id: str
     kind: str
-    reason: Literal["configuration_unavailable"] | Unset = UNSET
+    reason: Literal["configuration_unavailable"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,7 +41,7 @@ class UnavailableConfiguration:
                 "kind": kind,
             }
         )
-        if reason is not UNSET:
+        if reason is not OMIT:
             field_dict["reason"] = reason
 
         return field_dict
@@ -53,8 +53,8 @@ class UnavailableConfiguration:
 
         kind = d.pop("kind")
 
-        reason = cast(Literal["configuration_unavailable"] | Unset, d.pop("reason", UNSET))
-        if reason != "configuration_unavailable" and not isinstance(reason, Unset):
+        reason = cast(Literal["configuration_unavailable"] | Omit, d.pop("reason", OMIT))
+        if reason != "configuration_unavailable" and not isinstance(reason, Omit):
             raise ValueError(f"reason must match const 'configuration_unavailable', got '{reason}'")
 
         unavailable_configuration = cls(

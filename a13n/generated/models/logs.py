@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Logs")
 
@@ -19,14 +19,14 @@ class Logs:
         pod_uid (str):
         previous (bool):
         text (str):
-        limit_bytes (int | Unset):
+        limit_bytes (int | Omit):
     """
 
     container: str
     pod_uid: str
     previous: bool
     text: str
-    limit_bytes: int | Unset = UNSET
+    limit_bytes: int | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,7 +50,7 @@ class Logs:
                 "text": text,
             }
         )
-        if limit_bytes is not UNSET:
+        if limit_bytes is not OMIT:
             field_dict["limit_bytes"] = limit_bytes
 
         return field_dict
@@ -66,7 +66,7 @@ class Logs:
 
         text = d.pop("text")
 
-        limit_bytes = d.pop("limit_bytes", UNSET)
+        limit_bytes = d.pop("limit_bytes", OMIT)
 
         logs = cls(
             container=container,

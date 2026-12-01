@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.agent_source import AgentSource
 from ..models.preset_kind import PresetKind
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.agent_labels import AgentLabels
@@ -37,7 +37,7 @@ class Agent:
         updated_by_id (str):
         version (int):
         workspace_id (str):
-        preset_kind (None | PresetKind | Unset):
+        preset_kind (None | PresetKind | Omit):
     """
 
     archived_at: datetime.datetime | None
@@ -55,7 +55,7 @@ class Agent:
     updated_by_id: str
     version: int
     workspace_id: str
-    preset_kind: PresetKind | Unset | None = UNSET
+    preset_kind: PresetKind | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -95,9 +95,9 @@ class Agent:
 
         workspace_id = self.workspace_id
 
-        preset_kind: str | Unset | None
-        if isinstance(self.preset_kind, Unset):
-            preset_kind = UNSET
+        preset_kind: str | Omit | None
+        if isinstance(self.preset_kind, Omit):
+            preset_kind = OMIT
         elif isinstance(self.preset_kind, PresetKind):
             preset_kind = self.preset_kind.value
         else:
@@ -124,7 +124,7 @@ class Agent:
                 "workspace_id": workspace_id,
             }
         )
-        if preset_kind is not UNSET:
+        if preset_kind is not OMIT:
             field_dict["preset_kind"] = preset_kind
 
         return field_dict
@@ -188,10 +188,10 @@ class Agent:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_preset_kind(data: object) -> PresetKind | Unset | None:
+        def _parse_preset_kind(data: object) -> PresetKind | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -201,9 +201,9 @@ class Agent:
                 return preset_kind_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(PresetKind | Unset | None, data)
+            return cast(PresetKind | Omit | None, data)
 
-        preset_kind = _parse_preset_kind(d.pop("preset_kind", UNSET))
+        preset_kind = _parse_preset_kind(d.pop("preset_kind", OMIT))
 
         agent = cls(
             archived_at=archived_at,
@@ -242,3 +242,7 @@ class Agent:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.selection_metrics_labels import SelectionMetricsLabels
@@ -19,18 +19,18 @@ class Selection:
     """
     Attributes:
         metrics_data_source_id (None | str):
-        metrics_labels (SelectionMetricsLabels | Unset):
+        metrics_labels (SelectionMetricsLabels | Omit):
     """
 
     metrics_data_source_id: str | None
-    metrics_labels: SelectionMetricsLabels | Unset = UNSET
+    metrics_labels: SelectionMetricsLabels | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         metrics_data_source_id: str | None
         metrics_data_source_id = self.metrics_data_source_id
 
-        metrics_labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.metrics_labels, Unset):
+        metrics_labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.metrics_labels, Omit):
             metrics_labels = self.metrics_labels.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -40,7 +40,7 @@ class Selection:
                 "metrics_data_source_id": metrics_data_source_id,
             }
         )
-        if metrics_labels is not UNSET:
+        if metrics_labels is not OMIT:
             field_dict["metrics_labels"] = metrics_labels
 
         return field_dict
@@ -58,10 +58,10 @@ class Selection:
 
         metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id"))
 
-        _metrics_labels = d.pop("metrics_labels", UNSET)
-        metrics_labels: SelectionMetricsLabels | Unset
-        if isinstance(_metrics_labels, Unset):
-            metrics_labels = UNSET
+        _metrics_labels = d.pop("metrics_labels", OMIT)
+        metrics_labels: SelectionMetricsLabels | Omit
+        if isinstance(_metrics_labels, Omit):
+            metrics_labels = OMIT
         else:
             metrics_labels = SelectionMetricsLabels.from_dict(_metrics_labels)
 

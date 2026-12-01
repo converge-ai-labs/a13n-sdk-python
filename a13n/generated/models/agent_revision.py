@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config_output import AgentConfigOutput
+    from ..models.agent_config import AgentConfig
 
 
 T = TypeVar("T", bound="AgentRevision")
@@ -21,26 +21,26 @@ class AgentRevision:
     """
     Attributes:
         agent_id (str):
-        config (AgentConfigOutput):
+        config (AgentConfig):
         created_at (datetime.datetime):
         created_by_id (str):
         digest (str):
         id (str):
         note (None | str):
         number (int):
-        builtin_instructions (None | str | Unset): Current deployment guidance for this builtin Agent, not a revision or
+        builtin_instructions (None | str | Omit): Current deployment guidance for this builtin Agent, not a revision or
             Run snapshot.
     """
 
     agent_id: str
-    config: AgentConfigOutput
+    config: AgentConfig
     created_at: datetime.datetime
     created_by_id: str
     digest: str
     id: str
     note: str | None
     number: int
-    builtin_instructions: str | Unset | None = UNSET
+    builtin_instructions: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -61,9 +61,9 @@ class AgentRevision:
 
         number = self.number
 
-        builtin_instructions: str | Unset | None
-        if isinstance(self.builtin_instructions, Unset):
-            builtin_instructions = UNSET
+        builtin_instructions: str | Omit | None
+        if isinstance(self.builtin_instructions, Omit):
+            builtin_instructions = OMIT
         else:
             builtin_instructions = self.builtin_instructions
 
@@ -81,19 +81,19 @@ class AgentRevision:
                 "number": number,
             }
         )
-        if builtin_instructions is not UNSET:
+        if builtin_instructions is not OMIT:
             field_dict["builtin_instructions"] = builtin_instructions
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config_output import AgentConfigOutput
+        from ..models.agent_config import AgentConfig
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        config = AgentConfigOutput.from_dict(d.pop("config"))
+        config = AgentConfig.from_dict(d.pop("config"))
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -112,14 +112,14 @@ class AgentRevision:
 
         number = d.pop("number")
 
-        def _parse_builtin_instructions(data: object) -> str | Unset | None:
+        def _parse_builtin_instructions(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        builtin_instructions = _parse_builtin_instructions(d.pop("builtin_instructions", UNSET))
+        builtin_instructions = _parse_builtin_instructions(d.pop("builtin_instructions", OMIT))
 
         agent_revision = cls(
             agent_id=agent_id,

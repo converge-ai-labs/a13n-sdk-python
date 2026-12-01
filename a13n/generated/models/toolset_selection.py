@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.toolset_selection_config import ToolsetSelectionConfig
@@ -19,34 +19,34 @@ T = TypeVar("T", bound="ToolsetSelection")
 class ToolsetSelection:
     """
     Attributes:
-        config (ToolsetSelectionConfig | Unset):
-        enabled (bool | Unset):
-        tools (ToolsetSelectionTools | Unset):
+        config (ToolsetSelectionConfig | Omit):
+        enabled (bool | Omit):
+        tools (ToolsetSelectionTools | Omit):
     """
 
-    config: ToolsetSelectionConfig | Unset = UNSET
-    enabled: bool | Unset = UNSET
-    tools: ToolsetSelectionTools | Unset = UNSET
+    config: ToolsetSelectionConfig | Omit = OMIT
+    enabled: bool | Omit = OMIT
+    tools: ToolsetSelectionTools | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        config: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.config, Unset):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
 
         enabled = self.enabled
 
-        tools: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.tools, Unset):
+        tools: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.tools, Omit):
             tools = self.tools.to_dict()
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if config is not UNSET:
+        if config is not OMIT:
             field_dict["config"] = config
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if tools is not UNSET:
+        if tools is not OMIT:
             field_dict["tools"] = tools
 
         return field_dict
@@ -57,19 +57,19 @@ class ToolsetSelection:
         from ..models.toolset_selection_tools import ToolsetSelectionTools
 
         d = dict(src_dict)
-        _config = d.pop("config", UNSET)
-        config: ToolsetSelectionConfig | Unset
-        if isinstance(_config, Unset):
-            config = UNSET
+        _config = d.pop("config", OMIT)
+        config: ToolsetSelectionConfig | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
         else:
             config = ToolsetSelectionConfig.from_dict(_config)
 
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        _tools = d.pop("tools", UNSET)
-        tools: ToolsetSelectionTools | Unset
-        if isinstance(_tools, Unset):
-            tools = UNSET
+        _tools = d.pop("tools", OMIT)
+        tools: ToolsetSelectionTools | Omit
+        if isinstance(_tools, Omit):
+            tools = OMIT
         else:
             tools = ToolsetSelectionTools.from_dict(_tools)
 

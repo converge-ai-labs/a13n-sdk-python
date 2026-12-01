@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.claim_result_state import ClaimResultState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ClaimResult")
 
@@ -18,14 +18,14 @@ class ClaimResult:
     Attributes:
         state (ClaimResultState):
         verification_code (str):
-        connection_path (None | str | Unset):
-        environment_id (None | str | Unset):
+        connection_path (None | str | Omit):
+        environment_id (None | str | Omit):
     """
 
     state: ClaimResultState
     verification_code: str
-    connection_path: str | Unset | None = UNSET
-    environment_id: str | Unset | None = UNSET
+    connection_path: str | Omit | None = OMIT
+    environment_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -33,15 +33,15 @@ class ClaimResult:
 
         verification_code = self.verification_code
 
-        connection_path: str | Unset | None
-        if isinstance(self.connection_path, Unset):
-            connection_path = UNSET
+        connection_path: str | Omit | None
+        if isinstance(self.connection_path, Omit):
+            connection_path = OMIT
         else:
             connection_path = self.connection_path
 
-        environment_id: str | Unset | None
-        if isinstance(self.environment_id, Unset):
-            environment_id = UNSET
+        environment_id: str | Omit | None
+        if isinstance(self.environment_id, Omit):
+            environment_id = OMIT
         else:
             environment_id = self.environment_id
 
@@ -53,9 +53,9 @@ class ClaimResult:
                 "verification_code": verification_code,
             }
         )
-        if connection_path is not UNSET:
+        if connection_path is not OMIT:
             field_dict["connection_path"] = connection_path
-        if environment_id is not UNSET:
+        if environment_id is not OMIT:
             field_dict["environment_id"] = environment_id
 
         return field_dict
@@ -67,23 +67,23 @@ class ClaimResult:
 
         verification_code = d.pop("verification_code")
 
-        def _parse_connection_path(data: object) -> str | Unset | None:
+        def _parse_connection_path(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        connection_path = _parse_connection_path(d.pop("connection_path", UNSET))
+        connection_path = _parse_connection_path(d.pop("connection_path", OMIT))
 
-        def _parse_environment_id(data: object) -> str | Unset | None:
+        def _parse_environment_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        environment_id = _parse_environment_id(d.pop("environment_id", UNSET))
+        environment_id = _parse_environment_id(d.pop("environment_id", OMIT))
 
         claim_result = cls(
             state=state,

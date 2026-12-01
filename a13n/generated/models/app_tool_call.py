@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.app_tool_call_arguments import AppToolCallArguments
@@ -19,17 +19,17 @@ class AppToolCall:
     """
     Attributes:
         name (str):
-        arguments (AppToolCallArguments | Unset):
+        arguments (AppToolCallArguments | Omit):
     """
 
     name: str
-    arguments: AppToolCallArguments | Unset = UNSET
+    arguments: AppToolCallArguments | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
-        arguments: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.arguments, Unset):
+        arguments: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.arguments, Omit):
             arguments = self.arguments.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -39,7 +39,7 @@ class AppToolCall:
                 "name": name,
             }
         )
-        if arguments is not UNSET:
+        if arguments is not OMIT:
             field_dict["arguments"] = arguments
 
         return field_dict
@@ -51,10 +51,10 @@ class AppToolCall:
         d = dict(src_dict)
         name = d.pop("name")
 
-        _arguments = d.pop("arguments", UNSET)
-        arguments: AppToolCallArguments | Unset
-        if isinstance(_arguments, Unset):
-            arguments = UNSET
+        _arguments = d.pop("arguments", OMIT)
+        arguments: AppToolCallArguments | Omit
+        if isinstance(_arguments, Omit):
+            arguments = OMIT
         else:
             arguments = AppToolCallArguments.from_dict(_arguments)
 

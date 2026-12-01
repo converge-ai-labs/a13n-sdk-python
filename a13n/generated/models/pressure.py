@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.pressure_level import PressureLevel
@@ -18,27 +18,27 @@ T = TypeVar("T", bound="Pressure")
 class Pressure:
     """
     Attributes:
-        full (None | PressureLevel | Unset):
-        some (None | PressureLevel | Unset):
+        full (None | PressureLevel | Omit):
+        some (None | PressureLevel | Omit):
     """
 
-    full: PressureLevel | Unset | None = UNSET
-    some: PressureLevel | Unset | None = UNSET
+    full: PressureLevel | Omit | None = OMIT
+    some: PressureLevel | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.pressure_level import PressureLevel
 
-        full: dict[str, Any] | Unset | None
-        if isinstance(self.full, Unset):
-            full = UNSET
+        full: dict[str, Any] | Omit | None
+        if isinstance(self.full, Omit):
+            full = OMIT
         elif isinstance(self.full, PressureLevel):
             full = self.full.to_dict()
         else:
             full = self.full
 
-        some: dict[str, Any] | Unset | None
-        if isinstance(self.some, Unset):
-            some = UNSET
+        some: dict[str, Any] | Omit | None
+        if isinstance(self.some, Omit):
+            some = OMIT
         elif isinstance(self.some, PressureLevel):
             some = self.some.to_dict()
         else:
@@ -47,9 +47,9 @@ class Pressure:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if full is not UNSET:
+        if full is not OMIT:
             field_dict["full"] = full
-        if some is not UNSET:
+        if some is not OMIT:
             field_dict["some"] = some
 
         return field_dict
@@ -60,10 +60,10 @@ class Pressure:
 
         d = dict(src_dict)
 
-        def _parse_full(data: object) -> PressureLevel | Unset | None:
+        def _parse_full(data: object) -> PressureLevel | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -73,14 +73,14 @@ class Pressure:
                 return full_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(PressureLevel | Unset | None, data)
+            return cast(PressureLevel | Omit | None, data)
 
-        full = _parse_full(d.pop("full", UNSET))
+        full = _parse_full(d.pop("full", OMIT))
 
-        def _parse_some(data: object) -> PressureLevel | Unset | None:
+        def _parse_some(data: object) -> PressureLevel | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -90,9 +90,9 @@ class Pressure:
                 return some_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(PressureLevel | Unset | None, data)
+            return cast(PressureLevel | Omit | None, data)
 
-        some = _parse_some(d.pop("some", UNSET))
+        some = _parse_some(d.pop("some", OMIT))
 
         pressure = cls(
             full=full,

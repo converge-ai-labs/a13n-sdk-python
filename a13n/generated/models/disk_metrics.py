@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.disk_metrics_devices import DiskMetricsDevices
@@ -19,17 +19,17 @@ class DiskMetrics:
     """
     Attributes:
         truncated (bool):
-        devices (DiskMetricsDevices | Unset):
+        devices (DiskMetricsDevices | Omit):
     """
 
     truncated: bool
-    devices: DiskMetricsDevices | Unset = UNSET
+    devices: DiskMetricsDevices | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         truncated = self.truncated
 
-        devices: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.devices, Unset):
+        devices: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.devices, Omit):
             devices = self.devices.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -39,7 +39,7 @@ class DiskMetrics:
                 "truncated": truncated,
             }
         )
-        if devices is not UNSET:
+        if devices is not OMIT:
             field_dict["devices"] = devices
 
         return field_dict
@@ -51,10 +51,10 @@ class DiskMetrics:
         d = dict(src_dict)
         truncated = d.pop("truncated")
 
-        _devices = d.pop("devices", UNSET)
-        devices: DiskMetricsDevices | Unset
-        if isinstance(_devices, Unset):
-            devices = UNSET
+        _devices = d.pop("devices", OMIT)
+        devices: DiskMetricsDevices | Omit
+        if isinstance(_devices, Omit):
+            devices = OMIT
         else:
             devices = DiskMetricsDevices.from_dict(_devices)
 

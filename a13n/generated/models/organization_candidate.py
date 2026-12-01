@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.organization_candidate_status import OrganizationCandidateStatus
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.candidate_application import CandidateApplication
@@ -30,7 +30,7 @@ class OrganizationCandidate:
         status (OrganizationCandidateStatus):
         target_memory_id (str):
         target_seq (int | None):
-        application (CandidateApplication | None | Unset):
+        application (CandidateApplication | None | Omit):
     """
 
     baseline_seq: int
@@ -42,7 +42,7 @@ class OrganizationCandidate:
     status: OrganizationCandidateStatus
     target_memory_id: str
     target_seq: int | None
-    application: CandidateApplication | Unset | None = UNSET
+    application: CandidateApplication | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,9 +71,9 @@ class OrganizationCandidate:
         target_seq: int | None
         target_seq = self.target_seq
 
-        application: dict[str, Any] | Unset | None
-        if isinstance(self.application, Unset):
-            application = UNSET
+        application: dict[str, Any] | Omit | None
+        if isinstance(self.application, Omit):
+            application = OMIT
         elif isinstance(self.application, CandidateApplication):
             application = self.application.to_dict()
         else:
@@ -94,7 +94,7 @@ class OrganizationCandidate:
                 "target_seq": target_seq,
             }
         )
-        if application is not UNSET:
+        if application is not OMIT:
             field_dict["application"] = application
 
         return field_dict
@@ -138,10 +138,10 @@ class OrganizationCandidate:
 
         target_seq = _parse_target_seq(d.pop("target_seq"))
 
-        def _parse_application(data: object) -> CandidateApplication | Unset | None:
+        def _parse_application(data: object) -> CandidateApplication | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -151,9 +151,9 @@ class OrganizationCandidate:
                 return application_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(CandidateApplication | Unset | None, data)
+            return cast(CandidateApplication | Omit | None, data)
 
-        application = _parse_application(d.pop("application", UNSET))
+        application = _parse_application(d.pop("application", OMIT))
 
         organization_candidate = cls(
             baseline_seq=baseline_seq,

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from attrs import define as _attrs_define
 
 from ..models.credential_mode import CredentialMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.authentication_case import AuthenticationCase
@@ -19,31 +19,31 @@ T = TypeVar("T", bound="Authentication")
 class Authentication:
     """
     Attributes:
-        cases (list[AuthenticationCase] | Unset):
-        mode (CredentialMode | Unset):
+        cases (list[AuthenticationCase] | Omit):
+        mode (CredentialMode | Omit):
     """
 
-    cases: list[AuthenticationCase] | Unset = UNSET
-    mode: CredentialMode | Unset = UNSET
+    cases: list[AuthenticationCase] | Omit = OMIT
+    mode: CredentialMode | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        cases: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.cases, Unset):
+        cases: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.cases, Omit):
             cases = []
             for cases_item_data in self.cases:
                 cases_item = cases_item_data.to_dict()
                 cases.append(cases_item)
 
-        mode: str | Unset = UNSET
-        if not isinstance(self.mode, Unset):
+        mode: str | Omit = OMIT
+        if not isinstance(self.mode, Omit):
             mode = self.mode.value
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if cases is not UNSET:
+        if cases is not OMIT:
             field_dict["cases"] = cases
-        if mode is not UNSET:
+        if mode is not OMIT:
             field_dict["mode"] = mode
 
         return field_dict
@@ -53,19 +53,19 @@ class Authentication:
         from ..models.authentication_case import AuthenticationCase
 
         d = dict(src_dict)
-        _cases = d.pop("cases", UNSET)
-        cases: list[AuthenticationCase] | Unset = UNSET
-        if _cases is not UNSET:
+        _cases = d.pop("cases", OMIT)
+        cases: list[AuthenticationCase] | Omit = OMIT
+        if _cases is not OMIT:
             cases = []
             for cases_item_data in _cases:
                 cases_item = AuthenticationCase.from_dict(cases_item_data)
 
                 cases.append(cases_item)
 
-        _mode = d.pop("mode", UNSET)
-        mode: CredentialMode | Unset
-        if isinstance(_mode, Unset):
-            mode = UNSET
+        _mode = d.pop("mode", OMIT)
+        mode: CredentialMode | Omit
+        if isinstance(_mode, Omit):
+            mode = OMIT
         else:
             mode = CredentialMode(_mode)
 

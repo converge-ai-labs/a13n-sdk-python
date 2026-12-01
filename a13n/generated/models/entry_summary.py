@@ -10,7 +10,7 @@ from attrs import field as _attrs_field
 from ..models.entry_status import EntryStatus
 from ..models.entry_summary_delivery import EntrySummaryDelivery
 from ..models.entry_summary_kind import EntrySummaryKind
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.failure_summary import FailureSummary
@@ -40,9 +40,9 @@ class EntrySummary:
         principal_id (str):
         status (EntryStatus):
         thread_id (str):
-        app_id (None | str | Unset):
-        omitted_sections (list[str] | Unset):
-        view (Literal['compact'] | Unset):
+        app_id (None | str | Omit):
+        omitted_sections (list[str] | Omit):
+        view (Literal['compact'] | Omit):
     """
 
     agent_id: str | None
@@ -61,9 +61,9 @@ class EntrySummary:
     principal_id: str
     status: EntryStatus
     thread_id: str
-    app_id: str | Unset | None = UNSET
-    omitted_sections: list[str] | Unset = UNSET
-    view: Literal["compact"] | Unset = UNSET
+    app_id: str | Omit | None = OMIT
+    omitted_sections: list[str] | Omit = OMIT
+    view: Literal["compact"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -114,14 +114,14 @@ class EntrySummary:
 
         thread_id = self.thread_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
         view = self.view
@@ -148,11 +148,11 @@ class EntrySummary:
                 "thread_id": thread_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
-        if view is not UNSET:
+        if view is not OMIT:
             field_dict["view"] = view
 
         return field_dict
@@ -247,19 +247,19 @@ class EntrySummary:
 
         thread_id = d.pop("thread_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
-        view = cast(Literal["compact"] | Unset, d.pop("view", UNSET))
-        if view != "compact" and not isinstance(view, Unset):
+        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
+        if view != "compact" and not isinstance(view, Omit):
             raise ValueError(f"view must match const 'compact', got '{view}'")
 
         entry_summary = cls(

@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SessionLifecyclePolicy")
 
@@ -15,18 +15,18 @@ class SessionLifecyclePolicy:
     """
     Attributes:
         idle_timeout_ms (int):
-        max_lifetime_ms (int | None | Unset):
+        max_lifetime_ms (int | None | Omit):
     """
 
     idle_timeout_ms: int
-    max_lifetime_ms: int | Unset | None = UNSET
+    max_lifetime_ms: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         idle_timeout_ms = self.idle_timeout_ms
 
-        max_lifetime_ms: int | Unset | None
-        if isinstance(self.max_lifetime_ms, Unset):
-            max_lifetime_ms = UNSET
+        max_lifetime_ms: int | Omit | None
+        if isinstance(self.max_lifetime_ms, Omit):
+            max_lifetime_ms = OMIT
         else:
             max_lifetime_ms = self.max_lifetime_ms
 
@@ -37,7 +37,7 @@ class SessionLifecyclePolicy:
                 "idle_timeout_ms": idle_timeout_ms,
             }
         )
-        if max_lifetime_ms is not UNSET:
+        if max_lifetime_ms is not OMIT:
             field_dict["max_lifetime_ms"] = max_lifetime_ms
 
         return field_dict
@@ -47,14 +47,14 @@ class SessionLifecyclePolicy:
         d = dict(src_dict)
         idle_timeout_ms = d.pop("idle_timeout_ms")
 
-        def _parse_max_lifetime_ms(data: object) -> int | Unset | None:
+        def _parse_max_lifetime_ms(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        max_lifetime_ms = _parse_max_lifetime_ms(d.pop("max_lifetime_ms", UNSET))
+        max_lifetime_ms = _parse_max_lifetime_ms(d.pop("max_lifetime_ms", OMIT))
 
         session_lifecycle_policy = cls(
             idle_timeout_ms=idle_timeout_ms,

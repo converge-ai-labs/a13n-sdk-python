@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.tool_execution_override_mode_type_0 import ToolExecutionOverrideModeType0
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ToolExecutionOverride")
 
@@ -15,23 +15,23 @@ T = TypeVar("T", bound="ToolExecutionOverride")
 class ToolExecutionOverride:
     """
     Attributes:
-        foreground_wait_seconds (float | None | Unset):
-        mode (None | ToolExecutionOverrideModeType0 | Unset):
+        foreground_wait_seconds (float | None | Omit):
+        mode (None | ToolExecutionOverrideModeType0 | Omit):
     """
 
-    foreground_wait_seconds: float | Unset | None = UNSET
-    mode: ToolExecutionOverrideModeType0 | Unset | None = UNSET
+    foreground_wait_seconds: float | Omit | None = OMIT
+    mode: ToolExecutionOverrideModeType0 | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        foreground_wait_seconds: float | Unset | None
-        if isinstance(self.foreground_wait_seconds, Unset):
-            foreground_wait_seconds = UNSET
+        foreground_wait_seconds: float | Omit | None
+        if isinstance(self.foreground_wait_seconds, Omit):
+            foreground_wait_seconds = OMIT
         else:
             foreground_wait_seconds = self.foreground_wait_seconds
 
-        mode: str | Unset | None
-        if isinstance(self.mode, Unset):
-            mode = UNSET
+        mode: str | Omit | None
+        if isinstance(self.mode, Omit):
+            mode = OMIT
         elif isinstance(self.mode, ToolExecutionOverrideModeType0):
             mode = self.mode.value
         else:
@@ -40,9 +40,9 @@ class ToolExecutionOverride:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if foreground_wait_seconds is not UNSET:
+        if foreground_wait_seconds is not OMIT:
             field_dict["foreground_wait_seconds"] = foreground_wait_seconds
-        if mode is not UNSET:
+        if mode is not OMIT:
             field_dict["mode"] = mode
 
         return field_dict
@@ -51,19 +51,19 @@ class ToolExecutionOverride:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_foreground_wait_seconds(data: object) -> float | Unset | None:
+        def _parse_foreground_wait_seconds(data: object) -> float | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(float | Unset | None, data)
+            return cast(float | Omit | None, data)
 
-        foreground_wait_seconds = _parse_foreground_wait_seconds(d.pop("foreground_wait_seconds", UNSET))
+        foreground_wait_seconds = _parse_foreground_wait_seconds(d.pop("foreground_wait_seconds", OMIT))
 
-        def _parse_mode(data: object) -> ToolExecutionOverrideModeType0 | Unset | None:
+        def _parse_mode(data: object) -> ToolExecutionOverrideModeType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -73,9 +73,9 @@ class ToolExecutionOverride:
                 return mode_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ToolExecutionOverrideModeType0 | Unset | None, data)
+            return cast(ToolExecutionOverrideModeType0 | Omit | None, data)
 
-        mode = _parse_mode(d.pop("mode", UNSET))
+        mode = _parse_mode(d.pop("mode", OMIT))
 
         tool_execution_override = cls(
             foreground_wait_seconds=foreground_wait_seconds,

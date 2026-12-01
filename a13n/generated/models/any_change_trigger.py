@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="AnyChangeTrigger")
 
@@ -14,10 +14,10 @@ T = TypeVar("T", bound="AnyChangeTrigger")
 class AnyChangeTrigger:
     """
     Attributes:
-        type_ (Literal['any_change'] | Unset):
+        type_ (Literal['any_change'] | Omit):
     """
 
-    type_: Literal["any_change"] | Unset = UNSET
+    type_: Literal["any_change"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         type_ = self.type_
@@ -25,7 +25,7 @@ class AnyChangeTrigger:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if type_ is not UNSET:
+        if type_ is not OMIT:
             field_dict["type"] = type_
 
         return field_dict
@@ -33,8 +33,8 @@ class AnyChangeTrigger:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        type_ = cast(Literal["any_change"] | Unset, d.pop("type", UNSET))
-        if type_ != "any_change" and not isinstance(type_, Unset):
+        type_ = cast(Literal["any_change"] | Omit, d.pop("type", OMIT))
+        if type_ != "any_change" and not isinstance(type_, Omit):
             raise ValueError(f"type must match const 'any_change', got '{type_}'")
 
         any_change_trigger = cls(

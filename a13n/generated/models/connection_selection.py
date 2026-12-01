@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.tool_permission_mode import ToolPermissionMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.connection_selection_permissions import ConnectionSelectionPermissions
@@ -22,35 +22,35 @@ class ConnectionSelection:
 
     Attributes:
         connection_id (str):
-        permission (Literal['inherit'] | ToolPermissionMode | Unset):
-        permissions (ConnectionSelectionPermissions | Unset):
-        tools (list[str] | None | Unset):
+        permission (Literal['inherit'] | ToolPermissionMode | Omit):
+        permissions (ConnectionSelectionPermissions | Omit):
+        tools (list[str] | None | Omit):
     """
 
     connection_id: str
-    permission: Literal["inherit"] | ToolPermissionMode | Unset = UNSET
-    permissions: ConnectionSelectionPermissions | Unset = UNSET
-    tools: list[str] | Unset | None = UNSET
+    permission: Literal["inherit"] | ToolPermissionMode | Omit = OMIT
+    permissions: ConnectionSelectionPermissions | Omit = OMIT
+    tools: list[str] | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         connection_id = self.connection_id
 
-        permission: Literal["inherit"] | str | Unset
-        if isinstance(self.permission, Unset):
-            permission = UNSET
+        permission: Literal["inherit"] | str | Omit
+        if isinstance(self.permission, Omit):
+            permission = OMIT
         elif isinstance(self.permission, ToolPermissionMode):
             permission = self.permission.value
         else:
             permission = self.permission
 
-        permissions: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.permissions, Unset):
+        permissions: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.permissions, Omit):
             permissions = self.permissions.to_dict()
 
-        tools: list[str] | Unset | None
-        if isinstance(self.tools, Unset):
-            tools = UNSET
+        tools: list[str] | Omit | None
+        if isinstance(self.tools, Omit):
+            tools = OMIT
         elif isinstance(self.tools, list):
             tools = self.tools
 
@@ -64,11 +64,11 @@ class ConnectionSelection:
                 "connection_id": connection_id,
             }
         )
-        if permission is not UNSET:
+        if permission is not OMIT:
             field_dict["permission"] = permission
-        if permissions is not UNSET:
+        if permissions is not OMIT:
             field_dict["permissions"] = permissions
-        if tools is not UNSET:
+        if tools is not OMIT:
             field_dict["tools"] = tools
 
         return field_dict
@@ -80,8 +80,8 @@ class ConnectionSelection:
         d = dict(src_dict)
         connection_id = d.pop("connection_id")
 
-        def _parse_permission(data: object) -> Literal["inherit"] | ToolPermissionMode | Unset:
-            if isinstance(data, Unset):
+        def _parse_permission(data: object) -> Literal["inherit"] | ToolPermissionMode | Omit:
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -98,19 +98,19 @@ class ConnectionSelection:
                 )
             return componentsschemas_tool_permission_setting_type_1
 
-        permission = _parse_permission(d.pop("permission", UNSET))
+        permission = _parse_permission(d.pop("permission", OMIT))
 
-        _permissions = d.pop("permissions", UNSET)
-        permissions: ConnectionSelectionPermissions | Unset
-        if isinstance(_permissions, Unset):
-            permissions = UNSET
+        _permissions = d.pop("permissions", OMIT)
+        permissions: ConnectionSelectionPermissions | Omit
+        if isinstance(_permissions, Omit):
+            permissions = OMIT
         else:
             permissions = ConnectionSelectionPermissions.from_dict(_permissions)
 
-        def _parse_tools(data: object) -> list[str] | Unset | None:
+        def _parse_tools(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -120,9 +120,9 @@ class ConnectionSelection:
                 return tools_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[str] | Unset | None, data)
+            return cast(list[str] | Omit | None, data)
 
-        tools = _parse_tools(d.pop("tools", UNSET))
+        tools = _parse_tools(d.pop("tools", OMIT))
 
         connection_selection = cls(
             connection_id=connection_id,

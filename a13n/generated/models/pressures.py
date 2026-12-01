@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.pressure import Pressure
@@ -18,37 +18,37 @@ T = TypeVar("T", bound="Pressures")
 class Pressures:
     """
     Attributes:
-        cpu (None | Pressure | Unset):
-        io (None | Pressure | Unset):
-        memory (None | Pressure | Unset):
+        cpu (None | Pressure | Omit):
+        io (None | Pressure | Omit):
+        memory (None | Pressure | Omit):
     """
 
-    cpu: Pressure | Unset | None = UNSET
-    io: Pressure | Unset | None = UNSET
-    memory: Pressure | Unset | None = UNSET
+    cpu: Pressure | Omit | None = OMIT
+    io: Pressure | Omit | None = OMIT
+    memory: Pressure | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.pressure import Pressure
 
-        cpu: dict[str, Any] | Unset | None
-        if isinstance(self.cpu, Unset):
-            cpu = UNSET
+        cpu: dict[str, Any] | Omit | None
+        if isinstance(self.cpu, Omit):
+            cpu = OMIT
         elif isinstance(self.cpu, Pressure):
             cpu = self.cpu.to_dict()
         else:
             cpu = self.cpu
 
-        io: dict[str, Any] | Unset | None
-        if isinstance(self.io, Unset):
-            io = UNSET
+        io: dict[str, Any] | Omit | None
+        if isinstance(self.io, Omit):
+            io = OMIT
         elif isinstance(self.io, Pressure):
             io = self.io.to_dict()
         else:
             io = self.io
 
-        memory: dict[str, Any] | Unset | None
-        if isinstance(self.memory, Unset):
-            memory = UNSET
+        memory: dict[str, Any] | Omit | None
+        if isinstance(self.memory, Omit):
+            memory = OMIT
         elif isinstance(self.memory, Pressure):
             memory = self.memory.to_dict()
         else:
@@ -57,11 +57,11 @@ class Pressures:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if cpu is not UNSET:
+        if cpu is not OMIT:
             field_dict["cpu"] = cpu
-        if io is not UNSET:
+        if io is not OMIT:
             field_dict["io"] = io
-        if memory is not UNSET:
+        if memory is not OMIT:
             field_dict["memory"] = memory
 
         return field_dict
@@ -72,10 +72,10 @@ class Pressures:
 
         d = dict(src_dict)
 
-        def _parse_cpu(data: object) -> Pressure | Unset | None:
+        def _parse_cpu(data: object) -> Pressure | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -85,14 +85,14 @@ class Pressures:
                 return cpu_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Pressure | Unset | None, data)
+            return cast(Pressure | Omit | None, data)
 
-        cpu = _parse_cpu(d.pop("cpu", UNSET))
+        cpu = _parse_cpu(d.pop("cpu", OMIT))
 
-        def _parse_io(data: object) -> Pressure | Unset | None:
+        def _parse_io(data: object) -> Pressure | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -102,14 +102,14 @@ class Pressures:
                 return io_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Pressure | Unset | None, data)
+            return cast(Pressure | Omit | None, data)
 
-        io = _parse_io(d.pop("io", UNSET))
+        io = _parse_io(d.pop("io", OMIT))
 
-        def _parse_memory(data: object) -> Pressure | Unset | None:
+        def _parse_memory(data: object) -> Pressure | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -119,9 +119,9 @@ class Pressures:
                 return memory_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Pressure | Unset | None, data)
+            return cast(Pressure | Omit | None, data)
 
-        memory = _parse_memory(d.pop("memory", UNSET))
+        memory = _parse_memory(d.pop("memory", OMIT))
 
         pressures = cls(
             cpu=cpu,

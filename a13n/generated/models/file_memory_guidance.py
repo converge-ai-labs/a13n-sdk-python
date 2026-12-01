@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.guide_module import GuideModule
 from ..models.system_preset import SystemPreset
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="FileMemoryGuidance")
 
@@ -16,25 +16,25 @@ T = TypeVar("T", bound="FileMemoryGuidance")
 class FileMemoryGuidance:
     """
     Attributes:
-        custom (str | Unset):
-        modules (list[GuideModule] | None | Unset):
-        system_override (None | str | Unset):
-        system_preset (SystemPreset | Unset):
-        timezone (str | Unset):
+        custom (str | Omit):
+        modules (list[GuideModule] | None | Omit):
+        system_override (None | str | Omit):
+        system_preset (SystemPreset | Omit):
+        timezone (str | Omit):
     """
 
-    custom: str | Unset = UNSET
-    modules: list[GuideModule] | Unset | None = UNSET
-    system_override: str | Unset | None = UNSET
-    system_preset: SystemPreset | Unset = UNSET
-    timezone: str | Unset = UNSET
+    custom: str | Omit = OMIT
+    modules: list[GuideModule] | Omit | None = OMIT
+    system_override: str | Omit | None = OMIT
+    system_preset: SystemPreset | Omit = OMIT
+    timezone: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         custom = self.custom
 
-        modules: list[str] | Unset | None
-        if isinstance(self.modules, Unset):
-            modules = UNSET
+        modules: list[str] | Omit | None
+        if isinstance(self.modules, Omit):
+            modules = OMIT
         elif isinstance(self.modules, list):
             modules = []
             for modules_type_0_item_data in self.modules:
@@ -44,14 +44,14 @@ class FileMemoryGuidance:
         else:
             modules = self.modules
 
-        system_override: str | Unset | None
-        if isinstance(self.system_override, Unset):
-            system_override = UNSET
+        system_override: str | Omit | None
+        if isinstance(self.system_override, Omit):
+            system_override = OMIT
         else:
             system_override = self.system_override
 
-        system_preset: str | Unset = UNSET
-        if not isinstance(self.system_preset, Unset):
+        system_preset: str | Omit = OMIT
+        if not isinstance(self.system_preset, Omit):
             system_preset = self.system_preset.value
 
         timezone = self.timezone
@@ -59,15 +59,15 @@ class FileMemoryGuidance:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if custom is not UNSET:
+        if custom is not OMIT:
             field_dict["custom"] = custom
-        if modules is not UNSET:
+        if modules is not OMIT:
             field_dict["modules"] = modules
-        if system_override is not UNSET:
+        if system_override is not OMIT:
             field_dict["system_override"] = system_override
-        if system_preset is not UNSET:
+        if system_preset is not OMIT:
             field_dict["system_preset"] = system_preset
-        if timezone is not UNSET:
+        if timezone is not OMIT:
             field_dict["timezone"] = timezone
 
         return field_dict
@@ -75,12 +75,12 @@ class FileMemoryGuidance:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        custom = d.pop("custom", UNSET)
+        custom = d.pop("custom", OMIT)
 
-        def _parse_modules(data: object) -> list[GuideModule] | Unset | None:
+        def _parse_modules(data: object) -> list[GuideModule] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -95,27 +95,27 @@ class FileMemoryGuidance:
                 return modules_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[GuideModule] | Unset | None, data)
+            return cast(list[GuideModule] | Omit | None, data)
 
-        modules = _parse_modules(d.pop("modules", UNSET))
+        modules = _parse_modules(d.pop("modules", OMIT))
 
-        def _parse_system_override(data: object) -> str | Unset | None:
+        def _parse_system_override(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        system_override = _parse_system_override(d.pop("system_override", UNSET))
+        system_override = _parse_system_override(d.pop("system_override", OMIT))
 
-        _system_preset = d.pop("system_preset", UNSET)
-        system_preset: SystemPreset | Unset
-        if isinstance(_system_preset, Unset):
-            system_preset = UNSET
+        _system_preset = d.pop("system_preset", OMIT)
+        system_preset: SystemPreset | Omit
+        if isinstance(_system_preset, Omit):
+            system_preset = OMIT
         else:
             system_preset = SystemPreset(_system_preset)
 
-        timezone = d.pop("timezone", UNSET)
+        timezone = d.pop("timezone", OMIT)
 
         file_memory_guidance = cls(
             custom=custom,

@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SpaceTarget")
 
@@ -15,11 +15,11 @@ class SpaceTarget:
     """
     Attributes:
         id (str):
-        kind (Literal['space'] | Unset):
+        kind (Literal['space'] | Omit):
     """
 
     id: str
-    kind: Literal["space"] | Unset = UNSET
+    kind: Literal["space"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
@@ -33,7 +33,7 @@ class SpaceTarget:
                 "id": id,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
 
         return field_dict
@@ -43,8 +43,8 @@ class SpaceTarget:
         d = dict(src_dict)
         id = d.pop("id")
 
-        kind = cast(Literal["space"] | Unset, d.pop("kind", UNSET))
-        if kind != "space" and not isinstance(kind, Unset):
+        kind = cast(Literal["space"] | Omit, d.pop("kind", OMIT))
+        if kind != "space" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'space', got '{kind}'")
 
         space_target = cls(

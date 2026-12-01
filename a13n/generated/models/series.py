@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.series_labels import SeriesLabels
@@ -21,12 +21,12 @@ class Series:
     Attributes:
         metric (str):
         points (list[list[float | int]]):
-        labels (SeriesLabels | Unset):
+        labels (SeriesLabels | Omit):
     """
 
     metric: str
     points: list[list[float | int]]
-    labels: SeriesLabels | Unset = UNSET
+    labels: SeriesLabels | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,8 +42,8 @@ class Series:
 
             points.append(points_item)
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -54,7 +54,7 @@ class Series:
                 "points": points,
             }
         )
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
 
         return field_dict
@@ -82,10 +82,10 @@ class Series:
 
             points.append(points_item)
 
-        _labels = d.pop("labels", UNSET)
-        labels: SeriesLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: SeriesLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = SeriesLabels.from_dict(_labels)
 

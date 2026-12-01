@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.config_summary import ConfigSummary
@@ -29,8 +29,8 @@ class RevisionSummary:
         is_default (bool):
         note (Preview):
         number (int):
-        omitted_sections (list[str] | Unset):
-        view (Literal['compact'] | Unset):
+        omitted_sections (list[str] | Omit):
+        view (Literal['compact'] | Omit):
     """
 
     agent_id: str
@@ -41,8 +41,8 @@ class RevisionSummary:
     is_default: bool
     note: Preview
     number: int
-    omitted_sections: list[str] | Unset = UNSET
-    view: Literal["compact"] | Unset = UNSET
+    omitted_sections: list[str] | Omit = OMIT
+    view: Literal["compact"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -62,8 +62,8 @@ class RevisionSummary:
 
         number = self.number
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
         view = self.view
@@ -82,9 +82,9 @@ class RevisionSummary:
                 "number": number,
             }
         )
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
-        if view is not UNSET:
+        if view is not OMIT:
             field_dict["view"] = view
 
         return field_dict
@@ -111,10 +111,10 @@ class RevisionSummary:
 
         number = d.pop("number")
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
-        view = cast(Literal["compact"] | Unset, d.pop("view", UNSET))
-        if view != "compact" and not isinstance(view, Unset):
+        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
+        if view != "compact" and not isinstance(view, Omit):
             raise ValueError(f"view must match const 'compact', got '{view}'")
 
         revision_summary = cls(

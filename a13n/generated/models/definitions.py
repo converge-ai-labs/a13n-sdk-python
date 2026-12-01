@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.definition import Definition
@@ -20,30 +20,30 @@ T = TypeVar("T", bound="Definitions")
 class Definitions:
     """
     Attributes:
-        items (list[Definition] | Unset):
-        missing (list[str] | Unset):
-        oversized (list[DefinitionReference] | Unset):
+        items (list[Definition] | Omit):
+        missing (list[str] | Omit):
+        oversized (list[DefinitionReference] | Omit):
     """
 
-    items: list[Definition] | Unset = UNSET
-    missing: list[str] | Unset = UNSET
-    oversized: list[DefinitionReference] | Unset = UNSET
+    items: list[Definition] | Omit = OMIT
+    missing: list[str] | Omit = OMIT
+    oversized: list[DefinitionReference] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        items: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.items, Unset):
+        items: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.items, Omit):
             items = []
             for items_item_data in self.items:
                 items_item = items_item_data.to_dict()
                 items.append(items_item)
 
-        missing: list[str] | Unset = UNSET
-        if not isinstance(self.missing, Unset):
+        missing: list[str] | Omit = OMIT
+        if not isinstance(self.missing, Omit):
             missing = self.missing
 
-        oversized: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.oversized, Unset):
+        oversized: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.oversized, Omit):
             oversized = []
             for oversized_item_data in self.oversized:
                 oversized_item = oversized_item_data.to_dict()
@@ -52,11 +52,11 @@ class Definitions:
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
-        if items is not UNSET:
+        if items is not OMIT:
             field_dict["items"] = items
-        if missing is not UNSET:
+        if missing is not OMIT:
             field_dict["missing"] = missing
-        if oversized is not UNSET:
+        if oversized is not OMIT:
             field_dict["oversized"] = oversized
 
         return field_dict
@@ -67,20 +67,20 @@ class Definitions:
         from ..models.definition_reference import DefinitionReference
 
         d = dict(src_dict)
-        _items = d.pop("items", UNSET)
-        items: list[Definition] | Unset = UNSET
-        if _items is not UNSET:
+        _items = d.pop("items", OMIT)
+        items: list[Definition] | Omit = OMIT
+        if _items is not OMIT:
             items = []
             for items_item_data in _items:
                 items_item = Definition.from_dict(items_item_data)
 
                 items.append(items_item)
 
-        missing = cast(list[str], d.pop("missing", UNSET))
+        missing = cast(list[str], d.pop("missing", OMIT))
 
-        _oversized = d.pop("oversized", UNSET)
-        oversized: list[DefinitionReference] | Unset = UNSET
-        if _oversized is not UNSET:
+        _oversized = d.pop("oversized", OMIT)
+        oversized: list[DefinitionReference] | Omit = OMIT
+        if _oversized is not OMIT:
             oversized = []
             for oversized_item_data in _oversized:
                 oversized_item = DefinitionReference.from_dict(oversized_item_data)

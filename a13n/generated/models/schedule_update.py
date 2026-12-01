@@ -5,12 +5,12 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
-    from ..models.schedule_invocation_input import ScheduleInvocationInput
+    from ..models.schedule_invocation import ScheduleInvocation
     from ..models.schedule_target import ScheduleTarget
     from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
@@ -22,67 +22,67 @@ T = TypeVar("T", bound="ScheduleUpdate")
 class ScheduleUpdate:
     """
     Attributes:
-        description (None | str | Unset):
-        invocation (None | ScheduleInvocationInput | Unset):
-        labels (None | ScheduleUpdateLabelsType0 | Unset):
-        max_lateness_seconds (int | None | Unset):
-        name (None | str | Unset):
-        schedule (CronSchedule | None | OnceSchedule | Unset):
-        target (None | ScheduleTarget | Unset):
+        description (None | str | Omit):
+        invocation (None | ScheduleInvocation | Omit):
+        labels (None | ScheduleUpdateLabelsType0 | Omit):
+        max_lateness_seconds (int | None | Omit):
+        name (None | str | Omit):
+        schedule (CronSchedule | None | OnceSchedule | Omit):
+        target (None | ScheduleTarget | Omit):
     """
 
-    description: str | Unset | None = UNSET
-    invocation: ScheduleInvocationInput | Unset | None = UNSET
-    labels: ScheduleUpdateLabelsType0 | Unset | None = UNSET
-    max_lateness_seconds: int | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    schedule: CronSchedule | OnceSchedule | Unset | None = UNSET
-    target: ScheduleTarget | Unset | None = UNSET
+    description: str | Omit | None = OMIT
+    invocation: ScheduleInvocation | Omit | None = OMIT
+    labels: ScheduleUpdateLabelsType0 | Omit | None = OMIT
+    max_lateness_seconds: int | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    schedule: CronSchedule | OnceSchedule | Omit | None = OMIT
+    target: ScheduleTarget | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation_input import ScheduleInvocationInput
+        from ..models.schedule_invocation import ScheduleInvocation
         from ..models.schedule_target import ScheduleTarget
         from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        invocation: dict[str, Any] | Unset | None
-        if isinstance(self.invocation, Unset):
-            invocation = UNSET
-        elif isinstance(self.invocation, ScheduleInvocationInput):
+        invocation: dict[str, Any] | Omit | None
+        if isinstance(self.invocation, Omit):
+            invocation = OMIT
+        elif isinstance(self.invocation, ScheduleInvocation):
             invocation = self.invocation.to_dict()
         else:
             invocation = self.invocation
 
-        labels: dict[str, Any] | Unset | None
-        if isinstance(self.labels, Unset):
-            labels = UNSET
+        labels: dict[str, Any] | Omit | None
+        if isinstance(self.labels, Omit):
+            labels = OMIT
         elif isinstance(self.labels, ScheduleUpdateLabelsType0):
             labels = self.labels.to_dict()
         else:
             labels = self.labels
 
-        max_lateness_seconds: int | Unset | None
-        if isinstance(self.max_lateness_seconds, Unset):
-            max_lateness_seconds = UNSET
+        max_lateness_seconds: int | Omit | None
+        if isinstance(self.max_lateness_seconds, Omit):
+            max_lateness_seconds = OMIT
         else:
             max_lateness_seconds = self.max_lateness_seconds
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        schedule: dict[str, Any] | Unset | None
-        if isinstance(self.schedule, Unset):
-            schedule = UNSET
+        schedule: dict[str, Any] | Omit | None
+        if isinstance(self.schedule, Omit):
+            schedule = OMIT
         elif isinstance(self.schedule, CronSchedule):
             schedule = self.schedule.to_dict()
         elif isinstance(self.schedule, OnceSchedule):
@@ -90,9 +90,9 @@ class ScheduleUpdate:
         else:
             schedule = self.schedule
 
-        target: dict[str, Any] | Unset | None
-        if isinstance(self.target, Unset):
-            target = UNSET
+        target: dict[str, Any] | Omit | None
+        if isinstance(self.target, Omit):
+            target = OMIT
         elif isinstance(self.target, ScheduleTarget):
             target = self.target.to_dict()
         else:
@@ -101,19 +101,19 @@ class ScheduleUpdate:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if invocation is not UNSET:
+        if invocation is not OMIT:
             field_dict["invocation"] = invocation
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if max_lateness_seconds is not UNSET:
+        if max_lateness_seconds is not OMIT:
             field_dict["max_lateness_seconds"] = max_lateness_seconds
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if schedule is not UNSET:
+        if schedule is not OMIT:
             field_dict["schedule"] = schedule
-        if target is not UNSET:
+        if target is not OMIT:
             field_dict["target"] = target
 
         return field_dict
@@ -122,42 +122,42 @@ class ScheduleUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation_input import ScheduleInvocationInput
+        from ..models.schedule_invocation import ScheduleInvocation
         from ..models.schedule_target import ScheduleTarget
         from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
         d = dict(src_dict)
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_invocation(data: object) -> ScheduleInvocationInput | Unset | None:
+        def _parse_invocation(data: object) -> ScheduleInvocation | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                invocation_type_0 = ScheduleInvocationInput.from_dict(data)
+                invocation_type_0 = ScheduleInvocation.from_dict(data)
 
                 return invocation_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleInvocationInput | Unset | None, data)
+            return cast(ScheduleInvocation | Omit | None, data)
 
-        invocation = _parse_invocation(d.pop("invocation", UNSET))
+        invocation = _parse_invocation(d.pop("invocation", OMIT))
 
-        def _parse_labels(data: object) -> ScheduleUpdateLabelsType0 | Unset | None:
+        def _parse_labels(data: object) -> ScheduleUpdateLabelsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -167,32 +167,32 @@ class ScheduleUpdate:
                 return labels_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleUpdateLabelsType0 | Unset | None, data)
+            return cast(ScheduleUpdateLabelsType0 | Omit | None, data)
 
-        labels = _parse_labels(d.pop("labels", UNSET))
+        labels = _parse_labels(d.pop("labels", OMIT))
 
-        def _parse_max_lateness_seconds(data: object) -> int | Unset | None:
+        def _parse_max_lateness_seconds(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        max_lateness_seconds = _parse_max_lateness_seconds(d.pop("max_lateness_seconds", UNSET))
+        max_lateness_seconds = _parse_max_lateness_seconds(d.pop("max_lateness_seconds", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_schedule(data: object) -> CronSchedule | OnceSchedule | Unset | None:
+        def _parse_schedule(data: object) -> CronSchedule | OnceSchedule | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -210,14 +210,14 @@ class ScheduleUpdate:
                 return componentsschemas_schedule_rule_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(CronSchedule | OnceSchedule | Unset | None, data)
+            return cast(CronSchedule | OnceSchedule | Omit | None, data)
 
-        schedule = _parse_schedule(d.pop("schedule", UNSET))
+        schedule = _parse_schedule(d.pop("schedule", OMIT))
 
-        def _parse_target(data: object) -> ScheduleTarget | Unset | None:
+        def _parse_target(data: object) -> ScheduleTarget | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -227,9 +227,9 @@ class ScheduleUpdate:
                 return target_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleTarget | Unset | None, data)
+            return cast(ScheduleTarget | Omit | None, data)
 
-        target = _parse_target(d.pop("target", UNSET))
+        target = _parse_target(d.pop("target", OMIT))
 
         schedule_update = cls(
             description=description,

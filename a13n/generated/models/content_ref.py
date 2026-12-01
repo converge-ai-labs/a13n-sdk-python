@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 
 from ..models.content_ref_media_type import ContentRefMediaType
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ContentRef")
 
@@ -20,14 +20,14 @@ class ContentRef:
         media_type (ContentRefMediaType):
         preview (str):
         size_bytes (int):
-        truncated (bool | Unset):
+        truncated (bool | Omit):
     """
 
     id: str
     media_type: ContentRefMediaType
     preview: str
     size_bytes: int
-    truncated: bool | Unset = UNSET
+    truncated: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
@@ -50,7 +50,7 @@ class ContentRef:
                 "size_bytes": size_bytes,
             }
         )
-        if truncated is not UNSET:
+        if truncated is not OMIT:
             field_dict["truncated"] = truncated
 
         return field_dict
@@ -66,7 +66,7 @@ class ContentRef:
 
         size_bytes = d.pop("size_bytes")
 
-        truncated = d.pop("truncated", UNSET)
+        truncated = d.pop("truncated", OMIT)
 
         content_ref = cls(
             id=id,

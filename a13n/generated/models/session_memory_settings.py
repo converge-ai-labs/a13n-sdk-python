@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.space_binding import SpaceBinding
@@ -19,18 +19,18 @@ class SessionMemorySettings:
     """Participation and complete Space selection; policy belongs to each Space.
 
     Attributes:
-        enabled (bool | Unset):
-        spaces (list[SpaceBinding] | Unset):
+        enabled (bool | Omit):
+        spaces (list[SpaceBinding] | Omit):
     """
 
-    enabled: bool | Unset = UNSET
-    spaces: list[SpaceBinding] | Unset = UNSET
+    enabled: bool | Omit = OMIT
+    spaces: list[SpaceBinding] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         enabled = self.enabled
 
-        spaces: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.spaces, Unset):
+        spaces: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.spaces, Omit):
             spaces = []
             for spaces_item_data in self.spaces:
                 spaces_item = spaces_item_data.to_dict()
@@ -39,9 +39,9 @@ class SessionMemorySettings:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if spaces is not UNSET:
+        if spaces is not OMIT:
             field_dict["spaces"] = spaces
 
         return field_dict
@@ -51,11 +51,11 @@ class SessionMemorySettings:
         from ..models.space_binding import SpaceBinding
 
         d = dict(src_dict)
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        _spaces = d.pop("spaces", UNSET)
-        spaces: list[SpaceBinding] | Unset = UNSET
-        if _spaces is not UNSET:
+        _spaces = d.pop("spaces", OMIT)
+        spaces: list[SpaceBinding] | Omit = OMIT
+        if _spaces is not OMIT:
             spaces = []
             for spaces_item_data in _spaces:
                 spaces_item = SpaceBinding.from_dict(spaces_item_data)

@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.item_kind import ItemKind
 from ..models.item_state import ItemState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.preview import Preview
@@ -35,7 +35,7 @@ class ItemSummary:
         text (Preview):
         tool_call_id (None | str):
         tool_name (None | str):
-        omitted_sections (list[str] | Unset):
+        omitted_sections (list[str] | Omit):
     """
 
     arguments: Preview
@@ -51,7 +51,7 @@ class ItemSummary:
     text: Preview
     tool_call_id: str | None
     tool_name: str | None
-    omitted_sections: list[str] | Unset = UNSET
+    omitted_sections: list[str] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -87,8 +87,8 @@ class ItemSummary:
         tool_name: str | None
         tool_name = self.tool_name
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
         field_dict: dict[str, Any] = {}
@@ -110,7 +110,7 @@ class ItemSummary:
                 "tool_name": tool_name,
             }
         )
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
 
         return field_dict
@@ -169,7 +169,7 @@ class ItemSummary:
 
         tool_name = _parse_tool_name(d.pop("tool_name"))
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
         item_summary = cls(
             arguments=arguments,

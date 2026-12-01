@@ -7,7 +7,6 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..._validation import validate_model
 from ..models.control_control import ControlControl
 
 T = TypeVar("T", bound="Control")
@@ -81,12 +80,10 @@ class Control:
             }
         )
 
-        validate_model("Control", field_dict)
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        validate_model("Control", src_dict)
         d = dict(src_dict)
         control = ControlControl(d.pop("control"))
 
@@ -164,3 +161,7 @@ class Control:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

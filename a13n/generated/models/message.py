@@ -6,11 +6,11 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.delivery import Delivery
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.message_payload import MessagePayload
-    from ..models.run_options_input import RunOptionsInput
+    from ..models.run_options import RunOptions
 
 
 T = TypeVar("T", bound="Message")
@@ -22,39 +22,39 @@ class Message:
     Attributes:
         agent_id (str):
         payload (MessagePayload):
-        agent_revision_id (None | str | Unset):
-        delivery (Delivery | Unset):
-        kind (Literal['message'] | Unset):
-        options (RunOptionsInput | Unset): What a message may choose for the run it starts. A steer joins a run with the
+        agent_revision_id (None | str | Omit):
+        delivery (Delivery | Omit):
+        kind (Literal['message'] | Omit):
+        options (RunOptions | Omit): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
     """
 
     agent_id: str
     payload: MessagePayload
-    agent_revision_id: str | Unset | None = UNSET
-    delivery: Delivery | Unset = UNSET
-    kind: Literal["message"] | Unset = UNSET
-    options: RunOptionsInput | Unset = UNSET
+    agent_revision_id: str | Omit | None = OMIT
+    delivery: Delivery | Omit = OMIT
+    kind: Literal["message"] | Omit = OMIT
+    options: RunOptions | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
 
         payload = self.payload.to_dict()
 
-        agent_revision_id: str | Unset | None
-        if isinstance(self.agent_revision_id, Unset):
-            agent_revision_id = UNSET
+        agent_revision_id: str | Omit | None
+        if isinstance(self.agent_revision_id, Omit):
+            agent_revision_id = OMIT
         else:
             agent_revision_id = self.agent_revision_id
 
-        delivery: str | Unset = UNSET
-        if not isinstance(self.delivery, Unset):
+        delivery: str | Omit = OMIT
+        if not isinstance(self.delivery, Omit):
             delivery = self.delivery.value
 
         kind = self.kind
 
-        options: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.options, Unset):
+        options: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.options, Omit):
             options = self.options.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -65,13 +65,13 @@ class Message:
                 "payload": payload,
             }
         )
-        if agent_revision_id is not UNSET:
+        if agent_revision_id is not OMIT:
             field_dict["agent_revision_id"] = agent_revision_id
-        if delivery is not UNSET:
+        if delivery is not OMIT:
             field_dict["delivery"] = delivery
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
-        if options is not UNSET:
+        if options is not OMIT:
             field_dict["options"] = options
 
         return field_dict
@@ -79,39 +79,39 @@ class Message:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.message_payload import MessagePayload
-        from ..models.run_options_input import RunOptionsInput
+        from ..models.run_options import RunOptions
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
         payload = MessagePayload.from_dict(d.pop("payload"))
 
-        def _parse_agent_revision_id(data: object) -> str | Unset | None:
+        def _parse_agent_revision_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        agent_revision_id = _parse_agent_revision_id(d.pop("agent_revision_id", UNSET))
+        agent_revision_id = _parse_agent_revision_id(d.pop("agent_revision_id", OMIT))
 
-        _delivery = d.pop("delivery", UNSET)
-        delivery: Delivery | Unset
-        if isinstance(_delivery, Unset):
-            delivery = UNSET
+        _delivery = d.pop("delivery", OMIT)
+        delivery: Delivery | Omit
+        if isinstance(_delivery, Omit):
+            delivery = OMIT
         else:
             delivery = Delivery(_delivery)
 
-        kind = cast(Literal["message"] | Unset, d.pop("kind", UNSET))
-        if kind != "message" and not isinstance(kind, Unset):
+        kind = cast(Literal["message"] | Omit, d.pop("kind", OMIT))
+        if kind != "message" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'message', got '{kind}'")
 
-        _options = d.pop("options", UNSET)
-        options: RunOptionsInput | Unset
-        if isinstance(_options, Unset):
-            options = UNSET
+        _options = d.pop("options", OMIT)
+        options: RunOptions | Omit
+        if isinstance(_options, Omit):
+            options = OMIT
         else:
-            options = RunOptionsInput.from_dict(_options)
+            options = RunOptions.from_dict(_options)
 
         message = cls(
             agent_id=agent_id,

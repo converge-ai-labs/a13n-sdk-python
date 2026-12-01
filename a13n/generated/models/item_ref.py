@@ -8,9 +8,10 @@ from attrs import field as _attrs_field
 
 from ..models.item_kind import ItemKind
 from ..models.item_state import ItemState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
+    from ..models.citation import Citation
     from ..models.item_ref_failure_type_0 import ItemRefFailureType0
     from ..models.memory_source import MemorySource
 
@@ -26,19 +27,21 @@ class ItemRef:
         id (str):
         kind (ItemKind):
         state (ItemState):
-        failure (ItemRefFailureType0 | None | Unset):
-        memory_sources (list[MemorySource] | None | Unset):
-        ordinal (int | None | Unset):
-        response_group (None | str | Unset):
+        citations (list[Citation] | None | Omit):
+        failure (ItemRefFailureType0 | None | Omit):
+        memory_sources (list[MemorySource] | None | Omit):
+        ordinal (int | None | Omit):
+        response_group (None | str | Omit):
     """
 
     id: str
     kind: ItemKind
     state: ItemState
-    failure: ItemRefFailureType0 | Unset | None = UNSET
-    memory_sources: list[MemorySource] | Unset | None = UNSET
-    ordinal: int | Unset | None = UNSET
-    response_group: str | Unset | None = UNSET
+    citations: list[Citation] | Omit | None = OMIT
+    failure: ItemRefFailureType0 | Omit | None = OMIT
+    memory_sources: list[MemorySource] | Omit | None = OMIT
+    ordinal: int | Omit | None = OMIT
+    response_group: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,17 +53,29 @@ class ItemRef:
 
         state = self.state.value
 
-        failure: dict[str, Any] | Unset | None
-        if isinstance(self.failure, Unset):
-            failure = UNSET
+        citations: list[dict[str, Any]] | Omit | None
+        if isinstance(self.citations, Omit):
+            citations = OMIT
+        elif isinstance(self.citations, list):
+            citations = []
+            for citations_type_0_item_data in self.citations:
+                citations_type_0_item = citations_type_0_item_data.to_dict()
+                citations.append(citations_type_0_item)
+
+        else:
+            citations = self.citations
+
+        failure: dict[str, Any] | Omit | None
+        if isinstance(self.failure, Omit):
+            failure = OMIT
         elif isinstance(self.failure, ItemRefFailureType0):
             failure = self.failure.to_dict()
         else:
             failure = self.failure
 
-        memory_sources: list[dict[str, Any]] | Unset | None
-        if isinstance(self.memory_sources, Unset):
-            memory_sources = UNSET
+        memory_sources: list[dict[str, Any]] | Omit | None
+        if isinstance(self.memory_sources, Omit):
+            memory_sources = OMIT
         elif isinstance(self.memory_sources, list):
             memory_sources = []
             for memory_sources_type_0_item_data in self.memory_sources:
@@ -70,15 +85,15 @@ class ItemRef:
         else:
             memory_sources = self.memory_sources
 
-        ordinal: int | Unset | None
-        if isinstance(self.ordinal, Unset):
-            ordinal = UNSET
+        ordinal: int | Omit | None
+        if isinstance(self.ordinal, Omit):
+            ordinal = OMIT
         else:
             ordinal = self.ordinal
 
-        response_group: str | Unset | None
-        if isinstance(self.response_group, Unset):
-            response_group = UNSET
+        response_group: str | Omit | None
+        if isinstance(self.response_group, Omit):
+            response_group = OMIT
         else:
             response_group = self.response_group
 
@@ -91,19 +106,22 @@ class ItemRef:
                 "state": state,
             }
         )
-        if failure is not UNSET:
+        if citations is not OMIT:
+            field_dict["citations"] = citations
+        if failure is not OMIT:
             field_dict["failure"] = failure
-        if memory_sources is not UNSET:
+        if memory_sources is not OMIT:
             field_dict["memory_sources"] = memory_sources
-        if ordinal is not UNSET:
+        if ordinal is not OMIT:
             field_dict["ordinal"] = ordinal
-        if response_group is not UNSET:
+        if response_group is not OMIT:
             field_dict["response_group"] = response_group
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.citation import Citation
         from ..models.item_ref_failure_type_0 import ItemRefFailureType0
         from ..models.memory_source import MemorySource
 
@@ -114,10 +132,32 @@ class ItemRef:
 
         state = ItemState(d.pop("state"))
 
-        def _parse_failure(data: object) -> ItemRefFailureType0 | Unset | None:
+        def _parse_citations(data: object) -> list[Citation] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                citations_type_0 = []
+                _citations_type_0 = data
+                for citations_type_0_item_data in _citations_type_0:
+                    citations_type_0_item = Citation.from_dict(citations_type_0_item_data)
+
+                    citations_type_0.append(citations_type_0_item)
+
+                return citations_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[Citation] | Omit | None, data)
+
+        citations = _parse_citations(d.pop("citations", OMIT))
+
+        def _parse_failure(data: object) -> ItemRefFailureType0 | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -127,14 +167,14 @@ class ItemRef:
                 return failure_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ItemRefFailureType0 | Unset | None, data)
+            return cast(ItemRefFailureType0 | Omit | None, data)
 
-        failure = _parse_failure(d.pop("failure", UNSET))
+        failure = _parse_failure(d.pop("failure", OMIT))
 
-        def _parse_memory_sources(data: object) -> list[MemorySource] | Unset | None:
+        def _parse_memory_sources(data: object) -> list[MemorySource] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -149,32 +189,33 @@ class ItemRef:
                 return memory_sources_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[MemorySource] | Unset | None, data)
+            return cast(list[MemorySource] | Omit | None, data)
 
-        memory_sources = _parse_memory_sources(d.pop("memory_sources", UNSET))
+        memory_sources = _parse_memory_sources(d.pop("memory_sources", OMIT))
 
-        def _parse_ordinal(data: object) -> int | Unset | None:
+        def _parse_ordinal(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        ordinal = _parse_ordinal(d.pop("ordinal", UNSET))
+        ordinal = _parse_ordinal(d.pop("ordinal", OMIT))
 
-        def _parse_response_group(data: object) -> str | Unset | None:
+        def _parse_response_group(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        response_group = _parse_response_group(d.pop("response_group", UNSET))
+        response_group = _parse_response_group(d.pop("response_group", OMIT))
 
         item_ref = cls(
             id=id,
             kind=kind,
             state=state,
+            citations=citations,
             failure=failure,
             memory_sources=memory_sources,
             ordinal=ordinal,

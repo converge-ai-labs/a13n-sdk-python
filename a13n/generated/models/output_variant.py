@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.output_variant_resources import OutputVariantResources
@@ -21,28 +21,28 @@ class OutputVariant:
     Attributes:
         name (str):
         schema (OutputVariantSchema):
-        description (None | str | Unset):
-        resources (OutputVariantResources | Unset):
+        description (None | str | Omit):
+        resources (OutputVariantResources | Omit):
     """
 
     name: str
     schema: OutputVariantSchema
-    description: str | Unset | None = UNSET
-    resources: OutputVariantResources | Unset = UNSET
+    description: str | Omit | None = OMIT
+    resources: OutputVariantResources | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         schema = self.schema.to_dict()
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        resources: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.resources, Unset):
+        resources: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.resources, Omit):
             resources = self.resources.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -53,9 +53,9 @@ class OutputVariant:
                 "schema": schema,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if resources is not UNSET:
+        if resources is not OMIT:
             field_dict["resources"] = resources
 
         return field_dict
@@ -70,19 +70,19 @@ class OutputVariant:
 
         schema = OutputVariantSchema.from_dict(d.pop("schema"))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        _resources = d.pop("resources", UNSET)
-        resources: OutputVariantResources | Unset
-        if isinstance(_resources, Unset):
-            resources = UNSET
+        _resources = d.pop("resources", OMIT)
+        resources: OutputVariantResources | Omit
+        if isinstance(_resources, Omit):
+            resources = OMIT
         else:
             resources = OutputVariantResources.from_dict(_resources)
 

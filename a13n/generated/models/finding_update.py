@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.assessment import Assessment
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="FindingUpdate")
 
@@ -15,44 +15,44 @@ T = TypeVar("T", bound="FindingUpdate")
 class FindingUpdate:
     """
     Attributes:
-        assessment (Assessment | None | Unset):
-        assessment_note (None | str | Unset):
-        closed (bool | None | Unset):
+        assessment (Assessment | None | Omit):
+        assessment_note (None | str | Omit):
+        closed (bool | None | Omit):
     """
 
-    assessment: Assessment | Unset | None = UNSET
-    assessment_note: str | Unset | None = UNSET
-    closed: bool | Unset | None = UNSET
+    assessment: Assessment | Omit | None = OMIT
+    assessment_note: str | Omit | None = OMIT
+    closed: bool | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        assessment: str | Unset | None
-        if isinstance(self.assessment, Unset):
-            assessment = UNSET
+        assessment: str | Omit | None
+        if isinstance(self.assessment, Omit):
+            assessment = OMIT
         elif isinstance(self.assessment, Assessment):
             assessment = self.assessment.value
         else:
             assessment = self.assessment
 
-        assessment_note: str | Unset | None
-        if isinstance(self.assessment_note, Unset):
-            assessment_note = UNSET
+        assessment_note: str | Omit | None
+        if isinstance(self.assessment_note, Omit):
+            assessment_note = OMIT
         else:
             assessment_note = self.assessment_note
 
-        closed: bool | Unset | None
-        if isinstance(self.closed, Unset):
-            closed = UNSET
+        closed: bool | Omit | None
+        if isinstance(self.closed, Omit):
+            closed = OMIT
         else:
             closed = self.closed
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if assessment is not UNSET:
+        if assessment is not OMIT:
             field_dict["assessment"] = assessment
-        if assessment_note is not UNSET:
+        if assessment_note is not OMIT:
             field_dict["assessment_note"] = assessment_note
-        if closed is not UNSET:
+        if closed is not OMIT:
             field_dict["closed"] = closed
 
         return field_dict
@@ -61,10 +61,10 @@ class FindingUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_assessment(data: object) -> Assessment | Unset | None:
+        def _parse_assessment(data: object) -> Assessment | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -74,27 +74,27 @@ class FindingUpdate:
                 return assessment_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Assessment | Unset | None, data)
+            return cast(Assessment | Omit | None, data)
 
-        assessment = _parse_assessment(d.pop("assessment", UNSET))
+        assessment = _parse_assessment(d.pop("assessment", OMIT))
 
-        def _parse_assessment_note(data: object) -> str | Unset | None:
+        def _parse_assessment_note(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        assessment_note = _parse_assessment_note(d.pop("assessment_note", UNSET))
+        assessment_note = _parse_assessment_note(d.pop("assessment_note", OMIT))
 
-        def _parse_closed(data: object) -> bool | Unset | None:
+        def _parse_closed(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        closed = _parse_closed(d.pop("closed", UNSET))
+        closed = _parse_closed(d.pop("closed", OMIT))
 
         finding_update = cls(
             assessment=assessment,

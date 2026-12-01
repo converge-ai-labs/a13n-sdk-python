@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
-    from ..models.schedule_invocation_output import ScheduleInvocationOutput
+    from ..models.schedule_invocation import ScheduleInvocation
 
 
 T = TypeVar("T", bound="OccurrenceSnapshot")
@@ -18,7 +18,7 @@ T = TypeVar("T", bound="OccurrenceSnapshot")
 class OccurrenceSnapshot:
     """
     Attributes:
-        invocation (ScheduleInvocationOutput):
+        invocation (ScheduleInvocation):
         max_lateness_seconds (int):
         name (str):
         schedule (CronSchedule | OnceSchedule):
@@ -26,7 +26,7 @@ class OccurrenceSnapshot:
         utc_offset_seconds (int | None):
     """
 
-    invocation: ScheduleInvocationOutput
+    invocation: ScheduleInvocation
     max_lateness_seconds: int
     name: str
     schedule: CronSchedule | OnceSchedule
@@ -72,10 +72,10 @@ class OccurrenceSnapshot:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation_output import ScheduleInvocationOutput
+        from ..models.schedule_invocation import ScheduleInvocation
 
         d = dict(src_dict)
-        invocation = ScheduleInvocationOutput.from_dict(d.pop("invocation"))
+        invocation = ScheduleInvocation.from_dict(d.pop("invocation"))
 
         max_lateness_seconds = d.pop("max_lateness_seconds")
 

@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="PrincipalSummary")
 
@@ -21,7 +21,7 @@ class PrincipalSummary:
         kind (str):
         name (str):
         status (str):
-        oidc_email (None | str | Unset):
+        oidc_email (None | str | Omit):
     """
 
     email: str | None
@@ -30,7 +30,7 @@ class PrincipalSummary:
     kind: str
     name: str
     status: str
-    oidc_email: str | Unset | None = UNSET
+    oidc_email: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -48,9 +48,9 @@ class PrincipalSummary:
 
         status = self.status
 
-        oidc_email: str | Unset | None
-        if isinstance(self.oidc_email, Unset):
-            oidc_email = UNSET
+        oidc_email: str | Omit | None
+        if isinstance(self.oidc_email, Omit):
+            oidc_email = OMIT
         else:
             oidc_email = self.oidc_email
 
@@ -66,7 +66,7 @@ class PrincipalSummary:
                 "status": status,
             }
         )
-        if oidc_email is not UNSET:
+        if oidc_email is not OMIT:
             field_dict["oidc_email"] = oidc_email
 
         return field_dict
@@ -97,14 +97,14 @@ class PrincipalSummary:
 
         status = d.pop("status")
 
-        def _parse_oidc_email(data: object) -> str | Unset | None:
+        def _parse_oidc_email(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        oidc_email = _parse_oidc_email(d.pop("oidc_email", UNSET))
+        oidc_email = _parse_oidc_email(d.pop("oidc_email", OMIT))
 
         principal_summary = cls(
             email=email,

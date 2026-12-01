@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.lifecycle_kind import LifecycleKind
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.subscription_filter import SubscriptionFilter
@@ -20,41 +20,41 @@ class SubscriptionUpdate:
     """Secret replacement applies only to newly queued deliveries.
 
     Attributes:
-        enabled (bool | None | Unset):
-        filter_ (None | SubscriptionFilter | Unset):
-        kinds (list[LifecycleKind] | None | Unset):
-        name (None | str | Unset):
-        signing_secret (None | str | Unset):
-        url (None | str | Unset):
+        enabled (bool | None | Omit):
+        filter_ (None | SubscriptionFilter | Omit):
+        kinds (list[LifecycleKind] | None | Omit):
+        name (None | str | Omit):
+        signing_secret (None | str | Omit):
+        url (None | str | Omit):
     """
 
-    enabled: bool | Unset | None = UNSET
-    filter_: SubscriptionFilter | Unset | None = UNSET
-    kinds: list[LifecycleKind] | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    signing_secret: str | Unset | None = UNSET
-    url: str | Unset | None = UNSET
+    enabled: bool | Omit | None = OMIT
+    filter_: SubscriptionFilter | Omit | None = OMIT
+    kinds: list[LifecycleKind] | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    signing_secret: str | Omit | None = OMIT
+    url: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.subscription_filter import SubscriptionFilter
 
-        enabled: bool | Unset | None
-        if isinstance(self.enabled, Unset):
-            enabled = UNSET
+        enabled: bool | Omit | None
+        if isinstance(self.enabled, Omit):
+            enabled = OMIT
         else:
             enabled = self.enabled
 
-        filter_: dict[str, Any] | Unset | None
-        if isinstance(self.filter_, Unset):
-            filter_ = UNSET
+        filter_: dict[str, Any] | Omit | None
+        if isinstance(self.filter_, Omit):
+            filter_ = OMIT
         elif isinstance(self.filter_, SubscriptionFilter):
             filter_ = self.filter_.to_dict()
         else:
             filter_ = self.filter_
 
-        kinds: list[str] | Unset | None
-        if isinstance(self.kinds, Unset):
-            kinds = UNSET
+        kinds: list[str] | Omit | None
+        if isinstance(self.kinds, Omit):
+            kinds = OMIT
         elif isinstance(self.kinds, list):
             kinds = []
             for kinds_type_0_item_data in self.kinds:
@@ -64,38 +64,38 @@ class SubscriptionUpdate:
         else:
             kinds = self.kinds
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        signing_secret: str | Unset | None
-        if isinstance(self.signing_secret, Unset):
-            signing_secret = UNSET
+        signing_secret: str | Omit | None
+        if isinstance(self.signing_secret, Omit):
+            signing_secret = OMIT
         else:
             signing_secret = self.signing_secret
 
-        url: str | Unset | None
-        if isinstance(self.url, Unset):
-            url = UNSET
+        url: str | Omit | None
+        if isinstance(self.url, Omit):
+            url = OMIT
         else:
             url = self.url
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if filter_ is not UNSET:
+        if filter_ is not OMIT:
             field_dict["filter"] = filter_
-        if kinds is not UNSET:
+        if kinds is not OMIT:
             field_dict["kinds"] = kinds
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if signing_secret is not UNSET:
+        if signing_secret is not OMIT:
             field_dict["signing_secret"] = signing_secret
-        if url is not UNSET:
+        if url is not OMIT:
             field_dict["url"] = url
 
         return field_dict
@@ -106,19 +106,19 @@ class SubscriptionUpdate:
 
         d = dict(src_dict)
 
-        def _parse_enabled(data: object) -> bool | Unset | None:
+        def _parse_enabled(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        enabled = _parse_enabled(d.pop("enabled", UNSET))
+        enabled = _parse_enabled(d.pop("enabled", OMIT))
 
-        def _parse_filter_(data: object) -> SubscriptionFilter | Unset | None:
+        def _parse_filter_(data: object) -> SubscriptionFilter | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -128,14 +128,14 @@ class SubscriptionUpdate:
                 return filter_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SubscriptionFilter | Unset | None, data)
+            return cast(SubscriptionFilter | Omit | None, data)
 
-        filter_ = _parse_filter_(d.pop("filter", UNSET))
+        filter_ = _parse_filter_(d.pop("filter", OMIT))
 
-        def _parse_kinds(data: object) -> list[LifecycleKind] | Unset | None:
+        def _parse_kinds(data: object) -> list[LifecycleKind] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -150,36 +150,36 @@ class SubscriptionUpdate:
                 return kinds_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[LifecycleKind] | Unset | None, data)
+            return cast(list[LifecycleKind] | Omit | None, data)
 
-        kinds = _parse_kinds(d.pop("kinds", UNSET))
+        kinds = _parse_kinds(d.pop("kinds", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_signing_secret(data: object) -> str | Unset | None:
+        def _parse_signing_secret(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        signing_secret = _parse_signing_secret(d.pop("signing_secret", UNSET))
+        signing_secret = _parse_signing_secret(d.pop("signing_secret", OMIT))
 
-        def _parse_url(data: object) -> str | Unset | None:
+        def _parse_url(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        url = _parse_url(d.pop("url", UNSET))
+        url = _parse_url(d.pop("url", OMIT))
 
         subscription_update = cls(
             enabled=enabled,

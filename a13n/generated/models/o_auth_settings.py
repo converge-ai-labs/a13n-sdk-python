@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.client_authentication import ClientAuthentication
 from ..models.o_auth_grant import OAuthGrant
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="OAuthSettings")
 
@@ -16,46 +16,46 @@ T = TypeVar("T", bound="OAuthSettings")
 class OAuthSettings:
     """
     Attributes:
-        client_id (None | str | Unset):
-        grant_type (OAuthGrant | Unset):
-        scopes (list[str] | Unset):
-        token_endpoint_auth_method (ClientAuthentication | Unset):
+        client_id (None | str | Omit):
+        grant_type (OAuthGrant | Omit):
+        scopes (list[str] | Omit):
+        token_endpoint_auth_method (ClientAuthentication | Omit):
     """
 
-    client_id: str | Unset | None = UNSET
-    grant_type: OAuthGrant | Unset = UNSET
-    scopes: list[str] | Unset = UNSET
-    token_endpoint_auth_method: ClientAuthentication | Unset = UNSET
+    client_id: str | Omit | None = OMIT
+    grant_type: OAuthGrant | Omit = OMIT
+    scopes: list[str] | Omit = OMIT
+    token_endpoint_auth_method: ClientAuthentication | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        client_id: str | Unset | None
-        if isinstance(self.client_id, Unset):
-            client_id = UNSET
+        client_id: str | Omit | None
+        if isinstance(self.client_id, Omit):
+            client_id = OMIT
         else:
             client_id = self.client_id
 
-        grant_type: str | Unset = UNSET
-        if not isinstance(self.grant_type, Unset):
+        grant_type: str | Omit = OMIT
+        if not isinstance(self.grant_type, Omit):
             grant_type = self.grant_type.value
 
-        scopes: list[str] | Unset = UNSET
-        if not isinstance(self.scopes, Unset):
+        scopes: list[str] | Omit = OMIT
+        if not isinstance(self.scopes, Omit):
             scopes = self.scopes
 
-        token_endpoint_auth_method: str | Unset = UNSET
-        if not isinstance(self.token_endpoint_auth_method, Unset):
+        token_endpoint_auth_method: str | Omit = OMIT
+        if not isinstance(self.token_endpoint_auth_method, Omit):
             token_endpoint_auth_method = self.token_endpoint_auth_method.value
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if client_id is not UNSET:
+        if client_id is not OMIT:
             field_dict["client_id"] = client_id
-        if grant_type is not UNSET:
+        if grant_type is not OMIT:
             field_dict["grant_type"] = grant_type
-        if scopes is not UNSET:
+        if scopes is not OMIT:
             field_dict["scopes"] = scopes
-        if token_endpoint_auth_method is not UNSET:
+        if token_endpoint_auth_method is not OMIT:
             field_dict["token_endpoint_auth_method"] = token_endpoint_auth_method
 
         return field_dict
@@ -64,28 +64,28 @@ class OAuthSettings:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_client_id(data: object) -> str | Unset | None:
+        def _parse_client_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        client_id = _parse_client_id(d.pop("client_id", UNSET))
+        client_id = _parse_client_id(d.pop("client_id", OMIT))
 
-        _grant_type = d.pop("grant_type", UNSET)
-        grant_type: OAuthGrant | Unset
-        if isinstance(_grant_type, Unset):
-            grant_type = UNSET
+        _grant_type = d.pop("grant_type", OMIT)
+        grant_type: OAuthGrant | Omit
+        if isinstance(_grant_type, Omit):
+            grant_type = OMIT
         else:
             grant_type = OAuthGrant(_grant_type)
 
-        scopes = cast(list[str], d.pop("scopes", UNSET))
+        scopes = cast(list[str], d.pop("scopes", OMIT))
 
-        _token_endpoint_auth_method = d.pop("token_endpoint_auth_method", UNSET)
-        token_endpoint_auth_method: ClientAuthentication | Unset
-        if isinstance(_token_endpoint_auth_method, Unset):
-            token_endpoint_auth_method = UNSET
+        _token_endpoint_auth_method = d.pop("token_endpoint_auth_method", OMIT)
+        token_endpoint_auth_method: ClientAuthentication | Omit
+        if isinstance(_token_endpoint_auth_method, Omit):
+            token_endpoint_auth_method = OMIT
         else:
             token_endpoint_auth_method = ClientAuthentication(_token_endpoint_auth_method)
 
