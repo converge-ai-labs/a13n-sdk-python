@@ -6,20 +6,28 @@ from typing import TYPE_CHECKING
 __all__ = [
     "AccountDisable",
     "Agent",
-    "AgentConfig",
-    "AgentConfigLazyEnvironmentType0",
-    "AgentConfigModelSettings",
-    "AgentConfigToolsets",
+    "AgentConfigInput",
+    "AgentConfigInputLazyEnvironmentType0",
+    "AgentConfigInputModelSettings",
+    "AgentConfigInputToolsets",
+    "AgentConfigOutput",
+    "AgentConfigOutputLazyEnvironmentType0",
+    "AgentConfigOutputModelSettings",
+    "AgentConfigOutputToolsets",
     "AgentCreate",
     "AgentCreateLabels",
     "AgentDuplicate",
     "AgentDuplicateLabels",
     "AgentLabels",
     "AgentModelCharacteristics",
-    "AgentOverride",
-    "AgentOverrideLazyEnvironmentType0",
-    "AgentOverrideModelSettingsType0",
-    "AgentOverrideToolsetsType0",
+    "AgentOverrideInput",
+    "AgentOverrideInputLazyEnvironmentType0",
+    "AgentOverrideInputModelSettingsType0",
+    "AgentOverrideInputToolsetsType0",
+    "AgentOverrideOutput",
+    "AgentOverrideOutputLazyEnvironmentType0",
+    "AgentOverrideOutputModelSettingsType0",
+    "AgentOverrideOutputToolsetsType0",
     "AgentPage",
     "AgentReviewer",
     "AgentReviewerModelSettingsType0",
@@ -56,9 +64,6 @@ __all__ = [
     "AppView",
     "ApplicationStatus",
     "Approve",
-    "Arguments",
-    "ArgumentsEventType0",
-    "Assembly",
     "Assessment",
     "Asset",
     "AssetCreate",
@@ -125,9 +130,6 @@ __all__ = [
     "ChangeCountTrigger",
     "ChildEnvironmentPolicy",
     "ChildEnvironmentPolicyMode",
-    "Citation",
-    "CitationAnchor",
-    "CitationAnchorKind",
     "ClaimResult",
     "ClaimResultState",
     "ClientAuthentication",
@@ -243,6 +245,9 @@ __all__ = [
     "DeploymentPreset",
     "DeploymentRetry",
     "DeploymentStatus",
+    "DeploymentUpgrade",
+    "DeploymentUpgradeTarget",
+    "DeploymentUpgradeTargetType0",
     "DesktopTakeover",
     "DesktopViewer",
     "DesktopViewerMode",
@@ -261,12 +266,8 @@ __all__ = [
     "DiskIoMetrics",
     "DiskMetrics",
     "DiskMetricsDevices",
-    "DisplayContinuation",
-    "DisplayContinuationMemorySources",
-    "DisplayContinuationOpenRequestItems",
-    "DisplayContinuationResponseGroups",
-    "DocumentCitationSource",
-    "DynamicSubagents",
+    "DynamicSubagentsInput",
+    "DynamicSubagentsOutput",
     "EgressConfiguration",
     "EgressMode",
     "EmailChangeConfirm",
@@ -281,7 +282,8 @@ __all__ = [
     "EnvironmentFailure",
     "EnvironmentMount",
     "EnvironmentPage",
-    "EnvironmentPermissionSet",
+    "EnvironmentPermissionSetInput",
+    "EnvironmentPermissionSetOutput",
     "EnvironmentProviderReferences",
     "EnvironmentQuery",
     "EnvironmentQueryHistory",
@@ -313,7 +315,8 @@ __all__ = [
     "ExecutionPage",
     "ExecutionView",
     "ExecutionViewStatus",
-    "ExistingRunEnvironment",
+    "ExistingRunEnvironmentInput",
+    "ExistingRunEnvironmentOutput",
     "ExistingThreadTarget",
     "Export",
     "ExportHealth",
@@ -329,7 +332,6 @@ __all__ = [
     "FailureSummary",
     "FileMemoryGuidance",
     "FileMemoryTarget",
-    "FileSource",
     "FilesystemInventory",
     "FilesystemInventoryFilesystems",
     "FilesystemMetrics",
@@ -339,9 +341,8 @@ __all__ = [
     "FindingPage",
     "FindingUpdate",
     "Fork",
-    "FragmentState",
-    "FragmentStatePending",
-    "FreshRunEnvironment",
+    "FreshRunEnvironmentInput",
+    "FreshRunEnvironmentOutput",
     "FrontendView",
     "Gap",
     "GetInboxEntrySectionType0",
@@ -358,7 +359,8 @@ __all__ = [
     "GrantView",
     "GrantViewSource",
     "GuideModule",
-    "HarnessModelCharacteristics",
+    "HarnessModelCharacteristicsInput",
+    "HarnessModelCharacteristicsOutput",
     "HeadersCredential",
     "HeadersCredentialHeaders",
     "HealthResponseHealth",
@@ -366,12 +368,16 @@ __all__ = [
     "History",
     "HistoryPurge",
     "IceServer",
+    "IdlePolicy",
     "ImageInputPolicy",
     "InboxEntry",
+    "InboxEntryInput",
     "InboxEntryKind",
-    "InboxEntryPayload",
     "InboxOrder",
     "InitialRun",
+    "InlineEnvironmentCreate",
+    "InlineEnvironmentCreateMetricsLabels",
+    "InlineEnvironmentCreateRecipe",
     "InstanceDiagnostics",
     "InstantQuery",
     "InstrumentationScope",
@@ -384,15 +390,19 @@ __all__ = [
     "IsolatedSkillSync",
     "IssuedKey",
     "Item",
+    "ItemAppend",
     "ItemContent",
     "ItemContentRefs",
+    "ItemCreation",
+    "ItemFields",
     "ItemKind",
     "ItemPage",
     "ItemPageView",
-    "ItemRef",
-    "ItemRefFailureType0",
+    "ItemPatch",
     "ItemState",
     "ItemSummary",
+    "ItemUpdate",
+    "ItemUpdateSet",
     "JsonPart",
     "KeyCreate",
     "LifecycleKind",
@@ -483,9 +493,6 @@ __all__ = [
     "MemoryRevisionDetailOp",
     "MemoryRevisionOp",
     "MemoryRevisionPage",
-    "MemorySource",
-    "MemorySourceKind",
-    "MemorySourceStatus",
     "MemorySpace",
     "MemorySpaceCreate",
     "MemorySpaceCreateLabels",
@@ -511,16 +518,22 @@ __all__ = [
     "ModelCatalogPage",
     "ModelCatalogPageStatus",
     "ModelCatalogStatus",
-    "ModelConfig",
-    "ModelConfigExtraBody",
-    "ModelConfigExtraHeaders",
-    "ModelConfigSettings",
+    "ModelConfigInput",
+    "ModelConfigInputExtraBody",
+    "ModelConfigInputExtraHeaders",
+    "ModelConfigInputSettings",
+    "ModelConfigOutput",
+    "ModelConfigOutputExtraBody",
+    "ModelConfigOutputExtraHeaders",
+    "ModelConfigOutputSettings",
     "ModelCreate",
     "ModelDuplicate",
     "ModelMetrics",
     "ModelPage",
-    "ModelPriceRule",
-    "ModelPricingEntry",
+    "ModelPriceRuleInput",
+    "ModelPriceRuleOutput",
+    "ModelPricingEntryInput",
+    "ModelPricingEntryOutput",
     "ModelRequestMetrics",
     "ModelSummary",
     "ModelUpdate",
@@ -544,12 +557,6 @@ __all__ = [
     "OIDCBrand",
     "OIDCSignIn",
     "Observation",
-    "ObserverContinuation",
-    "ObserverState",
-    "ObserverStateChildren",
-    "ObserverStateParts",
-    "ObserverStateTextMessageIds",
-    "ObserverStateThreads",
     "Occurrence",
     "OccurrenceEvent",
     "OccurrenceExecution",
@@ -593,8 +600,6 @@ __all__ = [
     "Panel",
     "PanelUnit",
     "PanelVisualization",
-    "PartCursor",
-    "PartCursorKind",
     "PasswordChange",
     "PasswordReset",
     "PasswordResetConfirm",
@@ -617,8 +622,10 @@ __all__ = [
     "PressureLevel",
     "Pressures",
     "Preview",
-    "PriceComponent",
-    "PriceTier",
+    "PriceComponentInput",
+    "PriceComponentOutput",
+    "PriceTierInput",
+    "PriceTierOutput",
     "PricingConstraint",
     "PricingConstraintKind",
     "PrincipalSummary",
@@ -669,7 +676,6 @@ __all__ = [
     "RecipeOverridesVolumeMounts",
     "Reclamation",
     "Recognition",
-    "RecordSource",
     "Registered",
     "Registration",
     "Renew",
@@ -697,8 +703,10 @@ __all__ = [
     "RunAgent",
     "RunAgentSource",
     "RunAgentSummary",
-    "RunConfiguration",
-    "RunConfigurationExtensions",
+    "RunConfigurationInput",
+    "RunConfigurationInputExtensions",
+    "RunConfigurationOutput",
+    "RunConfigurationOutputExtensions",
     "RunContent",
     "RunContentMediaType",
     "RunInputPreview",
@@ -709,8 +717,10 @@ __all__ = [
     "RunListItem",
     "RunMemoryMount",
     "RunMetrics",
-    "RunOptions",
-    "RunOptionsLabels",
+    "RunOptionsInput",
+    "RunOptionsInputLabels",
+    "RunOptionsOutput",
+    "RunOptionsOutputLabels",
     "RunPage",
     "RunResourceLabels",
     "RunRevisionSelection",
@@ -733,7 +743,8 @@ __all__ = [
     "ScheduleDuplicate",
     "ScheduleDuplicateLabelsType0",
     "ScheduleEvent",
-    "ScheduleInvocation",
+    "ScheduleInvocationInput",
+    "ScheduleInvocationOutput",
     "ScheduleLabels",
     "ScheduleOrigin",
     "SchedulePage",
@@ -782,6 +793,8 @@ __all__ = [
     "SessionPreview",
     "SessionProfile",
     "SessionPurpose",
+    "SessionSummary",
+    "SessionSummaryPage",
     "SessionUpdate",
     "SessionUpdateLabelsType0",
     "SessionUsage",
@@ -833,14 +846,17 @@ __all__ = [
     "StatusChangeStatus",
     "Steering",
     "StoreOnly",
-    "StreamPosition",
     "StructuredOutputAlternative",
     "StructuredOutputAlternativeResources",
     "StructuredOutputAlternativeSchema",
-    "SubagentSelection",
-    "Subagents",
-    "SubagentsMode",
-    "SubagentsNamed",
+    "SubagentSelectionInput",
+    "SubagentSelectionOutput",
+    "SubagentsInput",
+    "SubagentsInputMode",
+    "SubagentsInputNamed",
+    "SubagentsOutput",
+    "SubagentsOutputMode",
+    "SubagentsOutputNamed",
     "SubmissionReceipt",
     "Subscription",
     "SubscriptionCreate",
@@ -887,6 +903,8 @@ __all__ = [
     "ThreadRunItem",
     "ThreadRunPage",
     "ThreadState",
+    "ThreadSummary",
+    "ThreadSummaryPage",
     "ThreadUpdate",
     "ThreadUpdateLabelsType0",
     "ToolDefinition",
@@ -939,10 +957,12 @@ __all__ = [
     "Upload",
     "UploadCreate",
     "UploadSource",
-    "UrlInputSupport",
+    "UrlInputSupportInput",
+    "UrlInputSupportOutput",
     "UrlPart",
     "UsageLimit",
-    "UsageLimits",
+    "UsageLimitsInput",
+    "UsageLimitsOutput",
     "UsageOverview",
     "UsageOverviewGroupByType0",
     "UsageOverviewMetric",
@@ -961,7 +981,6 @@ __all__ = [
     "VmIsolation",
     "VmMount",
     "WaitReason",
-    "WebCitationSource",
     "WebOperation",
     "Webhook",
     "WebhookDelivery",
@@ -978,22 +997,42 @@ __all__ = [
 if TYPE_CHECKING:
     from .account_disable import AccountDisable as AccountDisable
     from .agent import Agent as Agent
-    from .agent_config import AgentConfig as AgentConfig
-    from .agent_config_lazy_environment_type_0 import AgentConfigLazyEnvironmentType0 as AgentConfigLazyEnvironmentType0
-    from .agent_config_model_settings import AgentConfigModelSettings as AgentConfigModelSettings
-    from .agent_config_toolsets import AgentConfigToolsets as AgentConfigToolsets
+    from .agent_config_input import AgentConfigInput as AgentConfigInput
+    from .agent_config_input_lazy_environment_type_0 import (
+        AgentConfigInputLazyEnvironmentType0 as AgentConfigInputLazyEnvironmentType0,
+    )
+    from .agent_config_input_model_settings import AgentConfigInputModelSettings as AgentConfigInputModelSettings
+    from .agent_config_input_toolsets import AgentConfigInputToolsets as AgentConfigInputToolsets
+    from .agent_config_output import AgentConfigOutput as AgentConfigOutput
+    from .agent_config_output_lazy_environment_type_0 import (
+        AgentConfigOutputLazyEnvironmentType0 as AgentConfigOutputLazyEnvironmentType0,
+    )
+    from .agent_config_output_model_settings import AgentConfigOutputModelSettings as AgentConfigOutputModelSettings
+    from .agent_config_output_toolsets import AgentConfigOutputToolsets as AgentConfigOutputToolsets
     from .agent_create import AgentCreate as AgentCreate
     from .agent_create_labels import AgentCreateLabels as AgentCreateLabels
     from .agent_duplicate import AgentDuplicate as AgentDuplicate
     from .agent_duplicate_labels import AgentDuplicateLabels as AgentDuplicateLabels
     from .agent_labels import AgentLabels as AgentLabels
     from .agent_model_characteristics import AgentModelCharacteristics as AgentModelCharacteristics
-    from .agent_override import AgentOverride as AgentOverride
-    from .agent_override_lazy_environment_type_0 import (
-        AgentOverrideLazyEnvironmentType0 as AgentOverrideLazyEnvironmentType0,
+    from .agent_override_input import AgentOverrideInput as AgentOverrideInput
+    from .agent_override_input_lazy_environment_type_0 import (
+        AgentOverrideInputLazyEnvironmentType0 as AgentOverrideInputLazyEnvironmentType0,
     )
-    from .agent_override_model_settings_type_0 import AgentOverrideModelSettingsType0 as AgentOverrideModelSettingsType0
-    from .agent_override_toolsets_type_0 import AgentOverrideToolsetsType0 as AgentOverrideToolsetsType0
+    from .agent_override_input_model_settings_type_0 import (
+        AgentOverrideInputModelSettingsType0 as AgentOverrideInputModelSettingsType0,
+    )
+    from .agent_override_input_toolsets_type_0 import AgentOverrideInputToolsetsType0 as AgentOverrideInputToolsetsType0
+    from .agent_override_output import AgentOverrideOutput as AgentOverrideOutput
+    from .agent_override_output_lazy_environment_type_0 import (
+        AgentOverrideOutputLazyEnvironmentType0 as AgentOverrideOutputLazyEnvironmentType0,
+    )
+    from .agent_override_output_model_settings_type_0 import (
+        AgentOverrideOutputModelSettingsType0 as AgentOverrideOutputModelSettingsType0,
+    )
+    from .agent_override_output_toolsets_type_0 import (
+        AgentOverrideOutputToolsetsType0 as AgentOverrideOutputToolsetsType0,
+    )
     from .agent_page import AgentPage as AgentPage
     from .agent_reviewer import AgentReviewer as AgentReviewer
     from .agent_reviewer_model_settings_type_0 import AgentReviewerModelSettingsType0 as AgentReviewerModelSettingsType0
@@ -1030,9 +1069,6 @@ if TYPE_CHECKING:
     from .app_view import AppView as AppView
     from .application_status import ApplicationStatus as ApplicationStatus
     from .approve import Approve as Approve
-    from .arguments import Arguments as Arguments
-    from .arguments_event_type_0 import ArgumentsEventType0 as ArgumentsEventType0
-    from .assembly import Assembly as Assembly
     from .assessment import Assessment as Assessment
     from .asset import Asset as Asset
     from .asset_create import AssetCreate as AssetCreate
@@ -1099,9 +1135,6 @@ if TYPE_CHECKING:
     from .change_count_trigger import ChangeCountTrigger as ChangeCountTrigger
     from .child_environment_policy import ChildEnvironmentPolicy as ChildEnvironmentPolicy
     from .child_environment_policy_mode import ChildEnvironmentPolicyMode as ChildEnvironmentPolicyMode
-    from .citation import Citation as Citation
-    from .citation_anchor import CitationAnchor as CitationAnchor
-    from .citation_anchor_kind import CitationAnchorKind as CitationAnchorKind
     from .claim_result import ClaimResult as ClaimResult
     from .claim_result_state import ClaimResultState as ClaimResultState
     from .client_authentication import ClientAuthentication as ClientAuthentication
@@ -1227,6 +1260,9 @@ if TYPE_CHECKING:
     from .deployment_preset import DeploymentPreset as DeploymentPreset
     from .deployment_retry import DeploymentRetry as DeploymentRetry
     from .deployment_status import DeploymentStatus as DeploymentStatus
+    from .deployment_upgrade import DeploymentUpgrade as DeploymentUpgrade
+    from .deployment_upgrade_target import DeploymentUpgradeTarget as DeploymentUpgradeTarget
+    from .deployment_upgrade_target_type_0 import DeploymentUpgradeTargetType0 as DeploymentUpgradeTargetType0
     from .desktop_takeover import DesktopTakeover as DesktopTakeover
     from .desktop_viewer import DesktopViewer as DesktopViewer
     from .desktop_viewer_mode import DesktopViewerMode as DesktopViewerMode
@@ -1245,18 +1281,8 @@ if TYPE_CHECKING:
     from .disk_io_metrics import DiskIoMetrics as DiskIoMetrics
     from .disk_metrics import DiskMetrics as DiskMetrics
     from .disk_metrics_devices import DiskMetricsDevices as DiskMetricsDevices
-    from .display_continuation import DisplayContinuation as DisplayContinuation
-    from .display_continuation_memory_sources import (
-        DisplayContinuationMemorySources as DisplayContinuationMemorySources,
-    )
-    from .display_continuation_open_request_items import (
-        DisplayContinuationOpenRequestItems as DisplayContinuationOpenRequestItems,
-    )
-    from .display_continuation_response_groups import (
-        DisplayContinuationResponseGroups as DisplayContinuationResponseGroups,
-    )
-    from .document_citation_source import DocumentCitationSource as DocumentCitationSource
-    from .dynamic_subagents import DynamicSubagents as DynamicSubagents
+    from .dynamic_subagents_input import DynamicSubagentsInput as DynamicSubagentsInput
+    from .dynamic_subagents_output import DynamicSubagentsOutput as DynamicSubagentsOutput
     from .egress_configuration import EgressConfiguration as EgressConfiguration
     from .egress_mode import EgressMode as EgressMode
     from .email_change_confirm import EmailChangeConfirm as EmailChangeConfirm
@@ -1271,7 +1297,8 @@ if TYPE_CHECKING:
     from .environment_failure import EnvironmentFailure as EnvironmentFailure
     from .environment_mount import EnvironmentMount as EnvironmentMount
     from .environment_page import EnvironmentPage as EnvironmentPage
-    from .environment_permission_set import EnvironmentPermissionSet as EnvironmentPermissionSet
+    from .environment_permission_set_input import EnvironmentPermissionSetInput as EnvironmentPermissionSetInput
+    from .environment_permission_set_output import EnvironmentPermissionSetOutput as EnvironmentPermissionSetOutput
     from .environment_provider_references import EnvironmentProviderReferences as EnvironmentProviderReferences
     from .environment_query import EnvironmentQuery as EnvironmentQuery
     from .environment_query_history import EnvironmentQueryHistory as EnvironmentQueryHistory
@@ -1303,7 +1330,8 @@ if TYPE_CHECKING:
     from .execution_page import ExecutionPage as ExecutionPage
     from .execution_view import ExecutionView as ExecutionView
     from .execution_view_status import ExecutionViewStatus as ExecutionViewStatus
-    from .existing_run_environment import ExistingRunEnvironment as ExistingRunEnvironment
+    from .existing_run_environment_input import ExistingRunEnvironmentInput as ExistingRunEnvironmentInput
+    from .existing_run_environment_output import ExistingRunEnvironmentOutput as ExistingRunEnvironmentOutput
     from .existing_thread_target import ExistingThreadTarget as ExistingThreadTarget
     from .export import Export as Export
     from .export_health import ExportHealth as ExportHealth
@@ -1321,7 +1349,6 @@ if TYPE_CHECKING:
     from .failure_summary import FailureSummary as FailureSummary
     from .file_memory_guidance import FileMemoryGuidance as FileMemoryGuidance
     from .file_memory_target import FileMemoryTarget as FileMemoryTarget
-    from .file_source import FileSource as FileSource
     from .filesystem_inventory import FilesystemInventory as FilesystemInventory
     from .filesystem_inventory_filesystems import FilesystemInventoryFilesystems as FilesystemInventoryFilesystems
     from .filesystem_metrics import FilesystemMetrics as FilesystemMetrics
@@ -1331,9 +1358,8 @@ if TYPE_CHECKING:
     from .finding_page import FindingPage as FindingPage
     from .finding_update import FindingUpdate as FindingUpdate
     from .fork import Fork as Fork
-    from .fragment_state import FragmentState as FragmentState
-    from .fragment_state_pending import FragmentStatePending as FragmentStatePending
-    from .fresh_run_environment import FreshRunEnvironment as FreshRunEnvironment
+    from .fresh_run_environment_input import FreshRunEnvironmentInput as FreshRunEnvironmentInput
+    from .fresh_run_environment_output import FreshRunEnvironmentOutput as FreshRunEnvironmentOutput
     from .frontend_view import FrontendView as FrontendView
     from .gap import Gap as Gap
     from .get_inbox_entry_section_type_0 import GetInboxEntrySectionType0 as GetInboxEntrySectionType0
@@ -1350,7 +1376,12 @@ if TYPE_CHECKING:
     from .grant_view import GrantView as GrantView
     from .grant_view_source import GrantViewSource as GrantViewSource
     from .guide_module import GuideModule as GuideModule
-    from .harness_model_characteristics import HarnessModelCharacteristics as HarnessModelCharacteristics
+    from .harness_model_characteristics_input import (
+        HarnessModelCharacteristicsInput as HarnessModelCharacteristicsInput,
+    )
+    from .harness_model_characteristics_output import (
+        HarnessModelCharacteristicsOutput as HarnessModelCharacteristicsOutput,
+    )
     from .headers_credential import HeadersCredential as HeadersCredential
     from .headers_credential_headers import HeadersCredentialHeaders as HeadersCredentialHeaders
     from .health_response_health import HealthResponseHealth as HealthResponseHealth
@@ -1358,12 +1389,18 @@ if TYPE_CHECKING:
     from .history import History as History
     from .history_purge import HistoryPurge as HistoryPurge
     from .ice_server import IceServer as IceServer
+    from .idle_policy import IdlePolicy as IdlePolicy
     from .image_input_policy import ImageInputPolicy as ImageInputPolicy
     from .inbox_entry import InboxEntry as InboxEntry
+    from .inbox_entry_input import InboxEntryInput as InboxEntryInput
     from .inbox_entry_kind import InboxEntryKind as InboxEntryKind
-    from .inbox_entry_payload import InboxEntryPayload as InboxEntryPayload
     from .inbox_order import InboxOrder as InboxOrder
     from .initial_run import InitialRun as InitialRun
+    from .inline_environment_create import InlineEnvironmentCreate as InlineEnvironmentCreate
+    from .inline_environment_create_metrics_labels import (
+        InlineEnvironmentCreateMetricsLabels as InlineEnvironmentCreateMetricsLabels,
+    )
+    from .inline_environment_create_recipe import InlineEnvironmentCreateRecipe as InlineEnvironmentCreateRecipe
     from .instance_diagnostics import InstanceDiagnostics as InstanceDiagnostics
     from .instant_query import InstantQuery as InstantQuery
     from .instrumentation_scope import InstrumentationScope as InstrumentationScope
@@ -1376,15 +1413,19 @@ if TYPE_CHECKING:
     from .isolated_skill_sync import IsolatedSkillSync as IsolatedSkillSync
     from .issued_key import IssuedKey as IssuedKey
     from .item import Item as Item
+    from .item_append import ItemAppend as ItemAppend
     from .item_content import ItemContent as ItemContent
     from .item_content_refs import ItemContentRefs as ItemContentRefs
+    from .item_creation import ItemCreation as ItemCreation
+    from .item_fields import ItemFields as ItemFields
     from .item_kind import ItemKind as ItemKind
     from .item_page import ItemPage as ItemPage
     from .item_page_view import ItemPageView as ItemPageView
-    from .item_ref import ItemRef as ItemRef
-    from .item_ref_failure_type_0 import ItemRefFailureType0 as ItemRefFailureType0
+    from .item_patch import ItemPatch as ItemPatch
     from .item_state import ItemState as ItemState
     from .item_summary import ItemSummary as ItemSummary
+    from .item_update import ItemUpdate as ItemUpdate
+    from .item_update_set import ItemUpdateSet as ItemUpdateSet
     from .json_part import JsonPart as JsonPart
     from .key_create import KeyCreate as KeyCreate
     from .lifecycle_kind import LifecycleKind as LifecycleKind
@@ -1479,9 +1520,6 @@ if TYPE_CHECKING:
     from .memory_revision_detail_op import MemoryRevisionDetailOp as MemoryRevisionDetailOp
     from .memory_revision_op import MemoryRevisionOp as MemoryRevisionOp
     from .memory_revision_page import MemoryRevisionPage as MemoryRevisionPage
-    from .memory_source import MemorySource as MemorySource
-    from .memory_source_kind import MemorySourceKind as MemorySourceKind
-    from .memory_source_status import MemorySourceStatus as MemorySourceStatus
     from .memory_space import MemorySpace as MemorySpace
     from .memory_space_create import MemorySpaceCreate as MemorySpaceCreate
     from .memory_space_create_labels import MemorySpaceCreateLabels as MemorySpaceCreateLabels
@@ -1507,16 +1545,22 @@ if TYPE_CHECKING:
     from .model_catalog_page import ModelCatalogPage as ModelCatalogPage
     from .model_catalog_page_status import ModelCatalogPageStatus as ModelCatalogPageStatus
     from .model_catalog_status import ModelCatalogStatus as ModelCatalogStatus
-    from .model_config import ModelConfig as ModelConfig
-    from .model_config_extra_body import ModelConfigExtraBody as ModelConfigExtraBody
-    from .model_config_extra_headers import ModelConfigExtraHeaders as ModelConfigExtraHeaders
-    from .model_config_settings import ModelConfigSettings as ModelConfigSettings
+    from .model_config_input import ModelConfigInput as ModelConfigInput
+    from .model_config_input_extra_body import ModelConfigInputExtraBody as ModelConfigInputExtraBody
+    from .model_config_input_extra_headers import ModelConfigInputExtraHeaders as ModelConfigInputExtraHeaders
+    from .model_config_input_settings import ModelConfigInputSettings as ModelConfigInputSettings
+    from .model_config_output import ModelConfigOutput as ModelConfigOutput
+    from .model_config_output_extra_body import ModelConfigOutputExtraBody as ModelConfigOutputExtraBody
+    from .model_config_output_extra_headers import ModelConfigOutputExtraHeaders as ModelConfigOutputExtraHeaders
+    from .model_config_output_settings import ModelConfigOutputSettings as ModelConfigOutputSettings
     from .model_create import ModelCreate as ModelCreate
     from .model_duplicate import ModelDuplicate as ModelDuplicate
     from .model_metrics import ModelMetrics as ModelMetrics
     from .model_page import ModelPage as ModelPage
-    from .model_price_rule import ModelPriceRule as ModelPriceRule
-    from .model_pricing_entry import ModelPricingEntry as ModelPricingEntry
+    from .model_price_rule_input import ModelPriceRuleInput as ModelPriceRuleInput
+    from .model_price_rule_output import ModelPriceRuleOutput as ModelPriceRuleOutput
+    from .model_pricing_entry_input import ModelPricingEntryInput as ModelPricingEntryInput
+    from .model_pricing_entry_output import ModelPricingEntryOutput as ModelPricingEntryOutput
     from .model_request_metrics import ModelRequestMetrics as ModelRequestMetrics
     from .model_summary import ModelSummary as ModelSummary
     from .model_update import ModelUpdate as ModelUpdate
@@ -1538,12 +1582,6 @@ if TYPE_CHECKING:
     from .o_auth_redirect import OAuthRedirect as OAuthRedirect
     from .o_auth_settings import OAuthSettings as OAuthSettings
     from .observation import Observation as Observation
-    from .observer_continuation import ObserverContinuation as ObserverContinuation
-    from .observer_state import ObserverState as ObserverState
-    from .observer_state_children import ObserverStateChildren as ObserverStateChildren
-    from .observer_state_parts import ObserverStateParts as ObserverStateParts
-    from .observer_state_text_message_ids import ObserverStateTextMessageIds as ObserverStateTextMessageIds
-    from .observer_state_threads import ObserverStateThreads as ObserverStateThreads
     from .occurrence import Occurrence as Occurrence
     from .occurrence_event import OccurrenceEvent as OccurrenceEvent
     from .occurrence_execution import OccurrenceExecution as OccurrenceExecution
@@ -1591,8 +1629,6 @@ if TYPE_CHECKING:
     from .panel import Panel as Panel
     from .panel_unit import PanelUnit as PanelUnit
     from .panel_visualization import PanelVisualization as PanelVisualization
-    from .part_cursor import PartCursor as PartCursor
-    from .part_cursor_kind import PartCursorKind as PartCursorKind
     from .password_change import PasswordChange as PasswordChange
     from .password_reset import PasswordReset as PasswordReset
     from .password_reset_confirm import PasswordResetConfirm as PasswordResetConfirm
@@ -1615,8 +1651,10 @@ if TYPE_CHECKING:
     from .pressure_level import PressureLevel as PressureLevel
     from .pressures import Pressures as Pressures
     from .preview import Preview as Preview
-    from .price_component import PriceComponent as PriceComponent
-    from .price_tier import PriceTier as PriceTier
+    from .price_component_input import PriceComponentInput as PriceComponentInput
+    from .price_component_output import PriceComponentOutput as PriceComponentOutput
+    from .price_tier_input import PriceTierInput as PriceTierInput
+    from .price_tier_output import PriceTierOutput as PriceTierOutput
     from .pricing_constraint import PricingConstraint as PricingConstraint
     from .pricing_constraint_kind import PricingConstraintKind as PricingConstraintKind
     from .principal_summary import PrincipalSummary as PrincipalSummary
@@ -1679,7 +1717,6 @@ if TYPE_CHECKING:
     from .recipe_overrides_volume_mounts import RecipeOverridesVolumeMounts as RecipeOverridesVolumeMounts
     from .reclamation import Reclamation as Reclamation
     from .recognition import Recognition as Recognition
-    from .record_source import RecordSource as RecordSource
     from .registered import Registered as Registered
     from .registration import Registration as Registration
     from .renew import Renew as Renew
@@ -1709,8 +1746,12 @@ if TYPE_CHECKING:
     from .run_agent import RunAgent as RunAgent
     from .run_agent_source import RunAgentSource as RunAgentSource
     from .run_agent_summary import RunAgentSummary as RunAgentSummary
-    from .run_configuration import RunConfiguration as RunConfiguration
-    from .run_configuration_extensions import RunConfigurationExtensions as RunConfigurationExtensions
+    from .run_configuration_input import RunConfigurationInput as RunConfigurationInput
+    from .run_configuration_input_extensions import RunConfigurationInputExtensions as RunConfigurationInputExtensions
+    from .run_configuration_output import RunConfigurationOutput as RunConfigurationOutput
+    from .run_configuration_output_extensions import (
+        RunConfigurationOutputExtensions as RunConfigurationOutputExtensions,
+    )
     from .run_content import RunContent as RunContent
     from .run_content_media_type import RunContentMediaType as RunContentMediaType
     from .run_input_preview import RunInputPreview as RunInputPreview
@@ -1721,8 +1762,10 @@ if TYPE_CHECKING:
     from .run_list_item import RunListItem as RunListItem
     from .run_memory_mount import RunMemoryMount as RunMemoryMount
     from .run_metrics import RunMetrics as RunMetrics
-    from .run_options import RunOptions as RunOptions
-    from .run_options_labels import RunOptionsLabels as RunOptionsLabels
+    from .run_options_input import RunOptionsInput as RunOptionsInput
+    from .run_options_input_labels import RunOptionsInputLabels as RunOptionsInputLabels
+    from .run_options_output import RunOptionsOutput as RunOptionsOutput
+    from .run_options_output_labels import RunOptionsOutputLabels as RunOptionsOutputLabels
     from .run_page import RunPage as RunPage
     from .run_resource_labels import RunResourceLabels as RunResourceLabels
     from .run_revision_selection import RunRevisionSelection as RunRevisionSelection
@@ -1745,7 +1788,8 @@ if TYPE_CHECKING:
     from .schedule_duplicate import ScheduleDuplicate as ScheduleDuplicate
     from .schedule_duplicate_labels_type_0 import ScheduleDuplicateLabelsType0 as ScheduleDuplicateLabelsType0
     from .schedule_event import ScheduleEvent as ScheduleEvent
-    from .schedule_invocation import ScheduleInvocation as ScheduleInvocation
+    from .schedule_invocation_input import ScheduleInvocationInput as ScheduleInvocationInput
+    from .schedule_invocation_output import ScheduleInvocationOutput as ScheduleInvocationOutput
     from .schedule_labels import ScheduleLabels as ScheduleLabels
     from .schedule_origin import ScheduleOrigin as ScheduleOrigin
     from .schedule_page import SchedulePage as SchedulePage
@@ -1796,6 +1840,8 @@ if TYPE_CHECKING:
     from .session_preview import SessionPreview as SessionPreview
     from .session_profile import SessionProfile as SessionProfile
     from .session_purpose import SessionPurpose as SessionPurpose
+    from .session_summary import SessionSummary as SessionSummary
+    from .session_summary_page import SessionSummaryPage as SessionSummaryPage
     from .session_update import SessionUpdate as SessionUpdate
     from .session_update_labels_type_0 import SessionUpdateLabelsType0 as SessionUpdateLabelsType0
     from .session_usage import SessionUsage as SessionUsage
@@ -1847,7 +1893,6 @@ if TYPE_CHECKING:
     from .status_change_status import StatusChangeStatus as StatusChangeStatus
     from .steering import Steering as Steering
     from .store_only import StoreOnly as StoreOnly
-    from .stream_position import StreamPosition as StreamPosition
     from .structured_output_alternative import StructuredOutputAlternative as StructuredOutputAlternative
     from .structured_output_alternative_resources import (
         StructuredOutputAlternativeResources as StructuredOutputAlternativeResources,
@@ -1855,10 +1900,14 @@ if TYPE_CHECKING:
     from .structured_output_alternative_schema import (
         StructuredOutputAlternativeSchema as StructuredOutputAlternativeSchema,
     )
-    from .subagent_selection import SubagentSelection as SubagentSelection
-    from .subagents import Subagents as Subagents
-    from .subagents_mode import SubagentsMode as SubagentsMode
-    from .subagents_named import SubagentsNamed as SubagentsNamed
+    from .subagent_selection_input import SubagentSelectionInput as SubagentSelectionInput
+    from .subagent_selection_output import SubagentSelectionOutput as SubagentSelectionOutput
+    from .subagents_input import SubagentsInput as SubagentsInput
+    from .subagents_input_mode import SubagentsInputMode as SubagentsInputMode
+    from .subagents_input_named import SubagentsInputNamed as SubagentsInputNamed
+    from .subagents_output import SubagentsOutput as SubagentsOutput
+    from .subagents_output_mode import SubagentsOutputMode as SubagentsOutputMode
+    from .subagents_output_named import SubagentsOutputNamed as SubagentsOutputNamed
     from .submission_receipt import SubmissionReceipt as SubmissionReceipt
     from .subscription import Subscription as Subscription
     from .subscription_create import SubscriptionCreate as SubscriptionCreate
@@ -1909,6 +1958,8 @@ if TYPE_CHECKING:
     from .thread_run_item import ThreadRunItem as ThreadRunItem
     from .thread_run_page import ThreadRunPage as ThreadRunPage
     from .thread_state import ThreadState as ThreadState
+    from .thread_summary import ThreadSummary as ThreadSummary
+    from .thread_summary_page import ThreadSummaryPage as ThreadSummaryPage
     from .thread_update import ThreadUpdate as ThreadUpdate
     from .thread_update_labels_type_0 import ThreadUpdateLabelsType0 as ThreadUpdateLabelsType0
     from .tool_definition import ToolDefinition as ToolDefinition
@@ -1965,10 +2016,12 @@ if TYPE_CHECKING:
     from .upload import Upload as Upload
     from .upload_create import UploadCreate as UploadCreate
     from .upload_source import UploadSource as UploadSource
-    from .url_input_support import UrlInputSupport as UrlInputSupport
+    from .url_input_support_input import UrlInputSupportInput as UrlInputSupportInput
+    from .url_input_support_output import UrlInputSupportOutput as UrlInputSupportOutput
     from .url_part import UrlPart as UrlPart
     from .usage_limit import UsageLimit as UsageLimit
-    from .usage_limits import UsageLimits as UsageLimits
+    from .usage_limits_input import UsageLimitsInput as UsageLimitsInput
+    from .usage_limits_output import UsageLimitsOutput as UsageLimitsOutput
     from .usage_overview import UsageOverview as UsageOverview
     from .usage_overview_group_by_type_0 import UsageOverviewGroupByType0 as UsageOverviewGroupByType0
     from .usage_overview_metric import UsageOverviewMetric as UsageOverviewMetric
@@ -1987,7 +2040,6 @@ if TYPE_CHECKING:
     from .vm_isolation import VmIsolation as VmIsolation
     from .vm_mount import VmMount as VmMount
     from .wait_reason import WaitReason as WaitReason
-    from .web_citation_source import WebCitationSource as WebCitationSource
     from .web_operation import WebOperation as WebOperation
     from .webhook import Webhook as Webhook
     from .webhook_delivery import WebhookDelivery as WebhookDelivery
@@ -2003,20 +2055,28 @@ if TYPE_CHECKING:
 _MODULES = {
     "AccountDisable": "account_disable",
     "Agent": "agent",
-    "AgentConfig": "agent_config",
-    "AgentConfigLazyEnvironmentType0": "agent_config_lazy_environment_type_0",
-    "AgentConfigModelSettings": "agent_config_model_settings",
-    "AgentConfigToolsets": "agent_config_toolsets",
+    "AgentConfigInput": "agent_config_input",
+    "AgentConfigInputLazyEnvironmentType0": "agent_config_input_lazy_environment_type_0",
+    "AgentConfigInputModelSettings": "agent_config_input_model_settings",
+    "AgentConfigInputToolsets": "agent_config_input_toolsets",
+    "AgentConfigOutput": "agent_config_output",
+    "AgentConfigOutputLazyEnvironmentType0": "agent_config_output_lazy_environment_type_0",
+    "AgentConfigOutputModelSettings": "agent_config_output_model_settings",
+    "AgentConfigOutputToolsets": "agent_config_output_toolsets",
     "AgentCreate": "agent_create",
     "AgentCreateLabels": "agent_create_labels",
     "AgentDuplicate": "agent_duplicate",
     "AgentDuplicateLabels": "agent_duplicate_labels",
     "AgentLabels": "agent_labels",
     "AgentModelCharacteristics": "agent_model_characteristics",
-    "AgentOverride": "agent_override",
-    "AgentOverrideLazyEnvironmentType0": "agent_override_lazy_environment_type_0",
-    "AgentOverrideModelSettingsType0": "agent_override_model_settings_type_0",
-    "AgentOverrideToolsetsType0": "agent_override_toolsets_type_0",
+    "AgentOverrideInput": "agent_override_input",
+    "AgentOverrideInputLazyEnvironmentType0": "agent_override_input_lazy_environment_type_0",
+    "AgentOverrideInputModelSettingsType0": "agent_override_input_model_settings_type_0",
+    "AgentOverrideInputToolsetsType0": "agent_override_input_toolsets_type_0",
+    "AgentOverrideOutput": "agent_override_output",
+    "AgentOverrideOutputLazyEnvironmentType0": "agent_override_output_lazy_environment_type_0",
+    "AgentOverrideOutputModelSettingsType0": "agent_override_output_model_settings_type_0",
+    "AgentOverrideOutputToolsetsType0": "agent_override_output_toolsets_type_0",
     "AgentPage": "agent_page",
     "AgentReviewer": "agent_reviewer",
     "AgentReviewerModelSettingsType0": "agent_reviewer_model_settings_type_0",
@@ -2053,9 +2113,6 @@ _MODULES = {
     "AppView": "app_view",
     "ApplicationStatus": "application_status",
     "Approve": "approve",
-    "Arguments": "arguments",
-    "ArgumentsEventType0": "arguments_event_type_0",
-    "Assembly": "assembly",
     "Assessment": "assessment",
     "Asset": "asset",
     "AssetCreate": "asset_create",
@@ -2122,9 +2179,6 @@ _MODULES = {
     "ChangeCountTrigger": "change_count_trigger",
     "ChildEnvironmentPolicy": "child_environment_policy",
     "ChildEnvironmentPolicyMode": "child_environment_policy_mode",
-    "Citation": "citation",
-    "CitationAnchor": "citation_anchor",
-    "CitationAnchorKind": "citation_anchor_kind",
     "ClaimResult": "claim_result",
     "ClaimResultState": "claim_result_state",
     "ClientAuthentication": "client_authentication",
@@ -2240,6 +2294,9 @@ _MODULES = {
     "DeploymentPreset": "deployment_preset",
     "DeploymentRetry": "deployment_retry",
     "DeploymentStatus": "deployment_status",
+    "DeploymentUpgrade": "deployment_upgrade",
+    "DeploymentUpgradeTarget": "deployment_upgrade_target",
+    "DeploymentUpgradeTargetType0": "deployment_upgrade_target_type_0",
     "DesktopTakeover": "desktop_takeover",
     "DesktopViewer": "desktop_viewer",
     "DesktopViewerMode": "desktop_viewer_mode",
@@ -2258,12 +2315,8 @@ _MODULES = {
     "DiskIoMetrics": "disk_io_metrics",
     "DiskMetrics": "disk_metrics",
     "DiskMetricsDevices": "disk_metrics_devices",
-    "DisplayContinuation": "display_continuation",
-    "DisplayContinuationMemorySources": "display_continuation_memory_sources",
-    "DisplayContinuationOpenRequestItems": "display_continuation_open_request_items",
-    "DisplayContinuationResponseGroups": "display_continuation_response_groups",
-    "DocumentCitationSource": "document_citation_source",
-    "DynamicSubagents": "dynamic_subagents",
+    "DynamicSubagentsInput": "dynamic_subagents_input",
+    "DynamicSubagentsOutput": "dynamic_subagents_output",
     "EgressConfiguration": "egress_configuration",
     "EgressMode": "egress_mode",
     "EmailChangeConfirm": "email_change_confirm",
@@ -2278,7 +2331,8 @@ _MODULES = {
     "EnvironmentFailure": "environment_failure",
     "EnvironmentMount": "environment_mount",
     "EnvironmentPage": "environment_page",
-    "EnvironmentPermissionSet": "environment_permission_set",
+    "EnvironmentPermissionSetInput": "environment_permission_set_input",
+    "EnvironmentPermissionSetOutput": "environment_permission_set_output",
     "EnvironmentProviderReferences": "environment_provider_references",
     "EnvironmentQuery": "environment_query",
     "EnvironmentQueryHistory": "environment_query_history",
@@ -2310,7 +2364,8 @@ _MODULES = {
     "ExecutionPage": "execution_page",
     "ExecutionView": "execution_view",
     "ExecutionViewStatus": "execution_view_status",
-    "ExistingRunEnvironment": "existing_run_environment",
+    "ExistingRunEnvironmentInput": "existing_run_environment_input",
+    "ExistingRunEnvironmentOutput": "existing_run_environment_output",
     "ExistingThreadTarget": "existing_thread_target",
     "Export": "export",
     "ExportHealth": "export_health",
@@ -2326,7 +2381,6 @@ _MODULES = {
     "FailureSummary": "failure_summary",
     "FileMemoryGuidance": "file_memory_guidance",
     "FileMemoryTarget": "file_memory_target",
-    "FileSource": "file_source",
     "FilesystemInventory": "filesystem_inventory",
     "FilesystemInventoryFilesystems": "filesystem_inventory_filesystems",
     "FilesystemMetrics": "filesystem_metrics",
@@ -2336,9 +2390,8 @@ _MODULES = {
     "FindingPage": "finding_page",
     "FindingUpdate": "finding_update",
     "Fork": "fork",
-    "FragmentState": "fragment_state",
-    "FragmentStatePending": "fragment_state_pending",
-    "FreshRunEnvironment": "fresh_run_environment",
+    "FreshRunEnvironmentInput": "fresh_run_environment_input",
+    "FreshRunEnvironmentOutput": "fresh_run_environment_output",
     "FrontendView": "frontend_view",
     "Gap": "gap",
     "GetInboxEntrySectionType0": "get_inbox_entry_section_type_0",
@@ -2355,7 +2408,8 @@ _MODULES = {
     "GrantView": "grant_view",
     "GrantViewSource": "grant_view_source",
     "GuideModule": "guide_module",
-    "HarnessModelCharacteristics": "harness_model_characteristics",
+    "HarnessModelCharacteristicsInput": "harness_model_characteristics_input",
+    "HarnessModelCharacteristicsOutput": "harness_model_characteristics_output",
     "HeadersCredential": "headers_credential",
     "HeadersCredentialHeaders": "headers_credential_headers",
     "HealthResponseHealth": "health_response_health",
@@ -2363,12 +2417,16 @@ _MODULES = {
     "History": "history",
     "HistoryPurge": "history_purge",
     "IceServer": "ice_server",
+    "IdlePolicy": "idle_policy",
     "ImageInputPolicy": "image_input_policy",
     "InboxEntry": "inbox_entry",
+    "InboxEntryInput": "inbox_entry_input",
     "InboxEntryKind": "inbox_entry_kind",
-    "InboxEntryPayload": "inbox_entry_payload",
     "InboxOrder": "inbox_order",
     "InitialRun": "initial_run",
+    "InlineEnvironmentCreate": "inline_environment_create",
+    "InlineEnvironmentCreateMetricsLabels": "inline_environment_create_metrics_labels",
+    "InlineEnvironmentCreateRecipe": "inline_environment_create_recipe",
     "InstanceDiagnostics": "instance_diagnostics",
     "InstantQuery": "instant_query",
     "InstrumentationScope": "instrumentation_scope",
@@ -2381,15 +2439,19 @@ _MODULES = {
     "IsolatedSkillSync": "isolated_skill_sync",
     "IssuedKey": "issued_key",
     "Item": "item",
+    "ItemAppend": "item_append",
     "ItemContent": "item_content",
     "ItemContentRefs": "item_content_refs",
+    "ItemCreation": "item_creation",
+    "ItemFields": "item_fields",
     "ItemKind": "item_kind",
     "ItemPage": "item_page",
     "ItemPageView": "item_page_view",
-    "ItemRef": "item_ref",
-    "ItemRefFailureType0": "item_ref_failure_type_0",
+    "ItemPatch": "item_patch",
     "ItemState": "item_state",
     "ItemSummary": "item_summary",
+    "ItemUpdate": "item_update",
+    "ItemUpdateSet": "item_update_set",
     "JsonPart": "json_part",
     "KeyCreate": "key_create",
     "LifecycleKind": "lifecycle_kind",
@@ -2480,9 +2542,6 @@ _MODULES = {
     "MemoryRevisionDetailOp": "memory_revision_detail_op",
     "MemoryRevisionOp": "memory_revision_op",
     "MemoryRevisionPage": "memory_revision_page",
-    "MemorySource": "memory_source",
-    "MemorySourceKind": "memory_source_kind",
-    "MemorySourceStatus": "memory_source_status",
     "MemorySpace": "memory_space",
     "MemorySpaceCreate": "memory_space_create",
     "MemorySpaceCreateLabels": "memory_space_create_labels",
@@ -2508,16 +2567,22 @@ _MODULES = {
     "ModelCatalogPage": "model_catalog_page",
     "ModelCatalogPageStatus": "model_catalog_page_status",
     "ModelCatalogStatus": "model_catalog_status",
-    "ModelConfig": "model_config",
-    "ModelConfigExtraBody": "model_config_extra_body",
-    "ModelConfigExtraHeaders": "model_config_extra_headers",
-    "ModelConfigSettings": "model_config_settings",
+    "ModelConfigInput": "model_config_input",
+    "ModelConfigInputExtraBody": "model_config_input_extra_body",
+    "ModelConfigInputExtraHeaders": "model_config_input_extra_headers",
+    "ModelConfigInputSettings": "model_config_input_settings",
+    "ModelConfigOutput": "model_config_output",
+    "ModelConfigOutputExtraBody": "model_config_output_extra_body",
+    "ModelConfigOutputExtraHeaders": "model_config_output_extra_headers",
+    "ModelConfigOutputSettings": "model_config_output_settings",
     "ModelCreate": "model_create",
     "ModelDuplicate": "model_duplicate",
     "ModelMetrics": "model_metrics",
     "ModelPage": "model_page",
-    "ModelPriceRule": "model_price_rule",
-    "ModelPricingEntry": "model_pricing_entry",
+    "ModelPriceRuleInput": "model_price_rule_input",
+    "ModelPriceRuleOutput": "model_price_rule_output",
+    "ModelPricingEntryInput": "model_pricing_entry_input",
+    "ModelPricingEntryOutput": "model_pricing_entry_output",
     "ModelRequestMetrics": "model_request_metrics",
     "ModelSummary": "model_summary",
     "ModelUpdate": "model_update",
@@ -2539,12 +2604,6 @@ _MODULES = {
     "OAuthRedirect": "o_auth_redirect",
     "OAuthSettings": "o_auth_settings",
     "Observation": "observation",
-    "ObserverContinuation": "observer_continuation",
-    "ObserverState": "observer_state",
-    "ObserverStateChildren": "observer_state_children",
-    "ObserverStateParts": "observer_state_parts",
-    "ObserverStateTextMessageIds": "observer_state_text_message_ids",
-    "ObserverStateThreads": "observer_state_threads",
     "Occurrence": "occurrence",
     "OccurrenceEvent": "occurrence_event",
     "OccurrenceExecution": "occurrence_execution",
@@ -2590,8 +2649,6 @@ _MODULES = {
     "Panel": "panel",
     "PanelUnit": "panel_unit",
     "PanelVisualization": "panel_visualization",
-    "PartCursor": "part_cursor",
-    "PartCursorKind": "part_cursor_kind",
     "PasswordChange": "password_change",
     "PasswordReset": "password_reset",
     "PasswordResetConfirm": "password_reset_confirm",
@@ -2614,8 +2671,10 @@ _MODULES = {
     "PressureLevel": "pressure_level",
     "Pressures": "pressures",
     "Preview": "preview",
-    "PriceComponent": "price_component",
-    "PriceTier": "price_tier",
+    "PriceComponentInput": "price_component_input",
+    "PriceComponentOutput": "price_component_output",
+    "PriceTierInput": "price_tier_input",
+    "PriceTierOutput": "price_tier_output",
     "PricingConstraint": "pricing_constraint",
     "PricingConstraintKind": "pricing_constraint_kind",
     "PrincipalSummary": "principal_summary",
@@ -2666,7 +2725,6 @@ _MODULES = {
     "RecipeOverridesVolumeMounts": "recipe_overrides_volume_mounts",
     "Reclamation": "reclamation",
     "Recognition": "recognition",
-    "RecordSource": "record_source",
     "Registered": "registered",
     "Registration": "registration",
     "Renew": "renew",
@@ -2694,8 +2752,10 @@ _MODULES = {
     "RunAgent": "run_agent",
     "RunAgentSource": "run_agent_source",
     "RunAgentSummary": "run_agent_summary",
-    "RunConfiguration": "run_configuration",
-    "RunConfigurationExtensions": "run_configuration_extensions",
+    "RunConfigurationInput": "run_configuration_input",
+    "RunConfigurationInputExtensions": "run_configuration_input_extensions",
+    "RunConfigurationOutput": "run_configuration_output",
+    "RunConfigurationOutputExtensions": "run_configuration_output_extensions",
     "RunContent": "run_content",
     "RunContentMediaType": "run_content_media_type",
     "RunInputPreview": "run_input_preview",
@@ -2706,8 +2766,10 @@ _MODULES = {
     "RunListItem": "run_list_item",
     "RunMemoryMount": "run_memory_mount",
     "RunMetrics": "run_metrics",
-    "RunOptions": "run_options",
-    "RunOptionsLabels": "run_options_labels",
+    "RunOptionsInput": "run_options_input",
+    "RunOptionsInputLabels": "run_options_input_labels",
+    "RunOptionsOutput": "run_options_output",
+    "RunOptionsOutputLabels": "run_options_output_labels",
     "RunPage": "run_page",
     "RunResourceLabels": "run_resource_labels",
     "RunRevisionSelection": "run_revision_selection",
@@ -2730,7 +2792,8 @@ _MODULES = {
     "ScheduleDuplicate": "schedule_duplicate",
     "ScheduleDuplicateLabelsType0": "schedule_duplicate_labels_type_0",
     "ScheduleEvent": "schedule_event",
-    "ScheduleInvocation": "schedule_invocation",
+    "ScheduleInvocationInput": "schedule_invocation_input",
+    "ScheduleInvocationOutput": "schedule_invocation_output",
     "ScheduleLabels": "schedule_labels",
     "ScheduleOrigin": "schedule_origin",
     "SchedulePage": "schedule_page",
@@ -2779,6 +2842,8 @@ _MODULES = {
     "SessionPreview": "session_preview",
     "SessionProfile": "session_profile",
     "SessionPurpose": "session_purpose",
+    "SessionSummary": "session_summary",
+    "SessionSummaryPage": "session_summary_page",
     "SessionUpdate": "session_update",
     "SessionUpdateLabelsType0": "session_update_labels_type_0",
     "SessionUsage": "session_usage",
@@ -2830,14 +2895,17 @@ _MODULES = {
     "StatusChangeStatus": "status_change_status",
     "Steering": "steering",
     "StoreOnly": "store_only",
-    "StreamPosition": "stream_position",
     "StructuredOutputAlternative": "structured_output_alternative",
     "StructuredOutputAlternativeResources": "structured_output_alternative_resources",
     "StructuredOutputAlternativeSchema": "structured_output_alternative_schema",
-    "SubagentSelection": "subagent_selection",
-    "Subagents": "subagents",
-    "SubagentsMode": "subagents_mode",
-    "SubagentsNamed": "subagents_named",
+    "SubagentSelectionInput": "subagent_selection_input",
+    "SubagentSelectionOutput": "subagent_selection_output",
+    "SubagentsInput": "subagents_input",
+    "SubagentsInputMode": "subagents_input_mode",
+    "SubagentsInputNamed": "subagents_input_named",
+    "SubagentsOutput": "subagents_output",
+    "SubagentsOutputMode": "subagents_output_mode",
+    "SubagentsOutputNamed": "subagents_output_named",
     "SubmissionReceipt": "submission_receipt",
     "Subscription": "subscription",
     "SubscriptionCreate": "subscription_create",
@@ -2884,6 +2952,8 @@ _MODULES = {
     "ThreadRunItem": "thread_run_item",
     "ThreadRunPage": "thread_run_page",
     "ThreadState": "thread_state",
+    "ThreadSummary": "thread_summary",
+    "ThreadSummaryPage": "thread_summary_page",
     "ThreadUpdate": "thread_update",
     "ThreadUpdateLabelsType0": "thread_update_labels_type_0",
     "ToolDefinition": "tool_definition",
@@ -2936,10 +3006,12 @@ _MODULES = {
     "Upload": "upload",
     "UploadCreate": "upload_create",
     "UploadSource": "upload_source",
-    "UrlInputSupport": "url_input_support",
+    "UrlInputSupportInput": "url_input_support_input",
+    "UrlInputSupportOutput": "url_input_support_output",
     "UrlPart": "url_part",
     "UsageLimit": "usage_limit",
-    "UsageLimits": "usage_limits",
+    "UsageLimitsInput": "usage_limits_input",
+    "UsageLimitsOutput": "usage_limits_output",
     "UsageOverview": "usage_overview",
     "UsageOverviewGroupByType0": "usage_overview_group_by_type_0",
     "UsageOverviewMetric": "usage_overview_metric",
@@ -2958,7 +3030,6 @@ _MODULES = {
     "VmIsolation": "vm_isolation",
     "VmMount": "vm_mount",
     "WaitReason": "wait_reason",
-    "WebCitationSource": "web_citation_source",
     "WebOperation": "web_operation",
     "Webhook": "webhook",
     "WebhookDelivery": "webhook_delivery",

@@ -7,6 +7,7 @@ class DeploymentStatus(StrEnum):
     READY = "ready"
     RETIRED = "retired"
     RETIRING = "retiring"
+    UPGRADING = "upgrading"
 
     def __str__(self) -> str:
         return str(self.value)

@@ -16,4 +16,4 @@ Injected clients remain caller-owned. The SDK owns clients created from an optio
 
 ## Public call shapes
 
-Data models are exposed through the lazy `a13n.types` namespace. Unified input/output models retain native serialization. Omitted fields are absent; explicit `None` sends JSON null when the schema permits it. Raw controlled operations accept native bodies where a high-level convenience accepts application-level values.
+Data models are exposed through the lazy `a13n.types` namespace. Input and output models retain their native representations. Pairing requires an explicit Service overlay entry. Omitted fields are absent; explicit `None` sends JSON null when the schema permits it. Raw controlled operations accept native bodies where a high-level convenience accepts application-level values.

@@ -1,7 +1,28 @@
 {
+  "excluded": {
+    "finish_oidc_sign_in": {
+      "exclude_reason": "browser_callback_protocol",
+      "method": "GET",
+      "path": "/api/v1/auth/oidc/{provider_id}/callback"
+    },
+    "oidc_backchannel_logout": {
+      "exclude_reason": "signed_idp_backchannel_protocol",
+      "method": "POST",
+      "path": "/api/v1/auth/oidc/{provider_id}/backchannel-logout"
+    },
+    "receive_connector_webhook": {
+      "exclude_reason": "signed_provider_webhook_ingress",
+      "method": "POST",
+      "path": "/api/v1/connector-webhooks/{provider_id}"
+    },
+    "start_oidc_sign_in": {
+      "exclude_reason": "browser_redirect_protocol",
+      "method": "GET",
+      "path": "/api/v1/auth/oidc/{provider_id}/start"
+    }
+  },
   "operations": {
     "accept": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -20,7 +41,6 @@
       "workspace_scoped": false
     },
     "add_environment_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -39,7 +59,6 @@
       "workspace_scoped": true
     },
     "add_memory_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -58,7 +77,6 @@
       "workspace_scoped": true
     },
     "add_record": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -77,7 +95,6 @@
       "workspace_scoped": true
     },
     "apply_organization_candidate": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -97,7 +114,6 @@
       "workspace_scoped": true
     },
     "approve_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -117,7 +133,6 @@
       "workspace_scoped": true
     },
     "archive_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -135,7 +150,6 @@
       "workspace_scoped": true
     },
     "archive_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -153,7 +167,6 @@
       "workspace_scoped": true
     },
     "archive_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -171,7 +184,6 @@
       "workspace_scoped": true
     },
     "archive_thread": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -189,7 +201,6 @@
       "workspace_scoped": true
     },
     "archive_workspace": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -207,7 +218,6 @@
       "workspace_scoped": false
     },
     "attach_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -224,7 +234,6 @@
       "workspace_scoped": true
     },
     "auth_configuration": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -242,7 +251,6 @@
       "workspace_scoped": false
     },
     "authorize_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -260,7 +268,6 @@
       "workspace_scoped": true
     },
     "authorize_model": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -279,7 +286,6 @@
       "workspace_scoped": true
     },
     "bind_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -298,7 +304,6 @@
       "workspace_scoped": true
     },
     "bootstrap_administrator": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -315,7 +320,6 @@
       "workspace_scoped": false
     },
     "browser_viewer": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -333,7 +337,6 @@
       "workspace_scoped": true
     },
     "call_run_app_tool": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -354,7 +357,6 @@
       "workspace_scoped": true
     },
     "cancel_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -373,8 +375,25 @@
       ],
       "workspace_scoped": true
     },
+    "cancel_cloudflare_deployment_upgrade": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "providers",
+        "cloudflare_deployments",
+        "{deployment_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/cloudflare-deployments/{deployment_id}/cancel-upgrade",
+      "retry": "none",
+      "sdk_method": "cancel_upgrade",
+      "success_statuses": [
+        202
+      ],
+      "workspace_scoped": true
+    },
     "cancel_tool_execution": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -394,7 +413,6 @@
       "workspace_scoped": true
     },
     "change_client_environment_status": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -414,7 +432,6 @@
       "workspace_scoped": true
     },
     "change_organization_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "PATCH",
@@ -434,7 +451,6 @@
       "workspace_scoped": false
     },
     "change_password": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -452,7 +468,6 @@
       "workspace_scoped": false
     },
     "change_workspace_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "PATCH",
@@ -472,7 +487,6 @@
       "workspace_scoped": false
     },
     "check_computer": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -491,7 +505,6 @@
       "workspace_scoped": true
     },
     "claim_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -511,7 +524,6 @@
       "workspace_scoped": false
     },
     "compare_agent_revisions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -532,7 +544,6 @@
       "workspace_scoped": true
     },
     "complete_authorization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -550,7 +561,6 @@
       "workspace_scoped": false
     },
     "complete_model_authorization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -571,7 +581,6 @@
       "workspace_scoped": true
     },
     "configure_connector_event_webhook": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -591,7 +600,6 @@
       "workspace_scoped": true
     },
     "confirm_email_change": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -609,7 +617,6 @@
       "workspace_scoped": false
     },
     "confirm_password_reset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -627,7 +634,6 @@
       "workspace_scoped": false
     },
     "connect_client_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -646,7 +652,6 @@
       "workspace_scoped": true
     },
     "context_usage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -664,7 +669,6 @@
       "workspace_scoped": true
     },
     "create_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -681,7 +685,6 @@
       "workspace_scoped": true
     },
     "create_agent_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -700,7 +703,6 @@
       "workspace_scoped": true
     },
     "create_asset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -718,7 +720,6 @@
       "workspace_scoped": true
     },
     "create_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -735,7 +736,6 @@
       "workspace_scoped": true
     },
     "create_browser_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -753,7 +753,6 @@
       "workspace_scoped": true
     },
     "create_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -772,7 +771,6 @@
       "workspace_scoped": true
     },
     "create_cloudflare_deployment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -790,7 +788,6 @@
       "workspace_scoped": true
     },
     "create_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -807,7 +804,6 @@
       "workspace_scoped": true
     },
     "create_connector_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -825,7 +821,6 @@
       "workspace_scoped": true
     },
     "create_connector_trigger": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -844,7 +839,6 @@
       "workspace_scoped": true
     },
     "create_dashboard": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -862,7 +856,6 @@
       "workspace_scoped": true
     },
     "create_device": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -880,7 +873,6 @@
       "workspace_scoped": true
     },
     "create_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -898,7 +890,6 @@
       "workspace_scoped": true
     },
     "create_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -915,7 +906,6 @@
       "workspace_scoped": true
     },
     "create_environment_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -933,7 +923,6 @@
       "workspace_scoped": true
     },
     "create_environment_template": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -951,7 +940,6 @@
       "workspace_scoped": true
     },
     "create_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -970,7 +958,6 @@
       "workspace_scoped": true
     },
     "create_finding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -987,7 +974,6 @@
       "workspace_scoped": true
     },
     "create_memory": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1004,7 +990,6 @@
       "workspace_scoped": true
     },
     "create_memory_organization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1022,7 +1007,6 @@
       "workspace_scoped": true
     },
     "create_memory_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1040,7 +1024,6 @@
       "workspace_scoped": true
     },
     "create_metrics_data_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1058,7 +1041,6 @@
       "workspace_scoped": true
     },
     "create_model": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1075,7 +1057,6 @@
       "workspace_scoped": true
     },
     "create_model_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1093,7 +1074,6 @@
       "workspace_scoped": true
     },
     "create_organization_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1112,7 +1092,6 @@
       "workspace_scoped": false
     },
     "create_organization_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1131,7 +1110,6 @@
       "workspace_scoped": false
     },
     "create_realtime_session": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1148,7 +1126,6 @@
       "workspace_scoped": true
     },
     "create_schedule": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -1166,7 +1143,6 @@
       "workspace_scoped": true
     },
     "create_service_account": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1185,7 +1161,6 @@
       "workspace_scoped": false
     },
     "create_service_account_key": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1206,7 +1181,6 @@
       "workspace_scoped": false
     },
     "create_session": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1223,7 +1197,6 @@
       "workspace_scoped": true
     },
     "create_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1240,7 +1213,6 @@
       "workspace_scoped": true
     },
     "create_skill_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -1259,7 +1231,6 @@
       "workspace_scoped": true
     },
     "create_space": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1277,7 +1248,6 @@
       "workspace_scoped": true
     },
     "create_subscription": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1294,7 +1264,6 @@
       "workspace_scoped": true
     },
     "create_thread": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -1312,7 +1281,6 @@
       "workspace_scoped": true
     },
     "create_upload": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -1325,13 +1293,11 @@
       "retry": "idempotent_keyed_post",
       "sdk_method": "create",
       "success_statuses": [
-        200,
-        201
+        200
       ],
       "workspace_scoped": true
     },
     "create_user_key": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1350,7 +1316,6 @@
       "workspace_scoped": false
     },
     "create_web_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1368,7 +1333,6 @@
       "workspace_scoped": true
     },
     "create_workspace": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1387,7 +1351,6 @@
       "workspace_scoped": false
     },
     "create_workspace_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1406,7 +1369,6 @@
       "workspace_scoped": false
     },
     "create_workspace_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1425,7 +1387,6 @@
       "workspace_scoped": false
     },
     "define_connection_tools": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -1445,7 +1406,6 @@
       "workspace_scoped": true
     },
     "define_connector_actions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -1468,7 +1428,6 @@
       "workspace_scoped": true
     },
     "define_toolsets": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -1487,7 +1446,6 @@
       "workspace_scoped": true
     },
     "delete_agent_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1506,7 +1464,6 @@
       "workspace_scoped": true
     },
     "delete_browser_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1525,7 +1482,6 @@
       "workspace_scoped": true
     },
     "delete_connector_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1544,7 +1500,6 @@
       "workspace_scoped": true
     },
     "delete_dashboard": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1563,7 +1518,6 @@
       "workspace_scoped": true
     },
     "delete_device": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1582,7 +1536,6 @@
       "workspace_scoped": true
     },
     "delete_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1600,7 +1553,6 @@
       "workspace_scoped": true
     },
     "delete_environment_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1619,7 +1571,6 @@
       "workspace_scoped": true
     },
     "delete_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1639,7 +1590,6 @@
       "workspace_scoped": true
     },
     "delete_memory": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1657,7 +1607,6 @@
       "workspace_scoped": true
     },
     "delete_memory_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1676,7 +1625,6 @@
       "workspace_scoped": true
     },
     "delete_metrics_data_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1695,7 +1643,6 @@
       "workspace_scoped": true
     },
     "delete_model_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1714,7 +1661,6 @@
       "workspace_scoped": true
     },
     "delete_organization_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -1734,7 +1680,6 @@
       "workspace_scoped": false
     },
     "delete_organization_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1753,7 +1698,6 @@
       "workspace_scoped": false
     },
     "delete_record": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -1773,7 +1717,6 @@
       "workspace_scoped": true
     },
     "delete_service_account": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1793,7 +1736,6 @@
       "workspace_scoped": false
     },
     "delete_space": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1812,7 +1754,6 @@
       "workspace_scoped": true
     },
     "delete_subscription": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1830,7 +1771,6 @@
       "workspace_scoped": true
     },
     "delete_user_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1849,7 +1789,6 @@
       "workspace_scoped": false
     },
     "delete_web_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1868,7 +1807,6 @@
       "workspace_scoped": true
     },
     "delete_workspace_grant": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -1888,7 +1826,6 @@
       "workspace_scoped": false
     },
     "delete_workspace_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -1907,7 +1844,6 @@
       "workspace_scoped": false
     },
     "disable_account": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1925,7 +1861,6 @@
       "workspace_scoped": false
     },
     "discard_organization_candidate": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -1945,7 +1880,6 @@
       "workspace_scoped": true
     },
     "disconnect_model_authorization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -1965,7 +1899,6 @@
       "workspace_scoped": true
     },
     "discover_model_provider_models": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -1985,7 +1918,6 @@
       "workspace_scoped": true
     },
     "dispatch_schedule": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "required",
       "method": "POST",
@@ -2004,7 +1936,6 @@
       "workspace_scoped": true
     },
     "duplicate_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -2022,7 +1953,6 @@
       "workspace_scoped": true
     },
     "duplicate_environment_template": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -2041,7 +1971,6 @@
       "workspace_scoped": true
     },
     "duplicate_model": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -2059,7 +1988,6 @@
       "workspace_scoped": true
     },
     "duplicate_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -2077,7 +2005,6 @@
       "workspace_scoped": true
     },
     "duplicate_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -2095,7 +2022,6 @@
       "workspace_scoped": true
     },
     "edit_entry": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -2115,7 +2041,6 @@
       "workspace_scoped": true
     },
     "enable_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -2133,7 +2058,6 @@
       "workspace_scoped": true
     },
     "environment_provider_references": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2152,14 +2076,7 @@
       ],
       "workspace_scoped": true
     },
-    "finish_oidc_sign_in": {
-      "exclude_reason": "browser_callback_protocol",
-      "excluded": true,
-      "method": "GET",
-      "path": "/api/v1/auth/oidc/{provider_id}/callback"
-    },
     "fork_run": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -2178,7 +2095,6 @@
       "workspace_scoped": true
     },
     "get_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2196,7 +2112,6 @@
       "workspace_scoped": true
     },
     "get_agent_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2215,7 +2130,6 @@
       "workspace_scoped": true
     },
     "get_agent_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2235,7 +2149,6 @@
       "workspace_scoped": true
     },
     "get_asset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2253,7 +2166,6 @@
       "workspace_scoped": true
     },
     "get_binding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2272,7 +2184,6 @@
       "workspace_scoped": true
     },
     "get_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2290,7 +2201,6 @@
       "workspace_scoped": true
     },
     "get_browser_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2309,7 +2219,6 @@
       "workspace_scoped": true
     },
     "get_builtin_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2328,7 +2237,6 @@
       "workspace_scoped": true
     },
     "get_client_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2347,7 +2255,6 @@
       "workspace_scoped": true
     },
     "get_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2367,7 +2274,6 @@
       "workspace_scoped": true
     },
     "get_cloudflare_deployment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2386,7 +2292,6 @@
       "workspace_scoped": true
     },
     "get_collector_status": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2406,7 +2311,6 @@
       "workspace_scoped": true
     },
     "get_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2424,7 +2328,6 @@
       "workspace_scoped": true
     },
     "get_connector_app": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2445,7 +2348,6 @@
       "workspace_scoped": true
     },
     "get_connector_event": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2464,7 +2366,6 @@
       "workspace_scoped": true
     },
     "get_connector_event_type": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2487,7 +2388,6 @@
       "workspace_scoped": true
     },
     "get_connector_event_webhook": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2507,7 +2407,6 @@
       "workspace_scoped": true
     },
     "get_connector_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2526,7 +2425,6 @@
       "workspace_scoped": true
     },
     "get_connector_trigger": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2545,7 +2443,6 @@
       "workspace_scoped": true
     },
     "get_dashboard": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2564,7 +2461,6 @@
       "workspace_scoped": true
     },
     "get_dashboard_preset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2583,7 +2479,6 @@
       "workspace_scoped": true
     },
     "get_desktop_control": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2602,7 +2497,6 @@
       "workspace_scoped": true
     },
     "get_device": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2621,7 +2515,6 @@
       "workspace_scoped": true
     },
     "get_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2640,7 +2533,6 @@
       "workspace_scoped": true
     },
     "get_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2658,7 +2550,6 @@
       "workspace_scoped": true
     },
     "get_environment_creation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2677,7 +2568,6 @@
       "workspace_scoped": true
     },
     "get_environment_desktop_preview": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2696,7 +2586,6 @@
       "workspace_scoped": true
     },
     "get_environment_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2715,7 +2604,6 @@
       "workspace_scoped": true
     },
     "get_environment_template": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2734,7 +2622,6 @@
       "workspace_scoped": true
     },
     "get_finding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2752,7 +2639,6 @@
       "workspace_scoped": true
     },
     "get_inbox_entry": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2772,7 +2658,6 @@
       "workspace_scoped": true
     },
     "get_kubernetes_environment_diagnostics": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2792,7 +2677,6 @@
       "workspace_scoped": true
     },
     "get_kubernetes_environment_logs": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2812,7 +2696,6 @@
       "workspace_scoped": true
     },
     "get_media_defaults": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2830,7 +2713,6 @@
       "workspace_scoped": true
     },
     "get_memory": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2848,7 +2730,6 @@
       "workspace_scoped": true
     },
     "get_memory_automation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2867,7 +2748,6 @@
       "workspace_scoped": true
     },
     "get_memory_organization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2886,7 +2766,6 @@
       "workspace_scoped": true
     },
     "get_memory_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2905,7 +2784,6 @@
       "workspace_scoped": true
     },
     "get_memory_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2925,7 +2803,6 @@
       "workspace_scoped": true
     },
     "get_message_authors": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2944,7 +2821,6 @@
       "workspace_scoped": true
     },
     "get_metrics_capabilities": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2963,7 +2839,6 @@
       "workspace_scoped": true
     },
     "get_metrics_data_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -2982,7 +2857,6 @@
       "workspace_scoped": true
     },
     "get_metrics_deployment_preset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3001,7 +2875,6 @@
       "workspace_scoped": true
     },
     "get_model": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3019,7 +2892,6 @@
       "workspace_scoped": true
     },
     "get_model_catalog": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3037,7 +2909,6 @@
       "workspace_scoped": false
     },
     "get_model_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3056,7 +2927,6 @@
       "workspace_scoped": true
     },
     "get_organization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3074,7 +2944,6 @@
       "workspace_scoped": false
     },
     "get_organization_candidate": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3094,7 +2963,6 @@
       "workspace_scoped": true
     },
     "get_organization_candidate_diff": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3115,7 +2983,6 @@
       "workspace_scoped": true
     },
     "get_organization_candidate_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3136,7 +3003,6 @@
       "workspace_scoped": true
     },
     "get_organization_candidate_replacement": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3157,7 +3023,6 @@
       "workspace_scoped": true
     },
     "get_organization_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3176,7 +3041,6 @@
       "workspace_scoped": false
     },
     "get_profile": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3194,7 +3058,6 @@
       "workspace_scoped": false
     },
     "get_redirect_uri": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3212,7 +3075,6 @@
       "workspace_scoped": false
     },
     "get_run": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3230,7 +3092,6 @@
       "workspace_scoped": true
     },
     "get_run_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3249,7 +3110,6 @@
       "workspace_scoped": true
     },
     "get_run_attempt": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3269,7 +3129,6 @@
       "workspace_scoped": true
     },
     "get_run_content": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3289,7 +3148,6 @@
       "workspace_scoped": true
     },
     "get_run_lineage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3308,7 +3166,6 @@
       "workspace_scoped": true
     },
     "get_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3326,7 +3183,6 @@
       "workspace_scoped": true
     },
     "get_schedule_occurrence": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3346,7 +3202,6 @@
       "workspace_scoped": true
     },
     "get_schedule_status": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3365,7 +3220,6 @@
       "workspace_scoped": true
     },
     "get_service_account": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3385,7 +3239,6 @@
       "workspace_scoped": false
     },
     "get_session": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3403,7 +3256,6 @@
       "workspace_scoped": true
     },
     "get_session_binding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3424,7 +3276,6 @@
       "workspace_scoped": true
     },
     "get_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3442,7 +3293,6 @@
       "workspace_scoped": true
     },
     "get_skill_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3462,7 +3312,6 @@
       "workspace_scoped": true
     },
     "get_space": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3481,7 +3330,6 @@
       "workspace_scoped": true
     },
     "get_space_organization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3501,7 +3349,6 @@
       "workspace_scoped": true
     },
     "get_subscription": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3519,7 +3366,6 @@
       "workspace_scoped": true
     },
     "get_thread": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3537,7 +3383,6 @@
       "workspace_scoped": true
     },
     "get_tool_execution": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3557,7 +3402,6 @@
       "workspace_scoped": true
     },
     "get_tool_execution_result": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3577,7 +3421,6 @@
       "workspace_scoped": true
     },
     "get_trace": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3595,7 +3438,6 @@
       "workspace_scoped": true
     },
     "get_trace_backend": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3613,7 +3455,6 @@
       "workspace_scoped": true
     },
     "get_trace_span": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3633,7 +3474,6 @@
       "workspace_scoped": true
     },
     "get_update_notices": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3652,7 +3492,6 @@
       "workspace_scoped": false
     },
     "get_user_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3671,7 +3510,6 @@
       "workspace_scoped": false
     },
     "get_web_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3690,7 +3528,6 @@
       "workspace_scoped": true
     },
     "get_workspace": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3708,7 +3545,6 @@
       "workspace_scoped": false
     },
     "get_workspace_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3727,7 +3563,6 @@
       "workspace_scoped": false
     },
     "get_workspace_storage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3745,7 +3580,6 @@
       "workspace_scoped": true
     },
     "handback_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -3763,7 +3597,6 @@
       "workspace_scoped": true
     },
     "health": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3778,7 +3611,6 @@
       "workspace_scoped": false
     },
     "index_connection_tools": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3798,7 +3630,6 @@
       "workspace_scoped": true
     },
     "index_connector_actions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3821,7 +3652,6 @@
       "workspace_scoped": true
     },
     "index_toolsets": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3839,8 +3669,7 @@
       ],
       "workspace_scoped": true
     },
-    "interrupt_run": {
-      "excluded": false,
+    "cancel_run": {
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -3849,7 +3678,7 @@
         "{run_id}"
       ],
       "pagination": "none",
-      "path": "/api/v1/runs/{run_id}/interrupt",
+      "path": "/api/v1/runs/{run_id}/cancel",
       "retry": "safe_repeat_post",
       "sdk_method": "cancel",
       "success_statuses": [
@@ -3858,7 +3687,6 @@
       "workspace_scoped": true
     },
     "list_account_audit_events": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3877,7 +3705,6 @@
       "workspace_scoped": false
     },
     "list_agent_revisions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3896,7 +3723,6 @@
       "workspace_scoped": true
     },
     "list_agents": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3913,7 +3739,6 @@
       "workspace_scoped": true
     },
     "list_app_plugins": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3932,7 +3757,6 @@
       "workspace_scoped": false
     },
     "list_assets": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3949,7 +3773,6 @@
       "workspace_scoped": true
     },
     "list_attempt_spans": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3970,7 +3793,6 @@
       "workspace_scoped": true
     },
     "list_browser_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -3988,7 +3810,6 @@
       "workspace_scoped": true
     },
     "list_browsers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4005,7 +3826,6 @@
       "workspace_scoped": true
     },
     "list_builtin_skills": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4023,7 +3843,6 @@
       "workspace_scoped": true
     },
     "list_cloudflare_deployments": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4041,7 +3860,6 @@
       "workspace_scoped": true
     },
     "list_connection_tools": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4060,7 +3878,6 @@
       "workspace_scoped": true
     },
     "list_connections": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4077,7 +3894,6 @@
       "workspace_scoped": true
     },
     "list_connector_actions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4099,7 +3915,6 @@
       "workspace_scoped": true
     },
     "list_connector_apps": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4119,7 +3934,6 @@
       "workspace_scoped": true
     },
     "list_connector_event_types": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4141,7 +3955,6 @@
       "workspace_scoped": true
     },
     "list_connector_events": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4159,7 +3972,6 @@
       "workspace_scoped": true
     },
     "list_connector_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4177,7 +3989,6 @@
       "workspace_scoped": true
     },
     "list_connector_triggers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4195,7 +4006,6 @@
       "workspace_scoped": true
     },
     "list_credential_sessions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4215,7 +4025,6 @@
       "workspace_scoped": true
     },
     "list_dashboards": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4233,7 +4042,6 @@
       "workspace_scoped": true
     },
     "list_deliveries": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4252,7 +4060,6 @@
       "workspace_scoped": true
     },
     "list_devices": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4270,7 +4077,6 @@
       "workspace_scoped": true
     },
     "list_egress_credentials": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4288,7 +4094,6 @@
       "workspace_scoped": true
     },
     "list_environment_credential_sessions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4307,7 +4112,6 @@
       "workspace_scoped": true
     },
     "list_environment_mounts": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4326,7 +4130,6 @@
       "workspace_scoped": true
     },
     "list_environment_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4344,7 +4147,6 @@
       "workspace_scoped": true
     },
     "list_environment_templates": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4362,7 +4164,6 @@
       "workspace_scoped": true
     },
     "list_environments": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4379,7 +4180,6 @@
       "workspace_scoped": true
     },
     "list_files": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4398,7 +4198,6 @@
       "workspace_scoped": true
     },
     "list_finding_analyses": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4416,7 +4215,6 @@
       "workspace_scoped": true
     },
     "list_findings": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4433,7 +4231,6 @@
       "workspace_scoped": true
     },
     "list_inbox": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4452,7 +4249,6 @@
       "workspace_scoped": true
     },
     "list_login_sessions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4471,7 +4267,6 @@
       "workspace_scoped": false
     },
     "list_mcp_inputs": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4490,7 +4285,6 @@
       "workspace_scoped": true
     },
     "list_mcp_servers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4508,7 +4302,6 @@
       "workspace_scoped": false
     },
     "list_members": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4527,7 +4320,6 @@
       "workspace_scoped": false
     },
     "list_memories": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4544,7 +4336,6 @@
       "workspace_scoped": true
     },
     "list_memory_guidance_presets": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4562,7 +4353,6 @@
       "workspace_scoped": true
     },
     "list_memory_mounts": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4581,7 +4371,6 @@
       "workspace_scoped": true
     },
     "list_memory_organizations": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4599,7 +4388,6 @@
       "workspace_scoped": true
     },
     "list_memory_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4617,7 +4405,6 @@
       "workspace_scoped": true
     },
     "list_memory_revisions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4636,7 +4423,6 @@
       "workspace_scoped": true
     },
     "list_metrics_data_sources": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4654,7 +4440,6 @@
       "workspace_scoped": true
     },
     "list_model_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4672,7 +4457,6 @@
       "workspace_scoped": true
     },
     "list_models": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4689,7 +4473,6 @@
       "workspace_scoped": true
     },
     "list_organization_audit_events": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4708,7 +4491,6 @@
       "workspace_scoped": false
     },
     "list_organization_grants": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4727,7 +4509,6 @@
       "workspace_scoped": false
     },
     "list_organization_invitations": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4746,7 +4527,6 @@
       "workspace_scoped": false
     },
     "list_organization_workspaces": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4765,7 +4545,6 @@
       "workspace_scoped": false
     },
     "list_organizations": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4782,7 +4561,6 @@
       "workspace_scoped": false
     },
     "list_plugins": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4800,7 +4578,6 @@
       "workspace_scoped": true
     },
     "list_provider_types": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4819,7 +4596,6 @@
       "workspace_scoped": false
     },
     "list_records": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4838,7 +4614,6 @@
       "workspace_scoped": true
     },
     "list_run_attempts": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4857,7 +4632,6 @@
       "workspace_scoped": true
     },
     "list_run_items": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4876,7 +4650,6 @@
       "workspace_scoped": true
     },
     "list_run_usage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4894,7 +4667,6 @@
       "workspace_scoped": true
     },
     "list_runs": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4911,7 +4683,6 @@
       "workspace_scoped": true
     },
     "list_schedule_occurrences": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4930,7 +4701,6 @@
       "workspace_scoped": true
     },
     "list_schedules": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4947,7 +4717,6 @@
       "workspace_scoped": true
     },
     "list_service_account_keys": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4968,7 +4737,6 @@
       "workspace_scoped": false
     },
     "list_service_accounts": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -4987,7 +4755,6 @@
       "workspace_scoped": false
     },
     "list_session_threads": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5006,7 +4773,6 @@
       "workspace_scoped": true
     },
     "list_session_usage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5024,7 +4790,6 @@
       "workspace_scoped": true
     },
     "list_sessions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5041,7 +4806,6 @@
       "workspace_scoped": true
     },
     "list_skill_revisions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5060,7 +4824,6 @@
       "workspace_scoped": true
     },
     "list_skills": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5077,7 +4840,6 @@
       "workspace_scoped": true
     },
     "list_space_organizations": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5097,7 +4859,6 @@
       "workspace_scoped": true
     },
     "list_space_sessions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5117,7 +4878,6 @@
       "workspace_scoped": true
     },
     "list_spaces": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5135,7 +4895,6 @@
       "workspace_scoped": true
     },
     "list_subscriptions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5152,7 +4911,6 @@
       "workspace_scoped": true
     },
     "list_thread_runs": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5171,7 +4929,6 @@
       "workspace_scoped": true
     },
     "list_threads": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5188,7 +4945,6 @@
       "workspace_scoped": true
     },
     "list_tool_executions": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5207,7 +4963,6 @@
       "workspace_scoped": true
     },
     "list_toolsets": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5225,7 +4980,6 @@
       "workspace_scoped": true
     },
     "list_trace_spans": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5244,7 +4998,6 @@
       "workspace_scoped": true
     },
     "list_traces": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5261,7 +5014,6 @@
       "workspace_scoped": true
     },
     "list_usage_members": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5279,7 +5031,6 @@
       "workspace_scoped": true
     },
     "list_user_keys": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5298,7 +5049,6 @@
       "workspace_scoped": false
     },
     "list_web_providers": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5316,7 +5066,6 @@
       "workspace_scoped": true
     },
     "list_workspace_audit_events": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5335,7 +5084,6 @@
       "workspace_scoped": false
     },
     "list_workspace_grants": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5354,7 +5102,6 @@
       "workspace_scoped": false
     },
     "list_workspace_invitations": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5373,7 +5120,6 @@
       "workspace_scoped": false
     },
     "list_workspace_keys": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5392,7 +5138,6 @@
       "workspace_scoped": false
     },
     "list_workspaces": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5409,7 +5154,6 @@
       "workspace_scoped": false
     },
     "logout": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5427,7 +5171,6 @@
       "workspace_scoped": false
     },
     "model_authorization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5447,7 +5190,6 @@
       "workspace_scoped": true
     },
     "model_request_metrics": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5467,7 +5209,6 @@
       "workspace_scoped": true
     },
     "move_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -5486,7 +5227,6 @@
       "workspace_scoped": true
     },
     "observe_tool_execution": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5505,14 +5245,7 @@
       ],
       "workspace_scoped": true
     },
-    "oidc_backchannel_logout": {
-      "exclude_reason": "signed_idp_backchannel_protocol",
-      "excluded": true,
-      "method": "POST",
-      "path": "/api/v1/auth/oidc/{provider_id}/backchannel-logout"
-    },
     "open_desktop_viewer": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5530,7 +5263,6 @@
       "workspace_scoped": true
     },
     "open_run_app": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5551,7 +5283,6 @@
       "workspace_scoped": true
     },
     "organize_space": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5571,7 +5302,6 @@
       "workspace_scoped": true
     },
     "password_login": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5588,7 +5318,6 @@
       "workspace_scoped": false
     },
     "pause_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -5606,7 +5335,6 @@
       "workspace_scoped": true
     },
     "prepare_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5624,7 +5352,6 @@
       "workspace_scoped": true
     },
     "prepare_composer": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5641,7 +5368,6 @@
       "workspace_scoped": true
     },
     "prepare_finding_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5658,7 +5384,6 @@
       "workspace_scoped": true
     },
     "preview_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5676,7 +5401,6 @@
       "workspace_scoped": true
     },
     "purge_history": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -5695,7 +5419,6 @@
       "workspace_scoped": true
     },
     "put_agent_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -5714,7 +5437,6 @@
       "workspace_scoped": true
     },
     "put_organization_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -5733,7 +5455,6 @@
       "workspace_scoped": false
     },
     "put_user_avatar": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -5752,7 +5473,6 @@
       "workspace_scoped": false
     },
     "put_workspace_icon": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -5771,7 +5491,6 @@
       "workspace_scoped": false
     },
     "query_device_metrics": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5791,7 +5510,6 @@
       "workspace_scoped": true
     },
     "query_environment_metrics": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5810,7 +5528,6 @@
       "workspace_scoped": true
     },
     "query_metrics_data_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5829,7 +5546,6 @@
       "workspace_scoped": true
     },
     "read_asset_content": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5848,7 +5564,6 @@
       "workspace_scoped": true
     },
     "read_builtin_skill_archive": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5868,7 +5583,6 @@
       "workspace_scoped": true
     },
     "read_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5888,7 +5602,6 @@
       "workspace_scoped": true
     },
     "read_run_app_resource": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -5910,7 +5623,6 @@
       "workspace_scoped": true
     },
     "read_run_item_content": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5931,7 +5643,6 @@
       "workspace_scoped": true
     },
     "read_skill_archive": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5952,7 +5663,6 @@
       "workspace_scoped": true
     },
     "read_skill_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5974,7 +5684,6 @@
       "workspace_scoped": true
     },
     "read_span_content": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -5995,7 +5704,6 @@
       "workspace_scoped": true
     },
     "ready": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6010,7 +5718,6 @@
       "workspace_scoped": false
     },
     "realtime_availability": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6026,14 +5733,7 @@
       ],
       "workspace_scoped": true
     },
-    "receive_connector_webhook": {
-      "exclude_reason": "signed_provider_webhook_ingress",
-      "excluded": true,
-      "method": "POST",
-      "path": "/api/v1/connector-webhooks/{provider_id}"
-    },
     "recognize_client_pairing": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6053,7 +5753,6 @@
       "workspace_scoped": false
     },
     "redeliver": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6073,7 +5772,6 @@
       "workspace_scoped": true
     },
     "register_client_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6092,7 +5790,6 @@
       "workspace_scoped": true
     },
     "release_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6110,7 +5807,6 @@
       "workspace_scoped": true
     },
     "remove_environment_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -6130,7 +5826,6 @@
       "workspace_scoped": true
     },
     "remove_memory_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -6150,7 +5845,6 @@
       "workspace_scoped": true
     },
     "renew_browser_control": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6168,7 +5862,6 @@
       "workspace_scoped": true
     },
     "renew_desktop_control": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6187,7 +5880,6 @@
       "workspace_scoped": true
     },
     "reorder_inbox": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6206,7 +5898,6 @@
       "workspace_scoped": true
     },
     "replace_file": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6226,7 +5917,6 @@
       "workspace_scoped": true
     },
     "replace_media_defaults": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6244,7 +5934,6 @@
       "workspace_scoped": true
     },
     "request_password_reset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6262,7 +5951,6 @@
       "workspace_scoped": false
     },
     "resend_organization_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6282,7 +5970,6 @@
       "workspace_scoped": false
     },
     "resend_workspace_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6302,7 +5989,6 @@
       "workspace_scoped": false
     },
     "reset_member_password": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6323,7 +6009,6 @@
       "workspace_scoped": false
     },
     "respond_to_mcp_input": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6343,7 +6028,6 @@
       "workspace_scoped": true
     },
     "respond_to_tool_execution": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6363,7 +6047,6 @@
       "workspace_scoped": true
     },
     "restore_memory_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "conditional",
       "method": "POST",
@@ -6383,7 +6066,6 @@
       "workspace_scoped": true
     },
     "resume_run": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -6402,7 +6084,6 @@
       "workspace_scoped": true
     },
     "retire_asset": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -6420,7 +6101,6 @@
       "workspace_scoped": true
     },
     "retire_cloudflare_deployment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6439,7 +6119,6 @@
       "workspace_scoped": true
     },
     "retry_cloudflare_deployment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6458,7 +6137,6 @@
       "workspace_scoped": true
     },
     "retry_connector_event": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6477,7 +6155,6 @@
       "workspace_scoped": true
     },
     "retry_environment_creation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6495,7 +6172,6 @@
       "workspace_scoped": true
     },
     "return_desktop_control": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6514,7 +6190,6 @@
       "workspace_scoped": true
     },
     "revoke_client_environment_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6533,7 +6208,6 @@
       "workspace_scoped": true
     },
     "revoke_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6551,7 +6225,6 @@
       "workspace_scoped": true
     },
     "revoke_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6570,7 +6243,6 @@
       "workspace_scoped": true
     },
     "revoke_login_session": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "DELETE",
@@ -6590,7 +6262,6 @@
       "workspace_scoped": false
     },
     "revoke_organization_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6610,7 +6281,6 @@
       "workspace_scoped": false
     },
     "revoke_user_key": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -6630,7 +6300,6 @@
       "workspace_scoped": false
     },
     "revoke_workspace_invitation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6650,7 +6319,6 @@
       "workspace_scoped": false
     },
     "revoke_workspace_key": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -6670,7 +6338,6 @@
       "workspace_scoped": false
     },
     "rotate_client_environment_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6689,7 +6356,6 @@
       "workspace_scoped": true
     },
     "rotate_device_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6708,7 +6374,6 @@
       "workspace_scoped": true
     },
     "rotate_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6728,7 +6393,6 @@
       "workspace_scoped": true
     },
     "run_image": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6748,7 +6412,6 @@
       "workspace_scoped": true
     },
     "search_records": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -6767,7 +6430,6 @@
       "workspace_scoped": true
     },
     "search_traces": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6785,7 +6447,6 @@
       "workspace_scoped": true
     },
     "select_metrics_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6804,7 +6465,6 @@
       "workspace_scoped": true
     },
     "session_profile": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6822,7 +6482,6 @@
       "workspace_scoped": false
     },
     "session_stream": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6840,7 +6499,6 @@
       "workspace_scoped": true
     },
     "set_default_agent_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6860,7 +6518,6 @@
       "workspace_scoped": true
     },
     "set_default_skill_revision": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6880,7 +6537,6 @@
       "workspace_scoped": true
     },
     "set_environment_debug_hold": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -6899,7 +6555,6 @@
       "workspace_scoped": true
     },
     "start_analysis": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -6917,14 +6572,24 @@
       ],
       "workspace_scoped": true
     },
-    "start_oidc_sign_in": {
-      "exclude_reason": "browser_redirect_protocol",
-      "excluded": true,
-      "method": "GET",
-      "path": "/api/v1/auth/oidc/{provider_id}/start"
+    "start_environment": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "environments",
+        "{environment_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/environments/{environment_id}/start",
+      "retry": "none",
+      "sdk_method": "start",
+      "success_statuses": [
+        202
+      ],
+      "workspace_scoped": true
     },
     "stop_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6942,7 +6607,6 @@
       "workspace_scoped": true
     },
     "stop_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -6960,7 +6624,6 @@
       "workspace_scoped": true
     },
     "submit_message": {
-      "excluded": false,
       "idempotency_key": true,
       "if_match": "none",
       "method": "POST",
@@ -6980,7 +6643,6 @@
       "workspace_scoped": true
     },
     "summarize_usage": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -6997,7 +6659,6 @@
       "workspace_scoped": true
     },
     "sync_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7016,7 +6677,6 @@
       "workspace_scoped": true
     },
     "take_over_desktop": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -7035,7 +6695,6 @@
       "workspace_scoped": true
     },
     "takeover_browser": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -7053,7 +6712,6 @@
       "workspace_scoped": true
     },
     "test_browser_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7072,7 +6730,6 @@
       "workspace_scoped": true
     },
     "test_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7090,7 +6747,6 @@
       "workspace_scoped": true
     },
     "test_connector_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7109,7 +6765,6 @@
       "workspace_scoped": true
     },
     "test_environment_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7128,7 +6783,6 @@
       "workspace_scoped": true
     },
     "test_memory_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7147,7 +6801,6 @@
       "workspace_scoped": true
     },
     "test_model_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7166,7 +6819,6 @@
       "workspace_scoped": true
     },
     "test_web_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7185,7 +6837,6 @@
       "workspace_scoped": true
     },
     "thread_stream": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -7203,7 +6854,6 @@
       "workspace_scoped": true
     },
     "transition_connector_trigger": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -7223,7 +6873,6 @@
       "workspace_scoped": true
     },
     "unarchive_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -7241,7 +6890,6 @@
       "workspace_scoped": true
     },
     "unarchive_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "POST",
@@ -7259,7 +6907,6 @@
       "workspace_scoped": true
     },
     "update_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7277,7 +6924,6 @@
       "workspace_scoped": true
     },
     "update_app_plugin": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -7297,7 +6943,6 @@
       "workspace_scoped": false
     },
     "update_browser_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7316,7 +6961,6 @@
       "workspace_scoped": true
     },
     "update_connection": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7334,7 +6978,6 @@
       "workspace_scoped": true
     },
     "update_connector_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7353,7 +6996,6 @@
       "workspace_scoped": true
     },
     "update_connector_trigger": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7372,7 +7014,6 @@
       "workspace_scoped": true
     },
     "update_dashboard": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7391,7 +7032,6 @@
       "workspace_scoped": true
     },
     "update_device": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7410,7 +7050,6 @@
       "workspace_scoped": true
     },
     "update_egress_credential": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7429,7 +7068,6 @@
       "workspace_scoped": true
     },
     "update_environment": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7447,7 +7085,6 @@
       "workspace_scoped": true
     },
     "update_environment_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7467,7 +7104,6 @@
       "workspace_scoped": true
     },
     "update_environment_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7486,7 +7122,6 @@
       "workspace_scoped": true
     },
     "update_environment_template": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7505,7 +7140,6 @@
       "workspace_scoped": true
     },
     "update_finding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7523,7 +7157,6 @@
       "workspace_scoped": true
     },
     "update_memory": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7541,7 +7174,6 @@
       "workspace_scoped": true
     },
     "update_memory_automation": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -7560,7 +7192,6 @@
       "workspace_scoped": true
     },
     "update_memory_mount": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7580,7 +7211,6 @@
       "workspace_scoped": true
     },
     "update_memory_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7599,7 +7229,6 @@
       "workspace_scoped": true
     },
     "update_metrics_data_source": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7618,7 +7247,6 @@
       "workspace_scoped": true
     },
     "update_model": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7636,7 +7264,6 @@
       "workspace_scoped": true
     },
     "update_model_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7655,7 +7282,6 @@
       "workspace_scoped": true
     },
     "update_organization": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7673,7 +7299,6 @@
       "workspace_scoped": false
     },
     "update_profile": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7691,7 +7316,6 @@
       "workspace_scoped": false
     },
     "update_record": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "PUT",
@@ -7711,7 +7335,6 @@
       "workspace_scoped": true
     },
     "update_run": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7729,7 +7352,6 @@
       "workspace_scoped": true
     },
     "update_schedule": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7747,7 +7369,6 @@
       "workspace_scoped": true
     },
     "update_service_account": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7767,7 +7388,6 @@
       "workspace_scoped": false
     },
     "update_session": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7785,7 +7405,6 @@
       "workspace_scoped": true
     },
     "update_session_binding": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PUT",
@@ -7806,7 +7425,6 @@
       "workspace_scoped": true
     },
     "update_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7824,7 +7442,6 @@
       "workspace_scoped": true
     },
     "update_space": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7843,7 +7460,6 @@
       "workspace_scoped": true
     },
     "update_subscription": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7861,7 +7477,6 @@
       "workspace_scoped": true
     },
     "update_thread": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7879,7 +7494,6 @@
       "workspace_scoped": true
     },
     "update_web_provider": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7898,7 +7512,6 @@
       "workspace_scoped": true
     },
     "update_workspace": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "PATCH",
@@ -7916,7 +7529,6 @@
       "workspace_scoped": false
     },
     "usage_agents": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -7934,7 +7546,6 @@
       "workspace_scoped": true
     },
     "usage_models": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -7952,7 +7563,6 @@
       "workspace_scoped": true
     },
     "usage_overview": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "GET",
@@ -7969,8 +7579,25 @@
       ],
       "workspace_scoped": true
     },
+    "upgrade_cloudflare_deployment": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "providers",
+        "cloudflare_deployments",
+        "{deployment_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/cloudflare-deployments/{deployment_id}/upgrade",
+      "retry": "none",
+      "sdk_method": "upgrade",
+      "success_statuses": [
+        202
+      ],
+      "workspace_scoped": true
+    },
     "validate_agent": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7979,7 +7606,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/agents/validate",
-      "retry": "none",
+      "retry": "safe_repeat_post",
       "sdk_method": "validate",
       "success_statuses": [
         204
@@ -7987,7 +7614,6 @@
       "workspace_scoped": true
     },
     "validate_skill": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -7996,7 +7622,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/skills/validate",
-      "retry": "none",
+      "retry": "safe_repeat_post",
       "sdk_method": "validate",
       "success_statuses": [
         200
@@ -8004,7 +7630,6 @@
       "workspace_scoped": true
     },
     "vercel_provider_options": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "none",
       "method": "POST",
@@ -8022,7 +7647,6 @@
       "workspace_scoped": true
     },
     "withdraw_entry": {
-      "excluded": false,
       "idempotency_key": false,
       "if_match": "required",
       "method": "DELETE",
@@ -8042,8 +7666,7 @@
       "workspace_scoped": true
     }
   },
-  "service_commit": "6c9f400c361bcaf558225097d91c8d1f50f2a008",
-  "service_tag": "release/a13n-service-v0.8.0",
+  "schema_merges": {},
   "top_level_methods": [
     "health",
     "ready"

@@ -33,8 +33,8 @@ run = await agent.run(["Summarize this report.", asset])
 
 ## Change settings for one execution
 
-Pass a typed `a13n.types.RunOptions` as `options=`. Use `agent_revision_id=` to select a specific revision. Delivery behavior is set with `delivery=`; the default is `"steer"`. Check [execution settings](execution-and-migration.md) for the distinction between a per-turn option and saved configuration.
+Pass a typed `a13n.types.RunOptionsInput` as `options=`. Use `agent_revision_id=` to select a specific revision. Delivery behavior is set with `delivery=`; the default is `"steer"`. Check [execution settings](execution-and-migration.md) for the distinction between a per-turn option and saved configuration.
 
 ## Select tool discovery for an execution
 
-Use `RunOptions(overrides=AgentOverride(tool_search=...))` to send a typed tool discovery override. The Service resolves effective configuration and validates policy. See [waiting and tools](waiting-and-tools.md) to answer pending requests from an application.
+Use `RunOptionsInput(overrides=AgentOverrideInput(tool_search=...))` to send a typed tool discovery override. The Service resolves effective configuration and validates policy. See [waiting and tools](waiting-and-tools.md) to answer pending requests from an application.

@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config import AgentConfig
+    from ..models.agent_config_input import AgentConfigInput
     from ..models.agent_create_labels import AgentCreateLabels
 
 
@@ -19,13 +19,13 @@ T = TypeVar("T", bound="AgentCreate")
 class AgentCreate:
     """
     Attributes:
-        config (AgentConfig):
+        config (AgentConfigInput):
         name (str):
         description (str | Omit):
         labels (AgentCreateLabels | Omit):
     """
 
-    config: AgentConfig
+    config: AgentConfigInput
     name: str
     description: str | Omit = OMIT
     labels: AgentCreateLabels | Omit = OMIT
@@ -58,11 +58,11 @@ class AgentCreate:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config import AgentConfig
+        from ..models.agent_config_input import AgentConfigInput
         from ..models.agent_create_labels import AgentCreateLabels
 
         d = dict(src_dict)
-        config = AgentConfig.from_dict(d.pop("config"))
+        config = AgentConfigInput.from_dict(d.pop("config"))
 
         name = d.pop("name")
 

@@ -109,7 +109,7 @@ def test_session_cost_preserves_null_zero_and_decimal_precision():
 
 def test_agent_summarize_preserves_explicit_false():
     for enabled in (False, True):
-        config = wire.AgentConfig.from_dict({"model": "test", "summarize": enabled})
+        config = wire.AgentConfigInput.from_dict({"model": "test", "summarize": enabled})
         assert config.summarize is enabled
         assert config.to_dict()["summarize"] is enabled
 

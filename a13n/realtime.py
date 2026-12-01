@@ -6,9 +6,12 @@ import json
 import logging
 from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
 from typing import TYPE_CHECKING, Any
 
 import httpx
+from jsonschema import Draft202012Validator, ValidationError
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, WebSocketException
 from websockets.typing import Subprotocol
@@ -18,6 +21,15 @@ from .errors import APIConnectionError, UnexpectedResponseError
 if TYPE_CHECKING:
     from .client import Client
     from .types import RealtimeSessionTicket, Run
+
+
+@cache
+def _server_frames() -> dict[str, Draft202012Validator]:
+    schema = json.loads(files("a13n.generated").joinpath("realtime-stream.schema.json").read_bytes())
+    return {
+        kind: Draft202012Validator({**frame, "$defs": schema["$defs"]})
+        for kind, frame in schema["server_frames"].items()
+    }
 
 
 @dataclass(frozen=True)
@@ -171,6 +183,10 @@ class RealtimeConnection:
         try:
             raw = json.loads(frame)
             kind = raw["type"]
+            if not isinstance(kind, str):
+                raise ValueError
+            if validator := _server_frames().get(kind):
+                validator.validate(raw)
             if kind == "accepted":
                 return AcceptedFrame(kind, raw, raw["run_id"], raw["thread_id"], raw["session_id"])
             if kind == "sealed":
@@ -183,7 +199,7 @@ class RealtimeConnection:
                 self._offset = raw["offset"]
                 return PlaybackPositionFrame(kind, raw, self._offset)
             return ControlFrame(kind, raw)
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, ValidationError):
             raise UnexpectedResponseError("Malformed realtime control frame") from None
 
     async def result(self, *, timeout: float = 300, poll_interval: float = 0.5) -> Run:

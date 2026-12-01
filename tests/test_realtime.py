@@ -107,3 +107,15 @@ def test_realtime_ticket_refuses_foreign_destination():
                     pytest.fail("unexpected connection")
 
     asyncio.run(scenario())
+
+
+def test_realtime_known_server_message_uses_the_pinned_schema():
+    from a13n.realtime import PlaybackPositionFrame, RealtimeConnection
+
+    connection = RealtimeConnection(
+        Client.public("https://service.example"), types.RealtimeSessionTicket.from_dict(TICKET)
+    )
+    assert isinstance(connection._parse('{"type":"playback_position","offset":1}'), PlaybackPositionFrame)
+    with pytest.raises(UnexpectedResponseError, match="Malformed realtime"):
+        connection._parse('{"type":"playback_position","offset":"1"}')
+    assert connection._parse('{"type":"future_signal","data":42}').raw["data"] == 42

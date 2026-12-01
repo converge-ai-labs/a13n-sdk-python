@@ -23,7 +23,7 @@ Use `async with` or `await stream.aclose()` to close local observation. To stop 
 
 ## Bound how long you wait
 
-Pass `timeout=` and `poll_interval=` to `agent.run`, `agent.stream`, or `entry.result` to tune local waiting. A local deadline does not set the Service execution deadline.
+Pass `timeout=` and `poll_interval=` to `agent.run`, `agent.stream`, or `entry.wait` to tune local waiting. A local deadline does not set the Service execution deadline.
 
 ## When you need Thread-wide events
 
@@ -42,3 +42,17 @@ Session streams expose typed Thread state, Run items, deltas, gaps, Schedule eve
 ## Read a saved display value
 
 Use `client.runs(run_id).items.get(before=..., limit=...)` or `after=...` to page by display ordinal. Use the associated item or content resource for separately retained content. See [the resource API](resources.md) for raw responses and cursor paging.
+
+## Apply display patches to a saved baseline
+
+`Delta.item` and `ThreadFrame.item` carry typed `ItemPatch` data when a delta changes the display. Start from saved items or a Session snapshot and apply each patch in order:
+
+```python
+from a13n import apply_item_patch
+
+items = {item.id: item for item in snapshot.items}
+for item in apply_item_patch(items, delta.item):
+    items[item.id] = item
+```
+
+The helper returns the changed items without mutating your baseline. A `waiting` item represents an open tool call awaiting a response. On a gap or reset, read a fresh baseline before applying further patches.

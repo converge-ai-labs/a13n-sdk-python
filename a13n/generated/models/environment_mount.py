@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set import EnvironmentPermissionSet
+    from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
     from ..models.session_configuration import SessionConfiguration
 
 
@@ -21,7 +21,7 @@ class EnvironmentMount:
     Attributes:
         environment_id (str):
         name (str):
-        permission_ceiling (EnvironmentPermissionSet | Omit):
+        permission_ceiling (EnvironmentPermissionSetOutput | Omit):
         session_binding (str | Omit):
         session_configuration (SessionConfiguration | Omit): Tenant-authored Session policy; Service credentials are
             not process-environment references.
@@ -31,7 +31,7 @@ class EnvironmentMount:
 
     environment_id: str
     name: str
-    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    permission_ceiling: EnvironmentPermissionSetOutput | Omit = OMIT
     session_binding: str | Omit = OMIT
     session_configuration: SessionConfiguration | Omit = OMIT
     session_version: int | Omit = OMIT
@@ -83,7 +83,7 @@ class EnvironmentMount:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set import EnvironmentPermissionSet
+        from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
         from ..models.session_configuration import SessionConfiguration
 
         d = dict(src_dict)
@@ -92,11 +92,11 @@ class EnvironmentMount:
         name = d.pop("name")
 
         _permission_ceiling = d.pop("permission_ceiling", OMIT)
-        permission_ceiling: EnvironmentPermissionSet | Omit
+        permission_ceiling: EnvironmentPermissionSetOutput | Omit
         if isinstance(_permission_ceiling, Omit):
             permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSetOutput.from_dict(_permission_ceiling)
 
         session_binding = d.pop("session_binding", OMIT)
 

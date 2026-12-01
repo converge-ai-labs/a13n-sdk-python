@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from ..models.message_history_item import MessageHistoryItem
     from ..models.message_payload import MessagePayload
     from ..models.mount_create import MountCreate
-    from ..models.run_options import RunOptions
+    from ..models.run_options_input import RunOptionsInput
     from ..models.session_create import SessionCreate
 
 
@@ -28,7 +28,7 @@ class NewThread:
     """
     Attributes:
         agent_id (str):
-        payload (MessagePayload):
+        input_ (MessagePayload):
         agent_revision_id (None | str | Omit):
         browser_binding (BrowserBinding | None | Omit):
         delivery (Delivery | Omit):
@@ -40,14 +40,14 @@ class NewThread:
         message_history (list[MessageHistoryItem] | Omit): Pydantic AI ModelMessage JSON objects, validated by the
             Service. Imports completed user text, model text and closed tool-call/JSON-result exchanges; no instructions,
             media or suspended execution. At most 256 messages and 256 KiB of normalized JSON.
-        options (RunOptions | Omit): What a message may choose for the run it starts. A steer joins a run with the
+        options (RunOptionsInput | Omit): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
         session (None | SessionCreate | Omit):
         session_id (None | str | Omit):
     """
 
     agent_id: str
-    payload: MessagePayload
+    input_: MessagePayload
     agent_revision_id: str | Omit | None = OMIT
     browser_binding: BrowserBinding | Omit | None = OMIT
     delivery: Delivery | Omit = OMIT
@@ -57,7 +57,7 @@ class NewThread:
     mcp_headers: McpHeaders | Omit = OMIT
     memories: list[MemoryMount] | Omit = OMIT
     message_history: list[MessageHistoryItem] | Omit = OMIT
-    options: RunOptions | Omit = OMIT
+    options: RunOptionsInput | Omit = OMIT
     session: SessionCreate | Omit | None = OMIT
     session_id: str | Omit | None = OMIT
 
@@ -68,7 +68,7 @@ class NewThread:
 
         agent_id = self.agent_id
 
-        payload = self.payload.to_dict()
+        input_ = self.input_.to_dict()
 
         agent_revision_id: str | Omit | None
         if isinstance(self.agent_revision_id, Omit):
@@ -146,7 +146,7 @@ class NewThread:
         field_dict.update(
             {
                 "agent_id": agent_id,
-                "payload": payload,
+                "input": input_,
             }
         )
         if agent_revision_id is not OMIT:
@@ -185,13 +185,13 @@ class NewThread:
         from ..models.message_history_item import MessageHistoryItem
         from ..models.message_payload import MessagePayload
         from ..models.mount_create import MountCreate
-        from ..models.run_options import RunOptions
+        from ..models.run_options_input import RunOptionsInput
         from ..models.session_create import SessionCreate
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        payload = MessagePayload.from_dict(d.pop("payload"))
+        input_ = MessagePayload.from_dict(d.pop("input"))
 
         def _parse_agent_revision_id(data: object) -> str | Omit | None:
             if data is None:
@@ -286,11 +286,11 @@ class NewThread:
                 message_history.append(componentsschemas_message_history_item)
 
         _options = d.pop("options", OMIT)
-        options: RunOptions | Omit
+        options: RunOptionsInput | Omit
         if isinstance(_options, Omit):
             options = OMIT
         else:
-            options = RunOptions.from_dict(_options)
+            options = RunOptionsInput.from_dict(_options)
 
         def _parse_session(data: object) -> SessionCreate | Omit | None:
             if data is None:
@@ -320,7 +320,7 @@ class NewThread:
 
         new_thread = cls(
             agent_id=agent_id,
-            payload=payload,
+            input_=input_,
             agent_revision_id=agent_revision_id,
             browser_binding=browser_binding,
             delivery=delivery,

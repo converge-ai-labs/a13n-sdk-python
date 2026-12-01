@@ -24,7 +24,7 @@ if TYPE_CHECKING:
     from ..models.resume import Resume
     from ..models.run_input_type_0 import RunInputType0
     from ..models.run_memory_mount import RunMemoryMount
-    from ..models.run_options import RunOptions
+    from ..models.run_options_output import RunOptionsOutput
     from ..models.run_resource_labels import RunResourceLabels
     from ..models.run_usage_at_seal_type_0 import RunUsageAtSealType0
     from ..models.schedule_origin import ScheduleOrigin
@@ -50,8 +50,8 @@ class Run:
         lineage (Lineage):
         max_attempts (int):
         memory_mounts (list[MemoryMount | RunMemoryMount]):
-        options (RunOptions): What a message may choose for the run it starts. A steer joins a run with the defaults or
-            equal options.
+        options (RunOptionsOutput): What a message may choose for the run it starts. A steer joins a run with the
+            defaults or equal options.
         output (Any | None):
         parent_run_id (None | str):
         pending (HistoricalDesktopPending | None | Pending):
@@ -92,7 +92,7 @@ class Run:
     lineage: Lineage
     max_attempts: int
     memory_mounts: list[MemoryMount | RunMemoryMount]
-    options: RunOptions
+    options: RunOptionsOutput
     output: Any | None
     parent_run_id: str | None
     pending: HistoricalDesktopPending | Pending | None
@@ -355,7 +355,7 @@ class Run:
         from ..models.resume import Resume
         from ..models.run_input_type_0 import RunInputType0
         from ..models.run_memory_mount import RunMemoryMount
-        from ..models.run_options import RunOptions
+        from ..models.run_options_output import RunOptionsOutput
         from ..models.run_resource_labels import RunResourceLabels
         from ..models.run_usage_at_seal_type_0 import RunUsageAtSealType0
         from ..models.schedule_origin import ScheduleOrigin
@@ -451,7 +451,7 @@ class Run:
 
             memory_mounts.append(memory_mounts_item)
 
-        options = RunOptions.from_dict(d.pop("options"))
+        options = RunOptionsOutput.from_dict(d.pop("options"))
 
         def _parse_output(data: object) -> Any | None:
             if data is None:

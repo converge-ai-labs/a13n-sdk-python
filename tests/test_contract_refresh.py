@@ -9,14 +9,14 @@ import pytest
 from a13n import Client
 from a13n.generated import models as wire
 from a13n.generated.types import OMIT
-from a13n.types import RunOptions
+from a13n.types import RunOptionsInput
 from tests.test_interaction import submitted
 
 
 @pytest.mark.parametrize("context", [OMIT, None, {}, {"headers": {}}, {"headers": {"X-Tenant": "demo"}}])
 def test_request_context_is_explicit_body_data(context):
     expected = {} if context is OMIT else {"context": context}
-    assert RunOptions(context=context).to_dict() == expected
+    assert RunOptionsInput(context=context).to_dict() == expected
 
     async def scenario():
         def respond(request):
@@ -27,8 +27,8 @@ def test_request_context_is_explicit_body_data(context):
         async with Client(
             "https://service.test", api_key="transport-only", transport=httpx.MockTransport(respond)
         ) as client:
-            await client.agents("agt_1").submit("hello", options=RunOptions(context=context))
-            await client.agents("agt_1").submit("hello", thread="thr_1", options=RunOptions(context=context))
+            await client.agents("agt_1").submit("hello", options=RunOptionsInput(context=context))
+            await client.agents("agt_1").submit("hello", thread="thr_1", options=RunOptionsInput(context=context))
 
     asyncio.run(scenario())
 

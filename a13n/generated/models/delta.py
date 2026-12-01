@@ -8,7 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.delta_event import DeltaEvent
-    from ..models.item_ref import ItemRef
+    from ..models.item_patch import ItemPatch
 
 
 T = TypeVar("T", bound="Delta")
@@ -16,12 +16,12 @@ T = TypeVar("T", bound="Delta")
 
 @_attrs_define(repr=False)
 class Delta:
-    """One raw AG-UI event, sequenced by the producer and correlated to its display item.
+    """One sequenced AG-UI event and its ordered display changes.
 
     Attributes:
         attempt (int):
         event (DeltaEvent):
-        item (ItemRef | None):
+        item (ItemPatch | None):
         run_id (str):
         sequence (int):
         thread_id (str):
@@ -29,21 +29,21 @@ class Delta:
 
     attempt: int
     event: DeltaEvent
-    item: ItemRef | None
+    item: ItemPatch | None
     run_id: str
     sequence: int
     thread_id: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.item_ref import ItemRef
+        from ..models.item_patch import ItemPatch
 
         attempt = self.attempt
 
         event = self.event.to_dict()
 
         item: dict[str, Any] | None
-        if isinstance(self.item, ItemRef):
+        if isinstance(self.item, ItemPatch):
             item = self.item.to_dict()
         else:
             item = self.item
@@ -72,25 +72,25 @@ class Delta:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.delta_event import DeltaEvent
-        from ..models.item_ref import ItemRef
+        from ..models.item_patch import ItemPatch
 
         d = dict(src_dict)
         attempt = d.pop("attempt")
 
         event = DeltaEvent.from_dict(d.pop("event"))
 
-        def _parse_item(data: object) -> ItemRef | None:
+        def _parse_item(data: object) -> ItemPatch | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                item_type_0 = ItemRef.from_dict(data)
+                item_type_0 = ItemPatch.from_dict(data)
 
                 return item_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ItemRef | None, data)
+            return cast(ItemPatch | None, data)
 
         item = _parse_item(d.pop("item"))
 

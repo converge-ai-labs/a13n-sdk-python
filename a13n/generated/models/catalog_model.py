@@ -11,8 +11,8 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
-    from ..models.harness_model_characteristics import HarnessModelCharacteristics
-    from ..models.model_pricing_entry import ModelPricingEntry
+    from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
+    from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
 
 T = TypeVar("T", bound="CatalogModel")
@@ -23,10 +23,10 @@ class CatalogModel:
     """A catalog model, with the characteristics and pricing a model created from it starts with.
 
     Attributes:
-        characteristics (HarnessModelCharacteristics): Resolved Harness characteristics of the active Agent model.
+        characteristics (HarnessModelCharacteristicsOutput): Resolved Harness characteristics of the active Agent model.
         identity (str):
         name (str):
-        pricing (ModelPricingEntry | None):
+        pricing (ModelPricingEntryOutput | None):
         pricing_warning (None | str):
         provider_name (str):
         ref (CatalogRef): A models.dev channel and the model ID it lists there.
@@ -34,10 +34,10 @@ class CatalogModel:
         model_api (None | str | Omit):
     """
 
-    characteristics: HarnessModelCharacteristics
+    characteristics: HarnessModelCharacteristicsOutput
     identity: str
     name: str
-    pricing: ModelPricingEntry | None
+    pricing: ModelPricingEntryOutput | None
     pricing_warning: str | None
     provider_name: str
     ref: CatalogRef
@@ -46,7 +46,7 @@ class CatalogModel:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
         characteristics = self.characteristics.to_dict()
 
@@ -55,7 +55,7 @@ class CatalogModel:
         name = self.name
 
         pricing: dict[str, Any] | None
-        if isinstance(self.pricing, ModelPricingEntry):
+        if isinstance(self.pricing, ModelPricingEntryOutput):
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
@@ -97,28 +97,28 @@ class CatalogModel:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_ref import CatalogRef
-        from ..models.harness_model_characteristics import HarnessModelCharacteristics
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
+        from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
         d = dict(src_dict)
-        characteristics = HarnessModelCharacteristics.from_dict(d.pop("characteristics"))
+        characteristics = HarnessModelCharacteristicsOutput.from_dict(d.pop("characteristics"))
 
         identity = d.pop("identity")
 
         name = d.pop("name")
 
-        def _parse_pricing(data: object) -> ModelPricingEntry | None:
+        def _parse_pricing(data: object) -> ModelPricingEntryOutput | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                pricing_type_0 = ModelPricingEntry.from_dict(data)
+                pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
 
                 return pricing_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelPricingEntry | None, data)
+            return cast(ModelPricingEntryOutput | None, data)
 
         pricing = _parse_pricing(d.pop("pricing"))
 

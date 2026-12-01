@@ -10,7 +10,7 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.message_payload import MessagePayload
-    from ..models.run_options import RunOptions
+    from ..models.run_options_input import RunOptionsInput
 
 
 T = TypeVar("T", bound="EntryUpdate")
@@ -23,18 +23,18 @@ class EntryUpdate:
     Attributes:
         agent_revision_id (None | str | Omit):
         delivery (Delivery | None | Omit):
-        options (None | RunOptions | Omit):
-        payload (MessagePayload | None | Omit):
+        input_ (MessagePayload | None | Omit):
+        options (None | RunOptionsInput | Omit):
     """
 
     agent_revision_id: str | Omit | None = OMIT
     delivery: Delivery | Omit | None = OMIT
-    options: RunOptions | Omit | None = OMIT
-    payload: MessagePayload | Omit | None = OMIT
+    input_: MessagePayload | Omit | None = OMIT
+    options: RunOptionsInput | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.message_payload import MessagePayload
-        from ..models.run_options import RunOptions
+        from ..models.run_options_input import RunOptionsInput
 
         agent_revision_id: str | Omit | None
         if isinstance(self.agent_revision_id, Omit):
@@ -50,21 +50,21 @@ class EntryUpdate:
         else:
             delivery = self.delivery
 
+        input_: dict[str, Any] | Omit | None
+        if isinstance(self.input_, Omit):
+            input_ = OMIT
+        elif isinstance(self.input_, MessagePayload):
+            input_ = self.input_.to_dict()
+        else:
+            input_ = self.input_
+
         options: dict[str, Any] | Omit | None
         if isinstance(self.options, Omit):
             options = OMIT
-        elif isinstance(self.options, RunOptions):
+        elif isinstance(self.options, RunOptionsInput):
             options = self.options.to_dict()
         else:
             options = self.options
-
-        payload: dict[str, Any] | Omit | None
-        if isinstance(self.payload, Omit):
-            payload = OMIT
-        elif isinstance(self.payload, MessagePayload):
-            payload = self.payload.to_dict()
-        else:
-            payload = self.payload
 
         field_dict: dict[str, Any] = {}
 
@@ -73,17 +73,17 @@ class EntryUpdate:
             field_dict["agent_revision_id"] = agent_revision_id
         if delivery is not OMIT:
             field_dict["delivery"] = delivery
+        if input_ is not OMIT:
+            field_dict["input"] = input_
         if options is not OMIT:
             field_dict["options"] = options
-        if payload is not OMIT:
-            field_dict["payload"] = payload
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.message_payload import MessagePayload
-        from ..models.run_options import RunOptions
+        from ..models.run_options_input import RunOptionsInput
 
         d = dict(src_dict)
 
@@ -113,7 +113,7 @@ class EntryUpdate:
 
         delivery = _parse_delivery(d.pop("delivery", OMIT))
 
-        def _parse_options(data: object) -> RunOptions | Omit | None:
+        def _parse_input_(data: object) -> MessagePayload | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -121,37 +121,37 @@ class EntryUpdate:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                options_type_0 = RunOptions.from_dict(data)
+                input_type_0 = MessagePayload.from_dict(data)
 
-                return options_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RunOptions | Omit | None, data)
-
-        options = _parse_options(d.pop("options", OMIT))
-
-        def _parse_payload(data: object) -> MessagePayload | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                payload_type_0 = MessagePayload.from_dict(data)
-
-                return payload_type_0
+                return input_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             return cast(MessagePayload | Omit | None, data)
 
-        payload = _parse_payload(d.pop("payload", OMIT))
+        input_ = _parse_input_(d.pop("input", OMIT))
+
+        def _parse_options(data: object) -> RunOptionsInput | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                options_type_0 = RunOptionsInput.from_dict(data)
+
+                return options_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(RunOptionsInput | Omit | None, data)
+
+        options = _parse_options(d.pop("options", OMIT))
 
         entry_update = cls(
             agent_revision_id=agent_revision_id,
             delivery=delivery,
+            input_=input_,
             options=options,
-            payload=payload,
         )
 
         return entry_update

@@ -5,7 +5,6 @@ import pytest
 
 from a13n import APIStatusError, Client
 from a13n.generated import models as wire
-from a13n.generated.types import OMIT
 from tests.test_interaction import NOW, run_view
 
 
@@ -22,59 +21,20 @@ def display_item(ordinal: int, state: str = "completed") -> dict:
     }
 
 
-def continuation() -> dict:
-    part = {"kind": "tool_call", "part_id": "call_1", "tool_name": None, "emitted_content": False}
-    return {
-        "run_id": "run_1",
-        "position": {"attempt": 1, "sequence": 5},
-        "next_ordinal": 8,
-        "full_content": False,
-        "arguments": {
-            "stream": {"partial": [None, False, 0]},
-            "key": "call_1",
-            "at": NOW.replace("Z", "+00:00"),
-            "sequence": 5,
-            "event": {"type": "CUSTOM", "value": {"unknown": None}},
-            "size": 12,
-        },
-        "fragments": {
-            "gap": False,
-            "max_bytes": 8192,
-            "max_pending": 2,
-            "pending": {"custom_1": {"count": 2, "parts": ['{"partial":', "false"], "size": 17}},
-        },
-        "observer": {
-            "run_id": "harness_1",
-            "thread_id": None,
-            "state": {
-                "request_index": 2,
-                "parts": {"call_1": part},
-                "threads": {"child": "harness_thread"},
-                "children": {"child": {"children": {"grandchild": {"parts": {"call_2": part}}}}},
-            },
-        },
-        "response_groups": {"child": "response_1"},
-    }
+def test_run_snapshot_contains_waiting_item_without_continuation() -> None:
+    from attrs import fields
 
-
-def test_recursive_display_continuation_round_trip_and_nullable_coverage() -> None:
-    value = continuation()
-    parsed = wire.DisplayContinuation.from_dict(value)
-    assert parsed.to_dict() == value
-    assert isinstance(parsed.fragments, wire.FragmentState)
-    assert isinstance(parsed.observer, wire.ObserverContinuation)
-    assert parsed.position.sequence == 5
-    snapshot = {
+    value = {
         "thread_id": "thr_1",
         "run_id": "run_1",
-        "first": 7,
-        "items": [display_item(7)],
+        "first": 1,
+        "items": [display_item(1, "waiting")],
         "complete": False,
-        "continuation": value,
     }
-    assert wire.RunSnapshot.from_dict(snapshot).to_dict() == snapshot
-    snapshot["continuation"] = None
-    assert wire.RunSnapshot.from_dict(snapshot).to_dict() == snapshot
+    snapshot = wire.RunSnapshot.from_dict(value)
+    assert snapshot.items[0].state == wire.ItemState.WAITING
+    assert snapshot.to_dict() == value
+    assert "continuation" not in {field.name for field in fields(wire.RunSnapshot)}
 
 
 def test_item_requires_ordinal() -> None:
@@ -164,12 +124,3 @@ def test_removed_readback_fields_are_not_generated_attributes() -> None:
     assert {field.name for field in fields(wire.RunItems)} == {"run", "items", "complete", "additional_properties"}
     with pytest.raises(KeyError):
         wire.RunItems.from_dict({"run": run_view(), "items": []})
-
-
-def test_continuation_arguments_explicit_null_and_omission_are_distinct() -> None:
-    value = continuation()
-    value["arguments"] = None
-    assert wire.DisplayContinuation.from_dict(value).to_dict()["arguments"] is None
-    del value["arguments"]
-    assert wire.DisplayContinuation.from_dict(value).arguments is OMIT
-    assert wire.DisplayContinuation.from_dict(value).to_dict() == value

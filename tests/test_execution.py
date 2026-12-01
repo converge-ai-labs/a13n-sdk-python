@@ -9,7 +9,7 @@ import pytest
 from a13n import Client
 from a13n.generated import models as wire
 from a13n.generated.types import OMIT
-from a13n.types import ExecutionOverride, RunOptions, ToolExecutionOverride
+from a13n.types import ExecutionOverride, RunOptionsInput, ToolExecutionOverride
 from tests.test_interaction import submitted, thread_view
 
 
@@ -50,8 +50,8 @@ def test_execution_wire_presence(value, expected) -> None:
             return httpx.Response(201, json=submitted())
 
         async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
-            await client.agents("agt_1").submit("x", options=RunOptions(execution=value))
-            await client.agents("agt_1").submit("x", thread="thr_1", options=RunOptions(execution=value))
+            await client.agents("agt_1").submit("x", options=RunOptionsInput(execution=value))
+            await client.agents("agt_1").submit("x", thread="thr_1", options=RunOptionsInput(execution=value))
             await client.threads("thr_1").update(body=wire.ThreadUpdate.from_dict(expected), if_match='"v1"')
         assert {k: v for k, v in requests[0].items() if k == "execution"} == {}
         assert requests[0]["options"] == expected
@@ -63,8 +63,8 @@ def test_execution_wire_presence(value, expected) -> None:
 
 
 def test_agent_execution_and_recipe_environment_are_typed() -> None:
-    config = wire.AgentConfig.from_dict({"model": "test", "execution": {"environment": {"APP_ENV": "agent"}}})
+    config = wire.AgentConfigInput.from_dict({"model": "test", "execution": {"environment": {"APP_ENV": "agent"}}})
     assert config.execution.environment.to_dict() == {"APP_ENV": "agent"}
-    assert RunOptions(
+    assert RunOptionsInput(
         execution=ExecutionOverride(tools=ToolExecutionOverride(mode="inline"), steering="immediate")
     ).to_dict() == {"execution": {"tools": {"mode": "inline"}, "steering": "immediate"}}

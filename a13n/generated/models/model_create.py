@@ -9,8 +9,8 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
-    from ..models.model_config import ModelConfig
-    from ..models.model_pricing_entry import ModelPricingEntry
+    from ..models.model_config_input import ModelConfigInput
+    from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
 
 T = TypeVar("T", bound="ModelCreate")
@@ -20,28 +20,28 @@ T = TypeVar("T", bound="ModelCreate")
 class ModelCreate:
     """
     Attributes:
-        config (ModelConfig):
+        config (ModelConfigInput):
         name (str):
         provider_id (str):
         catalog_ref (CatalogRef | None | Omit):
         description (str | Omit):
         enabled (bool | Omit):
         key (None | str | Omit):
-        pricing (ModelPricingEntry | None | Omit):
+        pricing (ModelPricingEntryInput | None | Omit):
     """
 
-    config: ModelConfig
+    config: ModelConfigInput
     name: str
     provider_id: str
     catalog_ref: CatalogRef | Omit | None = OMIT
     description: str | Omit = OMIT
     enabled: bool | Omit = OMIT
     key: str | Omit | None = OMIT
-    pricing: ModelPricingEntry | Omit | None = OMIT
+    pricing: ModelPricingEntryInput | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
         config = self.config.to_dict()
 
@@ -70,7 +70,7 @@ class ModelCreate:
         pricing: dict[str, Any] | Omit | None
         if isinstance(self.pricing, Omit):
             pricing = OMIT
-        elif isinstance(self.pricing, ModelPricingEntry):
+        elif isinstance(self.pricing, ModelPricingEntryInput):
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
@@ -100,11 +100,11 @@ class ModelCreate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config import ModelConfig
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_config_input import ModelConfigInput
+        from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
         d = dict(src_dict)
-        config = ModelConfig.from_dict(d.pop("config"))
+        config = ModelConfigInput.from_dict(d.pop("config"))
 
         name = d.pop("name")
 
@@ -140,7 +140,7 @@ class ModelCreate:
 
         key = _parse_key(d.pop("key", OMIT))
 
-        def _parse_pricing(data: object) -> ModelPricingEntry | Omit | None:
+        def _parse_pricing(data: object) -> ModelPricingEntryInput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -148,12 +148,12 @@ class ModelCreate:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                pricing_type_0 = ModelPricingEntry.from_dict(data)
+                pricing_type_0 = ModelPricingEntryInput.from_dict(data)
 
                 return pricing_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelPricingEntry | Omit | None, data)
+            return cast(ModelPricingEntryInput | Omit | None, data)
 
         pricing = _parse_pricing(d.pop("pricing", OMIT))
 

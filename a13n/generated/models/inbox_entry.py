@@ -14,8 +14,8 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.failure import Failure
-    from ..models.inbox_entry_payload import InboxEntryPayload
-    from ..models.run_options import RunOptions
+    from ..models.inbox_entry_input import InboxEntryInput
+    from ..models.run_options_output import RunOptionsOutput
 
 
 T = TypeVar("T", bound="InboxEntry")
@@ -35,16 +35,17 @@ class InboxEntry:
         finished_at (datetime.datetime | None):
         id (str):
         incorporated_checkpoint_seq (int | None):
+        input_ (InboxEntryInput):
         kind (InboxEntryKind):
-        options (RunOptions): What a message may choose for the run it starts. A steer joins a run with the defaults or
-            equal options.
+        options (RunOptionsOutput): What a message may choose for the run it starts. A steer joins a run with the
+            defaults or equal options.
         origin_run_id (None | str):
-        payload (InboxEntryPayload):
         position (int):
         principal_id (str):
         status (EntryStatus):
         thread_id (str):
         app_id (None | str | Omit):
+        blocked_by_run_id (None | str | Omit):
     """
 
     agent_id: str | None
@@ -57,15 +58,16 @@ class InboxEntry:
     finished_at: datetime.datetime | None
     id: str
     incorporated_checkpoint_seq: int | None
+    input_: InboxEntryInput
     kind: InboxEntryKind
-    options: RunOptions
+    options: RunOptionsOutput
     origin_run_id: str | None
-    payload: InboxEntryPayload
     position: int
     principal_id: str
     status: EntryStatus
     thread_id: str
     app_id: str | Omit | None = OMIT
+    blocked_by_run_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -104,14 +106,14 @@ class InboxEntry:
         incorporated_checkpoint_seq: int | None
         incorporated_checkpoint_seq = self.incorporated_checkpoint_seq
 
+        input_ = self.input_.to_dict()
+
         kind = self.kind.value
 
         options = self.options.to_dict()
 
         origin_run_id: str | None
         origin_run_id = self.origin_run_id
-
-        payload = self.payload.to_dict()
 
         position = self.position
 
@@ -127,6 +129,12 @@ class InboxEntry:
         else:
             app_id = self.app_id
 
+        blocked_by_run_id: str | Omit | None
+        if isinstance(self.blocked_by_run_id, Omit):
+            blocked_by_run_id = OMIT
+        else:
+            blocked_by_run_id = self.blocked_by_run_id
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -141,10 +149,10 @@ class InboxEntry:
                 "finished_at": finished_at,
                 "id": id,
                 "incorporated_checkpoint_seq": incorporated_checkpoint_seq,
+                "input": input_,
                 "kind": kind,
                 "options": options,
                 "origin_run_id": origin_run_id,
-                "payload": payload,
                 "position": position,
                 "principal_id": principal_id,
                 "status": status,
@@ -153,14 +161,16 @@ class InboxEntry:
         )
         if app_id is not OMIT:
             field_dict["app_id"] = app_id
+        if blocked_by_run_id is not OMIT:
+            field_dict["blocked_by_run_id"] = blocked_by_run_id
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.failure import Failure
-        from ..models.inbox_entry_payload import InboxEntryPayload
-        from ..models.run_options import RunOptions
+        from ..models.inbox_entry_input import InboxEntryInput
+        from ..models.run_options_output import RunOptionsOutput
 
         d = dict(src_dict)
 
@@ -235,9 +245,11 @@ class InboxEntry:
 
         incorporated_checkpoint_seq = _parse_incorporated_checkpoint_seq(d.pop("incorporated_checkpoint_seq"))
 
+        input_ = InboxEntryInput.from_dict(d.pop("input"))
+
         kind = InboxEntryKind(d.pop("kind"))
 
-        options = RunOptions.from_dict(d.pop("options"))
+        options = RunOptionsOutput.from_dict(d.pop("options"))
 
         def _parse_origin_run_id(data: object) -> str | None:
             if data is None:
@@ -245,8 +257,6 @@ class InboxEntry:
             return cast(str | None, data)
 
         origin_run_id = _parse_origin_run_id(d.pop("origin_run_id"))
-
-        payload = InboxEntryPayload.from_dict(d.pop("payload"))
 
         position = d.pop("position")
 
@@ -265,6 +275,15 @@ class InboxEntry:
 
         app_id = _parse_app_id(d.pop("app_id", OMIT))
 
+        def _parse_blocked_by_run_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        blocked_by_run_id = _parse_blocked_by_run_id(d.pop("blocked_by_run_id", OMIT))
+
         inbox_entry = cls(
             agent_id=agent_id,
             agent_revision_id=agent_revision_id,
@@ -276,15 +295,16 @@ class InboxEntry:
             finished_at=finished_at,
             id=id,
             incorporated_checkpoint_seq=incorporated_checkpoint_seq,
+            input_=input_,
             kind=kind,
             options=options,
             origin_run_id=origin_run_id,
-            payload=payload,
             position=position,
             principal_id=principal_id,
             status=status,
             thread_id=thread_id,
             app_id=app_id,
+            blocked_by_run_id=blocked_by_run_id,
         )
 
         inbox_entry.additional_properties = d

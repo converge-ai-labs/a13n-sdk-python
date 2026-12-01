@@ -130,7 +130,7 @@ def parse_event(raw: dict[str, Any]) -> AGUIEvent:
                         name,
                         value,
                         event["message_id"],
-                        tuple(Citation.from_dict(v) for v in event["citations"]),
+                        tuple(Citation.model_validate(v) for v in event["citations"]),
                         event.get("replace", False),
                     )
                 return CustomEvent(kind, raw, name, value)

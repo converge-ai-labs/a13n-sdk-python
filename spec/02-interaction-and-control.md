@@ -6,7 +6,7 @@
 
 ## Incorporation and exact outcomes
 
-The inbox handle establishes its Run identity only from the `consumed` entry's assigned Run. A provisional assignment is not an incorporation boundary. A failed or withdrawn entry raises `InboxEntryError`, carrying the observed entry and the associated Run if available. Saved wait and terminal states settle `Run.result`; waiting is an application action point, not automatic approval.
+The inbox handle establishes its Run identity only from the `consumed` entry's assigned Run. A provisional assignment is not an incorporation boundary. `entry.wait()` and the higher-level Run helpers use the entry response’s `blocked_by_run_id` directly and report it in `InboxEntryError` without reading a separate Thread or Run to infer the blocker. A failed or withdrawn entry raises `InboxEntryError`, carrying the observed entry and the associated Run if available. Saved wait and terminal states settle `Run.result`; waiting is an application action point, not automatic approval.
 
 ## Control and successors
 

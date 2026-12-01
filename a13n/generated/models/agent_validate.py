@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config import AgentConfig
+    from ..models.agent_config_input import AgentConfigInput
 
 
 T = TypeVar("T", bound="AgentValidate")
@@ -22,11 +22,11 @@ class AgentValidate:
     omit it for a new agent.
 
         Attributes:
-            config (AgentConfig):
+            config (AgentConfigInput):
             agent_id (None | str | Omit):
     """
 
-    config: AgentConfig
+    config: AgentConfigInput
     agent_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,10 +52,10 @@ class AgentValidate:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config import AgentConfig
+        from ..models.agent_config_input import AgentConfigInput
 
         d = dict(src_dict)
-        config = AgentConfig.from_dict(d.pop("config"))
+        config = AgentConfigInput.from_dict(d.pop("config"))
 
         def _parse_agent_id(data: object) -> str | Omit | None:
             if data is None:

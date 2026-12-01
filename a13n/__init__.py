@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from ._resources import RawResponse as RawResponse
     from .client import Client as Client
     from .client import HTTPEvent as HTTPEvent
+    from .display import apply_item_patch as apply_item_patch
     from .errors import (
         A13nError as A13nError,
     )
@@ -96,12 +97,14 @@ __all__ = [
     "UnexpectedResponseError",
     "UnknownOutcomeError",
     "UnprocessableEntityError",
+    "apply_item_patch",
     "types",
     "webhooks",
 ]
 
 _MODULES = {
     "Client": "client",
+    "apply_item_patch": "display",
     "HTTPEvent": "client",
     "RawResponse": "_resources",
     "CursorPage": "_resources",

@@ -19,7 +19,7 @@ def verify_imports() -> None:
     assert "a13n.generated.models.agent" not in sys.modules
     assert not any(hasattr(a13n, name) for name in ("SyncClient", "Interaction", "Result", "UNSET"))
     assert files("a13n").joinpath("py.typed").is_file()
-    for protocol in ("thread", "session"):
+    for protocol in ("thread", "session", "realtime"):
         assert files("a13n.generated").joinpath(f"{protocol}-stream.schema.json").is_file()
 
 

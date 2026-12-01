@@ -17,18 +17,14 @@ OVERLAY = json.loads((ROOT / "contract/sdk-overlay.json").read_bytes())
 OPERATIONS = OVERLAY["operations"]
 
 
-def test_430_operations_have_unique_overlay_and_policy():
+def test_433_operations_have_unique_overlay_and_policy():
     rows = validate_overlay(DOCUMENT, OVERLAY)
-    active = [row for row in rows.values() if not row["excluded"]]
-    assert len(rows) == 430 and len(active) == 426
-    counts = Counter(row["pagination"] for row in active)
+    assert len(rows) == 429 and len(OVERLAY["excluded"]) == 4
+    counts = Counter(row["pagination"] for row in rows.values())
     assert counts["cursor"] == 76 and counts["hybrid"] == counts["ordinal"] == 1
-    assert OVERLAY["service_commit"] == json.loads((ROOT / "contract/source.json").read_bytes())["commit"]
     projected = project_operations(DOCUMENT)
     assert not any(
-        op["operationId"] in set(rows) - {name for name, row in rows.items() if not row["excluded"]}
-        for item in projected["paths"].values()
-        for op in item.values()
+        op["operationId"] in OVERLAY["excluded"] for item in projected["paths"].values() for op in item.values()
     )
 
 
@@ -39,7 +35,7 @@ def generated_client():
     asyncio.run(client.aclose())
 
 
-@pytest.mark.parametrize("name", [name for name, value in OPERATIONS.items() if not value["excluded"]])
+@pytest.mark.parametrize("name", list(OPERATIONS))
 def test_every_operation_has_one_callable_binding_and_required_conditions(name, generated_client):
     row = OPERATIONS[name]
     client = generated_client
@@ -71,11 +67,12 @@ def test_overlay_generation_rejects_unmapped_operation_and_collisions():
         validate_overlay(DOCUMENT, changed)
 
 
-def test_twenty_pairs_are_unified_without_changing_vendored_inputs():
+def test_preserve_directional_models_not_merged_by_the_service_overlay():
     source = DOCUMENT["components"]["schemas"]
     before = json.dumps(DOCUMENT)
     prepared = prepare(
-        with_session_models(DOCUMENT, json.loads((SNAPSHOT / "session-stream.schema.json").read_bytes()))
+        with_session_models(DOCUMENT, json.loads((SNAPSHOT / "session-stream.schema.json").read_bytes())),
+        OVERLAY["schema_merges"],
     )
     projection = prepared["components"]["schemas"]
     names = {
@@ -85,8 +82,9 @@ def test_twenty_pairs_are_unified_without_changing_vendored_inputs():
     }
     assert len(names) == 20
     for name in names:
-        assert name in projection and f"{name}-Input" not in projection and f"{name}-Output" not in projection
-        assert f"{name}Input" not in dir(types) and f"{name}Output" not in dir(types)
+        assert name not in projection and f"{name}-Input" in projection and f"{name}-Output" in projection
+        if source[f"{name}-Input"].get("type") == "object":
+            assert f"{name}Input" in dir(types) and f"{name}Output" in dir(types)
     assert json.dumps(DOCUMENT) == before
     assert not hasattr(types, "RunView") and not hasattr(types, "Submitted")
     for path in (ROOT / "a13n/generated/api").rglob("*.py"):
@@ -98,11 +96,18 @@ def test_twenty_pairs_are_unified_without_changing_vendored_inputs():
 
 
 def test_omission_null_secret_repr_and_decimal_round_trip():
-    omitted = types.AgentOverride()
-    explicit = types.AgentOverride.from_dict({"instructions": None})
+    omitted = types.AgentOverrideInput()
+    explicit = types.AgentOverrideInput.from_dict({"instructions": None})
     assert "instructions" not in omitted.to_dict()
     assert explicit.to_dict()["instructions"] is None
     login = types.LoginInput(email="person@example.com", password="real-value")
     assert login.to_dict()["password"] == "real-value" and "real-value" not in repr(login)
     assert types.RunStatus("future_status").value == "future_status"
-    assert types.PriceTier.from_dict({"price": "0.1234567", "start": 0, "end": 12}).to_dict()["price"] == "0.1234567"
+    assert (
+        types.PriceTierOutput.from_dict({"price": "0.1234567", "start": 0, "end": 12}).to_dict()["price"] == "0.1234567"
+    )
+
+
+def test_explicit_merge_cannot_discard_directional_schema():
+    with pytest.raises(ValueError, match="discard direction-specific validation"):
+        prepare(DOCUMENT, {"PriceTier": {"input": "PriceTier-Input", "output": "PriceTier-Output"}})

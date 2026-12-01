@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set import EnvironmentPermissionSet
+    from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
     from ..models.session_configuration import SessionConfiguration
 
 
@@ -21,7 +21,7 @@ class MountCreate:
     Attributes:
         environment_id (str):
         name (str):
-        permission_ceiling (EnvironmentPermissionSet | Omit):
+        permission_ceiling (EnvironmentPermissionSetInput | Omit):
         session_binding (str | Omit):
         session_configuration (None | SessionConfiguration | Omit):
         working_directory (None | str | Omit):
@@ -29,7 +29,7 @@ class MountCreate:
 
     environment_id: str
     name: str
-    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    permission_ceiling: EnvironmentPermissionSetInput | Omit = OMIT
     session_binding: str | Omit = OMIT
     session_configuration: SessionConfiguration | Omit | None = OMIT
     working_directory: str | Omit | None = OMIT
@@ -82,7 +82,7 @@ class MountCreate:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set import EnvironmentPermissionSet
+        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
         from ..models.session_configuration import SessionConfiguration
 
         d = dict(src_dict)
@@ -91,11 +91,11 @@ class MountCreate:
         name = d.pop("name")
 
         _permission_ceiling = d.pop("permission_ceiling", OMIT)
-        permission_ceiling: EnvironmentPermissionSet | Omit
+        permission_ceiling: EnvironmentPermissionSetInput | Omit
         if isinstance(_permission_ceiling, Omit):
             permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSetInput.from_dict(_permission_ceiling)
 
         session_binding = d.pop("session_binding", OMIT)
 

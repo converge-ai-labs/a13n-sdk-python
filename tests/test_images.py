@@ -12,7 +12,7 @@ import pytest
 from a13n import APIStatusError, Client
 from a13n.generated.types import File
 
-DOCUMENT = json.loads((Path(__file__).resolve().parents[1] / "contract/service-080-contract/openapi.json").read_text())
+DOCUMENT = json.loads((Path(__file__).resolve().parents[1] / "contract/service-090-contract/openapi.json").read_text())
 OPERATIONS = [
     (path, operation)
     for path, operations in DOCUMENT["paths"].items()

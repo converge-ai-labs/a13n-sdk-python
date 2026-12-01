@@ -1,0 +1,421 @@
+{
+  "$defs": {
+    "Boundary": {
+      "description": "The run committed a checkpoint whose display covers the attempt up to `sequence`.",
+      "properties": {
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "attempt",
+        "sequence"
+      ],
+      "title": "Boundary",
+      "type": "object"
+    },
+    "Changed": {
+      "properties": {
+        "version": {
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "Changed",
+      "type": "object"
+    },
+    "ContentRef": {
+      "additionalProperties": false,
+      "description": "An immutable Host-owned value, loaded through that Host's authorized content API.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "text/plain",
+            "application/json"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "preview": {
+          "title": "Preview",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "size_bytes",
+        "media_type",
+        "preview"
+      ],
+      "title": "ContentRef",
+      "type": "object"
+    },
+    "Delta": {
+      "description": "One sequenced AG-UI event and its ordered display changes.",
+      "properties": {
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "event": {
+          "additionalProperties": true,
+          "title": "Event",
+          "type": "object"
+        },
+        "item": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItemPatch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "attempt",
+        "sequence",
+        "event",
+        "item"
+      ],
+      "title": "Delta",
+      "type": "object"
+    },
+    "Gap": {
+      "description": "Missing output through this position, or unknown after transport loss.",
+      "properties": {
+        "position": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})-(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "Item": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Content",
+          "type": "object"
+        },
+        "content_refs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ContentRef"
+          },
+          "title": "Content Refs",
+          "type": "object"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ended At"
+        },
+        "first_stream_id": {
+          "title": "First Stream Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ItemKind"
+        },
+        "last_stream_id": {
+          "title": "Last Stream Id",
+          "type": "string"
+        },
+        "ordinal": {
+          "minimum": 1,
+          "title": "Ordinal",
+          "type": "integer"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        }
+      },
+      "required": [
+        "id",
+        "ordinal",
+        "kind",
+        "state",
+        "first_stream_id",
+        "last_stream_id",
+        "started_at",
+        "content"
+      ],
+      "title": "Item",
+      "type": "object"
+    },
+    "ItemAppend": {
+      "properties": {
+        "path": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Path",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "text"
+      ],
+      "title": "ItemAppend",
+      "type": "object"
+    },
+    "ItemChange": {
+      "discriminator": {
+        "mapping": {
+          "create": "#/$defs/ItemCreation",
+          "update": "#/$defs/ItemUpdate"
+        },
+        "propertyName": "op"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ItemCreation"
+        },
+        {
+          "$ref": "#/$defs/ItemUpdate"
+        }
+      ]
+    },
+    "ItemCreation": {
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/Item"
+        },
+        "op": {
+          "const": "create",
+          "default": "create",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "item"
+      ],
+      "title": "ItemCreation",
+      "type": "object"
+    },
+    "ItemFields": {
+      "properties": {
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ended At"
+        },
+        "kind": {
+          "$ref": "#/$defs/ItemKind"
+        },
+        "last_stream_id": {
+          "title": "Last Stream Id",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/ItemState"
+        }
+      },
+      "title": "ItemFields",
+      "type": "object"
+    },
+    "ItemKind": {
+      "enum": [
+        "text_message",
+        "reasoning_message",
+        "tool_call",
+        "observation"
+      ],
+      "type": "string"
+    },
+    "ItemPatch": {
+      "description": "The ordered display changes produced by one event.",
+      "properties": {
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/ItemChange"
+          },
+          "minItems": 1,
+          "title": "Changes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "changes"
+      ],
+      "title": "ItemPatch",
+      "type": "object"
+    },
+    "ItemState": {
+      "enum": [
+        "in_progress",
+        "waiting",
+        "completed",
+        "interrupted",
+        "failed"
+      ],
+      "type": "string"
+    },
+    "ItemUpdate": {
+      "properties": {
+        "append": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ItemAppend"
+          },
+          "title": "Append",
+          "type": "array"
+        },
+        "fields": {
+          "$ref": "#/$defs/ItemFields"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "update",
+          "default": "update",
+          "title": "Op",
+          "type": "string"
+        },
+        "set": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Set",
+          "type": "object"
+        },
+        "unset": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Unset",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ItemUpdate",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "RunSignal": {
+      "description": "The payload of `reset` and `gap`.",
+      "properties": {
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "title": "RunSignal",
+      "type": "object"
+    }
+  },
+  "frames": {
+    "boundary": {
+      "$ref": "#/$defs/Boundary"
+    },
+    "changed": {
+      "$ref": "#/$defs/Changed"
+    },
+    "delta": {
+      "$ref": "#/$defs/Delta"
+    },
+    "gap": {
+      "$ref": "#/$defs/Gap"
+    },
+    "reset": {
+      "$ref": "#/$defs/RunSignal"
+    }
+  },
+  "title": "Thread stream frames"
+}

@@ -1,13 +1,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.display_continuation import DisplayContinuation
     from ..models.item import Item
 
 
@@ -21,7 +20,6 @@ class RunSnapshot:
 
         Attributes:
             complete (bool):
-            continuation (DisplayContinuation | None):
             first (int):
             items (list[Item]):
             run_id (str):
@@ -29,7 +27,6 @@ class RunSnapshot:
     """
 
     complete: bool
-    continuation: DisplayContinuation | None
     first: int
     items: list[Item]
     run_id: str
@@ -37,15 +34,7 @@ class RunSnapshot:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.display_continuation import DisplayContinuation
-
         complete = self.complete
-
-        continuation: dict[str, Any] | None
-        if isinstance(self.continuation, DisplayContinuation):
-            continuation = self.continuation.to_dict()
-        else:
-            continuation = self.continuation
 
         first = self.first
 
@@ -63,7 +52,6 @@ class RunSnapshot:
         field_dict.update(
             {
                 "complete": complete,
-                "continuation": continuation,
                 "first": first,
                 "items": items,
                 "run_id": run_id,
@@ -75,26 +63,10 @@ class RunSnapshot:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.display_continuation import DisplayContinuation
         from ..models.item import Item
 
         d = dict(src_dict)
         complete = d.pop("complete")
-
-        def _parse_continuation(data: object) -> DisplayContinuation | None:
-            if data is None:
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                continuation_type_0 = DisplayContinuation.from_dict(data)
-
-                return continuation_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DisplayContinuation | None, data)
-
-        continuation = _parse_continuation(d.pop("continuation"))
 
         first = d.pop("first")
 
@@ -111,7 +83,6 @@ class RunSnapshot:
 
         run_snapshot = cls(
             complete=complete,
-            continuation=continuation,
             first=first,
             items=items,
             run_id=run_id,

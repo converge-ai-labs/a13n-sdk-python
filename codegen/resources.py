@@ -3,7 +3,6 @@
 import ast
 import keyword
 import re
-from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -31,17 +30,18 @@ def validate_overlay(document: dict, overlay: dict) -> dict:
                     raise ValueError(f"Duplicate OpenAPI operation: {name}")
                 ops[name] = (method.upper(), path, op)
     rows = overlay["operations"]
-    if ops.keys() != rows.keys():
-        raise ValueError(f"Overlay coverage drift: {sorted(ops.keys() ^ rows.keys())}")
-    if {k for k, row in rows.items() if row["excluded"]} != EXCLUDED:
+    excluded = overlay["excluded"]
+    if ops.keys() != rows.keys() | excluded.keys() or rows.keys() & excluded.keys():
+        raise ValueError(f"Overlay coverage drift: {sorted(ops.keys() ^ (rows.keys() | excluded.keys()))}")
+    if excluded.keys() != EXCLUDED:
         raise ValueError("Overlay ingress exclusions changed")
     members: set[tuple[str, ...]] = set()
     resources, methods = set(), set()
-    for name, row in rows.items():
+    for name, row in (rows | excluded).items():
         method, path, op = ops[name]
         if (method, path) != (row["method"], row["path"]):
             raise ValueError(f"Overlay wire path drift: {name}")
-        if row["excluded"]:
+        if name in excluded:
             continue
         node = row["node"]
         sdk_method = row["sdk_method"]
@@ -56,22 +56,30 @@ def validate_overlay(document: dict, overlay: dict) -> dict:
         members.add(key)
         (resources if node else methods).add(node[0] if node else sdk_method)
         statuses = sorted(int(code) for code in op["responses"] if code.startswith("2"))
-        if not set(statuses) <= set(row["success_statuses"]) <= {200, 201, 202, 204}:
+        if statuses != row["success_statuses"]:
             raise ValueError(f"Overlay success statuses drift: {name}")
         params = {p["name"] for p in op.get("parameters", [])}
         if row["workspace_scoped"] != ("X-Workspace-ID" in params):
             raise ValueError(f"Overlay workspace metadata drift: {name}")
         if row["idempotency_key"] != ("Idempotency-Key" in params):
             raise ValueError(f"Overlay idempotency metadata drift: {name}")
-        if (row["if_match"] != "none") != ("If-Match" in params):
+        precondition = op.get("x-a13n-if-match")
+        if_match = (
+            "required" if precondition and precondition["required"] else "conditional" if precondition else "none"
+        )
+        if row["if_match"] != if_match or bool(precondition) != ("If-Match" in params):
             raise ValueError(f"Overlay conditional request metadata drift: {name}")
+        repeat = op.get("x-a13n-safe-repeat", False)
+        if repeat:
+            retry = "idempotent_keyed_post" if "Idempotency-Key" in params else "safe_repeat_post"
+        else:
+            retry = "safe_read" if method == "GET" else "none"
+        if row["retry"] != retry:
+            raise ValueError(f"Overlay replay policy drift: {name}")
         if row["pagination"] == "cursor" and (method != "GET" or "cursor" not in params):
             raise ValueError(f"Overlay cursor metadata drift: {name}")
     if resources != set(overlay["top_level_resources"]) or methods != set(overlay["top_level_methods"]):
         raise ValueError("Overlay top-level surface drift")
-    counts = Counter(row["retry"] for row in rows.values() if not row["excluded"])
-    if len(ops) != 430 or counts["idempotent_keyed_post"] != 9 or counts["safe_repeat_post"] != 8:
-        raise ValueError("SDK 0.8.0 operation or replay inventory changed; review the overlay")
     return rows
 
 
@@ -136,8 +144,6 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
     models = lazy_models(output)
     endpoints = {}
     for operation_id, row in rows.items():
-        if row["excluded"]:
-            continue
         module = modules[operation_id.replace("__", "_")]
         tree = ast.parse(module.read_text())
         functions = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
@@ -183,7 +189,7 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
         for argument, default in exposed:
             arg = argument.arg
             annotation = typed(ast.unparse(argument.annotation)) if argument.annotation else "Any"
-            if arg == "if_match" and row["if_match"] == "required":
+            if arg == "if_match" and op["x-a13n-if-match"]["required"]:
                 annotation, default = "str", None
             if arg == "view" and op_id in {"get_run", "get_thread"}:
                 default = ast.parse("wire.ReadView.DETAILED", mode="eval").body

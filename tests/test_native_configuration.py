@@ -37,7 +37,7 @@ MEDIA = {
 }
 
 
-@pytest.mark.parametrize("model", [wire.HarnessModelCharacteristics, wire.HarnessModelCharacteristics])
+@pytest.mark.parametrize("model", [wire.HarnessModelCharacteristicsInput, wire.HarnessModelCharacteristicsOutput])
 @pytest.mark.parametrize(
     "payload",
     [
@@ -58,13 +58,13 @@ def test_model_media_characteristics_roundtrip(model, payload: dict) -> None:
 
 def test_model_media_policies_reach_native_model_update_without_processing() -> None:
     async def scenario() -> None:
-        characteristics = wire.HarnessModelCharacteristics(
+        characteristics = wire.HarnessModelCharacteristicsInput(
             image_input=wire.ImageInputPolicy(max_images=0, split_large_images=False),
             video_input=wire.VideoInputPolicy(max_video_bytes=4096),
-            url_input=wire.UrlInputSupport(video=[]),
+            url_input=wire.UrlInputSupportInput(video=[]),
         )
         body = wire.ModelUpdate(
-            config=wire.ModelConfig(
+            config=wire.ModelConfigInput(
                 model_name="native",
                 model_api="native",
                 characteristics=characteristics,

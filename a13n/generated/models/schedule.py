@@ -13,7 +13,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
-    from ..models.schedule_invocation import ScheduleInvocation
+    from ..models.schedule_invocation_output import ScheduleInvocationOutput
     from ..models.schedule_labels import ScheduleLabels
     from ..models.schedule_target import ScheduleTarget
 
@@ -29,7 +29,7 @@ class Schedule:
         created_at (datetime.datetime):
         created_by_id (str):
         id (str):
-        invocation (ScheduleInvocation):
+        invocation (ScheduleInvocationOutput):
         name (str):
         pause_reason (None | SchedulePauseReasonType0):
         principal_id (str):
@@ -52,7 +52,7 @@ class Schedule:
     created_at: datetime.datetime
     created_by_id: str
     id: str
-    invocation: ScheduleInvocation
+    invocation: ScheduleInvocationOutput
     name: str
     pause_reason: SchedulePauseReasonType0 | None
     principal_id: str
@@ -175,7 +175,7 @@ class Schedule:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation import ScheduleInvocation
+        from ..models.schedule_invocation_output import ScheduleInvocationOutput
         from ..models.schedule_labels import ScheduleLabels
         from ..models.schedule_target import ScheduleTarget
 
@@ -202,7 +202,7 @@ class Schedule:
 
         id = d.pop("id")
 
-        invocation = ScheduleInvocation.from_dict(d.pop("invocation"))
+        invocation = ScheduleInvocationOutput.from_dict(d.pop("invocation"))
 
         name = d.pop("name")
 
