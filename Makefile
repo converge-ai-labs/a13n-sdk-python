@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help install hooks-install hooks-check generate format lint typecheck test build check check-all
+.PHONY: help install hooks-install hooks-check generate check-generated format lint typecheck test build check check-all
 
 help:
-	@echo 'install | hooks-install | hooks-check | generate | format | lint | typecheck | check | test | build | check-all'
+	@echo 'install | hooks-install | hooks-check | generate | check-generated | format | lint | typecheck | check | test | build | check-all'
 
 install:
 	uv sync --locked
@@ -16,13 +16,16 @@ hooks-check:
 generate:
 	uv run --locked python codegen/generate.py
 
+check-generated:
+	uv run --locked python codegen/generate.py --check
+
 format:
-	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-080-contract/**' | xargs -0 uv run --locked mdformat --number
+	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-*-contract/**' | xargs -0 uv run --locked mdformat --number
 	uv run --locked ruff check --fix .
 	uv run --locked ruff format .
 
 lint:
-	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-080-contract/**' | xargs -0 uv run --locked mdformat --check --number
+	git ls-files -z --cached --others --exclude-standard -- '*.md' ':!:contract/semantics/**' ':!:contract/service-*-contract/**' | xargs -0 uv run --locked mdformat --check --number
 	uv run --locked ruff check --no-fix .
 	uv run --locked ruff format --check .
 

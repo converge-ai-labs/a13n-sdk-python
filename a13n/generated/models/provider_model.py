@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.harness_model_characteristics import HarnessModelCharacteristics
+    from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
 
 
 T = TypeVar("T", bound="ProviderModel")
@@ -22,16 +22,16 @@ class ProviderModel:
     Attributes:
         display_name (str):
         slug (str):
-        characteristics (HarnessModelCharacteristics | None | Omit):
+        characteristics (HarnessModelCharacteristicsOutput | None | Omit):
     """
 
     display_name: str
     slug: str
-    characteristics: HarnessModelCharacteristics | Omit | None = OMIT
+    characteristics: HarnessModelCharacteristicsOutput | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.harness_model_characteristics import HarnessModelCharacteristics
+        from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
 
         display_name = self.display_name
 
@@ -40,7 +40,7 @@ class ProviderModel:
         characteristics: dict[str, Any] | Omit | None
         if isinstance(self.characteristics, Omit):
             characteristics = OMIT
-        elif isinstance(self.characteristics, HarnessModelCharacteristics):
+        elif isinstance(self.characteristics, HarnessModelCharacteristicsOutput):
             characteristics = self.characteristics.to_dict()
         else:
             characteristics = self.characteristics
@@ -60,14 +60,14 @@ class ProviderModel:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.harness_model_characteristics import HarnessModelCharacteristics
+        from ..models.harness_model_characteristics_output import HarnessModelCharacteristicsOutput
 
         d = dict(src_dict)
         display_name = d.pop("display_name")
 
         slug = d.pop("slug")
 
-        def _parse_characteristics(data: object) -> HarnessModelCharacteristics | Omit | None:
+        def _parse_characteristics(data: object) -> HarnessModelCharacteristicsOutput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -75,12 +75,12 @@ class ProviderModel:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                characteristics_type_0 = HarnessModelCharacteristics.from_dict(data)
+                characteristics_type_0 = HarnessModelCharacteristicsOutput.from_dict(data)
 
                 return characteristics_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(HarnessModelCharacteristics | Omit | None, data)
+            return cast(HarnessModelCharacteristicsOutput | Omit | None, data)
 
         characteristics = _parse_characteristics(d.pop("characteristics", OMIT))
 

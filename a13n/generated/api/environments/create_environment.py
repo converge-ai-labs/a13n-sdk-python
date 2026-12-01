@@ -4,13 +4,14 @@ import httpx
 
 from ...models.environment_view import EnvironmentView
 from ...models.external_target_create import ExternalTargetCreate
+from ...models.inline_environment_create import InlineEnvironmentCreate
 from ...models.managed_environment_create import ManagedEnvironmentCreate
 from ...types import OMIT, Omit
 
 
 def build_request(
     *,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -23,6 +24,8 @@ def build_request(
     }
 
     if isinstance(body, ManagedEnvironmentCreate):
+        _kwargs["json"] = body.to_dict()
+    elif isinstance(body, InlineEnvironmentCreate):
         _kwargs["json"] = body.to_dict()
     else:
         _kwargs["json"] = body.to_dict()

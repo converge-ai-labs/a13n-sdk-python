@@ -12,7 +12,7 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-from a13n import Client, types
+from a13n import Client, InboxEntryError, apply_item_patch, types
 
 HELLO = "Hello from a13n scripted model."
 
@@ -66,10 +66,21 @@ async def verify() -> dict[str, str]:
         stream_preview = preview_status("".join(chunks))
         items = await client.runs(streamed.id).items.get(limit=2)
         assert items.items
+        # Use the exact saved projection as a baseline for a typed patch.
+        item = items.items[0]
+        assert isinstance(item, types.Item)
+        patch = types.ItemPatch.from_dict(
+            {"changes": [{"op": "update", "id": item.id, "fields": {"state": "waiting"}}]}
+        )
+        [changed] = apply_item_patch({item.id: item}, patch)
+        assert changed.state is types.ItemState.WAITING and changed.id == item.id and item.state != changed.state
 
         submitted = await agent.submit("say hello")
         recovered = client.threads(submitted.thread_id).inbox(submitted.id)
-        assert (await recovered.result()).text == HELLO
+        recovered_entry = await recovered.get(view=types.ReadView.DETAILED)
+        assert isinstance(recovered_entry, types.InboxEntry)
+        assert recovered_entry.input_.to_dict()["content"] == [{"type": "text", "text": "say hello"}]
+        assert (await recovered.wait()).text == HELLO
         failed = await agent.run("[fail]")
         assert failed.status == "failed"
 
@@ -84,7 +95,20 @@ async def verify() -> dict[str, str]:
         await held.cancel()
         assert (await held.result()).status == "cancelled"
 
-        reviewed = await client.agents(client_tool_agent).run_tools(
+        blocker_agent = client.agents(client_tool_agent)
+        blocker = await blocker_agent.run("[tool]")
+        assert blocker.status == "waiting"
+        waiting_items = await client.runs(blocker.id).items.get()
+        assert any(item.state == types.ItemState.WAITING for item in waiting_items.items)
+        queued = await blocker_agent.submit("say hello", thread=blocker.thread_id, delivery="next_run")
+        try:
+            await queued.wait(timeout=15)
+        except InboxEntryError as error:
+            assert error.entry.id == queued.id and error.blocked_by_run_id == blocker.id
+        else:
+            raise AssertionError("Entry waiting on a blocking client tool should report the blocking Run")
+
+        reviewed = await blocker_agent.run_tools(
             "[tool]",
             tools={"local_review": lambda **_: "accepted by Python SDK"},
         )
@@ -103,7 +127,7 @@ async def verify() -> dict[str, str]:
         execution = executions(target.execution_id)
         succeeded = await execution.succeed("accepted asynchronously")
         assert succeeded.execution_id == target.execution_id and succeeded.status == "succeeded"
-        assert (await pending.result()).status == "completed"
+        assert (await pending.wait()).status == "completed"
 
         asset = await client.assets.upload(b"SDK asset upload\n", filename="acceptance.txt")
         assert (await client.assets(asset.id).get()).id == asset.id

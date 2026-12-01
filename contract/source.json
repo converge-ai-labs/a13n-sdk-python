@@ -1,26 +1,32 @@
 {
   "repository": "converge-ai-labs/agent-foundation",
-  "commit": "6c9f400c361bcaf558225097d91c8d1f50f2a008",
+  "commit": "d5ff6d48d2f39bd64c7a823507b97ef3c2434a85",
   "files": {
-    "service-080-contract/openapi.json": {
+    "sdk-overlay.json": {
+      "source_path": "proto/a13n-service/sdk-overlay.json"
+    },
+    "service-090-contract/realtime-stream.schema.json": {
+      "source_path": "proto/a13n-service/realtime-stream.schema.json"
+    },
+    "service-090-contract/openapi.json": {
       "source_path": "proto/a13n-service/openapi.json"
     },
-    "service-080-contract/thread-stream.schema.json": {
+    "service-090-contract/thread-stream.schema.json": {
       "source_path": "proto/a13n-service/thread-stream.schema.json"
     },
-    "service-080-contract/session-stream.schema.json": {
+    "service-090-contract/session-stream.schema.json": {
       "source_path": "proto/a13n-service/session-stream.schema.json"
     },
-    "service-080-contract/semantics/api-conventions.md": {
+    "service-090-contract/semantics/api-conventions.md": {
       "source_path": "spec/api-conventions.md"
     },
-    "service-080-contract/semantics/runs.md": {
+    "service-090-contract/semantics/runs.md": {
       "source_path": "spec/a13n-service/05-runs.md"
     },
-    "service-080-contract/semantics/facts-and-delivery.md": {
+    "service-090-contract/semantics/facts-and-delivery.md": {
       "source_path": "spec/a13n-service/07-facts-and-delivery.md"
     },
-    "service-080-contract/semantics/api.md": {
+    "service-090-contract/semantics/api.md": {
       "source_path": "spec/a13n-service/10-api.md"
     }
   }

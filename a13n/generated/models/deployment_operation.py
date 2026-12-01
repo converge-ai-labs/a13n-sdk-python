@@ -4,6 +4,7 @@ from enum import StrEnum
 class DeploymentOperation(StrEnum):
     DEPLOY = "deploy"
     RETIRE = "retire"
+    UPGRADE = "upgrade"
 
     def __str__(self) -> str:
         return str(self.value)

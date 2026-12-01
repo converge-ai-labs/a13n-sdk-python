@@ -176,3 +176,24 @@ def test_context_closes_early_thread_connection_without_observing_or_cancelling_
             assert closed
 
     asyncio.run(scenario())
+
+
+def test_thread_delta_exposes_typed_item_patch():
+    from a13n import types
+
+    async def scenario():
+        patch = {"changes": [{"op": "update", "id": "itm_1", "fields": {"state": "waiting"}}]}
+        frame = {"run_id": "run_1", "attempt": 1, "sequence": 10, "event": {"type": "FUTURE_KIND"}, "item": patch}
+        transport = httpx.MockTransport(
+            lambda _: httpx.Response(
+                200,
+                headers={"Content-Type": "text/event-stream"},
+                content=sse("delta", frame, "1-0"),
+            )
+        )
+        async with Client.public("https://service.example", transport=transport) as client:
+            async with client.threads("thr_1").stream() as stream:
+                result = await anext(stream)
+        assert isinstance(result.item, types.ItemPatch) and result.item.to_dict() == patch
+
+    asyncio.run(scenario())

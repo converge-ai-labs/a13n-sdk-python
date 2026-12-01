@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set import EnvironmentPermissionSet
+    from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
 
 
 T = TypeVar("T", bound="MountView")
@@ -25,7 +25,7 @@ class MountView:
         name (str):
         session_binding (str):
         working_directory (None | str):
-        permission_ceiling (EnvironmentPermissionSet | Omit):
+        permission_ceiling (EnvironmentPermissionSetOutput | Omit):
     """
 
     desktop_enabled: bool
@@ -33,7 +33,7 @@ class MountView:
     name: str
     session_binding: str
     working_directory: str | None
-    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    permission_ceiling: EnvironmentPermissionSetOutput | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -70,7 +70,7 @@ class MountView:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set import EnvironmentPermissionSet
+        from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
 
         d = dict(src_dict)
         desktop_enabled = d.pop("desktop_enabled")
@@ -89,11 +89,11 @@ class MountView:
         working_directory = _parse_working_directory(d.pop("working_directory"))
 
         _permission_ceiling = d.pop("permission_ceiling", OMIT)
-        permission_ceiling: EnvironmentPermissionSet | Omit
+        permission_ceiling: EnvironmentPermissionSetOutput | Omit
         if isinstance(_permission_ceiling, Omit):
             permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSetOutput.from_dict(_permission_ceiling)
 
         mount_view = cls(
             desktop_enabled=desktop_enabled,

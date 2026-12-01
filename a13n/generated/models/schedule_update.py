@@ -10,7 +10,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
-    from ..models.schedule_invocation import ScheduleInvocation
+    from ..models.schedule_invocation_input import ScheduleInvocationInput
     from ..models.schedule_target import ScheduleTarget
     from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
@@ -23,7 +23,7 @@ class ScheduleUpdate:
     """
     Attributes:
         description (None | str | Omit):
-        invocation (None | ScheduleInvocation | Omit):
+        invocation (None | ScheduleInvocationInput | Omit):
         labels (None | ScheduleUpdateLabelsType0 | Omit):
         max_lateness_seconds (int | None | Omit):
         name (None | str | Omit):
@@ -32,7 +32,7 @@ class ScheduleUpdate:
     """
 
     description: str | Omit | None = OMIT
-    invocation: ScheduleInvocation | Omit | None = OMIT
+    invocation: ScheduleInvocationInput | Omit | None = OMIT
     labels: ScheduleUpdateLabelsType0 | Omit | None = OMIT
     max_lateness_seconds: int | Omit | None = OMIT
     name: str | Omit | None = OMIT
@@ -42,7 +42,7 @@ class ScheduleUpdate:
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation import ScheduleInvocation
+        from ..models.schedule_invocation_input import ScheduleInvocationInput
         from ..models.schedule_target import ScheduleTarget
         from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
@@ -55,7 +55,7 @@ class ScheduleUpdate:
         invocation: dict[str, Any] | Omit | None
         if isinstance(self.invocation, Omit):
             invocation = OMIT
-        elif isinstance(self.invocation, ScheduleInvocation):
+        elif isinstance(self.invocation, ScheduleInvocationInput):
             invocation = self.invocation.to_dict()
         else:
             invocation = self.invocation
@@ -122,7 +122,7 @@ class ScheduleUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation import ScheduleInvocation
+        from ..models.schedule_invocation_input import ScheduleInvocationInput
         from ..models.schedule_target import ScheduleTarget
         from ..models.schedule_update_labels_type_0 import ScheduleUpdateLabelsType0
 
@@ -137,7 +137,7 @@ class ScheduleUpdate:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_invocation(data: object) -> ScheduleInvocation | Omit | None:
+        def _parse_invocation(data: object) -> ScheduleInvocationInput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -145,12 +145,12 @@ class ScheduleUpdate:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                invocation_type_0 = ScheduleInvocation.from_dict(data)
+                invocation_type_0 = ScheduleInvocationInput.from_dict(data)
 
                 return invocation_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleInvocation | Omit | None, data)
+            return cast(ScheduleInvocationInput | Omit | None, data)
 
         invocation = _parse_invocation(d.pop("invocation", OMIT))
 

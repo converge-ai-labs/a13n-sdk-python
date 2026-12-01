@@ -9,8 +9,8 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
-    from ..models.model_config import ModelConfig
-    from ..models.model_pricing_entry import ModelPricingEntry
+    from ..models.model_config_output import ModelConfigOutput
+    from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
 
 T = TypeVar("T", bound="Model")
@@ -21,7 +21,7 @@ class Model:
     """
     Attributes:
         catalog_ref (CatalogRef | None):
-        config (ModelConfig):
+        config (ModelConfigOutput):
         created_at (datetime.datetime):
         created_by_id (str):
         description (str):
@@ -29,7 +29,7 @@ class Model:
         key (str):
         name (str):
         organization_id (str):
-        pricing (ModelPricingEntry | None):
+        pricing (ModelPricingEntryOutput | None):
         provider_id (str):
         updated_at (datetime.datetime):
         updated_by_id (str):
@@ -38,7 +38,7 @@ class Model:
     """
 
     catalog_ref: CatalogRef | None
-    config: ModelConfig
+    config: ModelConfigOutput
     created_at: datetime.datetime
     created_by_id: str
     description: str
@@ -46,7 +46,7 @@ class Model:
     key: str
     name: str
     organization_id: str
-    pricing: ModelPricingEntry | None
+    pricing: ModelPricingEntryOutput | None
     provider_id: str
     updated_at: datetime.datetime
     updated_by_id: str
@@ -56,7 +56,7 @@ class Model:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
         catalog_ref: dict[str, Any] | None
         if isinstance(self.catalog_ref, CatalogRef):
@@ -81,7 +81,7 @@ class Model:
         organization_id = self.organization_id
 
         pricing: dict[str, Any] | None
-        if isinstance(self.pricing, ModelPricingEntry):
+        if isinstance(self.pricing, ModelPricingEntryOutput):
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
@@ -123,8 +123,8 @@ class Model:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config import ModelConfig
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_config_output import ModelConfigOutput
+        from ..models.model_pricing_entry_output import ModelPricingEntryOutput
 
         d = dict(src_dict)
 
@@ -143,7 +143,7 @@ class Model:
 
         catalog_ref = _parse_catalog_ref(d.pop("catalog_ref"))
 
-        config = ModelConfig.from_dict(d.pop("config"))
+        config = ModelConfigOutput.from_dict(d.pop("config"))
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 
@@ -159,18 +159,18 @@ class Model:
 
         organization_id = d.pop("organization_id")
 
-        def _parse_pricing(data: object) -> ModelPricingEntry | None:
+        def _parse_pricing(data: object) -> ModelPricingEntryOutput | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                pricing_type_0 = ModelPricingEntry.from_dict(data)
+                pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
 
                 return pricing_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelPricingEntry | None, data)
+            return cast(ModelPricingEntryOutput | None, data)
 
         pricing = _parse_pricing(d.pop("pricing"))
 

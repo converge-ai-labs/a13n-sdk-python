@@ -28,7 +28,7 @@ sync() { bash "$sdk/scripts/sync-contract.sh" "$upstream" "$1"; }
 mkdir -p "$upstream/proto/a13n-service/fixtures" "$upstream/spec/a13n-service" "$sdk/contract/semantics"
 printf '{"openapi":"3.1.0","paths":{}}\n' > "$upstream/proto/a13n-service/openapi.json"
 printf '{"examples":[]}\n' > "$upstream/proto/a13n-service/fixtures/wire.json"
-for name in notification-client run-stream-event thread-stream; do
+for name in notification-client run-stream-event thread-stream realtime-stream; do
   printf '{"type":"object"}\n' > "$upstream/proto/a13n-service/$name.schema.json"
 done
 printf '# API conventions\n' > "$upstream/spec/api-conventions.md"
@@ -37,6 +37,7 @@ printf '# Queued submissions\nDELETE uses query expected_version and 204.\n' > "
 printf '# Runs\n' > "$upstream/spec/a13n-service/05-runs.md"
 printf '# Facts and delivery\n' > "$upstream/spec/a13n-service/07-facts-and-delivery.md"
 printf '# API\n' > "$upstream/spec/a13n-service/10-api.md"
+printf '{}\n' > "$upstream/proto/a13n-service/sdk-overlay.json"
 initial=$(commit_source 'Initial Service contract')
 jq -n --arg commit "$initial" '{repository:"converge-ai-labs/agent-foundation",commit:$commit,files:{}}' > "$sdk/contract/source.json"
 while read -r name source; do
@@ -76,7 +77,7 @@ complete=$(commit_source 'Complete authority')
 # The working tree is deliberately dirty: only committed bytes may be imported.
 printf 'uncommitted and invalid JSON' > "$upstream/proto/a13n-service/openapi.json"
 sync "$complete"
-[[ $(jq '.files | length' "$sdk/contract/source.json") == 7 ]]
+[[ $(jq '.files | length' "$sdk/contract/source.json") == 9 ]]
 for retired in openapi.json semantics/api-conventions.md notification-client.schema.json run-stream-event.schema.json fixtures/wire.json \
   semantics/native-streaming-and-notifications.md semantics/queued-submissions.md; do
   [[ ! -e "$sdk/contract/$retired" ]]
@@ -84,14 +85,14 @@ done
 for owned in README.md fixtures/local.txt semantics/local.md; do
   cmp "$sdk/contract/$owned" "$work/initial/$owned"
 done
-[[ -f "$sdk/contract/service-080-contract/thread-stream.schema.json" && -f "$sdk/contract/service-080-contract/session-stream.schema.json" ]]
-for name in runs facts-and-delivery api; do [[ -f "$sdk/contract/service-080-contract/semantics/$name.md" ]]; done
-cmp "$sdk/contract/service-080-contract/openapi.json" "$work/initial/openapi.json"
+[[ -f "$sdk/contract/service-090-contract/thread-stream.schema.json" && -f "$sdk/contract/service-090-contract/session-stream.schema.json" ]]
+for name in runs facts-and-delivery api; do [[ -f "$sdk/contract/service-090-contract/semantics/$name.md" ]]; done
+cmp "$sdk/contract/service-090-contract/openapi.json" "$work/initial/openapi.json"
 [[ $(jq -r .commit "$sdk/contract/source.json") == "$complete" ]]
 cp -R "$sdk/contract" "$work/complete"
 # Same-SHA selection extension must import a previously unconsumed schema.
-rm "$sdk/contract/service-080-contract/session-stream.schema.json"
-jq 'del(.files["service-080-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/old-selection.json"
+rm "$sdk/contract/service-090-contract/session-stream.schema.json"
+jq 'del(.files["service-090-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/old-selection.json"
 cp "$work/old-selection.json" "$sdk/contract/source.json"
 sync "$complete"
 diff -r "$sdk/contract" "$work/complete"
@@ -113,8 +114,8 @@ diff -r "$sdk/contract" "$work/complete"
 printf '# API conventions changed without changing HTTP schemas\n' > "$upstream/spec/api-conventions.md"
 semantic=$(commit_source 'Semantic-only update')
 sync "$semantic"
-cmp "$sdk/contract/service-080-contract/openapi.json" "$work/complete/service-080-contract/openapi.json"
-! cmp -s "$sdk/contract/service-080-contract/semantics/api-conventions.md" "$work/complete/service-080-contract/semantics/api-conventions.md"
+cmp "$sdk/contract/service-090-contract/openapi.json" "$work/complete/service-090-contract/openapi.json"
+! cmp -s "$sdk/contract/service-090-contract/semantics/api-conventions.md" "$work/complete/service-090-contract/semantics/api-conventions.md"
 printf '# Runtime-only change\n' > "$upstream/runtime.txt"
 runtime=$(commit_source 'Runtime-only update')
 sync "$runtime"
@@ -137,11 +138,11 @@ diff -r "$sdk/contract" "$work/current"
 # Language-specific generated ownership; the remainder of this suite is shared.
 export TEST_GENERATED=a13n/generated/current.py TEST_ADDED=a13n/generated/new.py TEST_REMOVED=a13n/generated/obsolete.py
 mkdir -p "$sdk/$(dirname "$TEST_GENERATED")" "$sdk/$(dirname "$TEST_ADDED")"
-cp "$sdk/contract/service-080-contract/openapi.json" "$sdk/$TEST_GENERATED"
+cp "$sdk/contract/service-090-contract/openapi.json" "$sdk/$TEST_GENERATED"
 if [[ -n "$TEST_REMOVED" ]]; then
   echo obsolete > "$sdk/$TEST_REMOVED"
 else
-  cp "$sdk/contract/service-080-contract/openapi.json" "$sdk/$TEST_ADDED"
+  cp "$sdk/contract/service-090-contract/openapi.json" "$sdk/$TEST_ADDED"
 fi
 printf 'handwritten\n' > "$sdk/handwritten.txt"
 printf 'initial generator dependency\n' > "$sdk/generator-dependency.txt"
@@ -149,7 +150,7 @@ git init -q -b main "$sdk"
 git -C "$sdk" config user.name Test
 git -C "$sdk" config user.email test@example.invalid
 cp "$work/complete/source.json" "$sdk/contract/"
-cp "$work/complete/service-080-contract/semantics/api-conventions.md" "$sdk/contract/service-080-contract/semantics/"
+cp "$work/complete/service-090-contract/semantics/api-conventions.md" "$sdk/contract/service-090-contract/semantics/"
 git -C "$sdk" add .
 git -C "$sdk" commit -qm 'Accepted snapshot'
 git init -q --bare "$work/remote.git"
@@ -191,12 +192,12 @@ printf 'partial output\n' > "$TEST_GENERATED"
 printf 'not a generated file\n' > handwritten.txt
 printf 'untracked build output\n' > unexpected.txt
 if [[ ${TEST_GENERATE_FAIL:-false} != false ]]; then exit 1; fi
-cp contract/service-080-contract/openapi.json "$TEST_GENERATED"
-if [[ $(jq '.paths | length' contract/service-080-contract/openapi.json) != 0 ]]; then
-  cp contract/service-080-contract/openapi.json "$TEST_ADDED"
+cp contract/service-090-contract/openapi.json "$TEST_GENERATED"
+if [[ $(jq '.paths | length' contract/service-090-contract/openapi.json) != 0 ]]; then
+  cp contract/service-090-contract/openapi.json "$TEST_ADDED"
   if [[ -n "$TEST_REMOVED" ]]; then rm -f "$TEST_REMOVED"; fi
 elif [[ -z "$TEST_REMOVED" ]]; then
-  cp contract/service-080-contract/openapi.json "$TEST_ADDED"
+  cp contract/service-090-contract/openapi.json "$TEST_ADDED"
 fi
 MAKE
 chmod +x "$work/bin/make"
@@ -304,7 +305,7 @@ first_head=$(head)
 
 # A real HTTP input change fails without altering the existing remote proposal.
 fresh
-cp "$work/complete/service-080-contract/thread-stream.schema.json" "$upstream/proto/a13n-service/thread-stream.schema.json"
+cp "$work/complete/service-090-contract/thread-stream.schema.json" "$upstream/proto/a13n-service/thread-stream.schema.json"
 jq '.paths["/api/v1/probe"] = {get:{operationId:"probe",responses:{"204":{description:"No content"}}}}' \
   "$upstream/proto/a13n-service/openapi.json" > "$work/http.json"
 cp "$work/http.json" "$upstream/proto/a13n-service/openapi.json"
@@ -346,7 +347,7 @@ git -C "$sdk" switch --detach -q "$http_head"
 printf 'reviewer adaptation\n' > "$sdk/$TEST_GENERATED"
 printf 'reviewer handwritten adaptation\n' > "$sdk/handwritten.txt"
 printf 'updated generator dependency\n' > "$sdk/generator-dependency.txt"
-printf '\nReviewer snapshot note\n' >> "$sdk/contract/service-080-contract/semantics/api-conventions.md"
+printf '\nReviewer snapshot note\n' >> "$sdk/contract/service-090-contract/semantics/api-conventions.md"
 # Simulate a pending proposal still carrying an old manifest-owned input.
 # A newer update must stage its deletion, not just remove it locally.
 cp "$work/initial/notification-client.schema.json" "$sdk/contract/notification-client.schema.json"
@@ -380,7 +381,7 @@ propose "$no_change"
 [[ $(head) == "$reviewed_head" && $(wc -l < "$TEST_GENERATE_LOG") == "$before" ]]
 [[ $(wc -l < "$TEST_PR_LOG") == "$metadata_before" ]]
 [[ $(jq -r '.[0].isDraft' "$TEST_PR_STATE") == false ]]
-grep -q 'Reviewer snapshot note' "$sdk/contract/service-080-contract/semantics/api-conventions.md"
+grep -q 'Reviewer snapshot note' "$sdk/contract/service-090-contract/semantics/api-conventions.md"
 ! git -C "$sdk" cat-file -e HEAD:sdk-fix.txt 2>/dev/null
 [[ $(jq -r .commit "$sdk/contract/source.json") == "$http" ]]
 newer=$(next_source 'Newer contract')
@@ -554,18 +555,18 @@ echo 'Contract sync integration checks passed (offline Git and fake GitHub only)
 # even though all upstream blobs at that SHA already exist and are unchanged.
 fresh
 git -C "$sdk" switch -q main
-jq 'del(.files["service-080-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/six-inputs.json"
-cp "$work/six-inputs.json" "$sdk/contract/source.json"
-rm "$sdk/contract/service-080-contract/session-stream.schema.json"
+jq 'del(.files["service-090-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/eight-inputs.json"
+cp "$work/eight-inputs.json" "$sdk/contract/source.json"
+rm "$sdk/contract/service-090-contract/session-stream.schema.json"
 git -C "$sdk" add -A -- contract
-git -C "$sdk" commit -qm 'Fixture with six consumed inputs'
+git -C "$sdk" commit -qm 'Fixture with eight consumed inputs'
 git -C "$sdk" push -q origin main
 : > "$TEST_PR_STATE"
 export TEST_GENERATE_FAIL=false
 accepted=$(jq -r .commit "$sdk/contract/source.json")
 propose "$accepted"
-[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 7 ]]
-git -C "$sdk" show HEAD:contract/service-080-contract/session-stream.schema.json > "$work/imported-session.json"
+[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 9 ]]
+git -C "$sdk" show HEAD:contract/service-090-contract/session-stream.schema.json > "$work/imported-session.json"
 git -C "$upstream" show "$accepted:proto/a13n-service/session-stream.schema.json" > "$work/expected-session.json"
 cmp "$work/imported-session.json" "$work/expected-session.json"
 [[ $(head) == $(git -C "$sdk" rev-parse HEAD) ]]

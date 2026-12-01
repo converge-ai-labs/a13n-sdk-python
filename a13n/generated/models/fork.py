@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from ..models.memory_mount import MemoryMount
     from ..models.message_payload import MessagePayload
     from ..models.mount_create import MountCreate
-    from ..models.run_options import RunOptions
+    from ..models.run_options_input import RunOptionsInput
 
 
 T = TypeVar("T", bound="Fork")
@@ -23,31 +23,31 @@ class Fork:
     """
     Attributes:
         agent_id (str):
-        payload (MessagePayload):
+        input_ (MessagePayload):
         agent_revision_id (None | str | Omit):
         delivery (Delivery | Omit):
         environments (list[MountCreate] | Omit):
         fresh_environments (bool | Omit):
         kind (Literal['message'] | Omit):
         memories (list[MemoryMount] | Omit):
-        options (RunOptions | Omit): What a message may choose for the run it starts. A steer joins a run with the
+        options (RunOptionsInput | Omit): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
     """
 
     agent_id: str
-    payload: MessagePayload
+    input_: MessagePayload
     agent_revision_id: str | Omit | None = OMIT
     delivery: Delivery | Omit = OMIT
     environments: list[MountCreate] | Omit = OMIT
     fresh_environments: bool | Omit = OMIT
     kind: Literal["message"] | Omit = OMIT
     memories: list[MemoryMount] | Omit = OMIT
-    options: RunOptions | Omit = OMIT
+    options: RunOptionsInput | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
 
-        payload = self.payload.to_dict()
+        input_ = self.input_.to_dict()
 
         agent_revision_id: str | Omit | None
         if isinstance(self.agent_revision_id, Omit):
@@ -86,7 +86,7 @@ class Fork:
         field_dict.update(
             {
                 "agent_id": agent_id,
-                "payload": payload,
+                "input": input_,
             }
         )
         if agent_revision_id is not OMIT:
@@ -111,12 +111,12 @@ class Fork:
         from ..models.memory_mount import MemoryMount
         from ..models.message_payload import MessagePayload
         from ..models.mount_create import MountCreate
-        from ..models.run_options import RunOptions
+        from ..models.run_options_input import RunOptionsInput
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        payload = MessagePayload.from_dict(d.pop("payload"))
+        input_ = MessagePayload.from_dict(d.pop("input"))
 
         def _parse_agent_revision_id(data: object) -> str | Omit | None:
             if data is None:
@@ -161,15 +161,15 @@ class Fork:
                 memories.append(memories_item)
 
         _options = d.pop("options", OMIT)
-        options: RunOptions | Omit
+        options: RunOptionsInput | Omit
         if isinstance(_options, Omit):
             options = OMIT
         else:
-            options = RunOptions.from_dict(_options)
+            options = RunOptionsInput.from_dict(_options)
 
         fork = cls(
             agent_id=agent_id,
-            payload=payload,
+            input_=input_,
             agent_revision_id=agent_revision_id,
             delivery=delivery,
             environments=environments,

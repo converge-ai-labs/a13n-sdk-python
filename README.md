@@ -1,6 +1,6 @@
 # a13n Python SDK
 
-Use the async Python SDK to run agents and work with the resources of a13n Service 0.8.0. The SDK requires Python 3.13 or newer.
+Use the async Python SDK to run agents and work with the resources of a13n Service 0.9.0. The SDK requires Python 3.13 or newer.
 
 ## Quick start
 
@@ -50,5 +50,5 @@ print(response.status_code, response.request_id, response.parsed)
 ## Next steps
 
 - [Python SDK guide](docs/README.md)
-- [Moving to 0.8.0](docs/execution-and-migration.md)
+- [Moving to 0.9.0](docs/execution-and-migration.md)
 - [Development and validation](CONTRIBUTING.md)

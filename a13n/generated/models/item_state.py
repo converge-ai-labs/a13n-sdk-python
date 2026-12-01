@@ -6,6 +6,7 @@ class ItemState(StrEnum):
     FAILED = "failed"
     INTERRUPTED = "interrupted"
     IN_PROGRESS = "in_progress"
+    WAITING = "waiting"
 
     def __str__(self) -> str:
         return str(self.value)

@@ -12,8 +12,8 @@ The `a13n` logger and HTTP hooks expose operational metadata and omit credential
 
 ## Contract inputs and generation
 
-The seven pinned Service inputs are copied byte-for-byte. The independent SDK overlay describes public placement, successful response cardinality and selected precondition and replay policies. Generation validates the source pin and all 430 OpenAPI operations, including explicitly excluded ingress operations, and rejects duplicate public method locations. An overlay update is reviewed with any changed Service contract.
+The pinned Service inputs are copied byte-for-byte. OpenAPI owns wire paths, success statuses, write preconditions, replay admission, and `Retry-After` metadata. The Service overlay owns SDK method placement and pagination and is checked against OpenAPI. Generation verifies coverage of all 433 operations, including four explicitly excluded ingress operations, and rejects duplicate public methods.
 
 ## Compatibility and validation
 
-The public 0.8 interface is async-only and targets the Service 0.8 contract. Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.
+The public 0.9 interface is async-only and targets the Service 0.9 contract. Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.

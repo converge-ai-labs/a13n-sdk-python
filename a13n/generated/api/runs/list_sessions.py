@@ -5,14 +5,19 @@ import httpx
 
 from ...models.list_sessions_direction import ListSessionsDirection
 from ...models.list_sessions_sort import ListSessionsSort
+from ...models.read_view import ReadView
 from ...models.run_status import RunStatus
 from ...models.session_page import SessionPage
+from ...models.session_summary_page import SessionSummaryPage
 from ...models.trigger import Trigger
 from ...types import OMIT, Omit
 
 
 def build_request(
     *,
+    view: ReadView | Omit = OMIT,
+    title: str | Omit | None = OMIT,
+    event_target: bool | Omit = OMIT,
     text_query: str | Omit | None = OMIT,
     q: str | Omit | None = OMIT,
     application: str | Omit | None = OMIT,
@@ -34,6 +39,21 @@ def build_request(
         headers["X-Workspace-ID"] = x_workspace_id
 
     params: dict[str, Any] = {}
+
+    json_view: str | Omit = OMIT
+    if not isinstance(view, Omit):
+        json_view = str(view)
+
+    params["view"] = json_view
+
+    json_title: str | Omit | None
+    if isinstance(title, Omit):
+        json_title = OMIT
+    else:
+        json_title = title
+    params["title"] = json_title
+
+    params["event_target"] = event_target
 
     json_text_query: str | Omit | None
     if isinstance(text_query, Omit):
@@ -145,9 +165,25 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> SessionPage:
+def _parse_response(response: httpx.Response) -> SessionPage | SessionSummaryPage:
     if response.status_code == 200:
-        response_200 = SessionPage.from_dict(response.json())
+
+        def _parse_response_200(data: object) -> SessionPage | SessionSummaryPage:
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                response_200_type_0 = SessionPage.from_dict(data)
+
+                return response_200_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, dict):
+                raise TypeError()
+            response_200_type_1 = SessionSummaryPage.from_dict(data)
+
+            return response_200_type_1
+
+        response_200 = _parse_response_200(response.json())
 
         return response_200
 

@@ -28,7 +28,7 @@ from .events import (
 
 if TYPE_CHECKING:
     from .generated.resources import RunsRunId, ThreadsThreadIdInboxEntryId
-    from .types import Run
+    from .types import ItemPatch, Run
 
 
 async def _lines(response: httpx.Response, limit: int | None) -> AsyncGenerator[bytes]:
@@ -177,12 +177,15 @@ class ThreadFrame:
     data: dict[str, Any]
     cursor: str | None = None
     event: AGUIEvent | ObservationGap | None = None
+    item: ItemPatch | None = None
 
 
 class ThreadStream(SSEStream[ThreadFrame]):
     """Thread SSE frames, including the server's resume cursors and reset signals."""
 
     async def _read(self, response: httpx.Response) -> AsyncGenerator[ThreadFrame]:
+        from .types import ItemPatch
+
         fragments = FragmentAssembler()
         async with aclosing(_events(response, 1_048_576)) as events:
             async for kind, data, cursor in events:
@@ -192,7 +195,8 @@ class ThreadStream(SSEStream[ThreadFrame]):
                 if kind in {"reset", "gap"}:
                     fragments.clear()
                 event = fragments.push(raw["event"]) if kind == "delta" else None
-                yield ThreadFrame(kind, raw, cursor, event)
+                item = ItemPatch.from_dict(raw["item"]) if kind == "delta" and raw["item"] is not None else None
+                yield ThreadFrame(kind, raw, cursor, event, item)
         if (gap := fragments.finish()) is not None:
             yield ThreadFrame("gap", {}, event=gap)
 

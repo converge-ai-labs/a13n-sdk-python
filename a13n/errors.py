@@ -131,4 +131,10 @@ class InboxEntryError(A13nError):
     def __init__(self, entry: "InboxEntry", run: "Run | None" = None) -> None:
         self.entry = entry
         self.run = run
-        super().__init__(f"Inbox entry {entry.id} is {entry.status}; it was not consumed")
+        self.blocked_by_run_id = blocked = entry.blocked_by_run_id if isinstance(entry.blocked_by_run_id, str) else None
+        if blocked:
+            super().__init__(
+                f"Inbox entry {entry.id} is blocked by Run {blocked}; resolve that Run before waiting again"
+            )
+        else:
+            super().__init__(f"Inbox entry {entry.id} is {entry.status}; it was not consumed")

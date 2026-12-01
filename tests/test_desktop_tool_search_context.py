@@ -3,7 +3,7 @@
 import pytest
 
 from a13n.generated import models as wire
-from a13n.types import AgentOverride, RunOptions
+from a13n.types import AgentOverrideInput, RunOptionsInput
 
 
 @pytest.mark.parametrize(
@@ -38,7 +38,9 @@ def test_tool_search_round_trip_uses_one_generated_hierarchy(value: dict) -> Non
     assert search.to_dict() == value
     if "config" in value:
         assert isinstance(search.config, wire.ToolSearchConfig)
-    for model in (wire.AgentConfig, wire.AgentConfig, wire.AgentOverride, wire.AgentOverride):
-        base = {"model": "model_1"} if model in (wire.AgentConfig, wire.AgentConfig) else {}
+    for model in (wire.AgentConfigInput, wire.AgentConfigOutput, wire.AgentOverrideInput, wire.AgentOverrideOutput):
+        base = {"model": "model_1"} if model in (wire.AgentConfigInput, wire.AgentConfigOutput) else {}
         assert model.from_dict({**base, "tool_search": value}).to_dict() == {**base, "tool_search": value}
-    assert RunOptions(overrides=AgentOverride(tool_search=search)).to_dict() == {"overrides": {"tool_search": value}}
+    assert RunOptionsInput(overrides=AgentOverrideInput(tool_search=search)).to_dict() == {
+        "overrides": {"tool_search": value}
+    }

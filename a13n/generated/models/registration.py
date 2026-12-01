@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set import EnvironmentPermissionSet
+    from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
 
 
 T = TypeVar("T", bound="Registration")
@@ -21,20 +21,20 @@ class Registration:
         default_working_directory (str):
         device_id (str):
         name (str):
-        declared_capabilities (EnvironmentPermissionSet | None | Omit):
+        declared_capabilities (EnvironmentPermissionSetInput | None | Omit):
         description (None | str | Omit):
-        permission_ceiling (EnvironmentPermissionSet | Omit):
+        permission_ceiling (EnvironmentPermissionSetInput | Omit):
     """
 
     default_working_directory: str
     device_id: str
     name: str
-    declared_capabilities: EnvironmentPermissionSet | Omit | None = OMIT
+    declared_capabilities: EnvironmentPermissionSetInput | Omit | None = OMIT
     description: str | Omit | None = OMIT
-    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    permission_ceiling: EnvironmentPermissionSetInput | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.environment_permission_set import EnvironmentPermissionSet
+        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
 
         default_working_directory = self.default_working_directory
 
@@ -45,7 +45,7 @@ class Registration:
         declared_capabilities: dict[str, Any] | Omit | None
         if isinstance(self.declared_capabilities, Omit):
             declared_capabilities = OMIT
-        elif isinstance(self.declared_capabilities, EnvironmentPermissionSet):
+        elif isinstance(self.declared_capabilities, EnvironmentPermissionSetInput):
             declared_capabilities = self.declared_capabilities.to_dict()
         else:
             declared_capabilities = self.declared_capabilities
@@ -80,7 +80,7 @@ class Registration:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set import EnvironmentPermissionSet
+        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
 
         d = dict(src_dict)
         default_working_directory = d.pop("default_working_directory")
@@ -89,7 +89,7 @@ class Registration:
 
         name = d.pop("name")
 
-        def _parse_declared_capabilities(data: object) -> EnvironmentPermissionSet | Omit | None:
+        def _parse_declared_capabilities(data: object) -> EnvironmentPermissionSetInput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -97,12 +97,12 @@ class Registration:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                declared_capabilities_type_0 = EnvironmentPermissionSet.from_dict(data)
+                declared_capabilities_type_0 = EnvironmentPermissionSetInput.from_dict(data)
 
                 return declared_capabilities_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EnvironmentPermissionSet | Omit | None, data)
+            return cast(EnvironmentPermissionSetInput | Omit | None, data)
 
         declared_capabilities = _parse_declared_capabilities(d.pop("declared_capabilities", OMIT))
 
@@ -116,11 +116,11 @@ class Registration:
         description = _parse_description(d.pop("description", OMIT))
 
         _permission_ceiling = d.pop("permission_ceiling", OMIT)
-        permission_ceiling: EnvironmentPermissionSet | Omit
+        permission_ceiling: EnvironmentPermissionSetInput | Omit
         if isinstance(_permission_ceiling, Omit):
             permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSetInput.from_dict(_permission_ceiling)
 
         registration = cls(
             default_working_directory=default_working_directory,

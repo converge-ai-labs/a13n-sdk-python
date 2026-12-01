@@ -3,16 +3,20 @@
 import pytest
 
 from a13n.generated import models as wire
-from a13n.types import AgentOverride, RunOptions
+from a13n.types import AgentOverrideInput, RunOptionsInput
 
 METRICS = {"time_to_first_chunk_seconds": None, "request_duration_seconds": 0, "output_tokens_per_second": None}
 
 
 def test_public_overrides_reject_retired_platform_settings():
     with pytest.raises(TypeError):
-        AgentOverride(platform_tools={})
-    assert RunOptions(overrides=AgentOverride(builtin_skills=[])).to_dict() == {"overrides": {"builtin_skills": []}}
-    assert RunOptions(overrides=AgentOverride(builtin_skills=None)).to_dict() == {"overrides": {"builtin_skills": None}}
+        AgentOverrideInput(platform_tools={})
+    assert RunOptionsInput(overrides=AgentOverrideInput(builtin_skills=[])).to_dict() == {
+        "overrides": {"builtin_skills": []}
+    }
+    assert RunOptionsInput(overrides=AgentOverrideInput(builtin_skills=None)).to_dict() == {
+        "overrides": {"builtin_skills": None}
+    }
 
 
 @pytest.mark.parametrize("trigger", [{"type": "any_change"}, {"type": "change_count", "count": 1}])
@@ -26,7 +30,7 @@ def test_memory_settings_policies_and_native_nulls_round_trip(trigger):
     }
     policy = {"enabled": False, "check_interval_seconds": 30, "cooldown_seconds": 0, "model": None, "trigger": trigger}
     assert wire.OrganizationPolicy.from_dict(policy).to_dict() == policy
-    assert wire.AgentConfig.from_dict({"model": "live", "memory": memory}).to_dict() == {
+    assert wire.AgentConfigInput.from_dict({"model": "live", "memory": memory}).to_dict() == {
         "model": "live",
         "memory": memory,
     }

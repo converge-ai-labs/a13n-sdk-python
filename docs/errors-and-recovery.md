@@ -21,7 +21,7 @@ except UnknownOutcomeError as error:
 
 ## Save the receipt before waiting
 
-Use `entry = await agent.submit(prompt, idempotency_key=key)` and persist `entry.thread_id` and `entry.id`. Recover with `client.threads(thread_id).inbox(entry_id).result()`; it binds the exact Run once the entry is consumed.
+Use `entry = await agent.submit(prompt, idempotency_key=key)` and persist `entry.thread_id` and `entry.id`. Recover with `client.threads(thread_id).inbox(entry_id).wait()`; it binds the exact Run once the entry is consumed.
 
 ## Recover a queued or interrupted observation
 

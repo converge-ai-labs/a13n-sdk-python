@@ -31,7 +31,7 @@ def test_fresh_schedule_invocation_retains_initial_resources() -> None:
         "environments": [{"environment_id": "env_123", "name": "work"}],
         "memories": [{"memory_id": "mem_123", "name": "notes", "access": "read"}],
     }
-    for model in (wire.ScheduleInvocation, wire.ScheduleInvocation):
+    for model in (wire.ScheduleInvocationInput, wire.ScheduleInvocationInput):
         encoded = model.from_dict(value).to_dict()
         assert encoded["browser_binding"] == value["browser_binding"]
         assert encoded["environments"] == value["environments"]

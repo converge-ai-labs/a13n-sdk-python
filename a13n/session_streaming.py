@@ -47,7 +47,7 @@ class SessionItemsFrame:
                     TextMessage(
                         content["role"],
                         content.get("text"),
-                        tuple(Citation.from_dict(citation) for citation in content.get("citations", [])),
+                        tuple(Citation.model_validate(citation) for citation in content.get("citations", [])),
                     )
                 )
         return tuple(messages)

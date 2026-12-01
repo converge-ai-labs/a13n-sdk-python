@@ -10,7 +10,7 @@ from attrs import field as _attrs_field
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config import AgentConfig
+    from ..models.agent_config_output import AgentConfigOutput
 
 
 T = TypeVar("T", bound="AgentRevision")
@@ -21,7 +21,7 @@ class AgentRevision:
     """
     Attributes:
         agent_id (str):
-        config (AgentConfig):
+        config (AgentConfigOutput):
         created_at (datetime.datetime):
         created_by_id (str):
         digest (str):
@@ -33,7 +33,7 @@ class AgentRevision:
     """
 
     agent_id: str
-    config: AgentConfig
+    config: AgentConfigOutput
     created_at: datetime.datetime
     created_by_id: str
     digest: str
@@ -88,12 +88,12 @@ class AgentRevision:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config import AgentConfig
+        from ..models.agent_config_output import AgentConfigOutput
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
-        config = AgentConfig.from_dict(d.pop("config"))
+        config = AgentConfigOutput.from_dict(d.pop("config"))
 
         created_at = datetime.datetime.fromisoformat(d.pop("created_at"))
 

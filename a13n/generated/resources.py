@@ -222,6 +222,9 @@ class Threads(Resource):
     def list(
         self,
         *,
+        view: wire.ReadView | Omit = OMIT,
+        q: str | Omit | None = OMIT,
+        event_target: bool | Omit = OMIT,
         session_id: str | Omit | None = OMIT,
         occurrence_id: str | Omit | None = OMIT,
         origin: list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
@@ -230,13 +233,16 @@ class Threads(Resource):
         label: list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.ThreadPage, wire.Thread]:
+    ) -> CursorPage[wire.ThreadPage | wire.ThreadSummaryPage, wire.Thread | wire.ThreadSummary]:
         from .api.runs import list_threads as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
                 await self._client._request(
                     endpoint.build_request(
+                        view=view,
+                        q=q,
+                        event_target=event_target,
                         session_id=session_id,
                         occurrence_id=occurrence_id,
                         origin=origin,
@@ -668,7 +674,9 @@ class MemoriesOrganizationsOrganizationIdCandidate(Resource):
 
 
 class Environments(Resource):
-    async def create(self, *, body: wire.ExternalTargetCreate | wire.ManagedEnvironmentCreate) -> wire.EnvironmentView:
+    async def create(
+        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
+    ) -> wire.EnvironmentView:
         from .api.environments import create_environment as endpoint
 
         return (
@@ -882,7 +890,7 @@ class Agents(Resource):
 
         return (
             await self._client._request(
-                endpoint.build_request(body=body), endpoint._parse_response, (204,), True, "none"
+                endpoint.build_request(body=body), endpoint._parse_response, (204,), True, "safe_repeat_post"
             )
         ).parsed
 
@@ -1179,7 +1187,7 @@ class Skills(Resource):
 
         return (
             await self._client._request(
-                endpoint.build_request(body=body), endpoint._parse_response, (200,), True, "none"
+                endpoint.build_request(body=body), endpoint._parse_response, (200,), True, "safe_repeat_post"
             )
         ).parsed
 
@@ -1521,16 +1529,16 @@ class Providers(Resource):
         return ProvidersModels(self._client, self._bindings)
 
     @property
+    def cloudflare_deployments(self) -> ProvidersCloudflareDeployments:
+        return ProvidersCloudflareDeployments(self._client, self._bindings)
+
+    @property
     def connectors(self) -> ProvidersConnectors:
         return ProvidersConnectors(self._client, self._bindings)
 
     @property
     def browsers(self) -> ProvidersBrowsers:
         return ProvidersBrowsers(self._client, self._bindings)
-
-    @property
-    def cloudflare_deployments(self) -> ProvidersCloudflareDeployments:
-        return ProvidersCloudflareDeployments(self._client, self._bindings)
 
     @property
     def environments(self) -> ProvidersEnvironments:
@@ -1882,7 +1890,7 @@ class RunsRunId(RunMethods):
         ).parsed
 
     async def cancel(self) -> wire.Run:
-        from .api.runs import interrupt_run as endpoint
+        from .api.runs import cancel_run as endpoint
 
         return (
             await self._client._request(
@@ -1981,6 +1989,94 @@ class RunsRunIdAppsAppIdTools(Resource):
                 endpoint.build_request(body=body, app_id=self._bindings["app_id"], run_id=self._bindings["run_id"]),
                 endpoint._parse_response,
                 (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+
+class ProvidersCloudflareDeployments(Resource):
+    async def create(self, *, body: wire.DeploymentCreate) -> wire.Deployment:
+        from .api.cloudflare_deployments import create_cloudflare_deployment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body), endpoint._parse_response, (202,), True, "none"
+            )
+        ).parsed
+
+    async def list(self) -> wire.DeploymentList:
+        from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
+        ).parsed
+
+    def __call__(self, deployment_id: str) -> ProvidersCloudflareDeploymentsDeploymentId:
+        return ProvidersCloudflareDeploymentsDeploymentId(self._client, self._bind("deployment_id", deployment_id))
+
+
+class ProvidersCloudflareDeploymentsDeploymentId(Resource):
+    async def cancel_upgrade(self, *, if_match: str) -> wire.Deployment:
+        from .api.cloudflare_deployments import cancel_cloudflare_deployment_upgrade as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def get(self) -> wire.Deployment:
+        from .api.cloudflare_deployments import get_cloudflare_deployment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(deployment_id=self._bindings["deployment_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def retire(self, *, if_match: str) -> wire.Deployment:
+        from .api.cloudflare_deployments import retire_cloudflare_deployment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def retry(self, *, body: wire.DeploymentRetry, if_match: str) -> wire.Deployment:
+        from .api.cloudflare_deployments import retry_cloudflare_deployment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def upgrade(self, *, body: wire.DeploymentUpgrade, if_match: str) -> wire.Deployment:
+        from .api.cloudflare_deployments import upgrade_cloudflare_deployment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+                endpoint._parse_response,
+                (202,),
                 True,
                 "none",
             )
@@ -2492,6 +2588,19 @@ class EnvironmentsEnvironmentId(Resource):
 
     async def retry_creation(self, *, if_match: str) -> wire.EnvironmentView:
         from .api.environments import retry_environment_creation as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def start(self, *, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import start_environment as endpoint
 
         return (
             await self._client._request(
@@ -3095,27 +3204,6 @@ class ProvidersBrowsers(Resource):
 
     def __call__(self, provider_id: str) -> ProvidersBrowsersProviderId:
         return ProvidersBrowsersProviderId(self._client, self._bind("provider_id", provider_id))
-
-
-class ProvidersCloudflareDeployments(Resource):
-    async def create(self, *, body: wire.DeploymentCreate) -> wire.Deployment:
-        from .api.cloudflare_deployments import create_cloudflare_deployment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body), endpoint._parse_response, (202,), True, "none"
-            )
-        ).parsed
-
-    async def list(self) -> wire.DeploymentList:
-        from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
-
-        return (
-            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
-        ).parsed
-
-    def __call__(self, deployment_id: str) -> ProvidersCloudflareDeploymentsDeploymentId:
-        return ProvidersCloudflareDeploymentsDeploymentId(self._client, self._bind("deployment_id", deployment_id))
 
 
 class Connectors(Resource):
@@ -3798,6 +3886,9 @@ class Sessions(Resource):
     def list(
         self,
         *,
+        view: wire.ReadView | Omit = OMIT,
+        title: str | Omit | None = OMIT,
+        event_target: bool | Omit = OMIT,
         text_query: str | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         application: str | Omit | None = OMIT,
@@ -3812,13 +3903,16 @@ class Sessions(Resource):
         direction: wire.ListSessionsDirection | Omit = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.SessionPage, wire.Session]:
+    ) -> CursorPage[wire.SessionPage | wire.SessionSummaryPage, wire.Session | wire.SessionSummary]:
         from .api.runs import list_sessions as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
                 await self._client._request(
                     endpoint.build_request(
+                        view=view,
+                        title=title,
+                        event_target=event_target,
                         text_query=text_query,
                         q=q,
                         application=application,
@@ -3963,7 +4057,7 @@ class AssetsUploads(Resource):
             await self._client._request(
                 endpoint.build_request(body=body, idempotency_key=idempotency_key),
                 endpoint._parse_response,
-                (200, 201),
+                (200,),
                 True,
                 "idempotent_keyed_post",
             )
@@ -5301,47 +5395,6 @@ class SkillsBuiltinName(Resource):
     @property
     def content(self) -> SkillsBuiltinNameContent:
         return SkillsBuiltinNameContent(self._client, self._bindings)
-
-
-class ProvidersCloudflareDeploymentsDeploymentId(Resource):
-    async def get(self) -> wire.Deployment:
-        from .api.cloudflare_deployments import get_cloudflare_deployment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(deployment_id=self._bindings["deployment_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "safe_read",
-            )
-        ).parsed
-
-    async def retire(self, *, if_match: str) -> wire.Deployment:
-        from .api.cloudflare_deployments import retire_cloudflare_deployment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def retry(self, *, body: wire.DeploymentRetry, if_match: str) -> wire.Deployment:
-        from .api.cloudflare_deployments import retry_cloudflare_deployment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
 
 
 class EnvironmentsEnvironmentIdMetrics(Resource):
@@ -8138,6 +8191,9 @@ class RawThreads(Resource):
     async def list(
         self,
         *,
+        view: wire.ReadView | Omit = OMIT,
+        q: str | Omit | None = OMIT,
+        event_target: bool | Omit = OMIT,
         session_id: str | Omit | None = OMIT,
         occurrence_id: str | Omit | None = OMIT,
         origin: list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
@@ -8146,11 +8202,14 @@ class RawThreads(Resource):
         label: list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.ThreadPage]:
+    ) -> RawResponse[wire.ThreadPage | wire.ThreadSummaryPage]:
         from .api.runs import list_threads as endpoint
 
         return await self._client._request(
             endpoint.build_request(
+                view=view,
+                q=q,
+                event_target=event_target,
                 session_id=session_id,
                 occurrence_id=occurrence_id,
                 origin=origin,
@@ -8526,7 +8585,7 @@ class RawMemoriesOrganizationsOrganizationIdCandidate(Resource):
 
 class RawEnvironments(Resource):
     async def create(
-        self, *, body: wire.ExternalTargetCreate | wire.ManagedEnvironmentCreate
+        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
     ) -> RawResponse[wire.EnvironmentView]:
         from .api.environments import create_environment as endpoint
 
@@ -8708,7 +8767,7 @@ class RawAgents(Resource):
         from .api.agents import validate_agent as endpoint
 
         return await self._client._request(
-            endpoint.build_request(body=body), endpoint._parse_response, (204,), True, "none"
+            endpoint.build_request(body=body), endpoint._parse_response, (204,), True, "safe_repeat_post"
         )
 
     def __call__(self, agent_id: str) -> RawAgentsAgentId:
@@ -8962,7 +9021,7 @@ class RawSkills(Resource):
         from .api.skills import validate_skill as endpoint
 
         return await self._client._request(
-            endpoint.build_request(body=body), endpoint._parse_response, (200,), True, "none"
+            endpoint.build_request(body=body), endpoint._parse_response, (200,), True, "safe_repeat_post"
         )
 
     def __call__(self, skill_id: str) -> RawSkillsSkillId:
@@ -9250,16 +9309,16 @@ class RawProviders(Resource):
         return RawProvidersModels(self._client, self._bindings)
 
     @property
+    def cloudflare_deployments(self) -> RawProvidersCloudflareDeployments:
+        return RawProvidersCloudflareDeployments(self._client, self._bindings)
+
+    @property
     def connectors(self) -> RawProvidersConnectors:
         return RawProvidersConnectors(self._client, self._bindings)
 
     @property
     def browsers(self) -> RawProvidersBrowsers:
         return RawProvidersBrowsers(self._client, self._bindings)
-
-    @property
-    def cloudflare_deployments(self) -> RawProvidersCloudflareDeployments:
-        return RawProvidersCloudflareDeployments(self._client, self._bindings)
 
     @property
     def environments(self) -> RawProvidersEnvironments:
@@ -9561,7 +9620,7 @@ class RawRunsRunId(Resource):
         )
 
     async def cancel(self) -> RawResponse[wire.Run]:
-        from .api.runs import interrupt_run as endpoint
+        from .api.runs import cancel_run as endpoint
 
         return await self._client._request(
             endpoint.build_request(run_id=self._bindings["run_id"]),
@@ -9653,6 +9712,82 @@ class RawRunsRunIdAppsAppIdTools(Resource):
             endpoint.build_request(body=body, app_id=self._bindings["app_id"], run_id=self._bindings["run_id"]),
             endpoint._parse_response,
             (200,),
+            True,
+            "none",
+        )
+
+
+class RawProvidersCloudflareDeployments(Resource):
+    async def create(self, *, body: wire.DeploymentCreate) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import create_cloudflare_deployment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body), endpoint._parse_response, (202,), True, "none"
+        )
+
+    async def list(self) -> RawResponse[wire.DeploymentList]:
+        from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+    def __call__(self, deployment_id: str) -> RawProvidersCloudflareDeploymentsDeploymentId:
+        return RawProvidersCloudflareDeploymentsDeploymentId(self._client, self._bind("deployment_id", deployment_id))
+
+
+class RawProvidersCloudflareDeploymentsDeploymentId(Resource):
+    async def cancel_upgrade(self, *, if_match: str) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import cancel_cloudflare_deployment_upgrade as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def get(self) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import get_cloudflare_deployment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(deployment_id=self._bindings["deployment_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def retire(self, *, if_match: str) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import retire_cloudflare_deployment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def retry(self, *, body: wire.DeploymentRetry, if_match: str) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import retry_cloudflare_deployment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def upgrade(self, *, body: wire.DeploymentUpgrade, if_match: str) -> RawResponse[wire.Deployment]:
+        from .api.cloudflare_deployments import upgrade_cloudflare_deployment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
+            endpoint._parse_response,
+            (202,),
             True,
             "none",
         )
@@ -10077,6 +10212,17 @@ class RawEnvironmentsEnvironmentId(Resource):
 
     async def retry_creation(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
         from .api.environments import retry_environment_creation as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def start(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import start_environment as endpoint
 
         return await self._client._request(
             endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
@@ -10598,25 +10744,6 @@ class RawProvidersBrowsers(Resource):
 
     def __call__(self, provider_id: str) -> RawProvidersBrowsersProviderId:
         return RawProvidersBrowsersProviderId(self._client, self._bind("provider_id", provider_id))
-
-
-class RawProvidersCloudflareDeployments(Resource):
-    async def create(self, *, body: wire.DeploymentCreate) -> RawResponse[wire.Deployment]:
-        from .api.cloudflare_deployments import create_cloudflare_deployment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body), endpoint._parse_response, (202,), True, "none"
-        )
-
-    async def list(self) -> RawResponse[wire.DeploymentList]:
-        from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
-        )
-
-    def __call__(self, deployment_id: str) -> RawProvidersCloudflareDeploymentsDeploymentId:
-        return RawProvidersCloudflareDeploymentsDeploymentId(self._client, self._bind("deployment_id", deployment_id))
 
 
 class RawConnectors(Resource):
@@ -11145,6 +11272,9 @@ class RawSessions(Resource):
     async def list(
         self,
         *,
+        view: wire.ReadView | Omit = OMIT,
+        title: str | Omit | None = OMIT,
+        event_target: bool | Omit = OMIT,
         text_query: str | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         application: str | Omit | None = OMIT,
@@ -11159,11 +11289,14 @@ class RawSessions(Resource):
         direction: wire.ListSessionsDirection | Omit = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.SessionPage]:
+    ) -> RawResponse[wire.SessionPage | wire.SessionSummaryPage]:
         from .api.runs import list_sessions as endpoint
 
         return await self._client._request(
             endpoint.build_request(
+                view=view,
+                title=title,
+                event_target=event_target,
                 text_query=text_query,
                 q=q,
                 application=application,
@@ -11277,7 +11410,7 @@ class RawAssetsUploads(Resource):
         return await self._client._request(
             endpoint.build_request(body=body, idempotency_key=idempotency_key),
             endpoint._parse_response,
-            (200, 201),
+            (200,),
             True,
             "idempotent_keyed_post",
         )
@@ -12402,41 +12535,6 @@ class RawSkillsBuiltinName(Resource):
     @property
     def content(self) -> RawSkillsBuiltinNameContent:
         return RawSkillsBuiltinNameContent(self._client, self._bindings)
-
-
-class RawProvidersCloudflareDeploymentsDeploymentId(Resource):
-    async def get(self) -> RawResponse[wire.Deployment]:
-        from .api.cloudflare_deployments import get_cloudflare_deployment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(deployment_id=self._bindings["deployment_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    async def retire(self, *, if_match: str) -> RawResponse[wire.Deployment]:
-        from .api.cloudflare_deployments import retire_cloudflare_deployment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(if_match=if_match, deployment_id=self._bindings["deployment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
-
-    async def retry(self, *, body: wire.DeploymentRetry, if_match: str) -> RawResponse[wire.Deployment]:
-        from .api.cloudflare_deployments import retry_cloudflare_deployment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body, if_match=if_match, deployment_id=self._bindings["deployment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
 
 
 class RawEnvironmentsEnvironmentIdMetrics(Resource):

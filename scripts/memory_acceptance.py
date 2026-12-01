@@ -83,7 +83,7 @@ async def main() -> None:
             body=wire.NewThread(
                 agent_id=required("A13N_AGENT"),
                 memories=mounts,
-                payload=wire.MessagePayload(content=[wire.TextPart(type_="text", text="Memory SDK acceptance.")]),
+                input_=wire.MessagePayload(content=[wire.TextPart(type_="text", text="Memory SDK acceptance.")]),
             ),
             idempotency_key=key,
         )

@@ -27,6 +27,7 @@ from .errors import (
     UnknownOutcomeError,
     status_error,
 )
+from .generated.http_metadata import RETRY_AFTER_HEADER
 from .generated.resources import RawServiceResources, ServiceResources
 
 _LOG = logging.getLogger("a13n")
@@ -302,7 +303,7 @@ class Client(ServiceResources):
                             assert isinstance(failure, APIStatusError)
                             ambiguous_response = failure
                         if response.status_code in _RETRYABLE and attempt < retries:
-                            delay = _retry_delay(attempt, response.headers.get("retry-after"))
+                            delay = _retry_delay(attempt, response.headers.get(RETRY_AFTER_HEADER))
                             if delay <= _MAX_RETRY_DELAY and delay < deadline - now():
                                 await asyncio.sleep(delay)
                                 continue

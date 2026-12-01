@@ -20,7 +20,7 @@ class TemplateUpdate:
     """Fields left out stay unchanged; `description: null` clears it.
 
     A new provider or recipe needs `write` on the provider and applies to environments created afterwards;
-    existing ones keep what they were built with, and the idle policy applies to all of them. `enabled: false`
+    existing ones keep their accepted recipe. Idle timers apply live to instances that inherit them. `enabled: false`
     refuses new environments, including reserved ones never created; created ones keep working.
 
         Attributes:

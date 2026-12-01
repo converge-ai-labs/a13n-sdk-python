@@ -6,7 +6,7 @@ import httpx
 import pytest
 from pydantic import BaseModel
 
-from a13n import Approve, Client, Deny, Failed, InboxEntryError, Returned
+from a13n import Approve, Client, ConflictError, Deny, Failed, InboxEntryError, Returned
 from a13n import types as wire
 
 NOW = "2026-09-24T00:00:00Z"
@@ -52,7 +52,7 @@ def entry_view(thread_id: str = "thr_1", status: str = "pending") -> dict:
         "kind": "message",
         "options": {},
         "origin_run_id": None,
-        "payload": {"content": [{"type": "text", "text": "Hello"}]},
+        "input": {"content": [{"type": "text", "text": "Hello"}]},
         "position": 1,
         "principal_id": "usr_1",
         "status": status,
@@ -123,7 +123,7 @@ def test_submit_run_chat_and_recover_consumed_entry() -> None:
             entry = await chat.submit("one", idempotency_key="turn-one")
             assert entry.id == "ent_1" and entry.thread_id == chat.thread_id == "thr_1"
             assert len(requests) == 1  # submit does not wait or bind a provisional Run
-            final = await client.threads("thr_1").inbox(entry.id).result(poll_interval=0)
+            final = await client.threads("thr_1").inbox(entry.id).wait(poll_interval=0)
             assert final.id == "run_1" and final.text is None
 
             @dataclass
@@ -138,7 +138,7 @@ def test_submit_run_chat_and_recover_consumed_entry() -> None:
             await chat.run("two", delivery="next_run", poll_interval=0)
             assert requests[0].url.path == "/api/v1/threads"
             assert requests[4].url.path == "/api/v1/threads/thr_1/inbox"
-            assert jobs[1]["payload"] == {"content": [{"type": "text", "text": "two"}]}
+            assert jobs[1]["input"] == {"content": [{"type": "text", "text": "two"}]}
             assert jobs[1]["delivery"] == "next_run"
             assert not hasattr(final, "client")
 
@@ -155,7 +155,7 @@ def test_unconsumed_assigned_run_is_evidence_not_result(status) -> None:
 
         async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
             with pytest.raises(InboxEntryError) as captured:
-                await client.threads("thr_1").inbox("ent_1").result()
+                await client.threads("thr_1").inbox("ent_1").wait()
             assert captured.value.entry.status == status
             assert captured.value.run.id == "run_1"
 
@@ -233,5 +233,63 @@ def test_tool_loop_is_opt_in_and_captures_handler_exceptions() -> None:
             assert completed.text == "done"
             assert [step.status for step in steps] == ["waiting", "completed"]
             assert request_bodies == [{"approvals": {}, "calls": {"tc1": {"status": "failed", "message": "bad 5"}}}]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("method", ["run", "stream", "wait"])
+def test_inbox_blocker_is_authoritative_on_one_read(method):
+    async def scenario():
+        reads = []
+
+        def handle(request):
+            if request.method == "POST":
+                assert "input" in json.loads(request.content) and "payload" not in json.loads(request.content)
+                return httpx.Response(201, json=submitted())
+            if request.url.path.endswith("/stream"):
+                return httpx.Response(200, content=b"", headers={"Content-Type": "text/event-stream"})
+            reads.append(request.url.path)
+            assert request.url.path.endswith("/inbox/ent_1")
+            return httpx.Response(200, json={**entry_view(status="pending"), "blocked_by_run_id": "run_blocker"})
+
+        async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
+            agent = client.agents("agt")
+            with pytest.raises(InboxEntryError, match="blocked by Run run_blocker") as caught:
+                if method == "run":
+                    await agent.run("next turn")
+                elif method == "stream":
+                    async with agent.stream("next turn") as stream:
+                        await anext(aiter(stream))
+                else:
+                    await client.threads("thr_1").inbox("ent_1").wait()
+        assert len(reads) == 1
+        assert caught.value.entry.status == "pending"
+        assert caught.value.blocked_by_run_id == caught.value.entry.blocked_by_run_id == "run_blocker"
+
+    asyncio.run(scenario())
+
+
+def test_steer_incompatible_409_preserves_machine_reason_without_replay():
+    async def scenario():
+        requests = []
+
+        def handle(request):
+            requests.append(request)
+            return httpx.Response(
+                409,
+                json={
+                    "error": {
+                        "code": "conflict",
+                        "message": "Conflict",
+                        "request_id": "req",
+                        "details": {"kind": "run", "id": "run_active", "reason": "steer_incompatible"},
+                    }
+                },
+            )
+
+        async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
+            with pytest.raises(ConflictError) as caught:
+                await client.agents("agt").run("input", thread="thr_1", delivery="steer")
+        assert caught.value.reason == "steer_incompatible" and len(requests) == 1
 
     asyncio.run(scenario())

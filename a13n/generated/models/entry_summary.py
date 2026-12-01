@@ -33,14 +33,15 @@ class EntrySummary:
         failure (FailureSummary | None):
         finished_at (datetime.datetime | None):
         id (str):
+        input_ (Preview):
         kind (EntrySummaryKind):
         origin_run_id (None | str):
-        payload (Preview):
         position (int):
         principal_id (str):
         status (EntryStatus):
         thread_id (str):
         app_id (None | str | Omit):
+        blocked_by_run_id (None | str | Omit):
         omitted_sections (list[str] | Omit):
         view (Literal['compact'] | Omit):
     """
@@ -54,14 +55,15 @@ class EntrySummary:
     failure: FailureSummary | None
     finished_at: datetime.datetime | None
     id: str
+    input_: Preview
     kind: EntrySummaryKind
     origin_run_id: str | None
-    payload: Preview
     position: int
     principal_id: str
     status: EntryStatus
     thread_id: str
     app_id: str | Omit | None = OMIT
+    blocked_by_run_id: str | Omit | None = OMIT
     omitted_sections: list[str] | Omit = OMIT
     view: Literal["compact"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -99,12 +101,12 @@ class EntrySummary:
 
         id = self.id
 
+        input_ = self.input_.to_dict()
+
         kind = self.kind.value
 
         origin_run_id: str | None
         origin_run_id = self.origin_run_id
-
-        payload = self.payload.to_dict()
 
         position = self.position
 
@@ -119,6 +121,12 @@ class EntrySummary:
             app_id = OMIT
         else:
             app_id = self.app_id
+
+        blocked_by_run_id: str | Omit | None
+        if isinstance(self.blocked_by_run_id, Omit):
+            blocked_by_run_id = OMIT
+        else:
+            blocked_by_run_id = self.blocked_by_run_id
 
         omitted_sections: list[str] | Omit = OMIT
         if not isinstance(self.omitted_sections, Omit):
@@ -139,9 +147,9 @@ class EntrySummary:
                 "failure": failure,
                 "finished_at": finished_at,
                 "id": id,
+                "input": input_,
                 "kind": kind,
                 "origin_run_id": origin_run_id,
-                "payload": payload,
                 "position": position,
                 "principal_id": principal_id,
                 "status": status,
@@ -150,6 +158,8 @@ class EntrySummary:
         )
         if app_id is not OMIT:
             field_dict["app_id"] = app_id
+        if blocked_by_run_id is not OMIT:
+            field_dict["blocked_by_run_id"] = blocked_by_run_id
         if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
         if view is not OMIT:
@@ -228,6 +238,8 @@ class EntrySummary:
 
         id = d.pop("id")
 
+        input_ = Preview.from_dict(d.pop("input"))
+
         kind = EntrySummaryKind(d.pop("kind"))
 
         def _parse_origin_run_id(data: object) -> str | None:
@@ -236,8 +248,6 @@ class EntrySummary:
             return cast(str | None, data)
 
         origin_run_id = _parse_origin_run_id(d.pop("origin_run_id"))
-
-        payload = Preview.from_dict(d.pop("payload"))
 
         position = d.pop("position")
 
@@ -256,6 +266,15 @@ class EntrySummary:
 
         app_id = _parse_app_id(d.pop("app_id", OMIT))
 
+        def _parse_blocked_by_run_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        blocked_by_run_id = _parse_blocked_by_run_id(d.pop("blocked_by_run_id", OMIT))
+
         omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
         view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
@@ -272,14 +291,15 @@ class EntrySummary:
             failure=failure,
             finished_at=finished_at,
             id=id,
+            input_=input_,
             kind=kind,
             origin_run_id=origin_run_id,
-            payload=payload,
             position=position,
             principal_id=principal_id,
             status=status,
             thread_id=thread_id,
             app_id=app_id,
+            blocked_by_run_id=blocked_by_run_id,
             omitted_sections=omitted_sections,
             view=view,
         )

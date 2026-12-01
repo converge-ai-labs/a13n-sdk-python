@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
     from ..models.schedule_create_labels import ScheduleCreateLabels
-    from ..models.schedule_invocation import ScheduleInvocation
+    from ..models.schedule_invocation_input import ScheduleInvocationInput
     from ..models.schedule_target import ScheduleTarget
 
 
@@ -23,7 +23,7 @@ T = TypeVar("T", bound="ScheduleCreate")
 class ScheduleCreate:
     """
     Attributes:
-        invocation (ScheduleInvocation):
+        invocation (ScheduleInvocationInput):
         name (str):
         schedule (CronSchedule | OnceSchedule):
         description (None | str | Omit):
@@ -33,7 +33,7 @@ class ScheduleCreate:
         target (ScheduleTarget | Omit): Omitted IDs create a session and, for thread mode, one empty reusable thread.
     """
 
-    invocation: ScheduleInvocation
+    invocation: ScheduleInvocationInput
     name: str
     schedule: CronSchedule | OnceSchedule
     description: str | Omit | None = OMIT
@@ -102,11 +102,11 @@ class ScheduleCreate:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
         from ..models.schedule_create_labels import ScheduleCreateLabels
-        from ..models.schedule_invocation import ScheduleInvocation
+        from ..models.schedule_invocation_input import ScheduleInvocationInput
         from ..models.schedule_target import ScheduleTarget
 
         d = dict(src_dict)
-        invocation = ScheduleInvocation.from_dict(d.pop("invocation"))
+        invocation = ScheduleInvocationInput.from_dict(d.pop("invocation"))
 
         name = d.pop("name")
 

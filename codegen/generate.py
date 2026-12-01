@@ -3,6 +3,7 @@
 Generation does not import, check out, or execute the Service.
 """
 
+import argparse
 import ast
 import json
 import re
@@ -20,7 +21,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
 TARGET = ROOT / "a13n/generated"
-SNAPSHOT = ROOT / "contract/service-080-contract"
+SNAPSHOT = ROOT / "contract/service-090-contract"
 OVERLAY = ROOT / "contract/sdk-overlay.json"
 
 
@@ -28,7 +29,7 @@ def run(*args: str, cwd: Path = ROOT) -> None:
     subprocess.run(args, cwd=cwd, check=True)
 
 
-def prepare(document: dict) -> dict:
+def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
     """Generator-only annotations; the published 3.1 contract stays unchanged."""
     document = json.loads(json.dumps(document))
     schemas = document["components"]["schemas"]
@@ -46,8 +47,7 @@ def prepare(document: dict) -> dict:
             for child in schema.get(keyword, []):
                 strip_defaults(child)
 
-    # The two Pydantic projections share a semantic shape. The input shape
-    # includes the broader decimal/nullable representation accepted on writes.
+    # The official overlay is the sole source of input/output model pairings.
     renames = {
         "RunView": "Run",
         "ThreadView": "Thread",
@@ -55,10 +55,14 @@ def prepare(document: dict) -> dict:
         "SessionView": "Session",
         "Submitted": "SubmissionReceipt",
     }
-    for name in list(schemas):
-        if name.endswith("-Input") and (base := name.removesuffix("-Input")) + "-Output" in schemas:
-            schemas.pop(base + "-Output")
-            renames[name] = renames[base + "-Output"] = base
+    for name, merge in merges.items():
+        input_name, output_name = merge["input"], merge["output"]
+        if name in schemas or input_name not in schemas or output_name not in schemas:
+            raise ValueError(f"Invalid model merge: {name}")
+        if schemas[input_name] != schemas[output_name]:
+            raise ValueError(f"Model merge would discard direction-specific validation: {name}")
+        schemas.pop(output_name)
+        renames[input_name] = renames[output_name] = name
     for old, new in renames.items():
         if old in schemas:
             schemas[new] = schemas.pop(old)
@@ -206,15 +210,7 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
     rows = validate_overlay(document, overlay)
     document = project_operations(document)
     source = work / "openapi.json"
-    projected = prepare(with_session_models(document, json.loads(session)))
-    # Service replays some admitted writes with alternate success statuses.
-    for row in rows.values():
-        if row["excluded"]:
-            continue
-        responses = projected["paths"][row["path"]][row["method"].lower()]["responses"]
-        declared = next(value for code, value in responses.items() if code.startswith("2"))
-        for status in row["success_statuses"]:
-            responses.setdefault(str(status), declared)
+    projected = prepare(with_session_models(document, json.loads(session)), overlay["schema_merges"])
     source.write_text(json.dumps(projected))
     output = work / "output"
     run(
@@ -278,7 +274,12 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
     (output / "errors.py").unlink()
     generate_resources(output, rows, document)
     (output / "session-stream.schema.json").write_bytes(session)
-    (output / "thread-stream.schema.json").write_bytes((SNAPSHOT / "thread-stream.schema.json").read_bytes())
+    for stream in ("thread", "realtime"):
+        name = f"{stream}-stream.schema.json"
+        (output / name).write_bytes((SNAPSHOT / name).read_bytes())
+    rate_headers = document["components"]["responses"]["RateLimited"]["headers"]
+    retry_after = next(name for name in rate_headers if name.lower() == "retry-after")
+    (output / "http_metadata.py").write_text(f"RETRY_AFTER_HEADER = {retry_after!r}\n")
     run(
         "uv",
         "tool",
@@ -422,14 +423,31 @@ def install(output: Path, target: Path) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Fail when the committed bindings differ from generation")
+    check = parser.parse_args().check
     document = json.loads((SNAPSHOT / "openapi.json").read_text())
     overlay = json.loads(OVERLAY.read_text())
-    if overlay["service_commit"] != json.loads((ROOT / "contract/source.json").read_text())["commit"]:
-        raise ValueError("The SDK overlay must pin the synchronized Service contract")
     with tempfile.TemporaryDirectory(prefix="a13n-codegen-", dir=ROOT / "codegen") as temp:
         session = (SNAPSHOT / "session-stream.schema.json").read_bytes()
         output = generate(document, Path(temp), session, overlay)
-        install(output, TARGET)
+        if not check:
+            install(output, TARGET)
+            return
+
+        def files(directory: Path) -> dict[Path, bytes]:
+            return {
+                path.relative_to(directory): path.read_bytes()
+                for path in directory.rglob("*")
+                if path.is_file() and "__pycache__" not in path.parts
+            }
+
+        current, rebuilt = files(TARGET), files(output)
+        if changed := sorted(
+            path for path in current.keys() | rebuilt.keys() if current.get(path) != rebuilt.get(path)
+        ):
+            parser.exit(1, "Generated SDK drift:\n" + "\n".join(str(path) for path in changed) + "\n")
+        print("Generated SDK matches the pinned contract")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ Leave an optional keyword unset to omit it from the request. Explicit `None` sen
 
 ## Forward native Model settings
 
-Build bodies from `a13n.types`. For example, use `ModelConfig` for model settings and the generated image and video policy types for media characteristics. Use `RunOptions` for per-turn settings and the Environment, Agent, or Memory management resources for durable settings.
+Build bodies from `a13n.types`. For example, use `ModelConfigInput` for model settings and the generated image and video policy types for media characteristics. Use `RunOptionsInput` for per-turn settings and the Environment, Agent, or Memory management resources for durable settings.
 
 ## Browse bounded run history
 

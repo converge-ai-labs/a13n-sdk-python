@@ -11,7 +11,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.memory_mount import MemoryMount
     from ..models.mount_create import MountCreate
-    from ..models.run_options import RunOptions
+    from ..models.run_options_input import RunOptionsInput
     from ..models.session_memory_settings import SessionMemorySettings
     from ..models.usage_limit import UsageLimit
 
@@ -35,7 +35,7 @@ class RealtimeSessionCreate:
         max_usage (None | Omit | UsageLimit):
         memories (list[MemoryMount] | Omit):
         memory (None | SessionMemorySettings | Omit):
-        options (RunOptions | Omit): What a message may choose for the run it starts. A steer joins a run with the
+        options (RunOptionsInput | Omit): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
         thread_id (None | str | Omit):
         transport (Transport | Omit):
@@ -53,7 +53,7 @@ class RealtimeSessionCreate:
     max_usage: Omit | UsageLimit | None = OMIT
     memories: list[MemoryMount] | Omit = OMIT
     memory: SessionMemorySettings | Omit | None = OMIT
-    options: RunOptions | Omit = OMIT
+    options: RunOptionsInput | Omit = OMIT
     thread_id: str | Omit | None = OMIT
     transport: Transport | Omit = OMIT
 
@@ -177,7 +177,7 @@ class RealtimeSessionCreate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.memory_mount import MemoryMount
         from ..models.mount_create import MountCreate
-        from ..models.run_options import RunOptions
+        from ..models.run_options_input import RunOptionsInput
         from ..models.session_memory_settings import SessionMemorySettings
         from ..models.usage_limit import UsageLimit
 
@@ -274,11 +274,11 @@ class RealtimeSessionCreate:
         memory = _parse_memory(d.pop("memory", OMIT))
 
         _options = d.pop("options", OMIT)
-        options: RunOptions | Omit
+        options: RunOptionsInput | Omit
         if isinstance(_options, Omit):
             options = OMIT
         else:
-            options = RunOptions.from_dict(_options)
+            options = RunOptionsInput.from_dict(_options)
 
         def _parse_thread_id(data: object) -> str | Omit | None:
             if data is None:

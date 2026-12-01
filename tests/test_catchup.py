@@ -4,9 +4,9 @@ import pytest
 
 from a13n.generated import models as wire
 from a13n.generated.types import OMIT
-from a13n.types import AgentOverride, RunOptions
+from a13n.types import AgentOverrideInput, RunOptionsInput
 from tests.test_interaction import NOW
-from tests.test_run_items import continuation, display_item
+from tests.test_run_items import display_item
 
 SOURCE = {
     "kind": "file",
@@ -25,13 +25,13 @@ SOURCE = {
     [OMIT, None, {"mode": "shared", "overwrite": False, "cleanup": False}, {"mode": "isolated", "cache_count": 0}],
 )
 def test_override_policy_omission_null_false_and_complete_field_coverage(sync) -> None:
-    options = RunOptions(overrides=AgentOverride(lazy_environment=False, skill_sync=sync))
+    options = RunOptionsInput(overrides=AgentOverrideInput(lazy_environment=False, skill_sync=sync))
     expected = {"lazy_environment": False}
     if sync is not OMIT:
         expected["skill_sync"] = sync
     assert options.to_dict() == {"overrides": expected}
-    assert RunOptions(overrides=AgentOverride()).to_dict() == {"overrides": {}}
-    assert RunOptions(overrides=AgentOverride(lazy_environment=None)).to_dict() == {
+    assert RunOptionsInput(overrides=AgentOverrideInput()).to_dict() == {"overrides": {}}
+    assert RunOptionsInput(overrides=AgentOverrideInput(lazy_environment=None)).to_dict() == {
         "overrides": {"lazy_environment": None}
     }
 
@@ -45,9 +45,6 @@ def test_saved_content_references_and_memory_provenance_round_trip_without_expan
         },
     )
     assert wire.Item.from_dict(item).to_dict() == item
-    state = continuation()
-    state["memory_sources"] = {"itm_1": [SOURCE]}
-    assert wire.DisplayContinuation.from_dict(state).to_dict() == state
     provenance = {
         "content_matches": False,
         "created": None,

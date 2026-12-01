@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Shared input selection for local imports and automatic proposals.
 files='{
-  "service-080-contract/openapi.json": "proto/a13n-service/openapi.json",
-  "service-080-contract/thread-stream.schema.json": "proto/a13n-service/thread-stream.schema.json",
-  "service-080-contract/session-stream.schema.json": "proto/a13n-service/session-stream.schema.json",
-  "service-080-contract/semantics/api-conventions.md": "spec/api-conventions.md",
-  "service-080-contract/semantics/runs.md": "spec/a13n-service/05-runs.md",
-  "service-080-contract/semantics/facts-and-delivery.md": "spec/a13n-service/07-facts-and-delivery.md",
-  "service-080-contract/semantics/api.md": "spec/a13n-service/10-api.md"
+  "sdk-overlay.json": "proto/a13n-service/sdk-overlay.json",
+  "service-090-contract/realtime-stream.schema.json": "proto/a13n-service/realtime-stream.schema.json",
+  "service-090-contract/openapi.json": "proto/a13n-service/openapi.json",
+  "service-090-contract/thread-stream.schema.json": "proto/a13n-service/thread-stream.schema.json",
+  "service-090-contract/session-stream.schema.json": "proto/a13n-service/session-stream.schema.json",
+  "service-090-contract/semantics/api-conventions.md": "spec/api-conventions.md",
+  "service-090-contract/semantics/runs.md": "spec/a13n-service/05-runs.md",
+  "service-090-contract/semantics/facts-and-delivery.md": "spec/a13n-service/07-facts-and-delivery.md",
+  "service-090-contract/semantics/api.md": "spec/a13n-service/10-api.md"
 }'
 
 contract_input_selection_matches() {

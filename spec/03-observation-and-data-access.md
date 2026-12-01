@@ -8,6 +8,8 @@
 
 Thread SSE exposes retained cursors and explicit gaps. Cursor checkpoints belong to the application. Session SSE is a snapshot-plus-change connection. The SDK validates envelopes, reassembles fragments and exposes typed item, citation and change data. `reconnect()` opens a new snapshot and marks the reset boundary for the application. The SDK does not implement a separate DisplayFold or synthesize missing application state.
 
+Display deltas carry ordered `ItemPatch` changes. `apply_item_patch(items, patch)` returns changed items from the supplied baseline without mutating it. Apply field changes and content replacements and removals before appending suffixes. A retained `content_refs` preview is not a text prefix; skip appends to its field until a replacement, removal, or new snapshot. A Run snapshot supplies current items without a continuation object.
+
 ## Readback and pagination
 
 Cursor operations return one page when awaited and yield items when consumed with `async for`. The SDK preserves filter parameters, traverses empty pages with a continuation and rejects a repeated cursor. Run-item reads use `before` or `after` ordinals and return one window.

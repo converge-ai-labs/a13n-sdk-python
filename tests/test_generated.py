@@ -17,12 +17,12 @@ def test_generated_history_and_resume_wire_roundtrip() -> None:
     create = wire.NewThread.from_dict(
         {
             "agent_id": "agt_1",
-            "payload": {"content": [{"type": "text", "text": "Now"}]},
+            "input": {"content": [{"type": "text", "text": "Now"}]},
             "message_history": native_history,
         }
     )
     assert create.to_dict()["message_history"] == native_history
-    assert "message_history" not in wire.NewThread(agent_id="agt_1", payload=create.payload).to_dict()
+    assert "message_history" not in wire.NewThread(agent_id="agt_1", input_=create.input_).to_dict()
 
     batch = {
         "approvals": {"approval_1": {"action": "approve"}},
@@ -35,19 +35,17 @@ def test_generated_history_and_resume_wire_roundtrip() -> None:
 
 
 def test_generated_request_omission_and_explicit_null() -> None:
-    absent = wire.Message(
-        agent_id="agt_1", payload=wire.MessagePayload(content=[wire.TextPart(text="x", type_="text")])
-    )
-    explicit_null = wire.Message(agent_id="agt_1", payload=absent.payload, agent_revision_id=None)
+    absent = wire.Message(agent_id="agt_1", input_=wire.MessagePayload(content=[wire.TextPart(text="x", type_="text")]))
+    explicit_null = wire.Message(agent_id="agt_1", input_=absent.input_, agent_revision_id=None)
     assert "agent_revision_id" not in absent.to_dict()
     assert explicit_null.to_dict()["agent_revision_id"] is None
     assert absent.options is OMIT
     assert "secret" not in repr(absent)
 
 
-@pytest.mark.parametrize("model", [wire.ModelPriceRule, wire.ModelPriceRule])
+@pytest.mark.parametrize("model", [wire.ModelPriceRuleInput, wire.ModelPriceRuleInput])
 def test_model_price_rule_selectors_preserve_omission_null_and_values(
-    model: type[wire.ModelPriceRule] | type[wire.ModelPriceRule],
+    model: type[wire.ModelPriceRuleInput] | type[wire.ModelPriceRuleInput],
 ) -> None:
     absent = model(prices=[], rule_id="default")
     assert absent.max_input_tokens is OMIT
@@ -69,9 +67,9 @@ def test_binary_upload_does_not_expose_secret_in_generated_repr() -> None:
     assert "private-upload" not in repr(body)
 
 
-@pytest.mark.parametrize("model", [wire.ModelConfig, wire.ModelConfig])
+@pytest.mark.parametrize("model", [wire.ModelConfigInput, wire.ModelConfigOutput])
 def test_native_model_settings_preserve_arbitrary_json_and_omission(
-    model: type[wire.ModelConfig] | type[wire.ModelConfig],
+    model: type[wire.ModelConfigInput] | type[wire.ModelConfigOutput],
 ) -> None:
     settings = {
         "provider_option": {"flags": [True, False, None], "limit": 0, "ratio": 0.25},
@@ -80,7 +78,7 @@ def test_native_model_settings_preserve_arbitrary_json_and_omission(
     }
     payload = {"model_name": "test", "model_api": "test.model", "settings": settings}
     parsed = model.from_dict(payload)
-    assert isinstance(parsed.settings, (wire.ModelConfigSettings, wire.ModelConfigSettings))
+    assert isinstance(parsed.settings, (wire.ModelConfigInputSettings, wire.ModelConfigOutputSettings))
     assert parsed.settings.to_dict() == settings
     assert parsed.to_dict() == payload
     absent = model(model_name="test", model_api="test.model")
@@ -92,10 +90,12 @@ def test_model_settings_reach_native_request_without_filtering() -> None:
 
     async def scenario() -> None:
         body = wire.ModelCreate(
-            config=wire.ModelConfig(
+            config=wire.ModelConfigInput(
                 model_name="test",
                 model_api="test.model",
-                settings=wire.ModelConfigSettings.from_dict({"vendor": {"nested": [None, False, 0]}, "temperature": 0}),
+                settings=wire.ModelConfigInputSettings.from_dict(
+                    {"vendor": {"nested": [None, False, 0]}, "temperature": 0}
+                ),
             ),
             name="Configured model",
             provider_id="mpr_1",

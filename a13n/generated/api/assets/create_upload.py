@@ -36,9 +36,4 @@ def _parse_response(response: httpx.Response) -> Upload:
 
         return response_200
 
-    if response.status_code == 201:
-        response_201 = Upload.from_dict(response.json())
-
-        return response_201
-
     raise ValueError("No parser for accepted status")

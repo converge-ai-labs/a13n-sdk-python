@@ -9,7 +9,7 @@ from a13n import Client, UnexpectedResponseError
 from a13n.events import ObservationGap, TextCitationsEvent, UnknownEvent
 from a13n.session_streaming import SessionDeltaFrame, SessionItemsFrame, SessionSnapshotReset
 from tests.test_interaction import entry_view, run_view, thread_view
-from tests.test_run_items import continuation, display_item
+from tests.test_run_items import display_item
 from tests.test_streaming import sse
 
 
@@ -23,7 +23,6 @@ def session_items() -> dict:
         "run_id": "run_1",
         "first": 1,
         "items": [display_item(1)],
-        "continuation": continuation(),
         "complete": False,
     }
 
@@ -35,7 +34,7 @@ def session_delta() -> dict:
         "attempt": 1,
         "sequence": 6,
         "event": {"type": "future-agui-event", "raw": [None, False, 0, {"nested": "value"}]},
-        "item": {"id": "itm_1", "kind": "text_message", "state": "in_progress"},
+        "item": {"changes": [{"op": "create", "item": display_item(1, "waiting")}]},
     }
 
 
@@ -73,6 +72,8 @@ def test_all_eight_session_frames_are_typed_and_reconnect_resets_snapshot():
             assert isinstance(frames[1], SessionItemsFrame)
             assert isinstance(frames[2], SessionDeltaFrame) and isinstance(frames[2].event, UnknownEvent)
             assert frames[2].event.raw == payloads["delta"]["event"]
+            assert frames[2].data.item is not None
+            assert frames[2].data.item.to_dict() == payloads["delta"]["item"]
             assert frames[-1].data.to_dict() == payloads["occurrence"]
             async with stream.reconnect() as fresh:
                 assert isinstance(await anext(fresh), SessionSnapshotReset)

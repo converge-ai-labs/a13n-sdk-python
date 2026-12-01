@@ -103,7 +103,7 @@ def test_login_scoped_clients_share_cookie_and_csrf_without_scoping_unrelated_ro
             assert requests[1].headers["origin"] == "https://service.example"
             with pytest.raises(ConflictError):
                 await scoped.agents.create(
-                    body=types.AgentCreate(config=types.AgentConfig(model="example"), name="fixture")
+                    body=types.AgentCreate(config=types.AgentConfigInput(model="example"), name="fixture")
                 )
             assert requests[-1].headers["x-csrf-token"] == "fixture-csrf"
             assert requests[-1].headers["cookie"] == requests[1].headers["cookie"]
@@ -246,7 +246,7 @@ def test_upload_retries_safe_asset_creation_without_a_second_idempotency_header(
             if req.url.path.endswith("/uploads"):
                 assert b'filename="f.png"' in req.content and b"image/png" in req.content
                 return httpx.Response(
-                    201,
+                    200,
                     json={
                         "upload_id": "upl_1",
                         "size": 4,
@@ -258,7 +258,7 @@ def test_upload_retries_safe_asset_creation_without_a_second_idempotency_header(
             if len(requests) == 2:
                 return httpx.Response(503, headers={"Retry-After": "0"})
             return httpx.Response(
-                201,
+                200,
                 json={
                     "id": "asset_1",
                     "size": 4,

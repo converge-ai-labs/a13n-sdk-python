@@ -9,8 +9,8 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
-    from ..models.model_config import ModelConfig
-    from ..models.model_pricing_entry import ModelPricingEntry
+    from ..models.model_config_input import ModelConfigInput
+    from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
 
 T = TypeVar("T", bound="ModelUpdate")
@@ -21,24 +21,24 @@ class ModelUpdate:
     """
     Attributes:
         catalog_ref (CatalogRef | None | Omit):
-        config (ModelConfig | None | Omit):
+        config (ModelConfigInput | None | Omit):
         description (None | str | Omit):
         enabled (bool | None | Omit):
         name (None | str | Omit):
-        pricing (ModelPricingEntry | None | Omit):
+        pricing (ModelPricingEntryInput | None | Omit):
     """
 
     catalog_ref: CatalogRef | Omit | None = OMIT
-    config: ModelConfig | Omit | None = OMIT
+    config: ModelConfigInput | Omit | None = OMIT
     description: str | Omit | None = OMIT
     enabled: bool | Omit | None = OMIT
     name: str | Omit | None = OMIT
-    pricing: ModelPricingEntry | Omit | None = OMIT
+    pricing: ModelPricingEntryInput | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config import ModelConfig
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_config_input import ModelConfigInput
+        from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
         catalog_ref: dict[str, Any] | Omit | None
         if isinstance(self.catalog_ref, Omit):
@@ -51,7 +51,7 @@ class ModelUpdate:
         config: dict[str, Any] | Omit | None
         if isinstance(self.config, Omit):
             config = OMIT
-        elif isinstance(self.config, ModelConfig):
+        elif isinstance(self.config, ModelConfigInput):
             config = self.config.to_dict()
         else:
             config = self.config
@@ -77,7 +77,7 @@ class ModelUpdate:
         pricing: dict[str, Any] | Omit | None
         if isinstance(self.pricing, Omit):
             pricing = OMIT
-        elif isinstance(self.pricing, ModelPricingEntry):
+        elif isinstance(self.pricing, ModelPricingEntryInput):
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
@@ -103,8 +103,8 @@ class ModelUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config import ModelConfig
-        from ..models.model_pricing_entry import ModelPricingEntry
+        from ..models.model_config_input import ModelConfigInput
+        from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
         d = dict(src_dict)
 
@@ -125,7 +125,7 @@ class ModelUpdate:
 
         catalog_ref = _parse_catalog_ref(d.pop("catalog_ref", OMIT))
 
-        def _parse_config(data: object) -> ModelConfig | Omit | None:
+        def _parse_config(data: object) -> ModelConfigInput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -133,12 +133,12 @@ class ModelUpdate:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                config_type_0 = ModelConfig.from_dict(data)
+                config_type_0 = ModelConfigInput.from_dict(data)
 
                 return config_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelConfig | Omit | None, data)
+            return cast(ModelConfigInput | Omit | None, data)
 
         config = _parse_config(d.pop("config", OMIT))
 
@@ -169,7 +169,7 @@ class ModelUpdate:
 
         name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_pricing(data: object) -> ModelPricingEntry | Omit | None:
+        def _parse_pricing(data: object) -> ModelPricingEntryInput | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -177,12 +177,12 @@ class ModelUpdate:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                pricing_type_0 = ModelPricingEntry.from_dict(data)
+                pricing_type_0 = ModelPricingEntryInput.from_dict(data)
 
                 return pricing_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ModelPricingEntry | Omit | None, data)
+            return cast(ModelPricingEntryInput | Omit | None, data)
 
         pricing = _parse_pricing(d.pop("pricing", OMIT))
 

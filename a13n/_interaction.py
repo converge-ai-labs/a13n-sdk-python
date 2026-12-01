@@ -44,7 +44,7 @@ _MIME = {
 }
 
 
-def payload(value: Input) -> wire.MessagePayload:
+def _message_input(value: Input) -> wire.MessagePayload:
     items = []
     for part in [value] if isinstance(value, str) else value:
         if isinstance(part, str):
@@ -64,7 +64,7 @@ class AgentMethods(Resource):
         fork: str | None = None,
         delivery: Delivery = "steer",
         idempotency_key: str | None = None,
-        options: wire.RunOptions | Omit = OMIT,
+        options: wire.RunOptionsInput | Omit = OMIT,
         agent_revision_id: str | Omit | None = OMIT,
     ) -> ThreadsThreadIdInboxEntryId:
         """Submit durable input and return its inbox handle without waiting for a Run."""
@@ -72,13 +72,13 @@ class AgentMethods(Resource):
             raise ValueError("Choose either thread or fork")
         agent_id = self._bindings["agent_id"]
         key = idempotency_key if idempotency_key is not None else uuid4().hex
-        content = payload(input)
+        content = _message_input(input)
         target_delivery = wire.Delivery(delivery)
         if thread is not None:
             receipt = await self._client.threads(thread).inbox.create(
                 body=wire.Message(
                     agent_id=agent_id,
-                    payload=content,
+                    input_=content,
                     options=options,
                     delivery=target_delivery,
                     agent_revision_id=agent_revision_id,
@@ -89,7 +89,7 @@ class AgentMethods(Resource):
             receipt = await self._client.runs(fork).fork(
                 body=wire.Fork(
                     agent_id=agent_id,
-                    payload=content,
+                    input_=content,
                     options=options,
                     delivery=target_delivery,
                     agent_revision_id=agent_revision_id,
@@ -100,7 +100,7 @@ class AgentMethods(Resource):
             receipt = await self._client.threads.create(
                 body=wire.NewThread(
                     agent_id=agent_id,
-                    payload=content,
+                    input_=content,
                     options=options,
                     delivery=target_delivery,
                     agent_revision_id=agent_revision_id,
@@ -119,7 +119,7 @@ class AgentMethods(Resource):
         fork: str | None = None,
         delivery: Delivery = "steer",
         idempotency_key: str | None = None,
-        options: wire.RunOptions | Omit = OMIT,
+        options: wire.RunOptionsInput | Omit = OMIT,
         agent_revision_id: str | Omit | None = OMIT,
         timeout: float = 300,
         poll_interval: float = 0.5,
@@ -133,7 +133,7 @@ class AgentMethods(Resource):
             options=options,
             agent_revision_id=agent_revision_id,
         )
-        return await entry.result(timeout=timeout, poll_interval=poll_interval)
+        return await entry.wait(timeout=timeout, poll_interval=poll_interval)
 
     def stream(
         self,
@@ -143,7 +143,7 @@ class AgentMethods(Resource):
         fork: str | None = None,
         delivery: Delivery = "steer",
         idempotency_key: str | None = None,
-        options: wire.RunOptions | Omit = OMIT,
+        options: wire.RunOptionsInput | Omit = OMIT,
         agent_revision_id: str | Omit | None = OMIT,
         timeout: float = 300,
         poll_interval: float = 0.5,
@@ -223,7 +223,7 @@ class Chat:
 
     async def run(self, input: Input, *, timeout: float = 300, poll_interval: float = 0.5, **options: Any) -> wire.Run:
         entry = await self.submit(input, **options)
-        return await entry.result(timeout=timeout, poll_interval=poll_interval)
+        return await entry.wait(timeout=timeout, poll_interval=poll_interval)
 
     def stream(self, input: Input, *, timeout: float = 300, poll_interval: float = 0.5, **options: Any) -> RunStream:
         from .streaming import RunStream
@@ -272,7 +272,7 @@ class RunMethods(Resource):
         body = wire.Resume(
             approvals=wire.ResumeApprovals.from_dict(approvals),
             calls=wire.ResumeCalls.from_dict(calls),
-            input_=input if input is None or isinstance(input, Omit) else payload(input),
+            input_=input if input is None or isinstance(input, Omit) else _message_input(input),
         )
         key = idempotency_key if idempotency_key is not None else uuid4().hex
         successor = await cast("RunsRunId", self)._resume_wire(body=body, idempotency_key=key)
@@ -297,9 +297,11 @@ class InboxMethods(Resource):
 
     async def _incorporated_run(self, poll_interval: float) -> RunsRunId:
         while True:
-            entry = await cast("ThreadsThreadIdInboxEntryId", self).get()
+            entry = await cast("ThreadsThreadIdInboxEntryId", self).get(view=wire.ReadView.DETAILED)
             if not isinstance(entry, wire.InboxEntry) or entry.thread_id != self.thread_id or entry.id != self.id:
                 raise UnexpectedResponseError("Expected the requested Inbox entry")
+            if isinstance(entry.blocked_by_run_id, str):
+                raise InboxEntryError(entry)
             run_id = entry.assigned_run_id
             if entry.status == "consumed":
                 if not run_id:
@@ -315,7 +317,7 @@ class InboxMethods(Resource):
                 raise InboxEntryError(entry, observed)
             await asyncio.sleep(poll_interval)
 
-    async def result(self, *, timeout: float = 300, poll_interval: float = 0.5) -> wire.Run:
+    async def wait(self, *, timeout: float = 300, poll_interval: float = 0.5) -> wire.Run:
         try:
             async with asyncio.timeout(timeout):
                 run = await self._incorporated_run(poll_interval)

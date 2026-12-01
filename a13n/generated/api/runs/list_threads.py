@@ -3,12 +3,17 @@ from typing import Any
 import httpx
 
 from ...models.list_threads_origin_type_0_item import ListThreadsOriginType0Item
+from ...models.read_view import ReadView
 from ...models.thread_page import ThreadPage
+from ...models.thread_summary_page import ThreadSummaryPage
 from ...types import OMIT, Omit
 
 
 def build_request(
     *,
+    view: ReadView | Omit = OMIT,
+    q: str | Omit | None = OMIT,
+    event_target: bool | Omit = OMIT,
     session_id: str | Omit | None = OMIT,
     occurrence_id: str | Omit | None = OMIT,
     origin: list[ListThreadsOriginType0Item] | Omit | None = OMIT,
@@ -24,6 +29,21 @@ def build_request(
         headers["X-Workspace-ID"] = x_workspace_id
 
     params: dict[str, Any] = {}
+
+    json_view: str | Omit = OMIT
+    if not isinstance(view, Omit):
+        json_view = str(view)
+
+    params["view"] = json_view
+
+    json_q: str | Omit | None
+    if isinstance(q, Omit):
+        json_q = OMIT
+    else:
+        json_q = q
+    params["q"] = json_q
+
+    params["event_target"] = event_target
 
     json_session_id: str | Omit | None
     if isinstance(session_id, Omit):
@@ -97,9 +117,25 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> ThreadPage:
+def _parse_response(response: httpx.Response) -> ThreadPage | ThreadSummaryPage:
     if response.status_code == 200:
-        response_200 = ThreadPage.from_dict(response.json())
+
+        def _parse_response_200(data: object) -> ThreadPage | ThreadSummaryPage:
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                response_200_type_0 = ThreadPage.from_dict(data)
+
+                return response_200_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            if not isinstance(data, dict):
+                raise TypeError()
+            response_200_type_1 = ThreadSummaryPage.from_dict(data)
+
+            return response_200_type_1
+
+        response_200 = _parse_response_200(response.json())
 
         return response_200
 
