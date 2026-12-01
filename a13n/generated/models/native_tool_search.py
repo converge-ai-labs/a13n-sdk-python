@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.automatic_tool_search import AutomaticToolSearch
@@ -20,17 +20,17 @@ class NativeToolSearch:
 
     Attributes:
         mode (Literal['native']):
-        sources (AutomaticToolSearch | Unset): Select Service-owned sources for on-demand discovery.
+        sources (AutomaticToolSearch | Omit): Select Service-owned sources for on-demand discovery.
     """
 
     mode: Literal["native"]
-    sources: AutomaticToolSearch | Unset = UNSET
+    sources: AutomaticToolSearch | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         mode = self.mode
 
-        sources: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.sources, Unset):
+        sources: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.sources, Omit):
             sources = self.sources.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -40,7 +40,7 @@ class NativeToolSearch:
                 "mode": mode,
             }
         )
-        if sources is not UNSET:
+        if sources is not OMIT:
             field_dict["sources"] = sources
 
         return field_dict
@@ -54,10 +54,10 @@ class NativeToolSearch:
         if mode != "native":
             raise ValueError(f"mode must match const 'native', got '{mode}'")
 
-        _sources = d.pop("sources", UNSET)
-        sources: AutomaticToolSearch | Unset
-        if isinstance(_sources, Unset):
-            sources = UNSET
+        _sources = d.pop("sources", OMIT)
+        sources: AutomaticToolSearch | Omit
+        if isinstance(_sources, Omit):
+            sources = OMIT
         else:
             sources = AutomaticToolSearch.from_dict(_sources)
 

@@ -7,12 +7,12 @@ from typing import IO, BinaryIO, Literal, TypeVar
 from attrs import define
 
 
-class Unset:
+class Omit:
     def __bool__(self) -> Literal[False]:
         return False
 
 
-UNSET: Unset = Unset()
+OMIT: Omit = Omit()
 
 # The types that `httpx.Client(files=)` can accept, copied from that library.
 FileContent = IO[bytes] | bytes | str
@@ -51,4 +51,4 @@ class Response[T]:
     parsed: T | None
 
 
-__all__ = ["UNSET", "File", "FileTypes", "RequestFiles", "Response", "Unset"]
+__all__ = ["OMIT", "File", "FileTypes", "Omit", "RequestFiles", "Response"]

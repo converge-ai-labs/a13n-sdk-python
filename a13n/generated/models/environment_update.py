@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="EnvironmentUpdate")
 
@@ -16,42 +16,42 @@ class EnvironmentUpdate:
     its token, so a stored token never reaches an endpoint it was not entered for.
 
         Attributes:
-            endpoint (None | str | Unset):
-            name (None | str | Unset):
-            token (None | str | Unset):
+            endpoint (None | str | Omit):
+            name (None | str | Omit):
+            token (None | str | Omit):
     """
 
-    endpoint: str | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    token: str | Unset | None = UNSET
+    endpoint: str | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    token: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        endpoint: str | Unset | None
-        if isinstance(self.endpoint, Unset):
-            endpoint = UNSET
+        endpoint: str | Omit | None
+        if isinstance(self.endpoint, Omit):
+            endpoint = OMIT
         else:
             endpoint = self.endpoint
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        token: str | Unset | None
-        if isinstance(self.token, Unset):
-            token = UNSET
+        token: str | Omit | None
+        if isinstance(self.token, Omit):
+            token = OMIT
         else:
             token = self.token
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if endpoint is not UNSET:
+        if endpoint is not OMIT:
             field_dict["endpoint"] = endpoint
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if token is not UNSET:
+        if token is not OMIT:
             field_dict["token"] = token
 
         return field_dict
@@ -60,32 +60,32 @@ class EnvironmentUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_endpoint(data: object) -> str | Unset | None:
+        def _parse_endpoint(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        endpoint = _parse_endpoint(d.pop("endpoint", UNSET))
+        endpoint = _parse_endpoint(d.pop("endpoint", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_token(data: object) -> str | Unset | None:
+        def _parse_token(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        token = _parse_token(d.pop("token", UNSET))
+        token = _parse_token(d.pop("token", OMIT))
 
         environment_update = cls(
             endpoint=endpoint,

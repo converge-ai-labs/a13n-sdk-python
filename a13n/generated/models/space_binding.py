@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 
 from ..models.memory_access import MemoryAccess
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SpaceBinding")
 
@@ -18,20 +18,20 @@ class SpaceBinding:
     Attributes:
         name (str):
         space_id (str):
-        access (MemoryAccess | Unset):
+        access (MemoryAccess | Omit):
     """
 
     name: str
     space_id: str
-    access: MemoryAccess | Unset = UNSET
+    access: MemoryAccess | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
         space_id = self.space_id
 
-        access: str | Unset = UNSET
-        if not isinstance(self.access, Unset):
+        access: str | Omit = OMIT
+        if not isinstance(self.access, Omit):
             access = self.access.value
 
         field_dict: dict[str, Any] = {}
@@ -42,7 +42,7 @@ class SpaceBinding:
                 "space_id": space_id,
             }
         )
-        if access is not UNSET:
+        if access is not OMIT:
             field_dict["access"] = access
 
         return field_dict
@@ -54,10 +54,10 @@ class SpaceBinding:
 
         space_id = d.pop("space_id")
 
-        _access = d.pop("access", UNSET)
-        access: MemoryAccess | Unset
-        if isinstance(_access, Unset):
-            access = UNSET
+        _access = d.pop("access", OMIT)
+        access: MemoryAccess | Omit
+        if isinstance(_access, Omit):
+            access = OMIT
         else:
             access = MemoryAccess(_access)
 

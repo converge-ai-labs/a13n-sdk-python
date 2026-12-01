@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.daily_usage import DailyUsage
@@ -25,13 +25,13 @@ class UsageOverview:
         daily (list[DailyUsage]):
         runs (RunMetrics):
         usage (ModelMetrics):
-        series (list[UsageSeries] | Unset):
+        series (list[UsageSeries] | Omit):
     """
 
     daily: list[DailyUsage]
     runs: RunMetrics
     usage: ModelMetrics
-    series: list[UsageSeries] | Unset = UNSET
+    series: list[UsageSeries] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -44,8 +44,8 @@ class UsageOverview:
 
         usage = self.usage.to_dict()
 
-        series: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.series, Unset):
+        series: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.series, Omit):
             series = []
             for series_item_data in self.series:
                 series_item = series_item_data.to_dict()
@@ -60,7 +60,7 @@ class UsageOverview:
                 "usage": usage,
             }
         )
-        if series is not UNSET:
+        if series is not OMIT:
             field_dict["series"] = series
 
         return field_dict
@@ -84,9 +84,9 @@ class UsageOverview:
 
         usage = ModelMetrics.from_dict(d.pop("usage"))
 
-        _series = d.pop("series", UNSET)
-        series: list[UsageSeries] | Unset = UNSET
-        if _series is not UNSET:
+        _series = d.pop("series", OMIT)
+        series: list[UsageSeries] | Omit = OMIT
+        if _series is not OMIT:
             series = []
             for series_item_data in _series:
                 series_item = UsageSeries.from_dict(series_item_data)

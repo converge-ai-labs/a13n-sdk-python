@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 from ..models.collector import Collector
 from ..models.collector_status_state_type_1 import CollectorStatusStateType1
 from ..models.state import State
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="CollectorStatus")
 
@@ -19,13 +19,13 @@ class CollectorStatus:
     """
     Attributes:
         state (CollectorStatusStateType1 | State):
-        checked_at (float | None | Unset):
-        collector (Collector | None | Unset):
+        checked_at (float | None | Omit):
+        collector (Collector | None | Omit):
     """
 
     state: CollectorStatusStateType1 | State
-    checked_at: float | Unset | None = UNSET
-    collector: Collector | Unset | None = UNSET
+    checked_at: float | Omit | None = OMIT
+    collector: Collector | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -35,15 +35,15 @@ class CollectorStatus:
         else:
             state = self.state.value
 
-        checked_at: float | Unset | None
-        if isinstance(self.checked_at, Unset):
-            checked_at = UNSET
+        checked_at: float | Omit | None
+        if isinstance(self.checked_at, Omit):
+            checked_at = OMIT
         else:
             checked_at = self.checked_at
 
-        collector: str | Unset | None
-        if isinstance(self.collector, Unset):
-            collector = UNSET
+        collector: str | Omit | None
+        if isinstance(self.collector, Omit):
+            collector = OMIT
         elif isinstance(self.collector, Collector):
             collector = self.collector.value
         else:
@@ -56,9 +56,9 @@ class CollectorStatus:
                 "state": state,
             }
         )
-        if checked_at is not UNSET:
+        if checked_at is not OMIT:
             field_dict["checked_at"] = checked_at
-        if collector is not UNSET:
+        if collector is not OMIT:
             field_dict["collector"] = collector
 
         return field_dict
@@ -84,19 +84,19 @@ class CollectorStatus:
 
         state = _parse_state(d.pop("state"))
 
-        def _parse_checked_at(data: object) -> float | Unset | None:
+        def _parse_checked_at(data: object) -> float | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(float | Unset | None, data)
+            return cast(float | Omit | None, data)
 
-        checked_at = _parse_checked_at(d.pop("checked_at", UNSET))
+        checked_at = _parse_checked_at(d.pop("checked_at", OMIT))
 
-        def _parse_collector(data: object) -> Collector | Unset | None:
+        def _parse_collector(data: object) -> Collector | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -106,9 +106,9 @@ class CollectorStatus:
                 return collector_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Collector | Unset | None, data)
+            return cast(Collector | Omit | None, data)
 
-        collector = _parse_collector(d.pop("collector", UNSET))
+        collector = _parse_collector(d.pop("collector", OMIT))
 
         collector_status = cls(
             state=state,

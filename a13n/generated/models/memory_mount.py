@@ -6,7 +6,7 @@ from typing import Any, TypeVar
 from attrs import define as _attrs_define
 
 from ..models.memory_access import MemoryAccess
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MemoryMount")
 
@@ -20,13 +20,13 @@ class MemoryMount:
             access (MemoryAccess):
             memory_id (str):
             name (str):
-            recall (bool | Unset):
+            recall (bool | Omit):
     """
 
     access: MemoryAccess
     memory_id: str
     name: str
-    recall: bool | Unset = UNSET
+    recall: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         access = self.access.value
@@ -46,7 +46,7 @@ class MemoryMount:
                 "name": name,
             }
         )
-        if recall is not UNSET:
+        if recall is not OMIT:
             field_dict["recall"] = recall
 
         return field_dict
@@ -60,7 +60,7 @@ class MemoryMount:
 
         name = d.pop("name")
 
-        recall = d.pop("recall", UNSET)
+        recall = d.pop("recall", OMIT)
 
         memory_mount = cls(
             access=access,

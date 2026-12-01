@@ -1,26 +1,26 @@
 {
   "repository": "converge-ai-labs/agent-foundation",
-  "commit": "0be1de5798b06af992b182b9d3fcfc7eb0ff9c1d",
+  "commit": "6c9f400c361bcaf558225097d91c8d1f50f2a008",
   "files": {
-    "openapi.json": {
+    "service-080-contract/openapi.json": {
       "source_path": "proto/a13n-service/openapi.json"
     },
-    "thread-stream.schema.json": {
+    "service-080-contract/thread-stream.schema.json": {
       "source_path": "proto/a13n-service/thread-stream.schema.json"
     },
-    "session-stream.schema.json": {
+    "service-080-contract/session-stream.schema.json": {
       "source_path": "proto/a13n-service/session-stream.schema.json"
     },
-    "semantics/api-conventions.md": {
+    "service-080-contract/semantics/api-conventions.md": {
       "source_path": "spec/api-conventions.md"
     },
-    "semantics/runs.md": {
+    "service-080-contract/semantics/runs.md": {
       "source_path": "spec/a13n-service/05-runs.md"
     },
-    "semantics/facts-and-delivery.md": {
+    "service-080-contract/semantics/facts-and-delivery.md": {
       "source_path": "spec/a13n-service/07-facts-and-delivery.md"
     },
-    "semantics/api.md": {
+    "service-080-contract/semantics/api.md": {
       "source_path": "spec/a13n-service/10-api.md"
     }
   }

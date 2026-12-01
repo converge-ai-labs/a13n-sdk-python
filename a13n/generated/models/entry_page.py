@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.entry_view import EntryView
+    from ..models.inbox_entry import InboxEntry
     from ..models.unavailable_configuration import UnavailableConfiguration
 
 
@@ -20,14 +20,14 @@ T = TypeVar("T", bound="EntryPage")
 class EntryPage:
     """
     Attributes:
-        items (list[EntryView]):
+        items (list[InboxEntry]):
         next_cursor (None | str):
-        unavailable (list[UnavailableConfiguration] | Unset):
+        unavailable (list[UnavailableConfiguration] | Omit):
     """
 
-    items: list[EntryView]
+    items: list[InboxEntry]
     next_cursor: str | None
-    unavailable: list[UnavailableConfiguration] | Unset = UNSET
+    unavailable: list[UnavailableConfiguration] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -39,8 +39,8 @@ class EntryPage:
         next_cursor: str | None
         next_cursor = self.next_cursor
 
-        unavailable: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.unavailable, Unset):
+        unavailable: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.unavailable, Omit):
             unavailable = []
             for unavailable_item_data in self.unavailable:
                 unavailable_item = unavailable_item_data.to_dict()
@@ -54,21 +54,21 @@ class EntryPage:
                 "next_cursor": next_cursor,
             }
         )
-        if unavailable is not UNSET:
+        if unavailable is not OMIT:
             field_dict["unavailable"] = unavailable
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.entry_view import EntryView
+        from ..models.inbox_entry import InboxEntry
         from ..models.unavailable_configuration import UnavailableConfiguration
 
         d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
-            items_item = EntryView.from_dict(items_item_data)
+            items_item = InboxEntry.from_dict(items_item_data)
 
             items.append(items_item)
 
@@ -79,9 +79,9 @@ class EntryPage:
 
         next_cursor = _parse_next_cursor(d.pop("next_cursor"))
 
-        _unavailable = d.pop("unavailable", UNSET)
-        unavailable: list[UnavailableConfiguration] | Unset = UNSET
-        if _unavailable is not UNSET:
+        _unavailable = d.pop("unavailable", OMIT)
+        unavailable: list[UnavailableConfiguration] | Omit = OMIT
+        if _unavailable is not OMIT:
             unavailable = []
             for unavailable_item_data in _unavailable:
                 unavailable_item = UnavailableConfiguration.from_dict(unavailable_item_data)

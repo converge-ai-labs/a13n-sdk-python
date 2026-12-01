@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.organization_request import OrganizationRequest
@@ -30,7 +30,7 @@ class MemoryOrganization:
         sources (list[OrganizationSource]):
         thread_id (str):
         workspace_id (str):
-        candidate_memory_id (None | str | Unset):
+        candidate_memory_id (None | str | Omit):
     """
 
     created_at: datetime.datetime
@@ -42,7 +42,7 @@ class MemoryOrganization:
     sources: list[OrganizationSource]
     thread_id: str
     workspace_id: str
-    candidate_memory_id: str | Unset | None = UNSET
+    candidate_memory_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -67,9 +67,9 @@ class MemoryOrganization:
 
         workspace_id = self.workspace_id
 
-        candidate_memory_id: str | Unset | None
-        if isinstance(self.candidate_memory_id, Unset):
-            candidate_memory_id = UNSET
+        candidate_memory_id: str | Omit | None
+        if isinstance(self.candidate_memory_id, Omit):
+            candidate_memory_id = OMIT
         else:
             candidate_memory_id = self.candidate_memory_id
 
@@ -88,7 +88,7 @@ class MemoryOrganization:
                 "workspace_id": workspace_id,
             }
         )
-        if candidate_memory_id is not UNSET:
+        if candidate_memory_id is not OMIT:
             field_dict["candidate_memory_id"] = candidate_memory_id
 
         return field_dict
@@ -122,14 +122,14 @@ class MemoryOrganization:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_candidate_memory_id(data: object) -> str | Unset | None:
+        def _parse_candidate_memory_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        candidate_memory_id = _parse_candidate_memory_id(d.pop("candidate_memory_id", UNSET))
+        candidate_memory_id = _parse_candidate_memory_id(d.pop("candidate_memory_id", OMIT))
 
         memory_organization = cls(
             created_at=created_at,

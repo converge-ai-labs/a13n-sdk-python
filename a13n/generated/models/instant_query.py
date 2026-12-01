@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="InstantQuery")
 
@@ -15,22 +15,22 @@ class InstantQuery:
     """
     Attributes:
         expression (str):
-        kind (Literal['instant'] | Unset):
-        time (float | None | Unset):
+        kind (Literal['instant'] | Omit):
+        time (float | None | Omit):
     """
 
     expression: str
-    kind: Literal["instant"] | Unset = UNSET
-    time: float | Unset | None = UNSET
+    kind: Literal["instant"] | Omit = OMIT
+    time: float | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         expression = self.expression
 
         kind = self.kind
 
-        time: float | Unset | None
-        if isinstance(self.time, Unset):
-            time = UNSET
+        time: float | Omit | None
+        if isinstance(self.time, Omit):
+            time = OMIT
         else:
             time = self.time
 
@@ -41,9 +41,9 @@ class InstantQuery:
                 "expression": expression,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
-        if time is not UNSET:
+        if time is not OMIT:
             field_dict["time"] = time
 
         return field_dict
@@ -53,18 +53,18 @@ class InstantQuery:
         d = dict(src_dict)
         expression = d.pop("expression")
 
-        kind = cast(Literal["instant"] | Unset, d.pop("kind", UNSET))
-        if kind != "instant" and not isinstance(kind, Unset):
+        kind = cast(Literal["instant"] | Omit, d.pop("kind", OMIT))
+        if kind != "instant" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'instant', got '{kind}'")
 
-        def _parse_time(data: object) -> float | Unset | None:
+        def _parse_time(data: object) -> float | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(float | Unset | None, data)
+            return cast(float | Omit | None, data)
 
-        time = _parse_time(d.pop("time", UNSET))
+        time = _parse_time(d.pop("time", OMIT))
 
         instant_query = cls(
             expression=expression,

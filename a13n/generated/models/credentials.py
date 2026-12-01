@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.credentials_headers import CredentialsHeaders
@@ -18,20 +18,20 @@ T = TypeVar("T", bound="Credentials")
 class Credentials:
     """
     Attributes:
-        headers (CredentialsHeaders | Unset):
+        headers (CredentialsHeaders | Omit):
     """
 
-    headers: CredentialsHeaders | Unset = UNSET
+    headers: CredentialsHeaders | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        headers: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.headers, Unset):
+        headers: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.headers, Omit):
             headers = self.headers.to_dict()
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if headers is not UNSET:
+        if headers is not OMIT:
             field_dict["headers"] = headers
 
         return field_dict
@@ -41,10 +41,10 @@ class Credentials:
         from ..models.credentials_headers import CredentialsHeaders
 
         d = dict(src_dict)
-        _headers = d.pop("headers", UNSET)
-        headers: CredentialsHeaders | Unset
-        if isinstance(_headers, Unset):
-            headers = UNSET
+        _headers = d.pop("headers", OMIT)
+        headers: CredentialsHeaders | Omit
+        if isinstance(_headers, Omit):
+            headers = OMIT
         else:
             headers = CredentialsHeaders.from_dict(_headers)
 

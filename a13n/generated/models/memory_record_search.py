@@ -5,7 +5,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MemoryRecordSearch")
 
@@ -15,11 +15,11 @@ class MemoryRecordSearch:
     """
     Attributes:
         query (str):
-        limit (int | Unset):
+        limit (int | Omit):
     """
 
     query: str
-    limit: int | Unset = UNSET
+    limit: int | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         query = self.query
@@ -33,7 +33,7 @@ class MemoryRecordSearch:
                 "query": query,
             }
         )
-        if limit is not UNSET:
+        if limit is not OMIT:
             field_dict["limit"] = limit
 
         return field_dict
@@ -43,7 +43,7 @@ class MemoryRecordSearch:
         d = dict(src_dict)
         query = d.pop("query")
 
-        limit = d.pop("limit", UNSET)
+        limit = d.pop("limit", OMIT)
 
         memory_record_search = cls(
             query=query,

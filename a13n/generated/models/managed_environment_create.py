@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.managed_environment_create_metrics_labels import ManagedEnvironmentCreateMetricsLabels
@@ -21,39 +21,39 @@ class ManagedEnvironmentCreate:
 
     Attributes:
         template_id (str):
-        metrics_data_source_id (None | str | Unset):
-        metrics_labels (ManagedEnvironmentCreateMetricsLabels | Unset):
-        name (None | str | Unset):
-        recipe_overrides (RecipeOverrides | Unset):
+        metrics_data_source_id (None | str | Omit):
+        metrics_labels (ManagedEnvironmentCreateMetricsLabels | Omit):
+        name (None | str | Omit):
+        recipe_overrides (RecipeOverrides | Omit):
     """
 
     template_id: str
-    metrics_data_source_id: str | Unset | None = UNSET
-    metrics_labels: ManagedEnvironmentCreateMetricsLabels | Unset = UNSET
-    name: str | Unset | None = UNSET
-    recipe_overrides: RecipeOverrides | Unset = UNSET
+    metrics_data_source_id: str | Omit | None = OMIT
+    metrics_labels: ManagedEnvironmentCreateMetricsLabels | Omit = OMIT
+    name: str | Omit | None = OMIT
+    recipe_overrides: RecipeOverrides | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         template_id = self.template_id
 
-        metrics_data_source_id: str | Unset | None
-        if isinstance(self.metrics_data_source_id, Unset):
-            metrics_data_source_id = UNSET
+        metrics_data_source_id: str | Omit | None
+        if isinstance(self.metrics_data_source_id, Omit):
+            metrics_data_source_id = OMIT
         else:
             metrics_data_source_id = self.metrics_data_source_id
 
-        metrics_labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.metrics_labels, Unset):
+        metrics_labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.metrics_labels, Omit):
             metrics_labels = self.metrics_labels.to_dict()
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        recipe_overrides: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.recipe_overrides, Unset):
+        recipe_overrides: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.recipe_overrides, Omit):
             recipe_overrides = self.recipe_overrides.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -63,13 +63,13 @@ class ManagedEnvironmentCreate:
                 "template_id": template_id,
             }
         )
-        if metrics_data_source_id is not UNSET:
+        if metrics_data_source_id is not OMIT:
             field_dict["metrics_data_source_id"] = metrics_data_source_id
-        if metrics_labels is not UNSET:
+        if metrics_labels is not OMIT:
             field_dict["metrics_labels"] = metrics_labels
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if recipe_overrides is not UNSET:
+        if recipe_overrides is not OMIT:
             field_dict["recipe_overrides"] = recipe_overrides
 
         return field_dict
@@ -84,35 +84,35 @@ class ManagedEnvironmentCreate:
         d = dict(src_dict)
         template_id = d.pop("template_id")
 
-        def _parse_metrics_data_source_id(data: object) -> str | Unset | None:
+        def _parse_metrics_data_source_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", UNSET))
+        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", OMIT))
 
-        _metrics_labels = d.pop("metrics_labels", UNSET)
-        metrics_labels: ManagedEnvironmentCreateMetricsLabels | Unset
-        if isinstance(_metrics_labels, Unset):
-            metrics_labels = UNSET
+        _metrics_labels = d.pop("metrics_labels", OMIT)
+        metrics_labels: ManagedEnvironmentCreateMetricsLabels | Omit
+        if isinstance(_metrics_labels, Omit):
+            metrics_labels = OMIT
         else:
             metrics_labels = ManagedEnvironmentCreateMetricsLabels.from_dict(_metrics_labels)
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        _recipe_overrides = d.pop("recipe_overrides", UNSET)
-        recipe_overrides: RecipeOverrides | Unset
-        if isinstance(_recipe_overrides, Unset):
-            recipe_overrides = UNSET
+        _recipe_overrides = d.pop("recipe_overrides", OMIT)
+        recipe_overrides: RecipeOverrides | Omit
+        if isinstance(_recipe_overrides, Omit):
+            recipe_overrides = OMIT
         else:
             recipe_overrides = RecipeOverrides.from_dict(_recipe_overrides)
 

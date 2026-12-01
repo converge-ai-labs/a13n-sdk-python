@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
+    from ..models.environment_permission_set import EnvironmentPermissionSet
 
 
 T = TypeVar("T", bound="ConnectionRequest")
@@ -21,22 +21,22 @@ class ConnectionRequest:
         default_working_directory (str):
         device_id (str):
         name (str):
-        declared_capabilities (EnvironmentPermissionSetInput | None | Unset):
-        description (None | str | Unset):
-        environment_id (None | str | Unset):
-        permission_ceiling (EnvironmentPermissionSetInput | Unset):
+        declared_capabilities (EnvironmentPermissionSet | None | Omit):
+        description (None | str | Omit):
+        environment_id (None | str | Omit):
+        permission_ceiling (EnvironmentPermissionSet | Omit):
     """
 
     default_working_directory: str
     device_id: str
     name: str
-    declared_capabilities: EnvironmentPermissionSetInput | Unset | None = UNSET
-    description: str | Unset | None = UNSET
-    environment_id: str | Unset | None = UNSET
-    permission_ceiling: EnvironmentPermissionSetInput | Unset = UNSET
+    declared_capabilities: EnvironmentPermissionSet | Omit | None = OMIT
+    description: str | Omit | None = OMIT
+    environment_id: str | Omit | None = OMIT
+    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
+        from ..models.environment_permission_set import EnvironmentPermissionSet
 
         default_working_directory = self.default_working_directory
 
@@ -44,28 +44,28 @@ class ConnectionRequest:
 
         name = self.name
 
-        declared_capabilities: dict[str, Any] | Unset | None
-        if isinstance(self.declared_capabilities, Unset):
-            declared_capabilities = UNSET
-        elif isinstance(self.declared_capabilities, EnvironmentPermissionSetInput):
+        declared_capabilities: dict[str, Any] | Omit | None
+        if isinstance(self.declared_capabilities, Omit):
+            declared_capabilities = OMIT
+        elif isinstance(self.declared_capabilities, EnvironmentPermissionSet):
             declared_capabilities = self.declared_capabilities.to_dict()
         else:
             declared_capabilities = self.declared_capabilities
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        environment_id: str | Unset | None
-        if isinstance(self.environment_id, Unset):
-            environment_id = UNSET
+        environment_id: str | Omit | None
+        if isinstance(self.environment_id, Omit):
+            environment_id = OMIT
         else:
             environment_id = self.environment_id
 
-        permission_ceiling: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.permission_ceiling, Unset):
+        permission_ceiling: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.permission_ceiling, Omit):
             permission_ceiling = self.permission_ceiling.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -77,20 +77,20 @@ class ConnectionRequest:
                 "name": name,
             }
         )
-        if declared_capabilities is not UNSET:
+        if declared_capabilities is not OMIT:
             field_dict["declared_capabilities"] = declared_capabilities
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if environment_id is not UNSET:
+        if environment_id is not OMIT:
             field_dict["environment_id"] = environment_id
-        if permission_ceiling is not UNSET:
+        if permission_ceiling is not OMIT:
             field_dict["permission_ceiling"] = permission_ceiling
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set_input import EnvironmentPermissionSetInput
+        from ..models.environment_permission_set import EnvironmentPermissionSet
 
         d = dict(src_dict)
         default_working_directory = d.pop("default_working_directory")
@@ -99,47 +99,47 @@ class ConnectionRequest:
 
         name = d.pop("name")
 
-        def _parse_declared_capabilities(data: object) -> EnvironmentPermissionSetInput | Unset | None:
+        def _parse_declared_capabilities(data: object) -> EnvironmentPermissionSet | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                declared_capabilities_type_0 = EnvironmentPermissionSetInput.from_dict(data)
+                declared_capabilities_type_0 = EnvironmentPermissionSet.from_dict(data)
 
                 return declared_capabilities_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EnvironmentPermissionSetInput | Unset | None, data)
+            return cast(EnvironmentPermissionSet | Omit | None, data)
 
-        declared_capabilities = _parse_declared_capabilities(d.pop("declared_capabilities", UNSET))
+        declared_capabilities = _parse_declared_capabilities(d.pop("declared_capabilities", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_environment_id(data: object) -> str | Unset | None:
+        def _parse_environment_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        environment_id = _parse_environment_id(d.pop("environment_id", UNSET))
+        environment_id = _parse_environment_id(d.pop("environment_id", OMIT))
 
-        _permission_ceiling = d.pop("permission_ceiling", UNSET)
-        permission_ceiling: EnvironmentPermissionSetInput | Unset
-        if isinstance(_permission_ceiling, Unset):
-            permission_ceiling = UNSET
+        _permission_ceiling = d.pop("permission_ceiling", OMIT)
+        permission_ceiling: EnvironmentPermissionSet | Omit
+        if isinstance(_permission_ceiling, Omit):
+            permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSetInput.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
 
         connection_request = cls(
             default_working_directory=default_working_directory,

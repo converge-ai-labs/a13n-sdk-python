@@ -6,12 +6,12 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.entry_view import EntryView
-    from ..models.run_view import RunView
-    from ..models.thread_view import ThreadView
+    from ..models.inbox_entry import InboxEntry
+    from ..models.run import Run
+    from ..models.thread import Thread
     from ..models.unavailable_configuration import UnavailableConfiguration
 
 
@@ -23,25 +23,25 @@ class ThreadState:
     """A thread's current state: the thread, the runs its pointers name and its open inbox entries.
 
     Attributes:
-        current_run (None | RunView):
-        entries (list[EntryView]):
-        last_run (None | RunView):
-        thread (ThreadView):
-        unavailable (list[UnavailableConfiguration] | Unset):
+        current_run (None | Run):
+        entries (list[InboxEntry]):
+        last_run (None | Run):
+        thread (Thread):
+        unavailable (list[UnavailableConfiguration] | Omit):
     """
 
-    current_run: RunView | None
-    entries: list[EntryView]
-    last_run: RunView | None
-    thread: ThreadView
-    unavailable: list[UnavailableConfiguration] | Unset = UNSET
+    current_run: Run | None
+    entries: list[InboxEntry]
+    last_run: Run | None
+    thread: Thread
+    unavailable: list[UnavailableConfiguration] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.run_view import RunView
+        from ..models.run import Run
 
         current_run: dict[str, Any] | None
-        if isinstance(self.current_run, RunView):
+        if isinstance(self.current_run, Run):
             current_run = self.current_run.to_dict()
         else:
             current_run = self.current_run
@@ -52,15 +52,15 @@ class ThreadState:
             entries.append(entries_item)
 
         last_run: dict[str, Any] | None
-        if isinstance(self.last_run, RunView):
+        if isinstance(self.last_run, Run):
             last_run = self.last_run.to_dict()
         else:
             last_run = self.last_run
 
         thread = self.thread.to_dict()
 
-        unavailable: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.unavailable, Unset):
+        unavailable: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.unavailable, Omit):
             unavailable = []
             for unavailable_item_data in self.unavailable:
                 unavailable_item = unavailable_item_data.to_dict()
@@ -76,62 +76,62 @@ class ThreadState:
                 "thread": thread,
             }
         )
-        if unavailable is not UNSET:
+        if unavailable is not OMIT:
             field_dict["unavailable"] = unavailable
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.entry_view import EntryView
-        from ..models.run_view import RunView
-        from ..models.thread_view import ThreadView
+        from ..models.inbox_entry import InboxEntry
+        from ..models.run import Run
+        from ..models.thread import Thread
         from ..models.unavailable_configuration import UnavailableConfiguration
 
         d = dict(src_dict)
 
-        def _parse_current_run(data: object) -> RunView | None:
+        def _parse_current_run(data: object) -> Run | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                current_run_type_0 = RunView.from_dict(data)
+                current_run_type_0 = Run.from_dict(data)
 
                 return current_run_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(RunView | None, data)
+            return cast(Run | None, data)
 
         current_run = _parse_current_run(d.pop("current_run"))
 
         entries = []
         _entries = d.pop("entries")
         for entries_item_data in _entries:
-            entries_item = EntryView.from_dict(entries_item_data)
+            entries_item = InboxEntry.from_dict(entries_item_data)
 
             entries.append(entries_item)
 
-        def _parse_last_run(data: object) -> RunView | None:
+        def _parse_last_run(data: object) -> Run | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                last_run_type_0 = RunView.from_dict(data)
+                last_run_type_0 = Run.from_dict(data)
 
                 return last_run_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(RunView | None, data)
+            return cast(Run | None, data)
 
         last_run = _parse_last_run(d.pop("last_run"))
 
-        thread = ThreadView.from_dict(d.pop("thread"))
+        thread = Thread.from_dict(d.pop("thread"))
 
-        _unavailable = d.pop("unavailable", UNSET)
-        unavailable: list[UnavailableConfiguration] | Unset = UNSET
-        if _unavailable is not UNSET:
+        _unavailable = d.pop("unavailable", OMIT)
+        unavailable: list[UnavailableConfiguration] | Omit = OMIT
+        if _unavailable is not OMIT:
             unavailable = []
             for unavailable_item_data in _unavailable:
                 unavailable_item = UnavailableConfiguration.from_dict(unavailable_item_data)

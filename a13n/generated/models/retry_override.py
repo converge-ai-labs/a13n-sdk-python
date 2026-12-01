@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="RetryOverride")
 
@@ -14,32 +14,32 @@ T = TypeVar("T", bound="RetryOverride")
 class RetryOverride:
     """
     Attributes:
-        output (int | None | Unset):
-        tools (int | None | Unset):
+        output (int | None | Omit):
+        tools (int | None | Omit):
     """
 
-    output: int | Unset | None = UNSET
-    tools: int | Unset | None = UNSET
+    output: int | Omit | None = OMIT
+    tools: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        output: int | Unset | None
-        if isinstance(self.output, Unset):
-            output = UNSET
+        output: int | Omit | None
+        if isinstance(self.output, Omit):
+            output = OMIT
         else:
             output = self.output
 
-        tools: int | Unset | None
-        if isinstance(self.tools, Unset):
-            tools = UNSET
+        tools: int | Omit | None
+        if isinstance(self.tools, Omit):
+            tools = OMIT
         else:
             tools = self.tools
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if output is not UNSET:
+        if output is not OMIT:
             field_dict["output"] = output
-        if tools is not UNSET:
+        if tools is not OMIT:
             field_dict["tools"] = tools
 
         return field_dict
@@ -48,23 +48,23 @@ class RetryOverride:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_output(data: object) -> int | Unset | None:
+        def _parse_output(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        output = _parse_output(d.pop("output", UNSET))
+        output = _parse_output(d.pop("output", OMIT))
 
-        def _parse_tools(data: object) -> int | Unset | None:
+        def _parse_tools(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        tools = _parse_tools(d.pop("tools", UNSET))
+        tools = _parse_tools(d.pop("tools", OMIT))
 
         retry_override = cls(
             output=output,

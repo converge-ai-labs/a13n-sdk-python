@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="PromQLQuery")
 
@@ -16,12 +16,12 @@ class PromQLQuery:
     Attributes:
         expression (str):
         source_id (str):
-        kind (Literal['promql'] | Unset):
+        kind (Literal['promql'] | Omit):
     """
 
     expression: str
     source_id: str
-    kind: Literal["promql"] | Unset = UNSET
+    kind: Literal["promql"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         expression = self.expression
@@ -38,7 +38,7 @@ class PromQLQuery:
                 "source_id": source_id,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
 
         return field_dict
@@ -50,8 +50,8 @@ class PromQLQuery:
 
         source_id = d.pop("source_id")
 
-        kind = cast(Literal["promql"] | Unset, d.pop("kind", UNSET))
-        if kind != "promql" and not isinstance(kind, Unset):
+        kind = cast(Literal["promql"] | Omit, d.pop("kind", OMIT))
+        if kind != "promql" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'promql', got '{kind}'")
 
         prom_ql_query = cls(

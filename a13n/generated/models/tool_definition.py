@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.tool_definition_supported_permissions_item import ToolDefinitionSupportedPermissionsItem
 from ..models.tool_permission_mode import ToolPermissionMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.tool_definition_config_schema import ToolDefinitionConfigSchema
@@ -31,7 +31,7 @@ class ToolDefinition:
         model_name (str):
         resource_selector (None | ToolResourceSelector):
         supported_permissions (list[ToolDefinitionSupportedPermissionsItem]):
-        description (str | Unset):
+        description (str | Omit):
     """
 
     config_schema: ToolDefinitionConfigSchema
@@ -44,7 +44,7 @@ class ToolDefinition:
     model_name: str
     resource_selector: ToolResourceSelector | None
     supported_permissions: list[ToolDefinitionSupportedPermissionsItem]
-    description: str | Unset = UNSET
+    description: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.tool_resource_selector import ToolResourceSelector
@@ -94,7 +94,7 @@ class ToolDefinition:
                 "supported_permissions": supported_permissions,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
 
         return field_dict
@@ -143,7 +143,7 @@ class ToolDefinition:
 
             supported_permissions.append(supported_permissions_item)
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
         tool_definition = cls(
             config_schema=config_schema,

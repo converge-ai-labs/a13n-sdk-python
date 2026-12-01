@@ -5,8 +5,9 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.client_tool_definition_mode import ClientToolDefinitionMode
 from ..models.client_tool_definition_permission import ClientToolDefinitionPermission
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.client_tool_definition_metadata import ClientToolDefinitionMetadata
@@ -24,17 +25,19 @@ class ClientToolDefinition:
         description (str):
         name (str):
         parameters_json_schema (ClientToolDefinitionParametersJsonSchema):
-        instruction (None | str | Unset):
-        metadata (ClientToolDefinitionMetadata | Unset):
-        permission (ClientToolDefinitionPermission | Unset):
+        instruction (None | str | Omit):
+        metadata (ClientToolDefinitionMetadata | Omit):
+        mode (ClientToolDefinitionMode | Omit):
+        permission (ClientToolDefinitionPermission | Omit):
     """
 
     description: str
     name: str
     parameters_json_schema: ClientToolDefinitionParametersJsonSchema
-    instruction: str | Unset | None = UNSET
-    metadata: ClientToolDefinitionMetadata | Unset = UNSET
-    permission: ClientToolDefinitionPermission | Unset = UNSET
+    instruction: str | Omit | None = OMIT
+    metadata: ClientToolDefinitionMetadata | Omit = OMIT
+    mode: ClientToolDefinitionMode | Omit = OMIT
+    permission: ClientToolDefinitionPermission | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         description = self.description
@@ -43,18 +46,22 @@ class ClientToolDefinition:
 
         parameters_json_schema = self.parameters_json_schema.to_dict()
 
-        instruction: str | Unset | None
-        if isinstance(self.instruction, Unset):
-            instruction = UNSET
+        instruction: str | Omit | None
+        if isinstance(self.instruction, Omit):
+            instruction = OMIT
         else:
             instruction = self.instruction
 
-        metadata: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.metadata, Unset):
+        metadata: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.metadata, Omit):
             metadata = self.metadata.to_dict()
 
-        permission: str | Unset = UNSET
-        if not isinstance(self.permission, Unset):
+        mode: str | Omit = OMIT
+        if not isinstance(self.mode, Omit):
+            mode = self.mode.value
+
+        permission: str | Omit = OMIT
+        if not isinstance(self.permission, Omit):
             permission = self.permission.value
 
         field_dict: dict[str, Any] = {}
@@ -66,11 +73,13 @@ class ClientToolDefinition:
                 "parameters_json_schema": parameters_json_schema,
             }
         )
-        if instruction is not UNSET:
+        if instruction is not OMIT:
             field_dict["instruction"] = instruction
-        if metadata is not UNSET:
+        if metadata is not OMIT:
             field_dict["metadata"] = metadata
-        if permission is not UNSET:
+        if mode is not OMIT:
+            field_dict["mode"] = mode
+        if permission is not OMIT:
             field_dict["permission"] = permission
 
         return field_dict
@@ -89,26 +98,33 @@ class ClientToolDefinition:
 
         parameters_json_schema = ClientToolDefinitionParametersJsonSchema.from_dict(d.pop("parameters_json_schema"))
 
-        def _parse_instruction(data: object) -> str | Unset | None:
+        def _parse_instruction(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        instruction = _parse_instruction(d.pop("instruction", UNSET))
+        instruction = _parse_instruction(d.pop("instruction", OMIT))
 
-        _metadata = d.pop("metadata", UNSET)
-        metadata: ClientToolDefinitionMetadata | Unset
-        if isinstance(_metadata, Unset):
-            metadata = UNSET
+        _metadata = d.pop("metadata", OMIT)
+        metadata: ClientToolDefinitionMetadata | Omit
+        if isinstance(_metadata, Omit):
+            metadata = OMIT
         else:
             metadata = ClientToolDefinitionMetadata.from_dict(_metadata)
 
-        _permission = d.pop("permission", UNSET)
-        permission: ClientToolDefinitionPermission | Unset
-        if isinstance(_permission, Unset):
-            permission = UNSET
+        _mode = d.pop("mode", OMIT)
+        mode: ClientToolDefinitionMode | Omit
+        if isinstance(_mode, Omit):
+            mode = OMIT
+        else:
+            mode = ClientToolDefinitionMode(_mode)
+
+        _permission = d.pop("permission", OMIT)
+        permission: ClientToolDefinitionPermission | Omit
+        if isinstance(_permission, Omit):
+            permission = OMIT
         else:
             permission = ClientToolDefinitionPermission(_permission)
 
@@ -118,6 +134,7 @@ class ClientToolDefinition:
             parameters_json_schema=parameters_json_schema,
             instruction=instruction,
             metadata=metadata,
+            mode=mode,
             permission=permission,
         )
 

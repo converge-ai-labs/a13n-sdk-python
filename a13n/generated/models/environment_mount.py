@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
+    from ..models.environment_permission_set import EnvironmentPermissionSet
     from ..models.session_configuration import SessionConfiguration
 
 
@@ -21,42 +21,42 @@ class EnvironmentMount:
     Attributes:
         environment_id (str):
         name (str):
-        permission_ceiling (EnvironmentPermissionSetOutput | Unset):
-        session_binding (str | Unset):
-        session_configuration (SessionConfiguration | Unset): Tenant-authored Session policy; Service credentials are
+        permission_ceiling (EnvironmentPermissionSet | Omit):
+        session_binding (str | Omit):
+        session_configuration (SessionConfiguration | Omit): Tenant-authored Session policy; Service credentials are
             not process-environment references.
-        session_version (int | Unset):
-        working_directory (None | str | Unset):
+        session_version (int | Omit):
+        working_directory (None | str | Omit):
     """
 
     environment_id: str
     name: str
-    permission_ceiling: EnvironmentPermissionSetOutput | Unset = UNSET
-    session_binding: str | Unset = UNSET
-    session_configuration: SessionConfiguration | Unset = UNSET
-    session_version: int | Unset = UNSET
-    working_directory: str | Unset | None = UNSET
+    permission_ceiling: EnvironmentPermissionSet | Omit = OMIT
+    session_binding: str | Omit = OMIT
+    session_configuration: SessionConfiguration | Omit = OMIT
+    session_version: int | Omit = OMIT
+    working_directory: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         environment_id = self.environment_id
 
         name = self.name
 
-        permission_ceiling: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.permission_ceiling, Unset):
+        permission_ceiling: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.permission_ceiling, Omit):
             permission_ceiling = self.permission_ceiling.to_dict()
 
         session_binding = self.session_binding
 
-        session_configuration: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.session_configuration, Unset):
+        session_configuration: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.session_configuration, Omit):
             session_configuration = self.session_configuration.to_dict()
 
         session_version = self.session_version
 
-        working_directory: str | Unset | None
-        if isinstance(self.working_directory, Unset):
-            working_directory = UNSET
+        working_directory: str | Omit | None
+        if isinstance(self.working_directory, Omit):
+            working_directory = OMIT
         else:
             working_directory = self.working_directory
 
@@ -68,22 +68,22 @@ class EnvironmentMount:
                 "name": name,
             }
         )
-        if permission_ceiling is not UNSET:
+        if permission_ceiling is not OMIT:
             field_dict["permission_ceiling"] = permission_ceiling
-        if session_binding is not UNSET:
+        if session_binding is not OMIT:
             field_dict["session_binding"] = session_binding
-        if session_configuration is not UNSET:
+        if session_configuration is not OMIT:
             field_dict["session_configuration"] = session_configuration
-        if session_version is not UNSET:
+        if session_version is not OMIT:
             field_dict["session_version"] = session_version
-        if working_directory is not UNSET:
+        if working_directory is not OMIT:
             field_dict["working_directory"] = working_directory
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.environment_permission_set_output import EnvironmentPermissionSetOutput
+        from ..models.environment_permission_set import EnvironmentPermissionSet
         from ..models.session_configuration import SessionConfiguration
 
         d = dict(src_dict)
@@ -91,32 +91,32 @@ class EnvironmentMount:
 
         name = d.pop("name")
 
-        _permission_ceiling = d.pop("permission_ceiling", UNSET)
-        permission_ceiling: EnvironmentPermissionSetOutput | Unset
-        if isinstance(_permission_ceiling, Unset):
-            permission_ceiling = UNSET
+        _permission_ceiling = d.pop("permission_ceiling", OMIT)
+        permission_ceiling: EnvironmentPermissionSet | Omit
+        if isinstance(_permission_ceiling, Omit):
+            permission_ceiling = OMIT
         else:
-            permission_ceiling = EnvironmentPermissionSetOutput.from_dict(_permission_ceiling)
+            permission_ceiling = EnvironmentPermissionSet.from_dict(_permission_ceiling)
 
-        session_binding = d.pop("session_binding", UNSET)
+        session_binding = d.pop("session_binding", OMIT)
 
-        _session_configuration = d.pop("session_configuration", UNSET)
-        session_configuration: SessionConfiguration | Unset
-        if isinstance(_session_configuration, Unset):
-            session_configuration = UNSET
+        _session_configuration = d.pop("session_configuration", OMIT)
+        session_configuration: SessionConfiguration | Omit
+        if isinstance(_session_configuration, Omit):
+            session_configuration = OMIT
         else:
             session_configuration = SessionConfiguration.from_dict(_session_configuration)
 
-        session_version = d.pop("session_version", UNSET)
+        session_version = d.pop("session_version", OMIT)
 
-        def _parse_working_directory(data: object) -> str | Unset | None:
+        def _parse_working_directory(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        working_directory = _parse_working_directory(d.pop("working_directory", UNSET))
+        working_directory = _parse_working_directory(d.pop("working_directory", OMIT))
 
         environment_mount = cls(
             environment_id=environment_id,

@@ -10,104 +10,18 @@ import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__":
-    from resources import generate_resources
+    from resources import EXCLUDED, generate_resources, validate_overlay
 else:
-    from codegen.resources import generate_resources
+    from codegen.resources import EXCLUDED, generate_resources, validate_overlay
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
 TARGET = ROOT / "a13n/generated"
-
-# These new public boundaries need the schema's discriminators, strict object
-# shapes and nullable required fields, beyond the generator's permissive casts.
-VALIDATED_MODELS = frozenset(
-    {
-        "ToolSearch",
-        "ToolSearchConfig",
-        "ToolSearchGroup",
-        "ContextUsage",
-        "Control",
-        "Pending",
-        "HistoricalDesktopPending",
-    }
-)
-
-
-def validation_schema(document: dict) -> dict:
-    """Retain exact reachable schemas, without copying the full HTTP document."""
-    source = document["components"]["schemas"]
-    selected = {}
-    pending = sorted(VALIDATED_MODELS & source.keys())
-    while pending:
-        name = pending.pop()
-        if name in selected:
-            continue
-        selected[name] = source[name]
-
-        def references(value: object) -> None:
-            if isinstance(value, dict):
-                ref = value.get("$ref")
-                if isinstance(ref, str) and ref.startswith("#/components/schemas/"):
-                    pending.append(ref.removeprefix("#/components/schemas/"))
-                for child in value.values():
-                    references(child)
-            elif isinstance(value, list):
-                for child in value:
-                    references(child)
-
-        references(source[name])
-    return {"components": {"schemas": selected}}
-
-
-def strict_wire_boundaries(text: str) -> str:
-    """Attach pinned validation and reject failed nullable model alternatives."""
-    tree = ast.parse(text)
-    lines = text.splitlines(keepends=True)
-    edits: list[tuple[int, int, list[str]]] = []
-    needs_validation = False
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef) and node.name in VALIDATED_MODELS:
-            needs_validation = True
-            for method in node.body:
-                if not isinstance(method, ast.FunctionDef):
-                    continue
-                if method.name == "from_dict":
-                    start = method.body[0].lineno - 1
-                    edits.append((start, start, [f'        validate_model("{node.name}", src_dict)\n']))
-                elif method.name == "to_dict":
-                    for statement in method.body:
-                        if isinstance(statement, ast.Return):
-                            start = statement.lineno - 1
-                            edits.append((start, start, [f'        validate_model("{node.name}", field_dict)\n']))
-        if not isinstance(node, ast.FunctionDef) or not node.name.startswith("_parse_"):
-            continue
-        last = node.body[-1]
-        if not (
-            isinstance(last, ast.Return)
-            and isinstance(last.value, ast.Call)
-            and isinstance(last.value.func, ast.Name)
-            and last.value.func.id == "cast"
-            and last.value.args
-            and any(isinstance(part, ast.Name) and part.id in VALIDATED_MODELS for part in ast.walk(last.value.args[0]))
-        ):
-            continue
-        indent = " " * last.col_offset
-        edits.append(
-            (
-                last.lineno - 1,
-                last.end_lineno or last.lineno,
-                [f'{indent}raise ValueError("Invalid nullable model value")\n'],
-            )
-        )
-    for start, end, replacement in sorted(edits, reverse=True):
-        lines[start:end] = replacement
-    text = "".join(lines)
-    if needs_validation:
-        header = "from __future__ import annotations\n"
-        text = text.replace(header, header + "\nfrom ..._validation import validate_model\n", 1)
-    return text
+SNAPSHOT = ROOT / "contract/service-080-contract"
+OVERLAY = ROOT / "contract/sdk-overlay.json"
 
 
 def run(*args: str, cwd: Path = ROOT) -> None:
@@ -131,6 +45,38 @@ def prepare(document: dict) -> dict:
         for keyword in ("anyOf", "oneOf", "allOf", "prefixItems"):
             for child in schema.get(keyword, []):
                 strip_defaults(child)
+
+    # The two Pydantic projections share a semantic shape. The input shape
+    # includes the broader decimal/nullable representation accepted on writes.
+    renames = {
+        "RunView": "Run",
+        "ThreadView": "Thread",
+        "EntryView": "InboxEntry",
+        "SessionView": "Session",
+        "Submitted": "SubmissionReceipt",
+    }
+    for name in list(schemas):
+        if name.endswith("-Input") and (base := name.removesuffix("-Input")) + "-Output" in schemas:
+            schemas.pop(base + "-Output")
+            renames[name] = renames[base + "-Output"] = base
+    for old, new in renames.items():
+        if old in schemas:
+            schemas[new] = schemas.pop(old)
+            schemas[new]["title"] = new
+
+    def rewrite(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: rewrite(child) for key, child in value.items()}
+        if isinstance(value, list):
+            return [rewrite(child) for child in value]
+        if isinstance(value, str) and value.startswith("#/components/schemas/"):
+            name = value.split("/")[-1]
+            return "#/components/schemas/" + renames.get(name, name)
+        return value
+
+    schemas["Run"]["properties"]["labels"]["title"] = "ResourceLabels"
+    document = rewrite(document)
+    schemas = document["components"]["schemas"]
 
     # Browser and desktop operations use distinct wire models with identical
     # short titles. Preserve browser names and disambiguate desktop models.
@@ -166,6 +112,11 @@ def prepare(document: dict) -> dict:
         for operation in operations.values():
             if not isinstance(operation, dict) or "responses" not in operation:
                 continue
+            if operation.get("operationId") == "get_model_catalog":
+                options = operation["responses"]["200"]["content"]["application/json"]["schema"]["anyOf"]
+                # The full catalog also accepts extra keys. Prefer the page
+                # model, whose required next_cursor discriminates that shape.
+                options.sort(key=lambda option: not option["$ref"].endswith("/ModelCatalogPage"))
             for response in operation["responses"].values():
                 if not isinstance(response, dict):
                     continue
@@ -238,7 +189,7 @@ def with_session_models(document: dict, session: dict) -> dict:
 def project_operations(document: dict) -> dict:
     """Omit provider protocol endpoints from callable bindings without changing the contract."""
     document = json.loads(json.dumps(document))
-    excluded = {"start_oidc_sign_in", "finish_oidc_sign_in", "oidc_backchannel_logout"}
+    excluded = EXCLUDED
     methods = {"get", "put", "post", "delete", "options", "head", "patch", "trace"}
     for path, item in list(document["paths"].items()):
         removed = False
@@ -251,11 +202,20 @@ def project_operations(document: dict) -> dict:
     return document
 
 
-def generate(document: dict, work: Path, session: bytes | None = None) -> Path:
+def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
+    rows = validate_overlay(document, overlay)
     document = project_operations(document)
     source = work / "openapi.json"
-    models = with_session_models(document, json.loads(session)) if session is not None else document
-    source.write_text(json.dumps(prepare(models)))
+    projected = prepare(with_session_models(document, json.loads(session)))
+    # Service replays some admitted writes with alternate success statuses.
+    for row in rows.values():
+        if row["excluded"]:
+            continue
+        responses = projected["paths"][row["path"]][row["method"].lower()]["responses"]
+        declared = next(value for code, value in responses.items() if code.startswith("2"))
+        for status in row["success_statuses"]:
+            responses.setdefault(str(status), declared)
+    source.write_text(json.dumps(projected))
     output = work / "output"
     run(
         "uv",
@@ -287,103 +247,38 @@ def generate(document: dict, work: Path, session: bytes | None = None) -> Path:
         and all(entry.get("schema") == {"type": "string", "format": "binary"} for entry in content.values())
     }
     for path in output.rglob("*.py"):
-        text = (
-            path.read_text()
-            .replace("import httpx\n", "import httpx2 as httpx\n")
-            .replace("from httpx import ", "from httpx2 import ")
-        )
-        # Generated request models can contain write-only credentials. The
-        # wire serializer remains unchanged; repr must not reveal their data.
+        text = path.read_text()
+        text = re.sub(r"\bUNSET\b", "OMIT", text)
+        text = re.sub(r"\bUnset\b", "Omit", text)
+        # Secret material remains available for wire serialization; model reprs
+        # carry no field values, including nested credentials and tickets.
         text = text.replace("@_attrs_define\n", "@_attrs_define(repr=False)\n").replace(
             "@define\n", "@define(repr=False)\n"
         )
         if path.name == "recipe_overrides.py":
-            # All array alternatives serialize identically. Runtime list checks
-            # cannot distinguish their item types, and repeated checks make later
-            # branches unreachable to type checkers. Keep the array union intact.
             branch = "        elif isinstance(self.volumes, list):\n"
             first = text.index(branch)
             start = text.index(branch, first + len(branch))
             end = text.index("        field_dict: dict[str, Any] = {}", start)
             text = text[:first] + "        else:\n" + text[first + len(branch) : start] + "\n" + text[end:]
-        if path.name == "run_view.py":
-            # The union's legacy request-shaped member accepts unknown keys.
-            # Prefer the frozen response member when the host supplied its fields.
+        if path.name == "run.py":
             text = text.replace(
                 "memory_mounts_item_type_0 = MemoryMount.from_dict(data)",
                 'if "roots" in data or "space_id" in data:\n'
                 "                        raise TypeError()\n"
                 "                    memory_mounts_item_type_0 = MemoryMount.from_dict(data)",
             )
-        if path.stem in binary_media:
-            media = binary_media[path.stem]
-            text = text.replace(
-                '    headers["Content-Type"] = "application/octet-stream"',
-                f"    if body.mime_type not in {media!r}:\n"
-                f'        raise ValueError("File.mime_type must be one of: {", ".join(media)}")\n'
-                '    headers["Content-Type"] = body.mime_type',
-            )
-        if '_kwargs["content"] = body.payload' in text:
-            text = "from ...._binary import file_chunks\n" + text
-            text = text.replace(
-                "    response = await client.get_async_httpx_client().request(",
-                '    kwargs["content"] = file_chunks(body.payload)\n\n    response = await client.get_async_httpx_client().request(',
-            )
-        if '_kwargs["files"] = body.to_multipart()' in text:
-            # httpx constructs a fresh multipart boundary. The generator's
-            # literal +++ header does not match the serialized file body.
-            text = text.replace('    headers["Content-Type"] = "multipart/form-data; boundary=+++"\n', "")
-        text = strict_wire_boundaries(text)
-        text = text.replace("_get_kwargs", "build_request")
-        # Classify failures at the response parser, not around request building,
-        # so invalid local inputs retain their original exception and no I/O claim.
-        for node in ast.parse(text).body:
-            if isinstance(node, ast.FunctionDef) and node.name == "_build_response":
-                lines = text.splitlines(keepends=True)
-                start, end = node.body[0].lineno - 1, node.end_lineno
-                body = "".join("    " + line if line.strip() else line for line in lines[start:end])
-                lines[start:end] = [
-                    "    from ....errors import ProtocolError\n\n",
-                    "    try:\n",
-                    body,
-                    "    except (ValueError, KeyError, TypeError, AttributeError):\n",
-                    '        raise ProtocolError("Malformed Service response") from None\n',
-                ]
-                text = "".join(lines)
-                break
-        if path.name == "client.py":
-            text = text.replace("import ssl", "import ssl\nfrom types import TracebackType").replace(
-                "@define\n", "@define(repr=False)\n"
-            )
-            text = (
-                text.replace(
-                    "self, *args: Any, **kwargs: Any",
-                    "self, exc_type: type[BaseException] | None, exc_value: BaseException | None, traceback: TracebackType | None",
-                )
-                .replace("__exit__(*args, **kwargs)", "__exit__(exc_type, exc_value, traceback)")
-                .replace("__aexit__(*args, **kwargs)", "__aexit__(exc_type, exc_value, traceback)")
-            )
+        if path.parent.name == "models":
+            text = model_helpers(text, projected["components"]["schemas"])
+        if "api" in path.relative_to(output).parts and path.name != "__init__.py":
+            text = endpoint_code(text, binary_media.get(path.stem))
         path.write_text(text)
-    generate_resources(document, output)
-    (output / "validation.schema.json").write_text(json.dumps(validation_schema(document), indent=2) + "\n")
-    if session is not None:
-        # The validator consumes the original schema, not the generator projection.
-        (output / "session-stream.schema.json").write_bytes(session)
-    scoped_paths = sorted(
-        path
-        for path, operations in document["paths"].items()
-        if any(
-            any(parameter.get("name") == "X-Workspace-ID" for parameter in operation.get("parameters", []))
-            for operation in operations.values()
-            if isinstance(operation, dict)
-        )
-    )
-    patterns = [re.sub(r"\\\{[^{}]+\\\}", r"[^/]+", re.escape(path)) + r"\Z" for path in scoped_paths]
-    (output / "workspace_routes.py").write_text(
-        '"""Generated workspace-scoped routes for session credential headers."""\n'
-        "import re\n\n"
-        "WORKSPACE_PATHS = (\n" + "".join(f"    re.compile({pattern!r}),\n" for pattern in patterns) + ")\n"
-    )
+    (output / "__init__.py").write_text('"""Internal generated Service bindings."""\n')
+    (output / "client.py").unlink()
+    (output / "errors.py").unlink()
+    generate_resources(output, rows, document)
+    (output / "session-stream.schema.json").write_bytes(session)
+    (output / "thread-stream.schema.json").write_bytes((SNAPSHOT / "thread-stream.schema.json").read_bytes())
     run(
         "uv",
         "tool",
@@ -416,6 +311,109 @@ def generate(document: dict, work: Path, session: bytes | None = None) -> Path:
     return output
 
 
+def endpoint_code(text: str, binary_media: tuple[str, ...] | None) -> str:
+    """Keep typed builders and success parsers; Client owns dispatch and errors."""
+    tree = ast.parse(text)
+    lines = text.splitlines(keepends=True)
+    parts = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+    builder = parts["_get_kwargs"]
+    parser = parts["_parse_response"]
+    # Error responses are parsed by the Client before invoking this function.
+    # Preserve each generated success branch, including valid 204/JSON null.
+    statements = [
+        n
+        for n in parser.body
+        if isinstance(n, ast.If)
+        and isinstance(n.test, ast.Compare)
+        and isinstance(n.test.comparators[0], ast.Constant)
+        and isinstance(n.test.comparators[0].value, int)
+        and 200 <= n.test.comparators[0].value < 300
+    ]
+    assert parser.returns is not None
+    annotation = ast.unparse(parser.returns)
+    options = annotation.split(" | ")
+    result = " | ".join(opt for opt in options if opt != "ErrorEnvelope") or "None"
+    kept = "".join(lines[: builder.lineno - 1] + lines[builder.lineno - 1 : builder.end_lineno])
+    kept = kept.replace("_get_kwargs", "build_request")
+    kept = kept.replace('    headers["Content-Type"] = "multipart/form-data; boundary=+++"\n', "")
+    # Parameter enums are string-valued, including previously unseen wire values.
+    kept = re.sub(r"(= )(\w+)\.value\b", r"\1str(\2)", kept)
+    kept = re.sub(
+        r"if not isinstance\((\w+), Omit\):\n( +headers\[)",
+        r"if \1 is not None and not isinstance(\1, Omit):\n\2",
+        kept,
+    )
+    if binary_media is not None:
+        kept = kept.replace(
+            '    headers["Content-Type"] = "application/octet-stream"', '    headers["Content-Type"] = body.mime_type'
+        )
+    if '_kwargs["content"] = body.payload' in kept:
+        kept = "from ...._binary import file_chunks\n" + kept
+        kept = kept.replace('_kwargs["content"] = body.payload', '_kwargs["content"] = file_chunks(body.payload)')
+    body = "".join("".join(lines[n.lineno - 1 : n.end_lineno]) + "\n" for n in statements)
+    fallback = '    raise ValueError("No parser for accepted status")\n' if statements else "    return None\n"
+    # Keep the parser's original name for signature extraction by resources.py.
+    return kept + f"\n\ndef _parse_response(response: httpx.Response) -> {result}:\n{body}{fallback}"
+
+
+def model_helpers(text: str, schemas: dict) -> str:
+    cls = next((node for node in ast.parse(text).body if isinstance(node, ast.ClassDef)), None)
+    if cls is None:
+        return text
+    properties = schemas.get(cls.name, {}).get("properties", {})
+    key = "key" if cls.name == "Model" else "id"
+    if key in properties and properties.get("version", {}).get("type") == "integer":
+        text += f"\n    @property\n    def etag(self) -> str:\n        return f'\"{{self.{key}}}:{{self.version}}\"'\n"
+    if cls.name in {
+        "Approve",
+        "Deny",
+        "Returned",
+        "Failed",
+        "TextPart",
+        "UrlPart",
+        "AssetPart",
+        "JsonPart",
+        "SuccessfulResponse",
+        "FailedResponse",
+    }:
+        text = re.sub(
+            r"""(?m)^    (action|status|type_): Literal\[(['"][^"']+['"])\]$""",
+            r"    \1: Literal[\2] = _attrs_field(default=\2, kw_only=True)",
+            text,
+        )
+        if "from attrs import field as _attrs_field" not in text:
+            text = text.replace(
+                "from attrs import define as _attrs_define",
+                "from attrs import define as _attrs_define\nfrom attrs import field as _attrs_field",
+            )
+    if cls.name == "MemoryFileState":
+        text += "\n    @property\n    def etag(self) -> str | None:\n        return self.file.etag if self.file is not None else None\n"
+    if cls.name == "Run":
+        text += """
+    @property
+    def text(self) -> str | None:
+        return self.output if isinstance(self.output, str) else None
+
+    def output_as[T](self, model: type[T]) -> T:
+        from pydantic import TypeAdapter
+
+        return TypeAdapter(model).validate_python(self.output)
+
+    @property
+    def pending_approvals(self):
+        from .pending import Pending
+
+        return self.pending.approvals if isinstance(self.pending, Pending) else []
+
+    @property
+    def pending_calls(self):
+        from .pending import Pending
+
+        return self.pending.calls if isinstance(self.pending, Pending) else []
+"""
+    return text
+
+
 def install(output: Path, target: Path) -> None:
     # Only generator-owned directories are replaced, including removed schemas.
     if target.exists():
@@ -424,10 +422,13 @@ def install(output: Path, target: Path) -> None:
 
 
 def main() -> None:
-    document = json.loads((ROOT / "contract/openapi.json").read_text())
-    with tempfile.TemporaryDirectory(prefix="a13n-codegen-") as temp:
-        session = (ROOT / "contract/session-stream.schema.json").read_bytes()
-        output = generate(document, Path(temp), session)
+    document = json.loads((SNAPSHOT / "openapi.json").read_text())
+    overlay = json.loads(OVERLAY.read_text())
+    if overlay["service_commit"] != json.loads((ROOT / "contract/source.json").read_text())["commit"]:
+        raise ValueError("The SDK overlay must pin the synchronized Service contract")
+    with tempfile.TemporaryDirectory(prefix="a13n-codegen-", dir=ROOT / "codegen") as temp:
+        session = (SNAPSHOT / "session-stream.schema.json").read_bytes()
+        output = generate(document, Path(temp), session, overlay)
         install(output, TARGET)
 
 

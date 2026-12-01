@@ -7,14 +7,12 @@ class {{ enum.class_info.name }}(StrEnum):
 
     def __str__(self) -> str:
         return str(self.value)
-{% if enum.class_info.name == "RunStatus" %}
 
     @classmethod
-    def _missing_(cls, value: object) -> "RunStatus | None":
+    def _missing_(cls, value: object) -> "{{ enum.class_info.name }} | None":
         if not isinstance(value, str):
             return None
         member = str.__new__(cls, value)
         member._name_ = value
         member._value_ = value
         return member
-{% endif %}

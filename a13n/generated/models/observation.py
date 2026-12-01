@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.status import Status
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.metrics_sample import MetricsSample
@@ -24,24 +24,24 @@ class Observation:
     Attributes:
         device_id (str):
         status (Status):
-        age_ms (int | None | Unset):
-        generation (int | None | Unset):
-        last_sample_at (datetime.datetime | None | Unset):
-        received_at (datetime.datetime | None | Unset):
-        sample (MetricsSample | None | Unset):
-        sample_interval_ms (int | None | Unset):
-        system_info (None | SystemInfo | Unset):
+        age_ms (int | None | Omit):
+        generation (int | None | Omit):
+        last_sample_at (datetime.datetime | None | Omit):
+        received_at (datetime.datetime | None | Omit):
+        sample (MetricsSample | None | Omit):
+        sample_interval_ms (int | None | Omit):
+        system_info (None | SystemInfo | Omit):
     """
 
     device_id: str
     status: Status
-    age_ms: int | Unset | None = UNSET
-    generation: int | Unset | None = UNSET
-    last_sample_at: datetime.datetime | Unset | None = UNSET
-    received_at: datetime.datetime | Unset | None = UNSET
-    sample: MetricsSample | Unset | None = UNSET
-    sample_interval_ms: int | Unset | None = UNSET
-    system_info: SystemInfo | Unset | None = UNSET
+    age_ms: int | Omit | None = OMIT
+    generation: int | Omit | None = OMIT
+    last_sample_at: datetime.datetime | Omit | None = OMIT
+    received_at: datetime.datetime | Omit | None = OMIT
+    sample: MetricsSample | Omit | None = OMIT
+    sample_interval_ms: int | Omit | None = OMIT
+    system_info: SystemInfo | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,51 +52,51 @@ class Observation:
 
         status = self.status.value
 
-        age_ms: int | Unset | None
-        if isinstance(self.age_ms, Unset):
-            age_ms = UNSET
+        age_ms: int | Omit | None
+        if isinstance(self.age_ms, Omit):
+            age_ms = OMIT
         else:
             age_ms = self.age_ms
 
-        generation: int | Unset | None
-        if isinstance(self.generation, Unset):
-            generation = UNSET
+        generation: int | Omit | None
+        if isinstance(self.generation, Omit):
+            generation = OMIT
         else:
             generation = self.generation
 
-        last_sample_at: str | Unset | None
-        if isinstance(self.last_sample_at, Unset):
-            last_sample_at = UNSET
+        last_sample_at: str | Omit | None
+        if isinstance(self.last_sample_at, Omit):
+            last_sample_at = OMIT
         elif isinstance(self.last_sample_at, datetime.datetime):
             last_sample_at = self.last_sample_at.isoformat()
         else:
             last_sample_at = self.last_sample_at
 
-        received_at: str | Unset | None
-        if isinstance(self.received_at, Unset):
-            received_at = UNSET
+        received_at: str | Omit | None
+        if isinstance(self.received_at, Omit):
+            received_at = OMIT
         elif isinstance(self.received_at, datetime.datetime):
             received_at = self.received_at.isoformat()
         else:
             received_at = self.received_at
 
-        sample: dict[str, Any] | Unset | None
-        if isinstance(self.sample, Unset):
-            sample = UNSET
+        sample: dict[str, Any] | Omit | None
+        if isinstance(self.sample, Omit):
+            sample = OMIT
         elif isinstance(self.sample, MetricsSample):
             sample = self.sample.to_dict()
         else:
             sample = self.sample
 
-        sample_interval_ms: int | Unset | None
-        if isinstance(self.sample_interval_ms, Unset):
-            sample_interval_ms = UNSET
+        sample_interval_ms: int | Omit | None
+        if isinstance(self.sample_interval_ms, Omit):
+            sample_interval_ms = OMIT
         else:
             sample_interval_ms = self.sample_interval_ms
 
-        system_info: dict[str, Any] | Unset | None
-        if isinstance(self.system_info, Unset):
-            system_info = UNSET
+        system_info: dict[str, Any] | Omit | None
+        if isinstance(self.system_info, Omit):
+            system_info = OMIT
         elif isinstance(self.system_info, SystemInfo):
             system_info = self.system_info.to_dict()
         else:
@@ -110,19 +110,19 @@ class Observation:
                 "status": status,
             }
         )
-        if age_ms is not UNSET:
+        if age_ms is not OMIT:
             field_dict["age_ms"] = age_ms
-        if generation is not UNSET:
+        if generation is not OMIT:
             field_dict["generation"] = generation
-        if last_sample_at is not UNSET:
+        if last_sample_at is not OMIT:
             field_dict["last_sample_at"] = last_sample_at
-        if received_at is not UNSET:
+        if received_at is not OMIT:
             field_dict["received_at"] = received_at
-        if sample is not UNSET:
+        if sample is not OMIT:
             field_dict["sample"] = sample
-        if sample_interval_ms is not UNSET:
+        if sample_interval_ms is not OMIT:
             field_dict["sample_interval_ms"] = sample_interval_ms
-        if system_info is not UNSET:
+        if system_info is not OMIT:
             field_dict["system_info"] = system_info
 
         return field_dict
@@ -137,28 +137,28 @@ class Observation:
 
         status = Status(d.pop("status"))
 
-        def _parse_age_ms(data: object) -> int | Unset | None:
+        def _parse_age_ms(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        age_ms = _parse_age_ms(d.pop("age_ms", UNSET))
+        age_ms = _parse_age_ms(d.pop("age_ms", OMIT))
 
-        def _parse_generation(data: object) -> int | Unset | None:
+        def _parse_generation(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        generation = _parse_generation(d.pop("generation", UNSET))
+        generation = _parse_generation(d.pop("generation", OMIT))
 
-        def _parse_last_sample_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_last_sample_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -168,14 +168,14 @@ class Observation:
                 return last_sample_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        last_sample_at = _parse_last_sample_at(d.pop("last_sample_at", UNSET))
+        last_sample_at = _parse_last_sample_at(d.pop("last_sample_at", OMIT))
 
-        def _parse_received_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_received_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -185,14 +185,14 @@ class Observation:
                 return received_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        received_at = _parse_received_at(d.pop("received_at", UNSET))
+        received_at = _parse_received_at(d.pop("received_at", OMIT))
 
-        def _parse_sample(data: object) -> MetricsSample | Unset | None:
+        def _parse_sample(data: object) -> MetricsSample | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -202,23 +202,23 @@ class Observation:
                 return sample_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(MetricsSample | Unset | None, data)
+            return cast(MetricsSample | Omit | None, data)
 
-        sample = _parse_sample(d.pop("sample", UNSET))
+        sample = _parse_sample(d.pop("sample", OMIT))
 
-        def _parse_sample_interval_ms(data: object) -> int | Unset | None:
+        def _parse_sample_interval_ms(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        sample_interval_ms = _parse_sample_interval_ms(d.pop("sample_interval_ms", UNSET))
+        sample_interval_ms = _parse_sample_interval_ms(d.pop("sample_interval_ms", OMIT))
 
-        def _parse_system_info(data: object) -> SystemInfo | Unset | None:
+        def _parse_system_info(data: object) -> SystemInfo | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -228,9 +228,9 @@ class Observation:
                 return system_info_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SystemInfo | Unset | None, data)
+            return cast(SystemInfo | Omit | None, data)
 
-        system_info = _parse_system_info(d.pop("system_info", UNSET))
+        system_info = _parse_system_info(d.pop("system_info", OMIT))
 
         observation = cls(
             device_id=device_id,

@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.delegation_context_policy_history import DelegationContextPolicyHistory
 from ..models.delegation_context_policy_task_state import DelegationContextPolicyTaskState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DelegationContextPolicy")
 
@@ -16,34 +16,34 @@ T = TypeVar("T", bound="DelegationContextPolicy")
 class DelegationContextPolicy:
     """
     Attributes:
-        history (DelegationContextPolicyHistory | Unset):
-        include_task (bool | Unset):
-        task_state (DelegationContextPolicyTaskState | Unset):
+        history (DelegationContextPolicyHistory | Omit):
+        include_task (bool | Omit):
+        task_state (DelegationContextPolicyTaskState | Omit):
     """
 
-    history: DelegationContextPolicyHistory | Unset = UNSET
-    include_task: bool | Unset = UNSET
-    task_state: DelegationContextPolicyTaskState | Unset = UNSET
+    history: DelegationContextPolicyHistory | Omit = OMIT
+    include_task: bool | Omit = OMIT
+    task_state: DelegationContextPolicyTaskState | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        history: str | Unset = UNSET
-        if not isinstance(self.history, Unset):
+        history: str | Omit = OMIT
+        if not isinstance(self.history, Omit):
             history = self.history.value
 
         include_task = self.include_task
 
-        task_state: str | Unset = UNSET
-        if not isinstance(self.task_state, Unset):
+        task_state: str | Omit = OMIT
+        if not isinstance(self.task_state, Omit):
             task_state = self.task_state.value
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if history is not UNSET:
+        if history is not OMIT:
             field_dict["history"] = history
-        if include_task is not UNSET:
+        if include_task is not OMIT:
             field_dict["include_task"] = include_task
-        if task_state is not UNSET:
+        if task_state is not OMIT:
             field_dict["task_state"] = task_state
 
         return field_dict
@@ -51,19 +51,19 @@ class DelegationContextPolicy:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        _history = d.pop("history", UNSET)
-        history: DelegationContextPolicyHistory | Unset
-        if isinstance(_history, Unset):
-            history = UNSET
+        _history = d.pop("history", OMIT)
+        history: DelegationContextPolicyHistory | Omit
+        if isinstance(_history, Omit):
+            history = OMIT
         else:
             history = DelegationContextPolicyHistory(_history)
 
-        include_task = d.pop("include_task", UNSET)
+        include_task = d.pop("include_task", OMIT)
 
-        _task_state = d.pop("task_state", UNSET)
-        task_state: DelegationContextPolicyTaskState | Unset
-        if isinstance(_task_state, Unset):
-            task_state = UNSET
+        _task_state = d.pop("task_state", OMIT)
+        task_state: DelegationContextPolicyTaskState | Omit
+        if isinstance(_task_state, Omit):
+            task_state = OMIT
         else:
             task_state = DelegationContextPolicyTaskState(_task_state)
 

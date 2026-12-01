@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="RangeQuery")
 
@@ -18,14 +18,14 @@ class RangeQuery:
         expression (str):
         start (float):
         step (float):
-        kind (Literal['range'] | Unset):
+        kind (Literal['range'] | Omit):
     """
 
     end: float
     expression: str
     start: float
     step: float
-    kind: Literal["range"] | Unset = UNSET
+    kind: Literal["range"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         end = self.end
@@ -48,7 +48,7 @@ class RangeQuery:
                 "step": step,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
 
         return field_dict
@@ -64,8 +64,8 @@ class RangeQuery:
 
         step = d.pop("step")
 
-        kind = cast(Literal["range"] | Unset, d.pop("kind", UNSET))
-        if kind != "range" and not isinstance(kind, Unset):
+        kind = cast(Literal["range"] | Omit, d.pop("kind", OMIT))
+        if kind != "range" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'range', got '{kind}'")
 
         range_query = cls(

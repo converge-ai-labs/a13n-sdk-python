@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.web_operation import WebOperation
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.authentication import Authentication
@@ -34,19 +34,21 @@ class ProviderType:
         setup_url (None | str):
         supports_test (bool):
         type_ (str):
-        browser_recipe_schema (None | ProviderTypeBrowserRecipeSchemaType0 | Unset):
-        catalog_providers (list[str] | None | Unset):
-        default_model_api (None | str | Unset):
-        environment_schema (None | ProviderTypeEnvironmentSchemaType0 | Unset):
-        model_api_labels (None | ProviderTypeModelApiLabelsType0 | Unset):
-        model_apis (list[str] | None | Unset):
-        oauth_scheme (None | str | Unset):
-        operations (list[WebOperation] | None | Unset):
-        settings_schemas (None | ProviderTypeSettingsSchemasType0 | Unset):
-        supports_destroy (bool | None | Unset):
-        supports_model_discovery (bool | Unset):
-        supports_stop (bool | None | Unset):
-        supports_viewer (bool | None | Unset):
+        browser_recipe_schema (None | ProviderTypeBrowserRecipeSchemaType0 | Omit):
+        catalog_providers (list[str] | None | Omit):
+        default_model_api (None | str | Omit):
+        environment_schema (None | ProviderTypeEnvironmentSchemaType0 | Omit):
+        model_api_labels (None | ProviderTypeModelApiLabelsType0 | Omit):
+        model_apis (list[str] | None | Omit):
+        oauth_scheme (None | str | Omit):
+        operations (list[WebOperation] | None | Omit):
+        realtime_model_apis (list[str] | None | Omit):
+        settings_schemas (None | ProviderTypeSettingsSchemasType0 | Omit):
+        supports_destroy (bool | None | Omit):
+        supports_model_discovery (bool | Omit):
+        supports_restricted_scrape (bool | None | Omit):
+        supports_stop (bool | None | Omit):
+        supports_viewer (bool | None | Omit):
     """
 
     authentication: Authentication
@@ -57,19 +59,21 @@ class ProviderType:
     setup_url: str | None
     supports_test: bool
     type_: str
-    browser_recipe_schema: ProviderTypeBrowserRecipeSchemaType0 | Unset | None = UNSET
-    catalog_providers: list[str] | Unset | None = UNSET
-    default_model_api: str | Unset | None = UNSET
-    environment_schema: ProviderTypeEnvironmentSchemaType0 | Unset | None = UNSET
-    model_api_labels: ProviderTypeModelApiLabelsType0 | Unset | None = UNSET
-    model_apis: list[str] | Unset | None = UNSET
-    oauth_scheme: str | Unset | None = UNSET
-    operations: list[WebOperation] | Unset | None = UNSET
-    settings_schemas: ProviderTypeSettingsSchemasType0 | Unset | None = UNSET
-    supports_destroy: bool | Unset | None = UNSET
-    supports_model_discovery: bool | Unset = UNSET
-    supports_stop: bool | Unset | None = UNSET
-    supports_viewer: bool | Unset | None = UNSET
+    browser_recipe_schema: ProviderTypeBrowserRecipeSchemaType0 | Omit | None = OMIT
+    catalog_providers: list[str] | Omit | None = OMIT
+    default_model_api: str | Omit | None = OMIT
+    environment_schema: ProviderTypeEnvironmentSchemaType0 | Omit | None = OMIT
+    model_api_labels: ProviderTypeModelApiLabelsType0 | Omit | None = OMIT
+    model_apis: list[str] | Omit | None = OMIT
+    oauth_scheme: str | Omit | None = OMIT
+    operations: list[WebOperation] | Omit | None = OMIT
+    realtime_model_apis: list[str] | Omit | None = OMIT
+    settings_schemas: ProviderTypeSettingsSchemasType0 | Omit | None = OMIT
+    supports_destroy: bool | Omit | None = OMIT
+    supports_model_discovery: bool | Omit = OMIT
+    supports_restricted_scrape: bool | Omit | None = OMIT
+    supports_stop: bool | Omit | None = OMIT
+    supports_viewer: bool | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -101,63 +105,63 @@ class ProviderType:
 
         type_ = self.type_
 
-        browser_recipe_schema: dict[str, Any] | Unset | None
-        if isinstance(self.browser_recipe_schema, Unset):
-            browser_recipe_schema = UNSET
+        browser_recipe_schema: dict[str, Any] | Omit | None
+        if isinstance(self.browser_recipe_schema, Omit):
+            browser_recipe_schema = OMIT
         elif isinstance(self.browser_recipe_schema, ProviderTypeBrowserRecipeSchemaType0):
             browser_recipe_schema = self.browser_recipe_schema.to_dict()
         else:
             browser_recipe_schema = self.browser_recipe_schema
 
-        catalog_providers: list[str] | Unset | None
-        if isinstance(self.catalog_providers, Unset):
-            catalog_providers = UNSET
+        catalog_providers: list[str] | Omit | None
+        if isinstance(self.catalog_providers, Omit):
+            catalog_providers = OMIT
         elif isinstance(self.catalog_providers, list):
             catalog_providers = self.catalog_providers
 
         else:
             catalog_providers = self.catalog_providers
 
-        default_model_api: str | Unset | None
-        if isinstance(self.default_model_api, Unset):
-            default_model_api = UNSET
+        default_model_api: str | Omit | None
+        if isinstance(self.default_model_api, Omit):
+            default_model_api = OMIT
         else:
             default_model_api = self.default_model_api
 
-        environment_schema: dict[str, Any] | Unset | None
-        if isinstance(self.environment_schema, Unset):
-            environment_schema = UNSET
+        environment_schema: dict[str, Any] | Omit | None
+        if isinstance(self.environment_schema, Omit):
+            environment_schema = OMIT
         elif isinstance(self.environment_schema, ProviderTypeEnvironmentSchemaType0):
             environment_schema = self.environment_schema.to_dict()
         else:
             environment_schema = self.environment_schema
 
-        model_api_labels: dict[str, Any] | Unset | None
-        if isinstance(self.model_api_labels, Unset):
-            model_api_labels = UNSET
+        model_api_labels: dict[str, Any] | Omit | None
+        if isinstance(self.model_api_labels, Omit):
+            model_api_labels = OMIT
         elif isinstance(self.model_api_labels, ProviderTypeModelApiLabelsType0):
             model_api_labels = self.model_api_labels.to_dict()
         else:
             model_api_labels = self.model_api_labels
 
-        model_apis: list[str] | Unset | None
-        if isinstance(self.model_apis, Unset):
-            model_apis = UNSET
+        model_apis: list[str] | Omit | None
+        if isinstance(self.model_apis, Omit):
+            model_apis = OMIT
         elif isinstance(self.model_apis, list):
             model_apis = self.model_apis
 
         else:
             model_apis = self.model_apis
 
-        oauth_scheme: str | Unset | None
-        if isinstance(self.oauth_scheme, Unset):
-            oauth_scheme = UNSET
+        oauth_scheme: str | Omit | None
+        if isinstance(self.oauth_scheme, Omit):
+            oauth_scheme = OMIT
         else:
             oauth_scheme = self.oauth_scheme
 
-        operations: list[str] | Unset | None
-        if isinstance(self.operations, Unset):
-            operations = UNSET
+        operations: list[str] | Omit | None
+        if isinstance(self.operations, Omit):
+            operations = OMIT
         elif isinstance(self.operations, list):
             operations = []
             for operations_type_0_item_data in self.operations:
@@ -167,31 +171,46 @@ class ProviderType:
         else:
             operations = self.operations
 
-        settings_schemas: dict[str, Any] | Unset | None
-        if isinstance(self.settings_schemas, Unset):
-            settings_schemas = UNSET
+        realtime_model_apis: list[str] | Omit | None
+        if isinstance(self.realtime_model_apis, Omit):
+            realtime_model_apis = OMIT
+        elif isinstance(self.realtime_model_apis, list):
+            realtime_model_apis = self.realtime_model_apis
+
+        else:
+            realtime_model_apis = self.realtime_model_apis
+
+        settings_schemas: dict[str, Any] | Omit | None
+        if isinstance(self.settings_schemas, Omit):
+            settings_schemas = OMIT
         elif isinstance(self.settings_schemas, ProviderTypeSettingsSchemasType0):
             settings_schemas = self.settings_schemas.to_dict()
         else:
             settings_schemas = self.settings_schemas
 
-        supports_destroy: bool | Unset | None
-        if isinstance(self.supports_destroy, Unset):
-            supports_destroy = UNSET
+        supports_destroy: bool | Omit | None
+        if isinstance(self.supports_destroy, Omit):
+            supports_destroy = OMIT
         else:
             supports_destroy = self.supports_destroy
 
         supports_model_discovery = self.supports_model_discovery
 
-        supports_stop: bool | Unset | None
-        if isinstance(self.supports_stop, Unset):
-            supports_stop = UNSET
+        supports_restricted_scrape: bool | Omit | None
+        if isinstance(self.supports_restricted_scrape, Omit):
+            supports_restricted_scrape = OMIT
+        else:
+            supports_restricted_scrape = self.supports_restricted_scrape
+
+        supports_stop: bool | Omit | None
+        if isinstance(self.supports_stop, Omit):
+            supports_stop = OMIT
         else:
             supports_stop = self.supports_stop
 
-        supports_viewer: bool | Unset | None
-        if isinstance(self.supports_viewer, Unset):
-            supports_viewer = UNSET
+        supports_viewer: bool | Omit | None
+        if isinstance(self.supports_viewer, Omit):
+            supports_viewer = OMIT
         else:
             supports_viewer = self.supports_viewer
 
@@ -209,31 +228,35 @@ class ProviderType:
                 "type": type_,
             }
         )
-        if browser_recipe_schema is not UNSET:
+        if browser_recipe_schema is not OMIT:
             field_dict["browser_recipe_schema"] = browser_recipe_schema
-        if catalog_providers is not UNSET:
+        if catalog_providers is not OMIT:
             field_dict["catalog_providers"] = catalog_providers
-        if default_model_api is not UNSET:
+        if default_model_api is not OMIT:
             field_dict["default_model_api"] = default_model_api
-        if environment_schema is not UNSET:
+        if environment_schema is not OMIT:
             field_dict["environment_schema"] = environment_schema
-        if model_api_labels is not UNSET:
+        if model_api_labels is not OMIT:
             field_dict["model_api_labels"] = model_api_labels
-        if model_apis is not UNSET:
+        if model_apis is not OMIT:
             field_dict["model_apis"] = model_apis
-        if oauth_scheme is not UNSET:
+        if oauth_scheme is not OMIT:
             field_dict["oauth_scheme"] = oauth_scheme
-        if operations is not UNSET:
+        if operations is not OMIT:
             field_dict["operations"] = operations
-        if settings_schemas is not UNSET:
+        if realtime_model_apis is not OMIT:
+            field_dict["realtime_model_apis"] = realtime_model_apis
+        if settings_schemas is not OMIT:
             field_dict["settings_schemas"] = settings_schemas
-        if supports_destroy is not UNSET:
+        if supports_destroy is not OMIT:
             field_dict["supports_destroy"] = supports_destroy
-        if supports_model_discovery is not UNSET:
+        if supports_model_discovery is not OMIT:
             field_dict["supports_model_discovery"] = supports_model_discovery
-        if supports_stop is not UNSET:
+        if supports_restricted_scrape is not OMIT:
+            field_dict["supports_restricted_scrape"] = supports_restricted_scrape
+        if supports_stop is not OMIT:
             field_dict["supports_stop"] = supports_stop
-        if supports_viewer is not UNSET:
+        if supports_viewer is not OMIT:
             field_dict["supports_viewer"] = supports_viewer
 
         return field_dict
@@ -290,10 +313,10 @@ class ProviderType:
 
         type_ = d.pop("type")
 
-        def _parse_browser_recipe_schema(data: object) -> ProviderTypeBrowserRecipeSchemaType0 | Unset | None:
+        def _parse_browser_recipe_schema(data: object) -> ProviderTypeBrowserRecipeSchemaType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -303,14 +326,14 @@ class ProviderType:
                 return browser_recipe_schema_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ProviderTypeBrowserRecipeSchemaType0 | Unset | None, data)
+            return cast(ProviderTypeBrowserRecipeSchemaType0 | Omit | None, data)
 
-        browser_recipe_schema = _parse_browser_recipe_schema(d.pop("browser_recipe_schema", UNSET))
+        browser_recipe_schema = _parse_browser_recipe_schema(d.pop("browser_recipe_schema", OMIT))
 
-        def _parse_catalog_providers(data: object) -> list[str] | Unset | None:
+        def _parse_catalog_providers(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -320,23 +343,23 @@ class ProviderType:
                 return catalog_providers_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[str] | Unset | None, data)
+            return cast(list[str] | Omit | None, data)
 
-        catalog_providers = _parse_catalog_providers(d.pop("catalog_providers", UNSET))
+        catalog_providers = _parse_catalog_providers(d.pop("catalog_providers", OMIT))
 
-        def _parse_default_model_api(data: object) -> str | Unset | None:
+        def _parse_default_model_api(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        default_model_api = _parse_default_model_api(d.pop("default_model_api", UNSET))
+        default_model_api = _parse_default_model_api(d.pop("default_model_api", OMIT))
 
-        def _parse_environment_schema(data: object) -> ProviderTypeEnvironmentSchemaType0 | Unset | None:
+        def _parse_environment_schema(data: object) -> ProviderTypeEnvironmentSchemaType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -346,14 +369,14 @@ class ProviderType:
                 return environment_schema_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ProviderTypeEnvironmentSchemaType0 | Unset | None, data)
+            return cast(ProviderTypeEnvironmentSchemaType0 | Omit | None, data)
 
-        environment_schema = _parse_environment_schema(d.pop("environment_schema", UNSET))
+        environment_schema = _parse_environment_schema(d.pop("environment_schema", OMIT))
 
-        def _parse_model_api_labels(data: object) -> ProviderTypeModelApiLabelsType0 | Unset | None:
+        def _parse_model_api_labels(data: object) -> ProviderTypeModelApiLabelsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -363,14 +386,14 @@ class ProviderType:
                 return model_api_labels_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ProviderTypeModelApiLabelsType0 | Unset | None, data)
+            return cast(ProviderTypeModelApiLabelsType0 | Omit | None, data)
 
-        model_api_labels = _parse_model_api_labels(d.pop("model_api_labels", UNSET))
+        model_api_labels = _parse_model_api_labels(d.pop("model_api_labels", OMIT))
 
-        def _parse_model_apis(data: object) -> list[str] | Unset | None:
+        def _parse_model_apis(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -380,23 +403,23 @@ class ProviderType:
                 return model_apis_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[str] | Unset | None, data)
+            return cast(list[str] | Omit | None, data)
 
-        model_apis = _parse_model_apis(d.pop("model_apis", UNSET))
+        model_apis = _parse_model_apis(d.pop("model_apis", OMIT))
 
-        def _parse_oauth_scheme(data: object) -> str | Unset | None:
+        def _parse_oauth_scheme(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        oauth_scheme = _parse_oauth_scheme(d.pop("oauth_scheme", UNSET))
+        oauth_scheme = _parse_oauth_scheme(d.pop("oauth_scheme", OMIT))
 
-        def _parse_operations(data: object) -> list[WebOperation] | Unset | None:
+        def _parse_operations(data: object) -> list[WebOperation] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -411,14 +434,31 @@ class ProviderType:
                 return operations_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[WebOperation] | Unset | None, data)
+            return cast(list[WebOperation] | Omit | None, data)
 
-        operations = _parse_operations(d.pop("operations", UNSET))
+        operations = _parse_operations(d.pop("operations", OMIT))
 
-        def _parse_settings_schemas(data: object) -> ProviderTypeSettingsSchemasType0 | Unset | None:
+        def _parse_realtime_model_apis(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                realtime_model_apis_type_0 = cast(list[str], data)
+
+                return realtime_model_apis_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | Omit | None, data)
+
+        realtime_model_apis = _parse_realtime_model_apis(d.pop("realtime_model_apis", OMIT))
+
+        def _parse_settings_schemas(data: object) -> ProviderTypeSettingsSchemasType0 | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -428,38 +468,47 @@ class ProviderType:
                 return settings_schemas_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ProviderTypeSettingsSchemasType0 | Unset | None, data)
+            return cast(ProviderTypeSettingsSchemasType0 | Omit | None, data)
 
-        settings_schemas = _parse_settings_schemas(d.pop("settings_schemas", UNSET))
+        settings_schemas = _parse_settings_schemas(d.pop("settings_schemas", OMIT))
 
-        def _parse_supports_destroy(data: object) -> bool | Unset | None:
+        def _parse_supports_destroy(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        supports_destroy = _parse_supports_destroy(d.pop("supports_destroy", UNSET))
+        supports_destroy = _parse_supports_destroy(d.pop("supports_destroy", OMIT))
 
-        supports_model_discovery = d.pop("supports_model_discovery", UNSET)
+        supports_model_discovery = d.pop("supports_model_discovery", OMIT)
 
-        def _parse_supports_stop(data: object) -> bool | Unset | None:
+        def _parse_supports_restricted_scrape(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        supports_stop = _parse_supports_stop(d.pop("supports_stop", UNSET))
+        supports_restricted_scrape = _parse_supports_restricted_scrape(d.pop("supports_restricted_scrape", OMIT))
 
-        def _parse_supports_viewer(data: object) -> bool | Unset | None:
+        def _parse_supports_stop(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        supports_viewer = _parse_supports_viewer(d.pop("supports_viewer", UNSET))
+        supports_stop = _parse_supports_stop(d.pop("supports_stop", OMIT))
+
+        def _parse_supports_viewer(data: object) -> bool | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(bool | Omit | None, data)
+
+        supports_viewer = _parse_supports_viewer(d.pop("supports_viewer", OMIT))
 
         provider_type = cls(
             authentication=authentication,
@@ -478,9 +527,11 @@ class ProviderType:
             model_apis=model_apis,
             oauth_scheme=oauth_scheme,
             operations=operations,
+            realtime_model_apis=realtime_model_apis,
             settings_schemas=settings_schemas,
             supports_destroy=supports_destroy,
             supports_model_discovery=supports_model_discovery,
+            supports_restricted_scrape=supports_restricted_scrape,
             supports_stop=supports_stop,
             supports_viewer=supports_viewer,
         )

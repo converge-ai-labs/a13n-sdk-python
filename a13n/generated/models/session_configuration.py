@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.egress_mode import EgressMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.disabled_sandbox import DisabledSandbox
@@ -25,22 +25,22 @@ class SessionConfiguration:
     """Tenant-authored Session policy; Service credentials are not process-environment references.
 
     Attributes:
-        commands (bool | None | Unset):
-        egress (EgressConfiguration | None | Unset):
-        egress_mode (EgressMode | None | Unset):
-        isolation (NativeIsolation | None | Unset | VmIsolation):
-        lifecycle (None | SessionLifecyclePolicy | Unset):
-        sandbox (DisabledSandbox | None | RestrictedSandbox | Unset):
-        working_directory (None | str | Unset):
+        commands (bool | None | Omit):
+        egress (EgressConfiguration | None | Omit):
+        egress_mode (EgressMode | None | Omit):
+        isolation (NativeIsolation | None | Omit | VmIsolation):
+        lifecycle (None | SessionLifecyclePolicy | Omit):
+        sandbox (DisabledSandbox | None | RestrictedSandbox | Omit):
+        working_directory (None | str | Omit):
     """
 
-    commands: bool | Unset | None = UNSET
-    egress: EgressConfiguration | Unset | None = UNSET
-    egress_mode: EgressMode | Unset | None = UNSET
-    isolation: NativeIsolation | Unset | VmIsolation | None = UNSET
-    lifecycle: SessionLifecyclePolicy | Unset | None = UNSET
-    sandbox: DisabledSandbox | RestrictedSandbox | Unset | None = UNSET
-    working_directory: str | Unset | None = UNSET
+    commands: bool | Omit | None = OMIT
+    egress: EgressConfiguration | Omit | None = OMIT
+    egress_mode: EgressMode | Omit | None = OMIT
+    isolation: NativeIsolation | Omit | VmIsolation | None = OMIT
+    lifecycle: SessionLifecyclePolicy | Omit | None = OMIT
+    sandbox: DisabledSandbox | RestrictedSandbox | Omit | None = OMIT
+    working_directory: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.disabled_sandbox import DisabledSandbox
@@ -50,31 +50,31 @@ class SessionConfiguration:
         from ..models.session_lifecycle_policy import SessionLifecyclePolicy
         from ..models.vm_isolation import VmIsolation
 
-        commands: bool | Unset | None
-        if isinstance(self.commands, Unset):
-            commands = UNSET
+        commands: bool | Omit | None
+        if isinstance(self.commands, Omit):
+            commands = OMIT
         else:
             commands = self.commands
 
-        egress: dict[str, Any] | Unset | None
-        if isinstance(self.egress, Unset):
-            egress = UNSET
+        egress: dict[str, Any] | Omit | None
+        if isinstance(self.egress, Omit):
+            egress = OMIT
         elif isinstance(self.egress, EgressConfiguration):
             egress = self.egress.to_dict()
         else:
             egress = self.egress
 
-        egress_mode: str | Unset | None
-        if isinstance(self.egress_mode, Unset):
-            egress_mode = UNSET
+        egress_mode: str | Omit | None
+        if isinstance(self.egress_mode, Omit):
+            egress_mode = OMIT
         elif isinstance(self.egress_mode, EgressMode):
             egress_mode = self.egress_mode.value
         else:
             egress_mode = self.egress_mode
 
-        isolation: dict[str, Any] | Unset | None
-        if isinstance(self.isolation, Unset):
-            isolation = UNSET
+        isolation: dict[str, Any] | Omit | None
+        if isinstance(self.isolation, Omit):
+            isolation = OMIT
         elif isinstance(self.isolation, NativeIsolation):
             isolation = self.isolation.to_dict()
         elif isinstance(self.isolation, VmIsolation):
@@ -82,17 +82,17 @@ class SessionConfiguration:
         else:
             isolation = self.isolation
 
-        lifecycle: dict[str, Any] | Unset | None
-        if isinstance(self.lifecycle, Unset):
-            lifecycle = UNSET
+        lifecycle: dict[str, Any] | Omit | None
+        if isinstance(self.lifecycle, Omit):
+            lifecycle = OMIT
         elif isinstance(self.lifecycle, SessionLifecyclePolicy):
             lifecycle = self.lifecycle.to_dict()
         else:
             lifecycle = self.lifecycle
 
-        sandbox: dict[str, Any] | Unset | None
-        if isinstance(self.sandbox, Unset):
-            sandbox = UNSET
+        sandbox: dict[str, Any] | Omit | None
+        if isinstance(self.sandbox, Omit):
+            sandbox = OMIT
         elif isinstance(self.sandbox, DisabledSandbox):
             sandbox = self.sandbox.to_dict()
         elif isinstance(self.sandbox, RestrictedSandbox):
@@ -100,28 +100,28 @@ class SessionConfiguration:
         else:
             sandbox = self.sandbox
 
-        working_directory: str | Unset | None
-        if isinstance(self.working_directory, Unset):
-            working_directory = UNSET
+        working_directory: str | Omit | None
+        if isinstance(self.working_directory, Omit):
+            working_directory = OMIT
         else:
             working_directory = self.working_directory
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if commands is not UNSET:
+        if commands is not OMIT:
             field_dict["commands"] = commands
-        if egress is not UNSET:
+        if egress is not OMIT:
             field_dict["egress"] = egress
-        if egress_mode is not UNSET:
+        if egress_mode is not OMIT:
             field_dict["egress_mode"] = egress_mode
-        if isolation is not UNSET:
+        if isolation is not OMIT:
             field_dict["isolation"] = isolation
-        if lifecycle is not UNSET:
+        if lifecycle is not OMIT:
             field_dict["lifecycle"] = lifecycle
-        if sandbox is not UNSET:
+        if sandbox is not OMIT:
             field_dict["sandbox"] = sandbox
-        if working_directory is not UNSET:
+        if working_directory is not OMIT:
             field_dict["working_directory"] = working_directory
 
         return field_dict
@@ -137,19 +137,19 @@ class SessionConfiguration:
 
         d = dict(src_dict)
 
-        def _parse_commands(data: object) -> bool | Unset | None:
+        def _parse_commands(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        commands = _parse_commands(d.pop("commands", UNSET))
+        commands = _parse_commands(d.pop("commands", OMIT))
 
-        def _parse_egress(data: object) -> EgressConfiguration | Unset | None:
+        def _parse_egress(data: object) -> EgressConfiguration | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -159,14 +159,14 @@ class SessionConfiguration:
                 return egress_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EgressConfiguration | Unset | None, data)
+            return cast(EgressConfiguration | Omit | None, data)
 
-        egress = _parse_egress(d.pop("egress", UNSET))
+        egress = _parse_egress(d.pop("egress", OMIT))
 
-        def _parse_egress_mode(data: object) -> EgressMode | Unset | None:
+        def _parse_egress_mode(data: object) -> EgressMode | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -176,14 +176,14 @@ class SessionConfiguration:
                 return egress_mode_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(EgressMode | Unset | None, data)
+            return cast(EgressMode | Omit | None, data)
 
-        egress_mode = _parse_egress_mode(d.pop("egress_mode", UNSET))
+        egress_mode = _parse_egress_mode(d.pop("egress_mode", OMIT))
 
-        def _parse_isolation(data: object) -> NativeIsolation | Unset | VmIsolation | None:
+        def _parse_isolation(data: object) -> NativeIsolation | Omit | VmIsolation | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -201,14 +201,14 @@ class SessionConfiguration:
                 return componentsschemas_session_isolation_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(NativeIsolation | Unset | VmIsolation | None, data)
+            return cast(NativeIsolation | Omit | VmIsolation | None, data)
 
-        isolation = _parse_isolation(d.pop("isolation", UNSET))
+        isolation = _parse_isolation(d.pop("isolation", OMIT))
 
-        def _parse_lifecycle(data: object) -> SessionLifecyclePolicy | Unset | None:
+        def _parse_lifecycle(data: object) -> SessionLifecyclePolicy | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -218,14 +218,14 @@ class SessionConfiguration:
                 return lifecycle_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(SessionLifecyclePolicy | Unset | None, data)
+            return cast(SessionLifecyclePolicy | Omit | None, data)
 
-        lifecycle = _parse_lifecycle(d.pop("lifecycle", UNSET))
+        lifecycle = _parse_lifecycle(d.pop("lifecycle", OMIT))
 
-        def _parse_sandbox(data: object) -> DisabledSandbox | RestrictedSandbox | Unset | None:
+        def _parse_sandbox(data: object) -> DisabledSandbox | RestrictedSandbox | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -243,18 +243,18 @@ class SessionConfiguration:
                 return componentsschemas_sandbox_policy_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DisabledSandbox | RestrictedSandbox | Unset | None, data)
+            return cast(DisabledSandbox | RestrictedSandbox | Omit | None, data)
 
-        sandbox = _parse_sandbox(d.pop("sandbox", UNSET))
+        sandbox = _parse_sandbox(d.pop("sandbox", OMIT))
 
-        def _parse_working_directory(data: object) -> str | Unset | None:
+        def _parse_working_directory(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        working_directory = _parse_working_directory(d.pop("working_directory", UNSET))
+        working_directory = _parse_working_directory(d.pop("working_directory", OMIT))
 
         session_configuration = cls(
             commands=commands,

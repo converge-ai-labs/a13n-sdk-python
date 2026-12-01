@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.organization_request_output import OrganizationRequestOutput
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.file_memory_target import FileMemoryTarget
@@ -23,16 +23,16 @@ class OrganizationRequest:
     Attributes:
         model (str):
         target (FileMemoryTarget | SpaceTarget):
-        history (None | OrganizationHistory | Unset):
-        instructions (str | Unset):
-        output (OrganizationRequestOutput | Unset):
+        history (None | OrganizationHistory | Omit):
+        instructions (str | Omit):
+        output (OrganizationRequestOutput | Omit):
     """
 
     model: str
     target: FileMemoryTarget | SpaceTarget
-    history: OrganizationHistory | Unset | None = UNSET
-    instructions: str | Unset = UNSET
-    output: OrganizationRequestOutput | Unset = UNSET
+    history: OrganizationHistory | Omit | None = OMIT
+    instructions: str | Omit = OMIT
+    output: OrganizationRequestOutput | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.file_memory_target import FileMemoryTarget
@@ -46,9 +46,9 @@ class OrganizationRequest:
         else:
             target = self.target.to_dict()
 
-        history: dict[str, Any] | Unset | None
-        if isinstance(self.history, Unset):
-            history = UNSET
+        history: dict[str, Any] | Omit | None
+        if isinstance(self.history, Omit):
+            history = OMIT
         elif isinstance(self.history, OrganizationHistory):
             history = self.history.to_dict()
         else:
@@ -56,8 +56,8 @@ class OrganizationRequest:
 
         instructions = self.instructions
 
-        output: str | Unset = UNSET
-        if not isinstance(self.output, Unset):
+        output: str | Omit = OMIT
+        if not isinstance(self.output, Omit):
             output = self.output.value
 
         field_dict: dict[str, Any] = {}
@@ -68,11 +68,11 @@ class OrganizationRequest:
                 "target": target,
             }
         )
-        if history is not UNSET:
+        if history is not OMIT:
             field_dict["history"] = history
-        if instructions is not UNSET:
+        if instructions is not OMIT:
             field_dict["instructions"] = instructions
-        if output is not UNSET:
+        if output is not OMIT:
             field_dict["output"] = output
 
         return field_dict
@@ -103,10 +103,10 @@ class OrganizationRequest:
 
         target = _parse_target(d.pop("target"))
 
-        def _parse_history(data: object) -> OrganizationHistory | Unset | None:
+        def _parse_history(data: object) -> OrganizationHistory | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -116,16 +116,16 @@ class OrganizationRequest:
                 return history_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(OrganizationHistory | Unset | None, data)
+            return cast(OrganizationHistory | Omit | None, data)
 
-        history = _parse_history(d.pop("history", UNSET))
+        history = _parse_history(d.pop("history", OMIT))
 
-        instructions = d.pop("instructions", UNSET)
+        instructions = d.pop("instructions", OMIT)
 
-        _output = d.pop("output", UNSET)
-        output: OrganizationRequestOutput | Unset
-        if isinstance(_output, Unset):
-            output = UNSET
+        _output = d.pop("output", OMIT)
+        output: OrganizationRequestOutput | Omit
+        if isinstance(_output, Omit):
+            output = OMIT
         else:
             output = OrganizationRequestOutput(_output)
 

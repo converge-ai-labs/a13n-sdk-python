@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.credential_state import CredentialState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Credential")
 
@@ -31,7 +31,7 @@ class Credential:
         updated_by_id (str):
         version (int):
         workspace_id (str):
-        app_id (None | str | Unset):
+        app_id (None | str | Omit):
     """
 
     allowed_hosts: list[str]
@@ -48,7 +48,7 @@ class Credential:
     updated_by_id: str
     version: int
     workspace_id: str
-    app_id: str | Unset | None = UNSET
+    app_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -84,9 +84,9 @@ class Credential:
 
         workspace_id = self.workspace_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
@@ -110,7 +110,7 @@ class Credential:
                 "workspace_id": workspace_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
 
         return field_dict
@@ -159,14 +159,14 @@ class Credential:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
         credential = cls(
             allowed_hosts=allowed_hosts,
@@ -204,3 +204,7 @@ class Credential:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

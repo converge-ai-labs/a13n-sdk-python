@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.memory_access import MemoryAccess
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MemoryMountUpdate")
 
@@ -16,34 +16,34 @@ class MemoryMountUpdate:
     """Fields left out stay unchanged.
 
     Attributes:
-        access (MemoryAccess | None | Unset):
-        recall (bool | None | Unset):
+        access (MemoryAccess | None | Omit):
+        recall (bool | None | Omit):
     """
 
-    access: MemoryAccess | Unset | None = UNSET
-    recall: bool | Unset | None = UNSET
+    access: MemoryAccess | Omit | None = OMIT
+    recall: bool | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        access: str | Unset | None
-        if isinstance(self.access, Unset):
-            access = UNSET
+        access: str | Omit | None
+        if isinstance(self.access, Omit):
+            access = OMIT
         elif isinstance(self.access, MemoryAccess):
             access = self.access.value
         else:
             access = self.access
 
-        recall: bool | Unset | None
-        if isinstance(self.recall, Unset):
-            recall = UNSET
+        recall: bool | Omit | None
+        if isinstance(self.recall, Omit):
+            recall = OMIT
         else:
             recall = self.recall
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if access is not UNSET:
+        if access is not OMIT:
             field_dict["access"] = access
-        if recall is not UNSET:
+        if recall is not OMIT:
             field_dict["recall"] = recall
 
         return field_dict
@@ -52,10 +52,10 @@ class MemoryMountUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_access(data: object) -> MemoryAccess | Unset | None:
+        def _parse_access(data: object) -> MemoryAccess | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -65,18 +65,18 @@ class MemoryMountUpdate:
                 return access_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(MemoryAccess | Unset | None, data)
+            return cast(MemoryAccess | Omit | None, data)
 
-        access = _parse_access(d.pop("access", UNSET))
+        access = _parse_access(d.pop("access", OMIT))
 
-        def _parse_recall(data: object) -> bool | Unset | None:
+        def _parse_recall(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        recall = _parse_recall(d.pop("recall", UNSET))
+        recall = _parse_recall(d.pop("recall", OMIT))
 
         memory_mount_update = cls(
             access=access,

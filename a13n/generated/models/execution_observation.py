@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.execution_observation_source import ExecutionObservationSource
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.execution_view import ExecutionView
@@ -21,14 +21,15 @@ T = TypeVar("T", bound="ExecutionObservation")
 class ExecutionObservation:
     """
     Attributes:
-        execution (ExecutionView): Run identity is the Service Run; attempt and worker identify the retained owner.
+        execution (ExecutionView): Attempt identifies the origin. Worker identifies the owner of a worker-backed
+            execution.
         source (ExecutionObservationSource):
-        shell (None | ShellPreview | Unset):
+        shell (None | ShellPreview | Omit):
     """
 
     execution: ExecutionView
     source: ExecutionObservationSource
-    shell: ShellPreview | Unset | None = UNSET
+    shell: ShellPreview | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,9 +39,9 @@ class ExecutionObservation:
 
         source = self.source.value
 
-        shell: dict[str, Any] | Unset | None
-        if isinstance(self.shell, Unset):
-            shell = UNSET
+        shell: dict[str, Any] | Omit | None
+        if isinstance(self.shell, Omit):
+            shell = OMIT
         elif isinstance(self.shell, ShellPreview):
             shell = self.shell.to_dict()
         else:
@@ -54,7 +55,7 @@ class ExecutionObservation:
                 "source": source,
             }
         )
-        if shell is not UNSET:
+        if shell is not OMIT:
             field_dict["shell"] = shell
 
         return field_dict
@@ -69,10 +70,10 @@ class ExecutionObservation:
 
         source = ExecutionObservationSource(d.pop("source"))
 
-        def _parse_shell(data: object) -> ShellPreview | Unset | None:
+        def _parse_shell(data: object) -> ShellPreview | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -82,9 +83,9 @@ class ExecutionObservation:
                 return shell_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ShellPreview | Unset | None, data)
+            return cast(ShellPreview | Omit | None, data)
 
-        shell = _parse_shell(d.pop("shell", UNSET))
+        shell = _parse_shell(d.pop("shell", OMIT))
 
         execution_observation = cls(
             execution=execution,

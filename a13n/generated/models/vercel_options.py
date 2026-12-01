@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.vercel_option import VercelOption
@@ -20,11 +20,11 @@ class VercelOptions:
     """
     Attributes:
         items (list[VercelOption]):
-        cursor (int | None | Unset):
+        cursor (int | None | Omit):
     """
 
     items: list[VercelOption]
-    cursor: int | Unset | None = UNSET
+    cursor: int | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -33,9 +33,9 @@ class VercelOptions:
             items_item = items_item_data.to_dict()
             items.append(items_item)
 
-        cursor: int | Unset | None
-        if isinstance(self.cursor, Unset):
-            cursor = UNSET
+        cursor: int | Omit | None
+        if isinstance(self.cursor, Omit):
+            cursor = OMIT
         else:
             cursor = self.cursor
 
@@ -46,7 +46,7 @@ class VercelOptions:
                 "items": items,
             }
         )
-        if cursor is not UNSET:
+        if cursor is not OMIT:
             field_dict["cursor"] = cursor
 
         return field_dict
@@ -63,14 +63,14 @@ class VercelOptions:
 
             items.append(items_item)
 
-        def _parse_cursor(data: object) -> int | Unset | None:
+        def _parse_cursor(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        cursor = _parse_cursor(d.pop("cursor", UNSET))
+        cursor = _parse_cursor(d.pop("cursor", OMIT))
 
         vercel_options = cls(
             items=items,

@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.span_overview_status import SpanOverviewStatus
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SpanOverview")
 
@@ -29,7 +29,7 @@ class SpanOverview:
         started_at (datetime.datetime):
         status (SpanOverviewStatus):
         trace_id (str):
-        view (Literal['overview'] | Unset):
+        view (Literal['overview'] | Omit):
     """
 
     cost_usd: str | None
@@ -43,7 +43,7 @@ class SpanOverview:
     started_at: datetime.datetime
     status: SpanOverviewStatus
     trace_id: str
-    view: Literal["overview"] | Unset = UNSET
+    view: Literal["overview"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -96,7 +96,7 @@ class SpanOverview:
                 "trace_id": trace_id,
             }
         )
-        if view is not UNSET:
+        if view is not OMIT:
             field_dict["view"] = view
 
         return field_dict
@@ -160,8 +160,8 @@ class SpanOverview:
 
         trace_id = d.pop("trace_id")
 
-        view = cast(Literal["overview"] | Unset, d.pop("view", UNSET))
-        if view != "overview" and not isinstance(view, Unset):
+        view = cast(Literal["overview"] | Omit, d.pop("view", OMIT))
+        if view != "overview" and not isinstance(view, Omit):
             raise ValueError(f"view must match const 'overview', got '{view}'")
 
         span_overview = cls(

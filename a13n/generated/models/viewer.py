@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.viewer_protocol import ViewerProtocol
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Viewer")
 
@@ -21,19 +21,19 @@ class Viewer:
         episode (int):
         expires_at (datetime.datetime):
         url (str):
-        generation (int | None | Unset):
-        password (None | str | Unset):
-        protocol (ViewerProtocol | Unset):
-        token (None | str | Unset):
+        generation (int | None | Omit):
+        password (None | str | Omit):
+        protocol (ViewerProtocol | Omit):
+        token (None | str | Omit):
     """
 
     episode: int
     expires_at: datetime.datetime
     url: str
-    generation: int | Unset | None = UNSET
-    password: str | Unset | None = UNSET
-    protocol: ViewerProtocol | Unset = UNSET
-    token: str | Unset | None = UNSET
+    generation: int | Omit | None = OMIT
+    password: str | Omit | None = OMIT
+    protocol: ViewerProtocol | Omit = OMIT
+    token: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,25 +43,25 @@ class Viewer:
 
         url = self.url
 
-        generation: int | Unset | None
-        if isinstance(self.generation, Unset):
-            generation = UNSET
+        generation: int | Omit | None
+        if isinstance(self.generation, Omit):
+            generation = OMIT
         else:
             generation = self.generation
 
-        password: str | Unset | None
-        if isinstance(self.password, Unset):
-            password = UNSET
+        password: str | Omit | None
+        if isinstance(self.password, Omit):
+            password = OMIT
         else:
             password = self.password
 
-        protocol: str | Unset = UNSET
-        if not isinstance(self.protocol, Unset):
+        protocol: str | Omit = OMIT
+        if not isinstance(self.protocol, Omit):
             protocol = self.protocol.value
 
-        token: str | Unset | None
-        if isinstance(self.token, Unset):
-            token = UNSET
+        token: str | Omit | None
+        if isinstance(self.token, Omit):
+            token = OMIT
         else:
             token = self.token
 
@@ -74,13 +74,13 @@ class Viewer:
                 "url": url,
             }
         )
-        if generation is not UNSET:
+        if generation is not OMIT:
             field_dict["generation"] = generation
-        if password is not UNSET:
+        if password is not OMIT:
             field_dict["password"] = password
-        if protocol is not UNSET:
+        if protocol is not OMIT:
             field_dict["protocol"] = protocol
-        if token is not UNSET:
+        if token is not OMIT:
             field_dict["token"] = token
 
         return field_dict
@@ -94,39 +94,39 @@ class Viewer:
 
         url = d.pop("url")
 
-        def _parse_generation(data: object) -> int | Unset | None:
+        def _parse_generation(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        generation = _parse_generation(d.pop("generation", UNSET))
+        generation = _parse_generation(d.pop("generation", OMIT))
 
-        def _parse_password(data: object) -> str | Unset | None:
+        def _parse_password(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        password = _parse_password(d.pop("password", UNSET))
+        password = _parse_password(d.pop("password", OMIT))
 
-        _protocol = d.pop("protocol", UNSET)
-        protocol: ViewerProtocol | Unset
-        if isinstance(_protocol, Unset):
-            protocol = UNSET
+        _protocol = d.pop("protocol", OMIT)
+        protocol: ViewerProtocol | Omit
+        if isinstance(_protocol, Omit):
+            protocol = OMIT
         else:
             protocol = ViewerProtocol(_protocol)
 
-        def _parse_token(data: object) -> str | Unset | None:
+        def _parse_token(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        token = _parse_token(d.pop("token", UNSET))
+        token = _parse_token(d.pop("token", OMIT))
 
         viewer = cls(
             episode=episode,

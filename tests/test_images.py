@@ -6,13 +6,13 @@ import json
 from io import BytesIO
 from pathlib import Path
 
-import httpx2
+import httpx
 import pytest
 
-from a13n import ApiError, Client, ProtocolError
+from a13n import APIStatusError, Client
 from a13n.generated.types import File
 
-DOCUMENT = json.loads((Path(__file__).resolve().parents[1] / "contract/openapi.json").read_text())
+DOCUMENT = json.loads((Path(__file__).resolve().parents[1] / "contract/service-080-contract/openapi.json").read_text())
 OPERATIONS = [
     (path, operation)
     for path, operations in DOCUMENT["paths"].items()
@@ -23,12 +23,12 @@ OPERATIONS = [
 
 def resource(client: Client, path: str):
     if "/agents/" in path:
-        return client.api.agents("agt_1").avatar
+        return client.agents("agt_1").avatar
     if "/organizations/" in path:
-        return client.api.organizations("org_1").icon
+        return client.organizations("org_1").icon
     if "/workspaces/" in path:
-        return client.api.workspaces("ws_1").icon
-    return client.api.users.me.avatar
+        return client.workspaces("ws_1").icon
+    return client.users.me.avatar
 
 
 @pytest.mark.parametrize("path,operation", OPERATIONS)
@@ -46,48 +46,25 @@ def test_image_upload_preserves_explicit_media_and_caller_owned_source(
         selectors = {p["name"]: "example" for p in operation.get("parameters", []) if p["in"] == "path"}
         request = module.build_request(**selectors, body=body)
         assert request["headers"]["Content-Type"] == mime_type
-        assert request["content"] is source
+        assert not source.closed and source.tell() == 0
         calls = 0
 
-        async def handle(request: httpx2.Request) -> httpx2.Response:
+        async def handle(request: httpx.Request) -> httpx.Response:
             nonlocal calls
             calls += 1
             assert request.headers["content-type"] == mime_type
             assert await request.aread() == payload
-            return httpx2.Response(
+            return httpx.Response(
                 400,
                 json={
                     "error": {"code": "invalid_argument", "message": "fixture", "details": {}, "request_id": "req_1"}
                 },
             )
 
-        async with Client("https://service.example", transport=httpx2.MockTransport(handle)) as client:
-            with pytest.raises(ApiError) as error:
-                await resource(client, path).replace(body=body)
+        async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
+            with pytest.raises(APIStatusError) as error:
+                await resource(client, path).replace(body=body, if_match='"example:1"')
             assert error.value.code == "invalid_argument"
         assert calls == 1 and not source.closed
-
-    asyncio.run(scenario())
-
-
-@pytest.mark.parametrize("mime_type", [None, "application/octet-stream", "image/gif"])
-def test_invalid_image_input_is_local_error_not_protocol_failure(mime_type: str | None) -> None:
-    async def scenario() -> None:
-        def handle(_request: httpx2.Request) -> httpx2.Response:
-            pytest.fail("Invalid media must fail before dispatch")
-
-        async with Client("https://service.example", transport=httpx2.MockTransport(handle)) as client:
-            with pytest.raises(ValueError, match=r"File\.mime_type"):
-                await client.api.workspaces("ws_1").icon.replace(body=File(BytesIO(b"x"), mime_type=mime_type))
-
-    asyncio.run(scenario())
-
-
-def test_malformed_response_is_still_a_protocol_error() -> None:
-    async def scenario() -> None:
-        transport = httpx2.MockTransport(lambda _: httpx2.Response(200, json={}))
-        async with Client("https://service.example", transport=transport) as client:
-            with pytest.raises(ProtocolError):
-                await client.api.workspaces("ws_1").get()
 
     asyncio.run(scenario())

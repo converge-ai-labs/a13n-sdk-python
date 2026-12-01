@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..models.environment_query_history import EnvironmentQueryHistory
 from ..models.environment_query_metric_type_0 import EnvironmentQueryMetricType0
 from ..models.environment_query_metric_type_1 import EnvironmentQueryMetricType1
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="EnvironmentQuery")
 
@@ -21,16 +21,16 @@ class EnvironmentQuery:
         metric (EnvironmentQueryMetricType0 | EnvironmentQueryMetricType1):
         start (float):
         step (float):
-        history (EnvironmentQueryHistory | Unset):
-        include_snapshot (bool | Unset):
+        history (EnvironmentQueryHistory | Omit):
+        include_snapshot (bool | Omit):
     """
 
     end: float
     metric: EnvironmentQueryMetricType0 | EnvironmentQueryMetricType1
     start: float
     step: float
-    history: EnvironmentQueryHistory | Unset = UNSET
-    include_snapshot: bool | Unset = UNSET
+    history: EnvironmentQueryHistory | Omit = OMIT
+    include_snapshot: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         end = self.end
@@ -45,8 +45,8 @@ class EnvironmentQuery:
 
         step = self.step
 
-        history: str | Unset = UNSET
-        if not isinstance(self.history, Unset):
+        history: str | Omit = OMIT
+        if not isinstance(self.history, Omit):
             history = self.history.value
 
         include_snapshot = self.include_snapshot
@@ -61,9 +61,9 @@ class EnvironmentQuery:
                 "step": step,
             }
         )
-        if history is not UNSET:
+        if history is not OMIT:
             field_dict["history"] = history
-        if include_snapshot is not UNSET:
+        if include_snapshot is not OMIT:
             field_dict["include_snapshot"] = include_snapshot
 
         return field_dict
@@ -94,14 +94,14 @@ class EnvironmentQuery:
 
         step = d.pop("step")
 
-        _history = d.pop("history", UNSET)
-        history: EnvironmentQueryHistory | Unset
-        if isinstance(_history, Unset):
-            history = UNSET
+        _history = d.pop("history", OMIT)
+        history: EnvironmentQueryHistory | Omit
+        if isinstance(_history, Omit):
+            history = OMIT
         else:
             history = EnvironmentQueryHistory(_history)
 
-        include_snapshot = d.pop("include_snapshot", UNSET)
+        include_snapshot = d.pop("include_snapshot", OMIT)
 
         environment_query = cls(
             end=end,

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.client_output_alternative import ClientOutputAlternative
@@ -25,29 +25,29 @@ class OutputSpec:
     `resources` are the schemas `$ref`s may name besides the schema's own definitions.
 
         Attributes:
-            alternatives (list[ClientOutputAlternative | str | StructuredOutputAlternative] | None | Unset):
-            description (None | str | Unset):
-            name (None | str | Unset):
-            resources (OutputSpecResources | Unset):
-            schema (None | OutputSpecSchemaType0 | Unset):
-            variants (list[OutputVariant] | None | Unset):
+            alternatives (list[ClientOutputAlternative | str | StructuredOutputAlternative] | None | Omit):
+            description (None | str | Omit):
+            name (None | str | Omit):
+            resources (OutputSpecResources | Omit):
+            schema (None | OutputSpecSchemaType0 | Omit):
+            variants (list[OutputVariant] | None | Omit):
     """
 
-    alternatives: list[ClientOutputAlternative | str | StructuredOutputAlternative] | Unset | None = UNSET
-    description: str | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    resources: OutputSpecResources | Unset = UNSET
-    schema: OutputSpecSchemaType0 | Unset | None = UNSET
-    variants: list[OutputVariant] | Unset | None = UNSET
+    alternatives: list[ClientOutputAlternative | str | StructuredOutputAlternative] | Omit | None = OMIT
+    description: str | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    resources: OutputSpecResources | Omit = OMIT
+    schema: OutputSpecSchemaType0 | Omit | None = OMIT
+    variants: list[OutputVariant] | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.client_output_alternative import ClientOutputAlternative
         from ..models.output_spec_schema_type_0 import OutputSpecSchemaType0
         from ..models.structured_output_alternative import StructuredOutputAlternative
 
-        alternatives: list[dict[str, Any] | str] | Unset | None
-        if isinstance(self.alternatives, Unset):
-            alternatives = UNSET
+        alternatives: list[dict[str, Any] | str] | Omit | None
+        if isinstance(self.alternatives, Omit):
+            alternatives = OMIT
         elif isinstance(self.alternatives, list):
             alternatives = []
             for alternatives_type_0_item_data in self.alternatives:
@@ -63,33 +63,33 @@ class OutputSpec:
         else:
             alternatives = self.alternatives
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        resources: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.resources, Unset):
+        resources: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.resources, Omit):
             resources = self.resources.to_dict()
 
-        schema: dict[str, Any] | Unset | None
-        if isinstance(self.schema, Unset):
-            schema = UNSET
+        schema: dict[str, Any] | Omit | None
+        if isinstance(self.schema, Omit):
+            schema = OMIT
         elif isinstance(self.schema, OutputSpecSchemaType0):
             schema = self.schema.to_dict()
         else:
             schema = self.schema
 
-        variants: list[dict[str, Any]] | Unset | None
-        if isinstance(self.variants, Unset):
-            variants = UNSET
+        variants: list[dict[str, Any]] | Omit | None
+        if isinstance(self.variants, Omit):
+            variants = OMIT
         elif isinstance(self.variants, list):
             variants = []
             for variants_type_0_item_data in self.variants:
@@ -102,17 +102,17 @@ class OutputSpec:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if alternatives is not UNSET:
+        if alternatives is not OMIT:
             field_dict["alternatives"] = alternatives
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if resources is not UNSET:
+        if resources is not OMIT:
             field_dict["resources"] = resources
-        if schema is not UNSET:
+        if schema is not OMIT:
             field_dict["schema"] = schema
-        if variants is not UNSET:
+        if variants is not OMIT:
             field_dict["variants"] = variants
 
         return field_dict
@@ -129,10 +129,10 @@ class OutputSpec:
 
         def _parse_alternatives(
             data: object,
-        ) -> list[ClientOutputAlternative | str | StructuredOutputAlternative] | Unset | None:
+        ) -> list[ClientOutputAlternative | str | StructuredOutputAlternative] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -169,39 +169,39 @@ class OutputSpec:
                 return alternatives_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[ClientOutputAlternative | str | StructuredOutputAlternative] | Unset | None, data)
+            return cast(list[ClientOutputAlternative | str | StructuredOutputAlternative] | Omit | None, data)
 
-        alternatives = _parse_alternatives(d.pop("alternatives", UNSET))
+        alternatives = _parse_alternatives(d.pop("alternatives", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        _resources = d.pop("resources", UNSET)
-        resources: OutputSpecResources | Unset
-        if isinstance(_resources, Unset):
-            resources = UNSET
+        _resources = d.pop("resources", OMIT)
+        resources: OutputSpecResources | Omit
+        if isinstance(_resources, Omit):
+            resources = OMIT
         else:
             resources = OutputSpecResources.from_dict(_resources)
 
-        def _parse_schema(data: object) -> OutputSpecSchemaType0 | Unset | None:
+        def _parse_schema(data: object) -> OutputSpecSchemaType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -211,14 +211,14 @@ class OutputSpec:
                 return schema_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(OutputSpecSchemaType0 | Unset | None, data)
+            return cast(OutputSpecSchemaType0 | Omit | None, data)
 
-        schema = _parse_schema(d.pop("schema", UNSET))
+        schema = _parse_schema(d.pop("schema", OMIT))
 
-        def _parse_variants(data: object) -> list[OutputVariant] | Unset | None:
+        def _parse_variants(data: object) -> list[OutputVariant] | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, list):
@@ -233,9 +233,9 @@ class OutputSpec:
                 return variants_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(list[OutputVariant] | Unset | None, data)
+            return cast(list[OutputVariant] | Omit | None, data)
 
-        variants = _parse_variants(d.pop("variants", UNSET))
+        variants = _parse_variants(d.pop("variants", OMIT))
 
         output_spec = cls(
             alternatives=alternatives,

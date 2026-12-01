@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.message_payload import MessagePayload
@@ -23,12 +23,12 @@ class Resume:
     Attributes:
         approvals (ResumeApprovals):
         calls (ResumeCalls):
-        input_ (MessagePayload | None | Unset):
+        input_ (MessagePayload | None | Omit):
     """
 
     approvals: ResumeApprovals
     calls: ResumeCalls
-    input_: MessagePayload | Unset | None = UNSET
+    input_: MessagePayload | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.message_payload import MessagePayload
@@ -37,9 +37,9 @@ class Resume:
 
         calls = self.calls.to_dict()
 
-        input_: dict[str, Any] | Unset | None
-        if isinstance(self.input_, Unset):
-            input_ = UNSET
+        input_: dict[str, Any] | Omit | None
+        if isinstance(self.input_, Omit):
+            input_ = OMIT
         elif isinstance(self.input_, MessagePayload):
             input_ = self.input_.to_dict()
         else:
@@ -53,7 +53,7 @@ class Resume:
                 "calls": calls,
             }
         )
-        if input_ is not UNSET:
+        if input_ is not OMIT:
             field_dict["input"] = input_
 
         return field_dict
@@ -69,10 +69,10 @@ class Resume:
 
         calls = ResumeCalls.from_dict(d.pop("calls"))
 
-        def _parse_input_(data: object) -> MessagePayload | Unset | None:
+        def _parse_input_(data: object) -> MessagePayload | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -82,9 +82,9 @@ class Resume:
                 return input_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(MessagePayload | Unset | None, data)
+            return cast(MessagePayload | Omit | None, data)
 
-        input_ = _parse_input_(d.pop("input", UNSET))
+        input_ = _parse_input_(d.pop("input", OMIT))
 
         resume = cls(
             approvals=approvals,

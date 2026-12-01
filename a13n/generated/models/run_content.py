@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.run_content_media_type import RunContentMediaType
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="RunContent")
 
@@ -20,13 +20,13 @@ class RunContent:
         id (str):
         media_type (RunContentMediaType):
         value (Any):
-        truncated (bool | Unset):
+        truncated (bool | Omit):
     """
 
     id: str
     media_type: RunContentMediaType
     value: Any
-    truncated: bool | Unset = UNSET
+    truncated: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -47,7 +47,7 @@ class RunContent:
                 "value": value,
             }
         )
-        if truncated is not UNSET:
+        if truncated is not OMIT:
             field_dict["truncated"] = truncated
 
         return field_dict
@@ -61,7 +61,7 @@ class RunContent:
 
         value = d.pop("value")
 
-        truncated = d.pop("truncated", UNSET)
+        truncated = d.pop("truncated", OMIT)
 
         run_content = cls(
             id=id,

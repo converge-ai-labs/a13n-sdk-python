@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ChangeCountTrigger")
 
@@ -15,11 +15,11 @@ class ChangeCountTrigger:
     """
     Attributes:
         count (int):
-        type_ (Literal['change_count'] | Unset):
+        type_ (Literal['change_count'] | Omit):
     """
 
     count: int
-    type_: Literal["change_count"] | Unset = UNSET
+    type_: Literal["change_count"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         count = self.count
@@ -33,7 +33,7 @@ class ChangeCountTrigger:
                 "count": count,
             }
         )
-        if type_ is not UNSET:
+        if type_ is not OMIT:
             field_dict["type"] = type_
 
         return field_dict
@@ -43,8 +43,8 @@ class ChangeCountTrigger:
         d = dict(src_dict)
         count = d.pop("count")
 
-        type_ = cast(Literal["change_count"] | Unset, d.pop("type", UNSET))
-        if type_ != "change_count" and not isinstance(type_, Unset):
+        type_ = cast(Literal["change_count"] | Omit, d.pop("type", OMIT))
+        if type_ != "change_count" and not isinstance(type_, Omit):
             raise ValueError(f"type must match const 'change_count', got '{type_}'")
 
         change_count_trigger = cls(

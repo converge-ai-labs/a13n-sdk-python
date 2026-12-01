@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.configuration import Configuration
@@ -21,20 +21,20 @@ class DataSourceCreate:
     Attributes:
         config (Configuration):
         name (str):
-        deployment_preset_revision (None | str | Unset):
-        enabled (bool | Unset):
-        export_credentials (Credentials | None | Unset):
-        query_credentials (Credentials | None | Unset):
-        use_deployment_query_credentials (bool | Unset):
+        deployment_preset_revision (None | str | Omit):
+        enabled (bool | Omit):
+        export_credentials (Credentials | None | Omit):
+        query_credentials (Credentials | None | Omit):
+        use_deployment_query_credentials (bool | Omit):
     """
 
     config: Configuration
     name: str
-    deployment_preset_revision: str | Unset | None = UNSET
-    enabled: bool | Unset = UNSET
-    export_credentials: Credentials | Unset | None = UNSET
-    query_credentials: Credentials | Unset | None = UNSET
-    use_deployment_query_credentials: bool | Unset = UNSET
+    deployment_preset_revision: str | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
+    export_credentials: Credentials | Omit | None = OMIT
+    query_credentials: Credentials | Omit | None = OMIT
+    use_deployment_query_credentials: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.credentials import Credentials
@@ -43,25 +43,25 @@ class DataSourceCreate:
 
         name = self.name
 
-        deployment_preset_revision: str | Unset | None
-        if isinstance(self.deployment_preset_revision, Unset):
-            deployment_preset_revision = UNSET
+        deployment_preset_revision: str | Omit | None
+        if isinstance(self.deployment_preset_revision, Omit):
+            deployment_preset_revision = OMIT
         else:
             deployment_preset_revision = self.deployment_preset_revision
 
         enabled = self.enabled
 
-        export_credentials: dict[str, Any] | Unset | None
-        if isinstance(self.export_credentials, Unset):
-            export_credentials = UNSET
+        export_credentials: dict[str, Any] | Omit | None
+        if isinstance(self.export_credentials, Omit):
+            export_credentials = OMIT
         elif isinstance(self.export_credentials, Credentials):
             export_credentials = self.export_credentials.to_dict()
         else:
             export_credentials = self.export_credentials
 
-        query_credentials: dict[str, Any] | Unset | None
-        if isinstance(self.query_credentials, Unset):
-            query_credentials = UNSET
+        query_credentials: dict[str, Any] | Omit | None
+        if isinstance(self.query_credentials, Omit):
+            query_credentials = OMIT
         elif isinstance(self.query_credentials, Credentials):
             query_credentials = self.query_credentials.to_dict()
         else:
@@ -77,15 +77,15 @@ class DataSourceCreate:
                 "name": name,
             }
         )
-        if deployment_preset_revision is not UNSET:
+        if deployment_preset_revision is not OMIT:
             field_dict["deployment_preset_revision"] = deployment_preset_revision
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if export_credentials is not UNSET:
+        if export_credentials is not OMIT:
             field_dict["export_credentials"] = export_credentials
-        if query_credentials is not UNSET:
+        if query_credentials is not OMIT:
             field_dict["query_credentials"] = query_credentials
-        if use_deployment_query_credentials is not UNSET:
+        if use_deployment_query_credentials is not OMIT:
             field_dict["use_deployment_query_credentials"] = use_deployment_query_credentials
 
         return field_dict
@@ -100,21 +100,21 @@ class DataSourceCreate:
 
         name = d.pop("name")
 
-        def _parse_deployment_preset_revision(data: object) -> str | Unset | None:
+        def _parse_deployment_preset_revision(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        deployment_preset_revision = _parse_deployment_preset_revision(d.pop("deployment_preset_revision", UNSET))
+        deployment_preset_revision = _parse_deployment_preset_revision(d.pop("deployment_preset_revision", OMIT))
 
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        def _parse_export_credentials(data: object) -> Credentials | Unset | None:
+        def _parse_export_credentials(data: object) -> Credentials | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -124,14 +124,14 @@ class DataSourceCreate:
                 return export_credentials_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Credentials | Unset | None, data)
+            return cast(Credentials | Omit | None, data)
 
-        export_credentials = _parse_export_credentials(d.pop("export_credentials", UNSET))
+        export_credentials = _parse_export_credentials(d.pop("export_credentials", OMIT))
 
-        def _parse_query_credentials(data: object) -> Credentials | Unset | None:
+        def _parse_query_credentials(data: object) -> Credentials | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -141,11 +141,11 @@ class DataSourceCreate:
                 return query_credentials_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Credentials | Unset | None, data)
+            return cast(Credentials | Omit | None, data)
 
-        query_credentials = _parse_query_credentials(d.pop("query_credentials", UNSET))
+        query_credentials = _parse_query_credentials(d.pop("query_credentials", OMIT))
 
-        use_deployment_query_credentials = d.pop("use_deployment_query_credentials", UNSET)
+        use_deployment_query_credentials = d.pop("use_deployment_query_credentials", OMIT)
 
         data_source_create = cls(
             config=config,

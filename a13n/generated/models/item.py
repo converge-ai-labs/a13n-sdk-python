@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 
 from ..models.item_kind import ItemKind
 from ..models.item_state import ItemState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.item_content import ItemContent
@@ -30,8 +30,8 @@ class Item:
         ordinal (int):
         started_at (datetime.datetime):
         state (ItemState):
-        content_refs (ItemContentRefs | Unset):
-        ended_at (datetime.datetime | None | Unset):
+        content_refs (ItemContentRefs | Omit):
+        ended_at (datetime.datetime | None | Omit):
     """
 
     content: ItemContent
@@ -42,8 +42,8 @@ class Item:
     ordinal: int
     started_at: datetime.datetime
     state: ItemState
-    content_refs: ItemContentRefs | Unset = UNSET
-    ended_at: datetime.datetime | Unset | None = UNSET
+    content_refs: ItemContentRefs | Omit = OMIT
+    ended_at: datetime.datetime | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         content = self.content.to_dict()
@@ -62,13 +62,13 @@ class Item:
 
         state = self.state.value
 
-        content_refs: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.content_refs, Unset):
+        content_refs: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.content_refs, Omit):
             content_refs = self.content_refs.to_dict()
 
-        ended_at: str | Unset | None
-        if isinstance(self.ended_at, Unset):
-            ended_at = UNSET
+        ended_at: str | Omit | None
+        if isinstance(self.ended_at, Omit):
+            ended_at = OMIT
         elif isinstance(self.ended_at, datetime.datetime):
             ended_at = self.ended_at.isoformat()
         else:
@@ -88,9 +88,9 @@ class Item:
                 "state": state,
             }
         )
-        if content_refs is not UNSET:
+        if content_refs is not OMIT:
             field_dict["content_refs"] = content_refs
-        if ended_at is not UNSET:
+        if ended_at is not OMIT:
             field_dict["ended_at"] = ended_at
 
         return field_dict
@@ -117,17 +117,17 @@ class Item:
 
         state = ItemState(d.pop("state"))
 
-        _content_refs = d.pop("content_refs", UNSET)
-        content_refs: ItemContentRefs | Unset
-        if isinstance(_content_refs, Unset):
-            content_refs = UNSET
+        _content_refs = d.pop("content_refs", OMIT)
+        content_refs: ItemContentRefs | Omit
+        if isinstance(_content_refs, Omit):
+            content_refs = OMIT
         else:
             content_refs = ItemContentRefs.from_dict(_content_refs)
 
-        def _parse_ended_at(data: object) -> datetime.datetime | Unset | None:
+        def _parse_ended_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -137,9 +137,9 @@ class Item:
                 return ended_at_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(datetime.datetime | Unset | None, data)
+            return cast(datetime.datetime | Omit | None, data)
 
-        ended_at = _parse_ended_at(d.pop("ended_at", UNSET))
+        ended_at = _parse_ended_at(d.pop("ended_at", OMIT))
 
         item = cls(
             content=content,

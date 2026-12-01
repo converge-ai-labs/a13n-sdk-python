@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ConfigSummary")
 
@@ -20,7 +20,7 @@ class ConfigSummary:
         skill_count (int):
         subagent_count (int):
         toolsets (list[str]):
-        omitted_sections (list[str] | Unset):
+        omitted_sections (list[str] | Omit):
     """
 
     connection_count: int
@@ -28,7 +28,7 @@ class ConfigSummary:
     skill_count: int
     subagent_count: int
     toolsets: list[str]
-    omitted_sections: list[str] | Unset = UNSET
+    omitted_sections: list[str] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -42,8 +42,8 @@ class ConfigSummary:
 
         toolsets = self.toolsets
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
         field_dict: dict[str, Any] = {}
@@ -57,7 +57,7 @@ class ConfigSummary:
                 "toolsets": toolsets,
             }
         )
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
 
         return field_dict
@@ -75,7 +75,7 @@ class ConfigSummary:
 
         toolsets = cast(list[str], d.pop("toolsets"))
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
         config_summary = cls(
             connection_count=connection_count,

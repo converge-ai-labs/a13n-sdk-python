@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="FileMemoryTarget")
 
@@ -15,11 +15,11 @@ class FileMemoryTarget:
     """
     Attributes:
         id (str):
-        kind (Literal['memory'] | Unset):
+        kind (Literal['memory'] | Omit):
     """
 
     id: str
-    kind: Literal["memory"] | Unset = UNSET
+    kind: Literal["memory"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
@@ -33,7 +33,7 @@ class FileMemoryTarget:
                 "id": id,
             }
         )
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
 
         return field_dict
@@ -43,8 +43,8 @@ class FileMemoryTarget:
         d = dict(src_dict)
         id = d.pop("id")
 
-        kind = cast(Literal["memory"] | Unset, d.pop("kind", UNSET))
-        if kind != "memory" and not isinstance(kind, Unset):
+        kind = cast(Literal["memory"] | Omit, d.pop("kind", OMIT))
+        if kind != "memory" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'memory', got '{kind}'")
 
         file_memory_target = cls(

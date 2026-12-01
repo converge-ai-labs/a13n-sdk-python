@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.category import Category
 from ..models.severity import Severity
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.evidence import Evidence
@@ -29,8 +29,8 @@ class FindingCreate:
         source_key (str):
         suggestion (str):
         title (str):
-        limitations (str | Unset):
-        severity (Severity | Unset):
+        limitations (str | Omit):
+        severity (Severity | Omit):
     """
 
     agent_id: str
@@ -41,8 +41,8 @@ class FindingCreate:
     source_key: str
     suggestion: str
     title: str
-    limitations: str | Unset = UNSET
-    severity: Severity | Unset = UNSET
+    limitations: str | Omit = OMIT
+    severity: Severity | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
@@ -67,8 +67,8 @@ class FindingCreate:
 
         limitations = self.limitations
 
-        severity: str | Unset = UNSET
-        if not isinstance(self.severity, Unset):
+        severity: str | Omit = OMIT
+        if not isinstance(self.severity, Omit):
             severity = self.severity.value
 
         field_dict: dict[str, Any] = {}
@@ -85,9 +85,9 @@ class FindingCreate:
                 "title": title,
             }
         )
-        if limitations is not UNSET:
+        if limitations is not OMIT:
             field_dict["limitations"] = limitations
-        if severity is not UNSET:
+        if severity is not OMIT:
             field_dict["severity"] = severity
 
         return field_dict
@@ -123,12 +123,12 @@ class FindingCreate:
 
         title = d.pop("title")
 
-        limitations = d.pop("limitations", UNSET)
+        limitations = d.pop("limitations", OMIT)
 
-        _severity = d.pop("severity", UNSET)
-        severity: Severity | Unset
-        if isinstance(_severity, Unset):
-            severity = UNSET
+        _severity = d.pop("severity", OMIT)
+        severity: Severity | Omit
+        if isinstance(_severity, Omit):
+            severity = OMIT
         else:
             severity = Severity(_severity)
 

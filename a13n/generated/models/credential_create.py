@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="CredentialCreate")
 
@@ -17,13 +17,13 @@ class CredentialCreate:
         allowed_hosts (list[str]):
         name (str):
         value (str):
-        description (str | Unset):
+        description (str | Omit):
     """
 
     allowed_hosts: list[str]
     name: str
     value: str
-    description: str | Unset = UNSET
+    description: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         allowed_hosts = self.allowed_hosts
@@ -43,7 +43,7 @@ class CredentialCreate:
                 "value": value,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
 
         return field_dict
@@ -57,7 +57,7 @@ class CredentialCreate:
 
         value = d.pop("value")
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
         credential_create = cls(
             allowed_hosts=allowed_hosts,

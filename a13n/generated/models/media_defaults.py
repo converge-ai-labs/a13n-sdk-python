@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MediaDefaults")
 
@@ -17,37 +17,37 @@ class MediaDefaults:
     Attributes:
         id (str):
         version (int):
-        audio (None | str | Unset):
-        image (None | str | Unset):
-        video (None | str | Unset):
+        audio (None | str | Omit):
+        image (None | str | Omit):
+        video (None | str | Omit):
     """
 
     id: str
     version: int
-    audio: str | Unset | None = UNSET
-    image: str | Unset | None = UNSET
-    video: str | Unset | None = UNSET
+    audio: str | Omit | None = OMIT
+    image: str | Omit | None = OMIT
+    video: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
 
         version = self.version
 
-        audio: str | Unset | None
-        if isinstance(self.audio, Unset):
-            audio = UNSET
+        audio: str | Omit | None
+        if isinstance(self.audio, Omit):
+            audio = OMIT
         else:
             audio = self.audio
 
-        image: str | Unset | None
-        if isinstance(self.image, Unset):
-            image = UNSET
+        image: str | Omit | None
+        if isinstance(self.image, Omit):
+            image = OMIT
         else:
             image = self.image
 
-        video: str | Unset | None
-        if isinstance(self.video, Unset):
-            video = UNSET
+        video: str | Omit | None
+        if isinstance(self.video, Omit):
+            video = OMIT
         else:
             video = self.video
 
@@ -59,11 +59,11 @@ class MediaDefaults:
                 "version": version,
             }
         )
-        if audio is not UNSET:
+        if audio is not OMIT:
             field_dict["audio"] = audio
-        if image is not UNSET:
+        if image is not OMIT:
             field_dict["image"] = image
-        if video is not UNSET:
+        if video is not OMIT:
             field_dict["video"] = video
 
         return field_dict
@@ -75,32 +75,32 @@ class MediaDefaults:
 
         version = d.pop("version")
 
-        def _parse_audio(data: object) -> str | Unset | None:
+        def _parse_audio(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        audio = _parse_audio(d.pop("audio", UNSET))
+        audio = _parse_audio(d.pop("audio", OMIT))
 
-        def _parse_image(data: object) -> str | Unset | None:
+        def _parse_image(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        image = _parse_image(d.pop("image", UNSET))
+        image = _parse_image(d.pop("image", OMIT))
 
-        def _parse_video(data: object) -> str | Unset | None:
+        def _parse_video(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        video = _parse_video(d.pop("video", UNSET))
+        video = _parse_video(d.pop("video", OMIT))
 
         media_defaults = cls(
             id=id,
@@ -111,3 +111,7 @@ class MediaDefaults:
         )
 
         return media_defaults
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

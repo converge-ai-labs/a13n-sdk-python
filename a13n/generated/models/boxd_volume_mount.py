@@ -5,7 +5,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="BoxdVolumeMount")
 
@@ -16,12 +16,12 @@ class BoxdVolumeMount:
     Attributes:
         disk_id (str):
         mount_path (str):
-        read_only (bool | Unset):
+        read_only (bool | Omit):
     """
 
     disk_id: str
     mount_path: str
-    read_only: bool | Unset = UNSET
+    read_only: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         disk_id = self.disk_id
@@ -38,7 +38,7 @@ class BoxdVolumeMount:
                 "mount_path": mount_path,
             }
         )
-        if read_only is not UNSET:
+        if read_only is not OMIT:
             field_dict["read_only"] = read_only
 
         return field_dict
@@ -50,7 +50,7 @@ class BoxdVolumeMount:
 
         mount_path = d.pop("mount_path")
 
-        read_only = d.pop("read_only", UNSET)
+        read_only = d.pop("read_only", OMIT)
 
         boxd_volume_mount = cls(
             disk_id=disk_id,

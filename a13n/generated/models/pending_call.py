@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.pending_call_arguments import PendingCallArguments
@@ -22,15 +22,15 @@ class PendingCall:
         arguments (PendingCallArguments):
         tool_call_id (str):
         tool_name (str):
-        presentation (None | PendingCallPresentationType0 | Unset):
-        terminal (bool | Unset):
+        presentation (None | PendingCallPresentationType0 | Omit):
+        terminal (bool | Omit):
     """
 
     arguments: PendingCallArguments
     tool_call_id: str
     tool_name: str
-    presentation: PendingCallPresentationType0 | Unset | None = UNSET
-    terminal: bool | Unset = UNSET
+    presentation: PendingCallPresentationType0 | Omit | None = OMIT
+    terminal: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.pending_call_presentation_type_0 import PendingCallPresentationType0
@@ -41,9 +41,9 @@ class PendingCall:
 
         tool_name = self.tool_name
 
-        presentation: dict[str, Any] | Unset | None
-        if isinstance(self.presentation, Unset):
-            presentation = UNSET
+        presentation: dict[str, Any] | Omit | None
+        if isinstance(self.presentation, Omit):
+            presentation = OMIT
         elif isinstance(self.presentation, PendingCallPresentationType0):
             presentation = self.presentation.to_dict()
         else:
@@ -60,9 +60,9 @@ class PendingCall:
                 "tool_name": tool_name,
             }
         )
-        if presentation is not UNSET:
+        if presentation is not OMIT:
             field_dict["presentation"] = presentation
-        if terminal is not UNSET:
+        if terminal is not OMIT:
             field_dict["terminal"] = terminal
 
         return field_dict
@@ -79,10 +79,10 @@ class PendingCall:
 
         tool_name = d.pop("tool_name")
 
-        def _parse_presentation(data: object) -> PendingCallPresentationType0 | Unset | None:
+        def _parse_presentation(data: object) -> PendingCallPresentationType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -92,11 +92,11 @@ class PendingCall:
                 return presentation_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(PendingCallPresentationType0 | Unset | None, data)
+            return cast(PendingCallPresentationType0 | Omit | None, data)
 
-        presentation = _parse_presentation(d.pop("presentation", UNSET))
+        presentation = _parse_presentation(d.pop("presentation", OMIT))
 
-        terminal = d.pop("terminal", UNSET)
+        terminal = d.pop("terminal", OMIT)
 
         pending_call = cls(
             arguments=arguments,

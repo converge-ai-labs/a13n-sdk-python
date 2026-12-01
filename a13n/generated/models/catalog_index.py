@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.catalog_index_item import CatalogIndexItem
@@ -21,12 +21,12 @@ class CatalogIndex:
     Attributes:
         items (list[CatalogIndexItem]):
         next_cursor (None | str):
-        omitted_sections (list[str] | Unset):
+        omitted_sections (list[str] | Omit):
     """
 
     items: list[CatalogIndexItem]
     next_cursor: str | None
-    omitted_sections: list[str] | Unset = UNSET
+    omitted_sections: list[str] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,8 +38,8 @@ class CatalogIndex:
         next_cursor: str | None
         next_cursor = self.next_cursor
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
         field_dict: dict[str, Any] = {}
@@ -50,7 +50,7 @@ class CatalogIndex:
                 "next_cursor": next_cursor,
             }
         )
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
 
         return field_dict
@@ -74,7 +74,7 @@ class CatalogIndex:
 
         next_cursor = _parse_next_cursor(d.pop("next_cursor"))
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
         catalog_index = cls(
             items=items,

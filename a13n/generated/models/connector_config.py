@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.connector_config_setup import ConnectorConfigSetup
@@ -21,20 +21,20 @@ class ConnectorConfig:
     Attributes:
         actions (list[str]):
         app (str):
-        setup (ConnectorConfigSetup | Unset):
+        setup (ConnectorConfigSetup | Omit):
     """
 
     actions: list[str]
     app: str
-    setup: ConnectorConfigSetup | Unset = UNSET
+    setup: ConnectorConfigSetup | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         actions = self.actions
 
         app = self.app
 
-        setup: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.setup, Unset):
+        setup: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.setup, Omit):
             setup = self.setup.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -45,7 +45,7 @@ class ConnectorConfig:
                 "app": app,
             }
         )
-        if setup is not UNSET:
+        if setup is not OMIT:
             field_dict["setup"] = setup
 
         return field_dict
@@ -59,10 +59,10 @@ class ConnectorConfig:
 
         app = d.pop("app")
 
-        _setup = d.pop("setup", UNSET)
-        setup: ConnectorConfigSetup | Unset
-        if isinstance(_setup, Unset):
-            setup = UNSET
+        _setup = d.pop("setup", OMIT)
+        setup: ConnectorConfigSetup | Omit
+        if isinstance(_setup, Omit):
+            setup = OMIT
         else:
             setup = ConnectorConfigSetup.from_dict(_setup)
 

@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 
 from ..models.collection import Collection
 from ..models.collector import Collector
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.export import Export
@@ -22,15 +22,15 @@ class Configuration:
     """
     Attributes:
         collection (Collection):
-        collector (Collector | None | Unset):
-        export (Export | None | Unset):
-        query (None | Query | Unset):
+        collector (Collector | None | Omit):
+        export (Export | None | Omit):
+        query (None | Query | Omit):
     """
 
     collection: Collection
-    collector: Collector | Unset | None = UNSET
-    export: Export | Unset | None = UNSET
-    query: Query | Unset | None = UNSET
+    collector: Collector | Omit | None = OMIT
+    export: Export | Omit | None = OMIT
+    query: Query | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.export import Export
@@ -38,25 +38,25 @@ class Configuration:
 
         collection = self.collection.value
 
-        collector: str | Unset | None
-        if isinstance(self.collector, Unset):
-            collector = UNSET
+        collector: str | Omit | None
+        if isinstance(self.collector, Omit):
+            collector = OMIT
         elif isinstance(self.collector, Collector):
             collector = self.collector.value
         else:
             collector = self.collector
 
-        export: dict[str, Any] | Unset | None
-        if isinstance(self.export, Unset):
-            export = UNSET
+        export: dict[str, Any] | Omit | None
+        if isinstance(self.export, Omit):
+            export = OMIT
         elif isinstance(self.export, Export):
             export = self.export.to_dict()
         else:
             export = self.export
 
-        query: dict[str, Any] | Unset | None
-        if isinstance(self.query, Unset):
-            query = UNSET
+        query: dict[str, Any] | Omit | None
+        if isinstance(self.query, Omit):
+            query = OMIT
         elif isinstance(self.query, Query):
             query = self.query.to_dict()
         else:
@@ -69,11 +69,11 @@ class Configuration:
                 "collection": collection,
             }
         )
-        if collector is not UNSET:
+        if collector is not OMIT:
             field_dict["collector"] = collector
-        if export is not UNSET:
+        if export is not OMIT:
             field_dict["export"] = export
-        if query is not UNSET:
+        if query is not OMIT:
             field_dict["query"] = query
 
         return field_dict
@@ -86,10 +86,10 @@ class Configuration:
         d = dict(src_dict)
         collection = Collection(d.pop("collection"))
 
-        def _parse_collector(data: object) -> Collector | Unset | None:
+        def _parse_collector(data: object) -> Collector | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, str):
@@ -99,14 +99,14 @@ class Configuration:
                 return collector_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Collector | Unset | None, data)
+            return cast(Collector | Omit | None, data)
 
-        collector = _parse_collector(d.pop("collector", UNSET))
+        collector = _parse_collector(d.pop("collector", OMIT))
 
-        def _parse_export(data: object) -> Export | Unset | None:
+        def _parse_export(data: object) -> Export | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -116,14 +116,14 @@ class Configuration:
                 return export_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Export | Unset | None, data)
+            return cast(Export | Omit | None, data)
 
-        export = _parse_export(d.pop("export", UNSET))
+        export = _parse_export(d.pop("export", OMIT))
 
-        def _parse_query(data: object) -> Query | Unset | None:
+        def _parse_query(data: object) -> Query | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -133,9 +133,9 @@ class Configuration:
                 return query_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(Query | Unset | None, data)
+            return cast(Query | Omit | None, data)
 
-        query = _parse_query(d.pop("query", UNSET))
+        query = _parse_query(d.pop("query", OMIT))
 
         configuration = cls(
             collection=collection,

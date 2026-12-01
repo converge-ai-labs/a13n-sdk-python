@@ -7,7 +7,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="MemoryRecordSource")
 
@@ -22,7 +22,7 @@ class MemoryRecordSource:
         principal_id (None | str):
         run_id (None | str):
         tool_call_id (None | str):
-        principal_name (None | str | Unset):
+        principal_name (None | str | Omit):
     """
 
     attempt_id: str | None
@@ -30,7 +30,7 @@ class MemoryRecordSource:
     principal_id: str | None
     run_id: str | None
     tool_call_id: str | None
-    principal_name: str | Unset | None = UNSET
+    principal_name: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -48,9 +48,9 @@ class MemoryRecordSource:
         tool_call_id: str | None
         tool_call_id = self.tool_call_id
 
-        principal_name: str | Unset | None
-        if isinstance(self.principal_name, Unset):
-            principal_name = UNSET
+        principal_name: str | Omit | None
+        if isinstance(self.principal_name, Omit):
+            principal_name = OMIT
         else:
             principal_name = self.principal_name
 
@@ -65,7 +65,7 @@ class MemoryRecordSource:
                 "tool_call_id": tool_call_id,
             }
         )
-        if principal_name is not UNSET:
+        if principal_name is not OMIT:
             field_dict["principal_name"] = principal_name
 
         return field_dict
@@ -104,14 +104,14 @@ class MemoryRecordSource:
 
         tool_call_id = _parse_tool_call_id(d.pop("tool_call_id"))
 
-        def _parse_principal_name(data: object) -> str | Unset | None:
+        def _parse_principal_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        principal_name = _parse_principal_name(d.pop("principal_name", UNSET))
+        principal_name = _parse_principal_name(d.pop("principal_name", OMIT))
 
         memory_record_source = cls(
             attempt_id=attempt_id,

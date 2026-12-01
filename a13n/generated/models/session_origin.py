@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SessionOrigin")
 
@@ -16,26 +16,26 @@ class SessionOrigin:
 
     Attributes:
         application (str):
-        external_id (None | str | Unset):
-        name (None | str | Unset):
+        external_id (None | str | Omit):
+        name (None | str | Omit):
     """
 
     application: str
-    external_id: str | Unset | None = UNSET
-    name: str | Unset | None = UNSET
+    external_id: str | Omit | None = OMIT
+    name: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         application = self.application
 
-        external_id: str | Unset | None
-        if isinstance(self.external_id, Unset):
-            external_id = UNSET
+        external_id: str | Omit | None
+        if isinstance(self.external_id, Omit):
+            external_id = OMIT
         else:
             external_id = self.external_id
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
@@ -46,9 +46,9 @@ class SessionOrigin:
                 "application": application,
             }
         )
-        if external_id is not UNSET:
+        if external_id is not OMIT:
             field_dict["external_id"] = external_id
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
 
         return field_dict
@@ -58,23 +58,23 @@ class SessionOrigin:
         d = dict(src_dict)
         application = d.pop("application")
 
-        def _parse_external_id(data: object) -> str | Unset | None:
+        def _parse_external_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        external_id = _parse_external_id(d.pop("external_id", UNSET))
+        external_id = _parse_external_id(d.pop("external_id", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
         session_origin = cls(
             application=application,

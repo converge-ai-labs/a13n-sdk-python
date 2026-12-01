@@ -5,10 +5,10 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.agent_config_input import AgentConfigInput
+    from ..models.agent_config import AgentConfig
 
 
 T = TypeVar("T", bound="AgentValidate")
@@ -22,19 +22,19 @@ class AgentValidate:
     omit it for a new agent.
 
         Attributes:
-            config (AgentConfigInput):
-            agent_id (None | str | Unset):
+            config (AgentConfig):
+            agent_id (None | str | Omit):
     """
 
-    config: AgentConfigInput
-    agent_id: str | Unset | None = UNSET
+    config: AgentConfig
+    agent_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         config = self.config.to_dict()
 
-        agent_id: str | Unset | None
-        if isinstance(self.agent_id, Unset):
-            agent_id = UNSET
+        agent_id: str | Omit | None
+        if isinstance(self.agent_id, Omit):
+            agent_id = OMIT
         else:
             agent_id = self.agent_id
 
@@ -45,26 +45,26 @@ class AgentValidate:
                 "config": config,
             }
         )
-        if agent_id is not UNSET:
+        if agent_id is not OMIT:
             field_dict["agent_id"] = agent_id
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config_input import AgentConfigInput
+        from ..models.agent_config import AgentConfig
 
         d = dict(src_dict)
-        config = AgentConfigInput.from_dict(d.pop("config"))
+        config = AgentConfig.from_dict(d.pop("config"))
 
-        def _parse_agent_id(data: object) -> str | Unset | None:
+        def _parse_agent_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        agent_id = _parse_agent_id(d.pop("agent_id", UNSET))
+        agent_id = _parse_agent_id(d.pop("agent_id", OMIT))
 
         agent_validate = cls(
             config=config,

@@ -12,7 +12,7 @@ from ..models.run_summary_lineage import RunSummaryLineage
 from ..models.run_summary_revision_selection import RunSummaryRevisionSelection
 from ..models.trigger import Trigger
 from ..models.wait_reason import WaitReason
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.failure_summary import FailureSummary
@@ -54,11 +54,11 @@ class RunSummary:
         version (int):
         wait_reason (None | WaitReason):
         workspace_id (str):
-        app_id (None | str | Unset):
-        omitted_sections (list[str] | Unset):
-        schedule_origin (None | ScheduleOrigin | Unset):
-        trigger_app_id (None | str | Unset):
-        view (Literal['compact'] | Unset):
+        app_id (None | str | Omit):
+        omitted_sections (list[str] | Omit):
+        schedule_origin (None | ScheduleOrigin | Omit):
+        trigger_app_id (None | str | Omit):
+        view (Literal['compact'] | Omit):
     """
 
     agent_id: str
@@ -88,11 +88,11 @@ class RunSummary:
     version: int
     wait_reason: WaitReason | None
     workspace_id: str
-    app_id: str | Unset | None = UNSET
-    omitted_sections: list[str] | Unset = UNSET
-    schedule_origin: ScheduleOrigin | Unset | None = UNSET
-    trigger_app_id: str | Unset | None = UNSET
-    view: Literal["compact"] | Unset = UNSET
+    app_id: str | Omit | None = OMIT
+    omitted_sections: list[str] | Omit = OMIT
+    schedule_origin: ScheduleOrigin | Omit | None = OMIT
+    trigger_app_id: str | Omit | None = OMIT
+    view: Literal["compact"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -174,27 +174,27 @@ class RunSummary:
 
         workspace_id = self.workspace_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
-        omitted_sections: list[str] | Unset = UNSET
-        if not isinstance(self.omitted_sections, Unset):
+        omitted_sections: list[str] | Omit = OMIT
+        if not isinstance(self.omitted_sections, Omit):
             omitted_sections = self.omitted_sections
 
-        schedule_origin: dict[str, Any] | Unset | None
-        if isinstance(self.schedule_origin, Unset):
-            schedule_origin = UNSET
+        schedule_origin: dict[str, Any] | Omit | None
+        if isinstance(self.schedule_origin, Omit):
+            schedule_origin = OMIT
         elif isinstance(self.schedule_origin, ScheduleOrigin):
             schedule_origin = self.schedule_origin.to_dict()
         else:
             schedule_origin = self.schedule_origin
 
-        trigger_app_id: str | Unset | None
-        if isinstance(self.trigger_app_id, Unset):
-            trigger_app_id = UNSET
+        trigger_app_id: str | Omit | None
+        if isinstance(self.trigger_app_id, Omit):
+            trigger_app_id = OMIT
         else:
             trigger_app_id = self.trigger_app_id
 
@@ -233,15 +233,15 @@ class RunSummary:
                 "workspace_id": workspace_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
-        if omitted_sections is not UNSET:
+        if omitted_sections is not OMIT:
             field_dict["omitted_sections"] = omitted_sections
-        if schedule_origin is not UNSET:
+        if schedule_origin is not OMIT:
             field_dict["schedule_origin"] = schedule_origin
-        if trigger_app_id is not UNSET:
+        if trigger_app_id is not OMIT:
             field_dict["trigger_app_id"] = trigger_app_id
-        if view is not UNSET:
+        if view is not OMIT:
             field_dict["view"] = view
 
         return field_dict
@@ -384,21 +384,21 @@ class RunSummary:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
-        omitted_sections = cast(list[str], d.pop("omitted_sections", UNSET))
+        omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
-        def _parse_schedule_origin(data: object) -> ScheduleOrigin | Unset | None:
+        def _parse_schedule_origin(data: object) -> ScheduleOrigin | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -408,21 +408,21 @@ class RunSummary:
                 return schedule_origin_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ScheduleOrigin | Unset | None, data)
+            return cast(ScheduleOrigin | Omit | None, data)
 
-        schedule_origin = _parse_schedule_origin(d.pop("schedule_origin", UNSET))
+        schedule_origin = _parse_schedule_origin(d.pop("schedule_origin", OMIT))
 
-        def _parse_trigger_app_id(data: object) -> str | Unset | None:
+        def _parse_trigger_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        trigger_app_id = _parse_trigger_app_id(d.pop("trigger_app_id", UNSET))
+        trigger_app_id = _parse_trigger_app_id(d.pop("trigger_app_id", OMIT))
 
-        view = cast(Literal["compact"] | Unset, d.pop("view", UNSET))
-        if view != "compact" and not isinstance(view, Unset):
+        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
+        if view != "compact" and not isinstance(view, Omit):
             raise ValueError(f"view must match const 'compact', got '{view}'")
 
         run_summary = cls(
@@ -478,3 +478,7 @@ class RunSummary:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

@@ -8,12 +8,12 @@ from attrs import define as _attrs_define
 
 from ..models.schedule_pause_reason_type_0 import SchedulePauseReasonType0
 from ..models.schedule_state import ScheduleState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
     from ..models.once_schedule import OnceSchedule
-    from ..models.schedule_invocation_output import ScheduleInvocationOutput
+    from ..models.schedule_invocation import ScheduleInvocation
     from ..models.schedule_labels import ScheduleLabels
     from ..models.schedule_target import ScheduleTarget
 
@@ -29,7 +29,7 @@ class Schedule:
         created_at (datetime.datetime):
         created_by_id (str):
         id (str):
-        invocation (ScheduleInvocationOutput):
+        invocation (ScheduleInvocation):
         name (str):
         pause_reason (None | SchedulePauseReasonType0):
         principal_id (str):
@@ -42,17 +42,17 @@ class Schedule:
         updated_by_id (str):
         version (int):
         workspace_id (str):
-        app_id (None | str | Unset):
-        description (None | str | Unset):
-        labels (ScheduleLabels | Unset):
-        max_lateness_seconds (int | Unset):
+        app_id (None | str | Omit):
+        description (None | str | Omit):
+        labels (ScheduleLabels | Omit):
+        max_lateness_seconds (int | Omit):
     """
 
     archived_at: datetime.datetime | None
     created_at: datetime.datetime
     created_by_id: str
     id: str
-    invocation: ScheduleInvocationOutput
+    invocation: ScheduleInvocation
     name: str
     pause_reason: SchedulePauseReasonType0 | None
     principal_id: str
@@ -65,10 +65,10 @@ class Schedule:
     updated_by_id: str
     version: int
     workspace_id: str
-    app_id: str | Unset | None = UNSET
-    description: str | Unset | None = UNSET
-    labels: ScheduleLabels | Unset = UNSET
-    max_lateness_seconds: int | Unset = UNSET
+    app_id: str | Omit | None = OMIT
+    description: str | Omit | None = OMIT
+    labels: ScheduleLabels | Omit = OMIT
+    max_lateness_seconds: int | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
@@ -119,20 +119,20 @@ class Schedule:
 
         workspace_id = self.workspace_id
 
-        app_id: str | Unset | None
-        if isinstance(self.app_id, Unset):
-            app_id = UNSET
+        app_id: str | Omit | None
+        if isinstance(self.app_id, Omit):
+            app_id = OMIT
         else:
             app_id = self.app_id
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
         max_lateness_seconds = self.max_lateness_seconds
@@ -160,13 +160,13 @@ class Schedule:
                 "workspace_id": workspace_id,
             }
         )
-        if app_id is not UNSET:
+        if app_id is not OMIT:
             field_dict["app_id"] = app_id
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if max_lateness_seconds is not UNSET:
+        if max_lateness_seconds is not OMIT:
             field_dict["max_lateness_seconds"] = max_lateness_seconds
 
         return field_dict
@@ -175,7 +175,7 @@ class Schedule:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.cron_schedule import CronSchedule
         from ..models.once_schedule import OnceSchedule
-        from ..models.schedule_invocation_output import ScheduleInvocationOutput
+        from ..models.schedule_invocation import ScheduleInvocation
         from ..models.schedule_labels import ScheduleLabels
         from ..models.schedule_target import ScheduleTarget
 
@@ -202,7 +202,7 @@ class Schedule:
 
         id = d.pop("id")
 
-        invocation = ScheduleInvocationOutput.from_dict(d.pop("invocation"))
+        invocation = ScheduleInvocation.from_dict(d.pop("invocation"))
 
         name = d.pop("name")
 
@@ -256,32 +256,32 @@ class Schedule:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_app_id(data: object) -> str | Unset | None:
+        def _parse_app_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        app_id = _parse_app_id(d.pop("app_id", UNSET))
+        app_id = _parse_app_id(d.pop("app_id", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        _labels = d.pop("labels", UNSET)
-        labels: ScheduleLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: ScheduleLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = ScheduleLabels.from_dict(_labels)
 
-        max_lateness_seconds = d.pop("max_lateness_seconds", UNSET)
+        max_lateness_seconds = d.pop("max_lateness_seconds", OMIT)
 
         schedule = cls(
             archived_at=archived_at,
@@ -308,3 +308,7 @@ class Schedule:
         )
 
         return schedule
+
+    @property
+    def etag(self) -> str:
+        return f'"{self.id}:{self.version}"'

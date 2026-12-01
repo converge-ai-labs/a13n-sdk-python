@@ -1,121 +1,37 @@
 # Connections and authentication
 
-Most server applications should use a workspace API key. Cookie sessions are for applications that already implement a Service login flow. Choose one explicitly; the SDK does not discover a workspace or borrow credentials from your browser.
+Use a workspace API key for applications. Reuse one async client for related operations and close it at the end of that scope.
+
+```python
+from a13n import Client
+
+async with Client() as client:
+    print(await client.ready())
+```
 
 ## Connect with a workspace API key
 
-Keep one Client open for related work and close it when the application scope ends:
-
-```python
-import asyncio
-import os
-
-from a13n import Client
-
-
-async def main() -> None:
-    async with Client(
-        os.environ["A13N_SERVICE_URL"],
-        os.environ["A13N_API_TOKEN"],
-        timeout=30,
-    ) as client:
-        page = await client.api.agents.list(limit=10)
-        for agent in page.value.items:
-            print(agent.id, agent.name)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
-
-Run this with the same environment as the [quick start](../README.md#quick-start). It prints up to ten visible Agents; an empty list is valid and is not an authentication error.
-
-Use the **Service** base URL, not the Console URL, and do not append `/api/v1`. A deployment may have a base-path prefix; keep the prefix supplied by your administrator. The key determines its workspace, so this mode does not require workspace discovery or a workspace header. It also does not send or retain session cookies.
-
-Store the key in your application's secret configuration. Do not include it in source code, example URLs, browser bundles, or diagnostic logs.
+`Client()` requires `A13N_SERVICE_URL` and `A13N_API_KEY`. To configure both in code, use `Client(service_url=url, api_key=key)`. An explicit URL requires an explicit key; this prevents a key from the environment from being sent to a different server. Use `Client.public(url)` for anonymous operations.
 
 ## Use a private certificate authority
 
-For a Service signed by your organization's CA, provide the CA bundle rather than disabling verification:
-
-```python
-from a13n import Client
-
-
-async def check_private_service(service_url: str, api_key: str, ca_file: str) -> None:
-    async with Client(service_url, api_key, ca_bundle=ca_file) as client:
-        response = await client.api.agents.list(limit=1)
-        print("Connected; request ID:", response.request_id)
-```
-
-The SDK uses explicit connection configuration and does not take proxy or CA settings from ambient HTTP environment variables. A certificate failure is a connection-configuration problem; changing the API key will not fix it. Confirm the hostname, certificate chain, and correct CA file with your administrator.
+Pass `ca_bundle="/path/to/ca.pem"` when your Service uses a private CA. The SDK-created transport ignores proxy and CA settings from the HTTP environment. Use a Service base URL such as `https://service.example`.
 
 ## Use an existing login session
 
-Session mode requires cookies from your login flow, its origin, the current CSRF token for writes, and an explicit workspace ID for workspace operations:
-
 ```python
-import httpx2
-
-from a13n import Client
-
-
-async def list_session_agents(
-    service_url: str,
-    console_origin: str,
-    cookies: httpx2.Cookies,
-    csrf_token: str,
-    workspace_id: str,
-) -> None:
-    async with Client.session(
-        service_url,
-        origin=console_origin,
-        cookies=cookies,
-        csrf_token=csrf_token,
-        workspace_id=workspace_id,
-    ) as client:
-        async for agent in client.api.agents.iter(limit=20):
-            print(agent.id, agent.name)
+async with await Client.login_session(url, email=email, password=password) as login:
+    user = await login.users.me.get()
+    scoped = login.with_options(workspace=workspace_id)
+    agents = await scoped.agents.list()
 ```
 
-This function does not log in. Pass a cookie jar obtained through your application's supported login flow, not a fabricated cookie name. Session mode keeps a private copy of the supplied jar; it does not mutate your caller-owned jar. The SDK does not refresh expired login credentials automatically.
-
-When your login flow returns a replacement CSRF token, update the open session Client with `client.set_csrf_token(new_token)`. This method is not available as an authentication shortcut on API-key Clients.
-
-### Workspace selection is deliberate
-
-`workspace_id` is a default for workspace-scoped routes. The Client does not send that header to public or organization/admin routes. An operation's explicit `x_workspace_id` takes precedence when your session is authorized to access another workspace:
-
-```python
-from a13n import Client
-
-
-async def list_in_workspace(session_client: Client, workspace_id: str) -> None:
-    page = await session_client.api.agents.list(x_workspace_id=workspace_id, limit=20)
-    for agent in page.value.items:
-        print(agent.id, agent.name)
-```
-
-Use this override on a session Client. It does not turn an API key into a credential for a different workspace. Organization and administration resources still require their explicit owner IDs and the appropriate permissions; selecting a workspace is not an elevation of authority.
+`login_session` signs in and retains the login cookies and CSRF token. `with_options(workspace=...)` returns a scoped view that shares those credentials and the HTTP connection pool. It selects the workspace only on routes that use the login workspace header. API keys already carry their workspace scope.
 
 ## Client lifetime and request limits
 
-`async with Client(...)` closes owned connections and streams on exit. In a long-running async service, create the Client in application startup/lifespan and call `await client.aclose()` during shutdown. Do not create one Client for every streamed frame, and do not close it while another part of your application still needs it.
-
-`timeout` controls an ordinary HTTP request. [Interaction observation](streaming-and-results.md#bound-how-long-you-wait) has a separate overall budget that includes queue time and execution. A request timeout or task cancellation says nothing by itself about whether a previously submitted write was accepted.
-
-`Client(service_url)` with no token is an intentionally public, cookieless Client. A protected endpoint will reject it; there is no automatic fallback to local credentials.
+The `timeout` constructor option sets the ordinary request deadline (30 seconds by default). Observation deadlines such as `agent.run(..., timeout=...)` are independent. An injected `httpx.AsyncClient` remains caller-owned. Pass `transport=httpx.MockTransport(handler)` to mock the SDK-owned HTTP client in tests.
 
 ## Diagnose a connection problem
 
-| Symptom                             | First check                                                                             |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
-| Invalid base URL before any request | Remove credentials, query strings, fragments, and the API suffix from configuration.    |
-| TLS or connection failure           | Verify the Service address, reachable network, hostname, and CA configuration.          |
-| `401`                               | Check whether the key or login session is valid and unexpired.                          |
-| `403`                               | Check the principal's permissions; for session writes also check origin and CSRF proof. |
-| Agent missing from a list           | Check the selected workspace and visibility before assuming it was deleted.             |
-
-Keep request IDs when reporting Service rejections. See [errors and recovery](errors-and-recovery.md) for exception categories and safe retry decisions.
-
-[Back to the guide](README.md) · [Next: resource API](resources.md)
+Check the Service URL with `Client.public(url).health()` inside a client context. A protected operation returning `AuthenticationError` or `PermissionDeniedError` requires valid credentials with the expected scope. Inspect [errors and recovery](errors-and-recovery.md) for useful diagnostic fields.

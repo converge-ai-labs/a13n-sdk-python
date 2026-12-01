@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="Assembly")
 
@@ -16,20 +16,20 @@ class Assembly:
     """
     Attributes:
         count (int):
-        parts (list[str] | Unset):
-        size (int | Unset):
+        parts (list[str] | Omit):
+        size (int | Omit):
     """
 
     count: int
-    parts: list[str] | Unset = UNSET
-    size: int | Unset = UNSET
+    parts: list[str] | Omit = OMIT
+    size: int | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         count = self.count
 
-        parts: list[str] | Unset = UNSET
-        if not isinstance(self.parts, Unset):
+        parts: list[str] | Omit = OMIT
+        if not isinstance(self.parts, Omit):
             parts = self.parts
 
         size = self.size
@@ -41,9 +41,9 @@ class Assembly:
                 "count": count,
             }
         )
-        if parts is not UNSET:
+        if parts is not OMIT:
             field_dict["parts"] = parts
-        if size is not UNSET:
+        if size is not OMIT:
             field_dict["size"] = size
 
         return field_dict
@@ -53,9 +53,9 @@ class Assembly:
         d = dict(src_dict)
         count = d.pop("count")
 
-        parts = cast(list[str], d.pop("parts", UNSET))
+        parts = cast(list[str], d.pop("parts", OMIT))
 
-        size = d.pop("size", UNSET)
+        size = d.pop("size", OMIT)
 
         assembly = cls(
             count=count,

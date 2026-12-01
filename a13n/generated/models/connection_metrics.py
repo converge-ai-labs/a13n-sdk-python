@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.connection_metrics_tcp_states import ConnectionMetricsTcpStates
@@ -18,40 +18,40 @@ T = TypeVar("T", bound="ConnectionMetrics")
 class ConnectionMetrics:
     """
     Attributes:
-        tcp_states (ConnectionMetricsTcpStates | Unset):
-        tcp_total (int | None | Unset):
-        udp_sockets (int | None | Unset):
+        tcp_states (ConnectionMetricsTcpStates | Omit):
+        tcp_total (int | None | Omit):
+        udp_sockets (int | None | Omit):
     """
 
-    tcp_states: ConnectionMetricsTcpStates | Unset = UNSET
-    tcp_total: int | Unset | None = UNSET
-    udp_sockets: int | Unset | None = UNSET
+    tcp_states: ConnectionMetricsTcpStates | Omit = OMIT
+    tcp_total: int | Omit | None = OMIT
+    udp_sockets: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        tcp_states: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.tcp_states, Unset):
+        tcp_states: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.tcp_states, Omit):
             tcp_states = self.tcp_states.to_dict()
 
-        tcp_total: int | Unset | None
-        if isinstance(self.tcp_total, Unset):
-            tcp_total = UNSET
+        tcp_total: int | Omit | None
+        if isinstance(self.tcp_total, Omit):
+            tcp_total = OMIT
         else:
             tcp_total = self.tcp_total
 
-        udp_sockets: int | Unset | None
-        if isinstance(self.udp_sockets, Unset):
-            udp_sockets = UNSET
+        udp_sockets: int | Omit | None
+        if isinstance(self.udp_sockets, Omit):
+            udp_sockets = OMIT
         else:
             udp_sockets = self.udp_sockets
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if tcp_states is not UNSET:
+        if tcp_states is not OMIT:
             field_dict["tcp_states"] = tcp_states
-        if tcp_total is not UNSET:
+        if tcp_total is not OMIT:
             field_dict["tcp_total"] = tcp_total
-        if udp_sockets is not UNSET:
+        if udp_sockets is not OMIT:
             field_dict["udp_sockets"] = udp_sockets
 
         return field_dict
@@ -61,30 +61,30 @@ class ConnectionMetrics:
         from ..models.connection_metrics_tcp_states import ConnectionMetricsTcpStates
 
         d = dict(src_dict)
-        _tcp_states = d.pop("tcp_states", UNSET)
-        tcp_states: ConnectionMetricsTcpStates | Unset
-        if isinstance(_tcp_states, Unset):
-            tcp_states = UNSET
+        _tcp_states = d.pop("tcp_states", OMIT)
+        tcp_states: ConnectionMetricsTcpStates | Omit
+        if isinstance(_tcp_states, Omit):
+            tcp_states = OMIT
         else:
             tcp_states = ConnectionMetricsTcpStates.from_dict(_tcp_states)
 
-        def _parse_tcp_total(data: object) -> int | Unset | None:
+        def _parse_tcp_total(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        tcp_total = _parse_tcp_total(d.pop("tcp_total", UNSET))
+        tcp_total = _parse_tcp_total(d.pop("tcp_total", OMIT))
 
-        def _parse_udp_sockets(data: object) -> int | Unset | None:
+        def _parse_udp_sockets(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        udp_sockets = _parse_udp_sockets(d.pop("udp_sockets", UNSET))
+        udp_sockets = _parse_udp_sockets(d.pop("udp_sockets", OMIT))
 
         connection_metrics = cls(
             tcp_states=tcp_states,

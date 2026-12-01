@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.open_viewer_mode import OpenViewerMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="OpenViewer")
 
@@ -15,50 +15,50 @@ T = TypeVar("T", bound="OpenViewer")
 class OpenViewer:
     """
     Attributes:
-        episode (int | None | Unset):
-        generation (int | None | Unset):
-        mode (OpenViewerMode | Unset):
-        viewer_id (None | str | Unset):
+        episode (int | None | Omit):
+        generation (int | None | Omit):
+        mode (OpenViewerMode | Omit):
+        viewer_id (None | str | Omit):
     """
 
-    episode: int | Unset | None = UNSET
-    generation: int | Unset | None = UNSET
-    mode: OpenViewerMode | Unset = UNSET
-    viewer_id: str | Unset | None = UNSET
+    episode: int | Omit | None = OMIT
+    generation: int | Omit | None = OMIT
+    mode: OpenViewerMode | Omit = OMIT
+    viewer_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        episode: int | Unset | None
-        if isinstance(self.episode, Unset):
-            episode = UNSET
+        episode: int | Omit | None
+        if isinstance(self.episode, Omit):
+            episode = OMIT
         else:
             episode = self.episode
 
-        generation: int | Unset | None
-        if isinstance(self.generation, Unset):
-            generation = UNSET
+        generation: int | Omit | None
+        if isinstance(self.generation, Omit):
+            generation = OMIT
         else:
             generation = self.generation
 
-        mode: str | Unset = UNSET
-        if not isinstance(self.mode, Unset):
+        mode: str | Omit = OMIT
+        if not isinstance(self.mode, Omit):
             mode = self.mode.value
 
-        viewer_id: str | Unset | None
-        if isinstance(self.viewer_id, Unset):
-            viewer_id = UNSET
+        viewer_id: str | Omit | None
+        if isinstance(self.viewer_id, Omit):
+            viewer_id = OMIT
         else:
             viewer_id = self.viewer_id
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if episode is not UNSET:
+        if episode is not OMIT:
             field_dict["episode"] = episode
-        if generation is not UNSET:
+        if generation is not OMIT:
             field_dict["generation"] = generation
-        if mode is not UNSET:
+        if mode is not OMIT:
             field_dict["mode"] = mode
-        if viewer_id is not UNSET:
+        if viewer_id is not OMIT:
             field_dict["viewer_id"] = viewer_id
 
         return field_dict
@@ -67,39 +67,39 @@ class OpenViewer:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
 
-        def _parse_episode(data: object) -> int | Unset | None:
+        def _parse_episode(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        episode = _parse_episode(d.pop("episode", UNSET))
+        episode = _parse_episode(d.pop("episode", OMIT))
 
-        def _parse_generation(data: object) -> int | Unset | None:
+        def _parse_generation(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        generation = _parse_generation(d.pop("generation", UNSET))
+        generation = _parse_generation(d.pop("generation", OMIT))
 
-        _mode = d.pop("mode", UNSET)
-        mode: OpenViewerMode | Unset
-        if isinstance(_mode, Unset):
-            mode = UNSET
+        _mode = d.pop("mode", OMIT)
+        mode: OpenViewerMode | Omit
+        if isinstance(_mode, Omit):
+            mode = OMIT
         else:
             mode = OpenViewerMode(_mode)
 
-        def _parse_viewer_id(data: object) -> str | Unset | None:
+        def _parse_viewer_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        viewer_id = _parse_viewer_id(d.pop("viewer_id", UNSET))
+        viewer_id = _parse_viewer_id(d.pop("viewer_id", OMIT))
 
         open_viewer = cls(
             episode=episode,

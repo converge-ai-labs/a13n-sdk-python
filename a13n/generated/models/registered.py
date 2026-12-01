@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.client_environment import ClientEnvironment
@@ -21,12 +21,12 @@ class Registered:
     Attributes:
         client (ClientEnvironment):
         connection_path (str):
-        token (None | str | Unset):
+        token (None | str | Omit):
     """
 
     client: ClientEnvironment
     connection_path: str
-    token: str | Unset | None = UNSET
+    token: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -34,9 +34,9 @@ class Registered:
 
         connection_path = self.connection_path
 
-        token: str | Unset | None
-        if isinstance(self.token, Unset):
-            token = UNSET
+        token: str | Omit | None
+        if isinstance(self.token, Omit):
+            token = OMIT
         else:
             token = self.token
 
@@ -48,7 +48,7 @@ class Registered:
                 "connection_path": connection_path,
             }
         )
-        if token is not UNSET:
+        if token is not OMIT:
             field_dict["token"] = token
 
         return field_dict
@@ -62,14 +62,14 @@ class Registered:
 
         connection_path = d.pop("connection_path")
 
-        def _parse_token(data: object) -> str | Unset | None:
+        def _parse_token(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        token = _parse_token(d.pop("token", UNSET))
+        token = _parse_token(d.pop("token", OMIT))
 
         registered = cls(
             client=client,

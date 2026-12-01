@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
+from attrs import field as _attrs_field
 
 T = TypeVar("T", bound="UrlPart")
 
@@ -16,7 +17,7 @@ class UrlPart:
         url (str):
     """
 
-    type_: Literal["url"]
+    type_: Literal["url"] = _attrs_field(default="url", kw_only=True)
     url: str
 
     def to_dict(self) -> dict[str, Any]:

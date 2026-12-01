@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.pairing_state import PairingState
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.device_claim import DeviceClaim
@@ -26,11 +26,11 @@ class Pairing:
         owner_id (str):
         service_url (str):
         workspace_id (str):
-        device (DeviceClaim | None | Unset):
-        environment_id (None | str | Unset):
-        reused (bool | Unset):
-        state (PairingState | Unset):
-        verification_code (None | str | Unset):
+        device (DeviceClaim | None | Omit):
+        environment_id (None | str | Omit):
+        reused (bool | Omit):
+        state (PairingState | Omit):
+        verification_code (None | str | Omit):
     """
 
     expires_at: datetime.datetime
@@ -39,11 +39,11 @@ class Pairing:
     owner_id: str
     service_url: str
     workspace_id: str
-    device: DeviceClaim | Unset | None = UNSET
-    environment_id: str | Unset | None = UNSET
-    reused: bool | Unset = UNSET
-    state: PairingState | Unset = UNSET
-    verification_code: str | Unset | None = UNSET
+    device: DeviceClaim | Omit | None = OMIT
+    environment_id: str | Omit | None = OMIT
+    reused: bool | Omit = OMIT
+    state: PairingState | Omit = OMIT
+    verification_code: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.device_claim import DeviceClaim
@@ -60,29 +60,29 @@ class Pairing:
 
         workspace_id = self.workspace_id
 
-        device: dict[str, Any] | Unset | None
-        if isinstance(self.device, Unset):
-            device = UNSET
+        device: dict[str, Any] | Omit | None
+        if isinstance(self.device, Omit):
+            device = OMIT
         elif isinstance(self.device, DeviceClaim):
             device = self.device.to_dict()
         else:
             device = self.device
 
-        environment_id: str | Unset | None
-        if isinstance(self.environment_id, Unset):
-            environment_id = UNSET
+        environment_id: str | Omit | None
+        if isinstance(self.environment_id, Omit):
+            environment_id = OMIT
         else:
             environment_id = self.environment_id
 
         reused = self.reused
 
-        state: str | Unset = UNSET
-        if not isinstance(self.state, Unset):
+        state: str | Omit = OMIT
+        if not isinstance(self.state, Omit):
             state = self.state.value
 
-        verification_code: str | Unset | None
-        if isinstance(self.verification_code, Unset):
-            verification_code = UNSET
+        verification_code: str | Omit | None
+        if isinstance(self.verification_code, Omit):
+            verification_code = OMIT
         else:
             verification_code = self.verification_code
 
@@ -98,15 +98,15 @@ class Pairing:
                 "workspace_id": workspace_id,
             }
         )
-        if device is not UNSET:
+        if device is not OMIT:
             field_dict["device"] = device
-        if environment_id is not UNSET:
+        if environment_id is not OMIT:
             field_dict["environment_id"] = environment_id
-        if reused is not UNSET:
+        if reused is not OMIT:
             field_dict["reused"] = reused
-        if state is not UNSET:
+        if state is not OMIT:
             field_dict["state"] = state
-        if verification_code is not UNSET:
+        if verification_code is not OMIT:
             field_dict["verification_code"] = verification_code
 
         return field_dict
@@ -128,10 +128,10 @@ class Pairing:
 
         workspace_id = d.pop("workspace_id")
 
-        def _parse_device(data: object) -> DeviceClaim | Unset | None:
+        def _parse_device(data: object) -> DeviceClaim | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -141,36 +141,36 @@ class Pairing:
                 return device_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DeviceClaim | Unset | None, data)
+            return cast(DeviceClaim | Omit | None, data)
 
-        device = _parse_device(d.pop("device", UNSET))
+        device = _parse_device(d.pop("device", OMIT))
 
-        def _parse_environment_id(data: object) -> str | Unset | None:
+        def _parse_environment_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        environment_id = _parse_environment_id(d.pop("environment_id", UNSET))
+        environment_id = _parse_environment_id(d.pop("environment_id", OMIT))
 
-        reused = d.pop("reused", UNSET)
+        reused = d.pop("reused", OMIT)
 
-        _state = d.pop("state", UNSET)
-        state: PairingState | Unset
-        if isinstance(_state, Unset):
-            state = UNSET
+        _state = d.pop("state", OMIT)
+        state: PairingState | Omit
+        if isinstance(_state, Omit):
+            state = OMIT
         else:
             state = PairingState(_state)
 
-        def _parse_verification_code(data: object) -> str | Unset | None:
+        def _parse_verification_code(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        verification_code = _parse_verification_code(d.pop("verification_code", UNSET))
+        verification_code = _parse_verification_code(d.pop("verification_code", OMIT))
 
         pairing = cls(
             expires_at=expires_at,

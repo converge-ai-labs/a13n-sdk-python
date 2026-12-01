@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DeviceCreate")
 
@@ -16,21 +16,21 @@ class DeviceCreate:
     Attributes:
         device_id (str):
         name (str):
-        metrics_data_source_id (None | str | Unset):
+        metrics_data_source_id (None | str | Omit):
     """
 
     device_id: str
     name: str
-    metrics_data_source_id: str | Unset | None = UNSET
+    metrics_data_source_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         device_id = self.device_id
 
         name = self.name
 
-        metrics_data_source_id: str | Unset | None
-        if isinstance(self.metrics_data_source_id, Unset):
-            metrics_data_source_id = UNSET
+        metrics_data_source_id: str | Omit | None
+        if isinstance(self.metrics_data_source_id, Omit):
+            metrics_data_source_id = OMIT
         else:
             metrics_data_source_id = self.metrics_data_source_id
 
@@ -42,7 +42,7 @@ class DeviceCreate:
                 "name": name,
             }
         )
-        if metrics_data_source_id is not UNSET:
+        if metrics_data_source_id is not OMIT:
             field_dict["metrics_data_source_id"] = metrics_data_source_id
 
         return field_dict
@@ -54,14 +54,14 @@ class DeviceCreate:
 
         name = d.pop("name")
 
-        def _parse_metrics_data_source_id(data: object) -> str | Unset | None:
+        def _parse_metrics_data_source_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", UNSET))
+        metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", OMIT))
 
         device_create = cls(
             device_id=device_id,

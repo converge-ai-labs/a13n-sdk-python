@@ -1,345 +1,315 @@
-"""Generate static resource navigation from the existing typed HTTP bindings.
-
-No runtime attribute synthesis or second serializer: signatures and calls come
-from the pinned generator output. The route tree maps only the wire protocol;
-handwritten Agent interactions are implemented outside generated resources.
-"""
+"""Apply the SDK overlay to the existing generated request builders and parsers."""
 
 import ast
 import keyword
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
-CORE = {
-    (): "ServiceResources",
-    ("workspaces", "{}"): "Workspace",
-    ("organizations", "{}"): "Organization",
-    ("agents", "{}"): "Agent",
-    ("sessions", "{}"): "Session",
-    ("threads", "{}"): "Thread",
-    ("runs", "{}"): "Run",
-    ("threads", "{}", "inbox", "{}"): "InboxEntry",
-}
-VERBS = {
-    "post": "create",
-    "patch": "update",
-    "put": "replace",
-    "delete": "delete",
-    "head": "head",
-    "options": "options",
+METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+EXCLUDED = {"start_oidc_sign_in", "finish_oidc_sign_in", "oidc_backchannel_logout", "receive_connector_webhook"}
+STREAMS = {"thread_stream": "ThreadStream", "session_stream": "SessionStream"}
+HELPERS = {
+    "AgentsAgentId": "AgentMethods",
+    "RunsRunId": "RunMethods",
+    "ThreadsThreadIdInboxEntryId": "InboxMethods",
+    "ThreadsThreadIdToolExecutionsExecutionId": "ExecutionMethods",
+    "RunsRunIdMcpInputsRequestId": "McpMethods",
+    "Assets": "AssetMethods",
+    "Realtime": "RealtimeMethods",
 }
 
 
-def snake(name: str) -> str:
-    name = name.replace("-", "_")
-    return name + "_" if keyword.iskeyword(name) else name
+def validate_overlay(document: dict, overlay: dict) -> dict:
+    ops = {}
+    for path, item in document["paths"].items():
+        for method, op in item.items():
+            if method in METHODS:
+                name = op["operationId"]
+                if name in ops:
+                    raise ValueError(f"Duplicate OpenAPI operation: {name}")
+                ops[name] = (method.upper(), path, op)
+    rows = overlay["operations"]
+    if ops.keys() != rows.keys():
+        raise ValueError(f"Overlay coverage drift: {sorted(ops.keys() ^ rows.keys())}")
+    if {k for k, row in rows.items() if row["excluded"]} != EXCLUDED:
+        raise ValueError("Overlay ingress exclusions changed")
+    members: set[tuple[str, ...]] = set()
+    resources, methods = set(), set()
+    for name, row in rows.items():
+        method, path, op = ops[name]
+        if (method, path) != (row["method"], row["path"]):
+            raise ValueError(f"Overlay wire path drift: {name}")
+        if row["excluded"]:
+            continue
+        node = row["node"]
+        sdk_method = row["sdk_method"]
+        for part in [*(v for v in node if not v.startswith("{")), sdk_method]:
+            if not part.isidentifier() or keyword.iskeyword(part) or part.startswith("_"):
+                raise ValueError(f"Invalid Python SDK member: {name}: {part}")
+        if set(re.findall(r"\{[^{}]+\}", path)) != {v for v in node if v.startswith("{")}:
+            raise ValueError(f"Overlay selectors drift: {name}")
+        key = (*("{}" if v.startswith("{") else v for v in node), sdk_method)
+        if key in members:
+            raise ValueError(f"Overlay SDK member collision: {key}")
+        members.add(key)
+        (resources if node else methods).add(node[0] if node else sdk_method)
+        statuses = sorted(int(code) for code in op["responses"] if code.startswith("2"))
+        if not set(statuses) <= set(row["success_statuses"]) <= {200, 201, 202, 204}:
+            raise ValueError(f"Overlay success statuses drift: {name}")
+        params = {p["name"] for p in op.get("parameters", [])}
+        if row["workspace_scoped"] != ("X-Workspace-ID" in params):
+            raise ValueError(f"Overlay workspace metadata drift: {name}")
+        if row["idempotency_key"] != ("Idempotency-Key" in params):
+            raise ValueError(f"Overlay idempotency metadata drift: {name}")
+        if (row["if_match"] != "none") != ("If-Match" in params):
+            raise ValueError(f"Overlay conditional request metadata drift: {name}")
+        if row["pagination"] == "cursor" and (method != "GET" or "cursor" not in params):
+            raise ValueError(f"Overlay cursor metadata drift: {name}")
+    if resources != set(overlay["top_level_resources"]) or methods != set(overlay["top_level_methods"]):
+        raise ValueError("Overlay top-level surface drift")
+    counts = Counter(row["retry"] for row in rows.values() if not row["excluded"])
+    if len(ops) != 430 or counts["idempotent_keyed_post"] != 9 or counts["safe_repeat_post"] != 8:
+        raise ValueError("SDK 0.8.0 operation or replay inventory changed; review the overlay")
+    return rows
 
 
 def pascal(name: str) -> str:
-    return "".join(word.capitalize() for word in re.split(r"[-_]", name))
+    return "".join(word.capitalize() for word in name.strip("{}").split("_"))
 
 
 @dataclass
 class Node:
-    key: tuple[str, ...]
     segments: tuple[str, ...]
     children: dict[str, "Node"] = field(default_factory=dict)
-    operations: dict[str, tuple[dict, tuple[str, ...]]] = field(default_factory=dict)
+    operations: dict[str, tuple[str, dict]] = field(default_factory=dict)
 
     @property
     def name(self) -> str:
-        return CORE.get(self.key, "".join(pascal(s.strip("{}")) for s in self.segments))
+        return "".join(map(pascal, self.segments)) or "ServiceResources"
 
     @property
-    def bindings(self) -> dict[int, str]:
-        return {i: s[1:-1] for i, s in enumerate(self.segments) if s.startswith("{")}
+    def selectors(self) -> dict[str, str]:
+        return {s[1:-1]: s[1:-1] for s in self.segments if s.startswith("{")}
 
 
-def success_type(annotation: ast.expr) -> str:
-    assert isinstance(annotation, ast.Subscript)
-
-    def parts(node: ast.expr) -> list[str]:
-        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
-            return parts(node.left) + parts(node.right)
-        return [] if ast.unparse(node) == "ErrorEnvelope" else [ast.unparse(node)]
-
-    return " | ".join(parts(annotation.slice)) or "None"
+def alternatives(node: ast.expr) -> list[str]:
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+        return alternatives(node.left) + alternatives(node.right)
+    return [ast.unparse(node)]
 
 
-def generate_resources(document: dict, output: Path) -> None:
-    root = Node((), ())
-    nodes: dict[tuple[str, ...], Node] = {(): root}
-    for path, operations in document["paths"].items():
-        if path.startswith("/api/v1/"):
-            segments = tuple(path.removeprefix("/api/v1/").split("/"))
-        elif path in {"/healthz", "/readyz"}:
-            segments = (path.lstrip("/"),)
-        else:
-            raise ValueError(f"Unsupported resource path: {path}")
+def lazy_models(output: Path) -> dict[str, str]:
+    index = output / "models/__init__.py"
+    names = {
+        node.name: model.stem
+        for model in sorted(index.parent.glob("*.py"))
+        if model != index
+        for node in ast.parse(model.read_text()).body
+        if isinstance(node, ast.ClassDef)
+    }
+    index.write_text(
+        '"""Generated data models, imported only when requested."""\n'
+        "from importlib import import_module\nfrom typing import TYPE_CHECKING\n\n"
+        f"__all__ = {sorted(names)!r}\n\n"
+        "if TYPE_CHECKING:\n"
+        + "".join(f"    from .{module} import {name} as {name}\n" for name, module in names.items())
+        + f"\n_MODULES = {names!r}\n\n"
+        "def __getattr__(name: str):\n"
+        "    if name not in _MODULES:\n"
+        "        raise AttributeError(name)\n"
+        "    value = getattr(import_module(f'.{_MODULES[name]}', __name__), name)\n"
+        "    globals()[name] = value\n"
+        "    return value\n\n"
+        "def __dir__() -> list[str]:\n"
+        "    return sorted(__all__)\n"
+    )
+    return names
+
+
+def generate_resources(output: Path, rows: dict, document: dict) -> None:
+    root = Node(())
+    nodes = [root]
+    selectors: dict[str, str] = {}
+    modules = {p.stem: p for p in (output / "api").rglob("*.py") if p.name != "__init__.py"}
+    models = lazy_models(output)
+    endpoints = {}
+    for operation_id, row in rows.items():
+        if row["excluded"]:
+            continue
+        module = modules[operation_id.replace("__", "_")]
+        tree = ast.parse(module.read_text())
+        functions = {n.name: n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        fn = functions["build_request"]
+        bound = set(re.findall(r"\{([^{}]+)\}", row["path"]))
+        for arg in fn.args.args:
+            if arg.arg in bound and arg.annotation:
+                selectors[arg.arg] = ast.unparse(arg.annotation)
+        endpoints[operation_id] = (module, fn, functions["_parse_response"])
         node = root
-        for segment in segments:
+        for segment in row["node"]:
             key = "{}" if segment.startswith("{") else segment
             if key not in node.children:
-                child = Node((*node.key, key), (*node.segments, segment))
+                child = Node((*node.segments, segment))
                 node.children[key] = child
-                nodes[child.key] = child
+                nodes.append(child)
             node = node.children[key]
-        for http_method, operation in operations.items():
-            if http_method in {"get", *VERBS}:
-                node.operations[http_method] = (operation, segments)
+        node.operations[row["sdk_method"]] = (operation_id, row)
 
-    modules = {file.stem: file for file in (output / "api").rglob("*.py") if file.name != "__init__.py"}
+    names = [n.name for n in nodes]
+    if len(set(names)) != len(names):
+        raise ValueError("Generated resource class name collision")
+
     imports: set[str] = set()
-    model_names: set[str] = set()
-    endpoints: set[str] = set()
 
     def typed(code: str) -> str:
-        return re.sub(
-            r"\b[A-Za-z_][A-Za-z_0-9]*\b",
-            lambda match: "wire." + match[0] if match[0] in model_names else match[0],
-            code,
-        )
+        return re.sub(r"\b[A-Za-z_][A-Za-z_0-9]*\b", lambda m: "wire." + m[0] if m[0] in models else m[0], code)
 
-    classes: list[str] = []
-
-    def endpoint(operation: dict) -> tuple[ast.AsyncFunctionDef, str]:
-        module = modules[operation["operationId"].replace("__", "_")]
-        tree = ast.parse(module.read_text())
-        for imp in tree.body:
-            if isinstance(imp, ast.ImportFrom) and imp.module:
-                if imp.module.startswith("models."):
-                    model_names.update(a.name for a in imp.names)
-                elif imp.module == "types":
-                    names = [ast.unparse(a) for a in imp.names if a.name != "Response"]
-                    if names:
-                        imports.add("from .types import " + ", ".join(names))
-            elif isinstance(imp, ast.Import):
-                for alias in imp.names:
-                    if alias.name == "datetime":
-                        imports.add("import datetime")
-        function = next(n for n in tree.body if isinstance(n, ast.AsyncFunctionDef) and n.name == "asyncio_detailed")
+    def member_lines(name: str, op_id: str, row: dict, raw: bool) -> list[str]:
+        module, fn, parser = endpoints[op_id]
+        op = document["paths"][row["path"]][row["method"].lower()]
         mod = module.relative_to(output).with_suffix("").as_posix().replace("/", ".")
-        alias = operation["operationId"].replace("__", "_")
-        endpoints.add(f"from .{mod.rsplit('.', 1)[0]} import {alias}")
-        return function, alias
-
-    def method(node: Node, verb: str, op: dict, segments: tuple[str, ...], name: str) -> list[str]:
-        fn, alias = endpoint(op)
-        assert fn.returns is not None
-        successful = [response for code, response in op["responses"].items() if code.startswith("2")]
-        raw_result = (
-            "None"
-            if successful and all(not response.get("content") for response in successful)
-            else success_type(fn.returns)
-        )
-        result = f"Result[{typed(raw_result)}]"
-        bound = {
-            segment[1:-1]: node.bindings[i]
-            for i, segment in enumerate(segments)
-            if segment.startswith("{") and i in node.bindings
-        }
+        endpoint_import = f"        from .{mod.rsplit('.', 1)[0]} import {module.stem} as endpoint\n"
+        bound = {segment[1:-1] for segment in row["node"] if segment.startswith("{")}
         args = fn.args
-        arguments: list[tuple[ast.arg, ast.expr | None]] = [
+        arguments = [
             *zip(args.args, [None] * (len(args.args) - len(args.defaults)) + list(args.defaults), strict=True),
             *zip(args.kwonlyargs, args.kw_defaults, strict=True),
         ]
-        exposed = [(arg, default) for arg, default in arguments if arg.arg not in {"client", *bound}]
-        signature = ", ".join(
-            typed(ast.unparse(arg)) + (f" = {ast.unparse(default)}" if default else "") for arg, default in exposed
-        )
-        signature = "self" + (", *, " + signature if signature else "")
-        argument_types = {arg.arg: typed(ast.unparse(arg.annotation)) for arg, _ in arguments if arg.annotation}
-        call_args = []
-        for wire_name, binding in bound.items():
-            value = f"self._bindings[{binding!r}]"
-            if argument_types[wire_name] != "str":
-                value = f"{argument_types[wire_name]}({value})"
-            call_args.append(f"{wire_name}={value}")
-        call_args += [f"{arg.arg}={arg.arg}" for arg, _ in exposed]
-        call = ", ".join(["client=client", *call_args])
-        request = f"await self._call(lambda client: {alias}.asyncio_detailed({call}))"
-        overloads = []
-        implementation_result = result
-        view = next((p for p in op.get("parameters", []) if p["name"] == "view"), {})
-        detailed = (
-            successful[0]
-            .get("content", {})
-            .get("application/json", {})
-            .get("schema", {})
-            .get("anyOf", [{}])[0]
-            .get("$ref")
-            if successful
-            else None
-        )
-        if view.get("schema", {}).get("default") == "detailed" and detailed:
-            imports.add("from typing import Literal, overload")
-            detailed_name = detailed.rsplit("/", 1)[-1]
-            detailed_signature = signature.replace(
-                "view: wire.ReadView | Unset", "view: Literal[wire.ReadView.DETAILED] | Unset"
-            )
-            detailed_signature = re.sub(r"section: [^=,]+", "section: None | Unset ", detailed_signature)
-            implementation_result = f"{result} | Result[wire.{detailed_name}]"
-            overloads = [
-                "    @overload",
-                f"    async def {name}({detailed_signature}) -> Result[wire.{detailed_name}]: ...",
-                "    @overload",
-                f"    async def {name}({signature}) -> {result}: ...",
-            ]
-        lines = [
-            *overloads,
-            f"    async def {name}({signature}) -> {implementation_result}:",
-            f'        """{op.get("summary", alias)}. One HTTP request; no automatic replay."""',
-            f"        return {request}",
-            "",
-        ]
-        # Preserve specialized page values and metadata. Only ordinary opaque
-        # cursor collections get this helper; queue/resource-sequence reads do not.
-        if name == "list" and any(arg.arg == "cursor" for arg, _ in exposed):
-            models = output / "models"
-            model_file = next((p for p in models.glob("*.py") if f"class {raw_result}:" in p.read_text()), None)
-            if model_file and "next_cursor:" in model_file.read_text():
-                page_args = [f"{arg.arg}={arg.arg}" for arg, _ in exposed if arg.arg != "cursor"]
-                page_args = [
-                    "anchor=anchor if isinstance(next_cursor, Unset) or next_cursor is None else UNSET"
-                    if value == "anchor=anchor"
-                    else value
-                    for value in page_args
-                ]
-                page_args.append("cursor=next_cursor")
-                snapshots = [
-                    f"        {arg.arg} = {arg.arg}.copy() if isinstance({arg.arg}, list) else {arg.arg}"
-                    for arg, _ in exposed
-                    if arg.annotation is not None
-                    and any(
-                        isinstance(part, ast.Subscript) and isinstance(part.value, ast.Name) and part.value.id == "list"
-                        for part in ast.walk(arg.annotation)
-                    )
-                ]
-                lines += [
-                    f"    def pages({signature}) -> AsyncIterator[{result}]:",
-                    '        """Iterate lazily with a filter snapshot, retaining each page and HTTP evidence."""',
-                    *snapshots,
-                    f"        return pages(lambda next_cursor: self.list({', '.join(page_args)}), lambda value: value.next_cursor, cursor)",
+        exposed = [(arg, default) for arg, default in arguments if arg.arg not in {"x_workspace_id", *bound}]
+        params: list[str] = []
+        call_args: list[str] = []
+        for argument, default in exposed:
+            arg = argument.arg
+            annotation = typed(ast.unparse(argument.annotation)) if argument.annotation else "Any"
+            if arg == "if_match" and row["if_match"] == "required":
+                annotation, default = "str", None
+            if arg == "view" and op_id in {"get_run", "get_thread"}:
+                default = ast.parse("wire.ReadView.DETAILED", mode="eval").body
+            value = arg
+            if op_id == "list_tool_executions" and arg == "kind":
+                annotation += " | Literal['external', 'mcp_task', 'shell']"
+                value = "wire.ExecutionKind(kind) if isinstance(kind, str) else kind"
+            params.append(f"{arg}: {annotation}" + (f" = {ast.unparse(default)}" if default else ""))
+            call_args.append(f"{arg}={value}")
+        call_args.extend(f"{key}=self._bindings[{key!r}]" for key in sorted(bound))
+        sig = "self" if not params else "self, *, " + ", ".join(params)
+        request = f"endpoint.build_request({', '.join(call_args)})"
+        meta = f"{tuple(row['success_statuses'])!r}, {row['workspace_scoped']}, {row['retry']!r}"
+        async_call = f"await self._client._request({request}, endpoint._parse_response, {meta})"
+        if op_id in STREAMS:
+            if raw:
+                return [
+                    f"    def {name}({sig}) -> AbstractAsyncContextManager[httpx.Response]:",
+                    endpoint_import,
+                    f"        return self._client._stream({request}, {meta})",
                     "",
                 ]
-                page_tree = ast.parse(model_file.read_text())
-                page_class = next(n for n in page_tree.body if isinstance(n, ast.ClassDef))
-                item_field = next(
-                    (
-                        n
-                        for n in page_class.body
-                        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "items"
-                    ),
-                    None,
-                )
-                # Projection snapshots retain page-level coverage; flatten only ordinary collections.
-                if (
-                    item_field is not None
-                    and isinstance(item_field.annotation, ast.Subscript)
-                    and "snapshot_version:" not in model_file.read_text()
-                ):
-                    item_type = ast.unparse(item_field.annotation.slice)
-                    item_type = re.sub(r"\b([A-Z][A-Za-z_0-9]*)\b", r"wire.\1", item_type)
-                    forward = ", ".join(f"{arg.arg}={arg.arg}" for arg, _ in exposed)
-                    lines += [
-                        f"    def iter({signature}) -> AsyncIterator[{item_type}]:",
-                        '        """Yield ordinary wire values lazily with a filter snapshot and server order."""',
-                        f"        return (item async for page in self.pages({forward}) for item in page.value.items)",
-                        "",
-                    ]
-        media = {
-            media
-            for code, response in op["responses"].items()
-            if code.startswith("2")
-            for media in response.get("content", {})
-        }
-        if media and not media <= {"application/json"}:
-            stream_args = ", ".join(call_args)
-            lines += [
-                f"    def {name}_stream({signature}) -> AbstractAsyncContextManager[httpx2.Response]:",
-                '        """Unbuffered response; caller checks status and consumes within the context."""',
-                f"        return self._stream({alias}.build_request({stream_args}))",
+            cls = STREAMS[op_id]
+            module_name = "session_streaming" if cls == "SessionStream" else "streaming"
+            imports.add(f"    from ..{module_name} import {cls}")
+            return [
+                f"    def {name}({sig}) -> {cls}:",
+                endpoint_import,
+                f"        from ..{module_name} import {cls}\n",
+                f"        return {cls}(self, {request})",
                 "",
             ]
-        return lines
 
-    def flattened(node: Node) -> bool:
-        return (
-            not node.children
-            and len(node.operations) == 1
-            and set(node.operations) == {"post"}
-            and not node.segments[-1].endswith("s")
-        )
-
-    for node in nodes.values():
-        if node is not root and flattened(node) and node.key[-1] != "{}":
-            continue
-        name = node.name
-        lines = [
-            f"class {name}(Resource):",
-            f'    """Bound Native resource: /{" / ".join(node.segments) or "api/v1"}."""',
+        assert parser.returns is not None
+        options = [x for x in alternatives(parser.returns) if x != "ErrorEnvelope"]
+        result = typed(" | ".join(options) if options else "None")
+        if all("content" not in value for code, value in op["responses"].items() if code.startswith("2")):
+            result = "None"
+        suffix = "" if raw else ".parsed"
+        if not raw and row["pagination"] in {"cursor", "hybrid"}:
+            item_types = set()
+            for option in options:
+                if option not in models:
+                    continue
+                model = ast.parse((output / "models" / f"{models[option]}.py").read_text())
+                for cls in model.body:
+                    if not isinstance(cls, ast.ClassDef):
+                        continue
+                    for f in cls.body:
+                        if (
+                            isinstance(f, ast.AnnAssign)
+                            and isinstance(f.target, ast.Name)
+                            and f.target.id == "items"
+                            and isinstance(f.annotation, ast.Subscript)
+                        ):
+                            item_types.add(typed(ast.unparse(f.annotation.slice)))
+            if not item_types:
+                raise ValueError(f"Cursor endpoint missing typed items: {op_id}")
+            page_args = [
+                "cursor=next_cursor"
+                if arg.startswith("cursor=")
+                else "anchor=anchor if next_cursor == cursor else OMIT"
+                if arg.startswith("anchor=")
+                else arg
+                for arg in call_args
+            ]
+            page_request = f"endpoint.build_request({', '.join(page_args)})"
+            return [
+                f"    def {name}({sig}) -> CursorPage[{result}, {' | '.join(sorted(item_types))}]:",
+                endpoint_import,
+                "        async def fetch(next_cursor: str | Omit | None):",
+                f"            return (await self._client._request({page_request}, endpoint._parse_response, {meta})).parsed",
+                "",
+                "        return CursorPage(fetch, cursor)",
+                "",
+            ]
+        if op_id == "resume_run" and not raw:
+            name = "_resume_wire"
+        result_type = f"RawResponse[{result}]" if raw else result
+        return [
+            f"    async def {name}({sig}) -> {result_type}:",
+            endpoint_import,
+            f"        return ({async_call}){suffix}",
             "",
         ]
-        members: set[str] = set()
-        for verb, (op, segments) in node.operations.items():
-            is_collection = any(
-                marker in str(response.get("content", {}))
-                for code, response in op["responses"].items()
-                if code.startswith("2")
-                for marker in ("Collection", "Page")
-            )
-            if segments == ("runs", "{run_id}", "items"):
-                is_collection = False
-            method_name = ("list" if is_collection else "get") if verb == "get" else VERBS[verb]
-            members.add(method_name)
-            lines += method(node, verb, op, segments, method_name)
+
+    def render(node: Node, raw: bool) -> str:
+        name = node.name
+        prefix = "Raw" if raw else ""
+        bases = "Resource" if raw or name not in HELPERS else HELPERS[name]
+        lines = [f"class {prefix}{name}({bases}):"]
+        for method, (op_id, row) in node.operations.items():
+            lines += member_lines(method, op_id, row, raw)
         for key, child in node.children.items():
+            if key in node.operations:
+                raise ValueError(f"Operation is also a resource: {name}.{key}")
+            target = prefix + child.name
             if key == "{}":
-                selector = snake(child.segments[-1][1:-1])
-                param = child.segments[-1][1:-1]
-                selector_type = "str"
-                for child_op, child_segments in child.operations.values():
-                    child_fn, _ = endpoint(child_op)
-                    original_param = child_segments[-1][1:-1]
-                    for argument in child_fn.args.args:
-                        if argument.arg == original_param and argument.annotation:
-                            selector_type = typed(ast.unparse(argument.annotation))
-                    break
-                # Resource identities are stored as path text; retain the public
-                # numeric type and reconstruct it when calling the wire binding.
-                binding = selector if selector_type == "str" else f"str({selector})"
+                selector = child.segments[-1][1:-1]
+                annotation = typed(selectors[selector])
                 lines += [
-                    f"    def __call__(self, {selector}: {selector_type}) -> {child.name}:",
-                    f"        return {child.name}(self._client, self._bind({param!r}, {binding}))",
+                    f"    def __call__(self, {selector}: {annotation}) -> {target}:",
+                    f"        return {target}(self._client, self._bind({selector!r}, {selector}))",
                     "",
                 ]
-                continue
-            member = snake(key)
-            if node.name == "Thread" and member == "inbox":
-                member = "inbox_entries"
-            if member in members:
-                raise ValueError(f"Resource member collision: {node.name}.{member}")
-            if flattened(child):
-                op, segments = child.operations["post"]
-                lines += method(node, "post", op, segments, member)
             else:
                 lines += [
                     "    @property",
-                    f"    def {member}(self) -> {child.name}:",
-                    f"        return {child.name}(self._client, self._bindings)",
+                    f"    def {key}(self) -> {target}:",
+                    f"        return {target}(self._client, self._bindings)",
                     "",
                 ]
-        classes.append("\n".join(lines))
+        return "\n".join(lines)
 
-    prelude = '''"""Generated typed Native resource navigation. Do not edit; run make generate."""
+    classes = "\n\n".join(render(node, raw) for raw in (False, True) for node in nodes)
+    prelude = '''"""Generated Service resource tree. Do not edit; run make generate."""
 from __future__ import annotations
-from collections.abc import AsyncIterator
+import datetime
 from contextlib import AbstractAsyncContextManager
-from typing import Any, Literal
-import httpx2
+from typing import Any, Literal, TYPE_CHECKING
+import httpx
 from . import models as wire
-from .._resources import Resource, Result, pages
+from .types import File, Omit, OMIT
+from .._resources import CursorPage, RawResponse, Resource
+from .._interaction import AgentMethods, RunMethods, InboxMethods, ExecutionMethods, McpMethods, AssetMethods, RealtimeMethods
+
+if TYPE_CHECKING:
 '''
-    source = prelude + "\n".join(sorted(imports | endpoints)) + "\n\n" + "\n\n".join(classes)
-    (output / "resources.py").write_text(source)
+    (output / "resources.py").write_text(prelude + "\n".join(sorted(imports)) + "\n\n" + classes)

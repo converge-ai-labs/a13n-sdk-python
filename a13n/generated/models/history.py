@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.series import Series
@@ -24,10 +24,10 @@ class History:
         resolution_seconds (int):
         retention_seconds (int):
         series (list[Series]):
-        inventory_truncated (bool | Unset):
-        omitted_sources (int | Unset):
-        source (Literal['temporary'] | Unset):
-        temporary (bool | Unset):
+        inventory_truncated (bool | Omit):
+        omitted_sources (int | Omit):
+        source (Literal['temporary'] | Omit):
+        temporary (bool | Omit):
     """
 
     available_from: int | None
@@ -35,10 +35,10 @@ class History:
     resolution_seconds: int
     retention_seconds: int
     series: list[Series]
-    inventory_truncated: bool | Unset = UNSET
-    omitted_sources: int | Unset = UNSET
-    source: Literal["temporary"] | Unset = UNSET
-    temporary: bool | Unset = UNSET
+    inventory_truncated: bool | Omit = OMIT
+    omitted_sources: int | Omit = OMIT
+    source: Literal["temporary"] | Omit = OMIT
+    temporary: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -76,13 +76,13 @@ class History:
                 "series": series,
             }
         )
-        if inventory_truncated is not UNSET:
+        if inventory_truncated is not OMIT:
             field_dict["inventory_truncated"] = inventory_truncated
-        if omitted_sources is not UNSET:
+        if omitted_sources is not OMIT:
             field_dict["omitted_sources"] = omitted_sources
-        if source is not UNSET:
+        if source is not OMIT:
             field_dict["source"] = source
-        if temporary is not UNSET:
+        if temporary is not OMIT:
             field_dict["temporary"] = temporary
 
         return field_dict
@@ -118,15 +118,15 @@ class History:
 
             series.append(series_item)
 
-        inventory_truncated = d.pop("inventory_truncated", UNSET)
+        inventory_truncated = d.pop("inventory_truncated", OMIT)
 
-        omitted_sources = d.pop("omitted_sources", UNSET)
+        omitted_sources = d.pop("omitted_sources", OMIT)
 
-        source = cast(Literal["temporary"] | Unset, d.pop("source", UNSET))
-        if source != "temporary" and not isinstance(source, Unset):
+        source = cast(Literal["temporary"] | Omit, d.pop("source", OMIT))
+        if source != "temporary" and not isinstance(source, Omit):
             raise ValueError(f"source must match const 'temporary', got '{source}'")
 
-        temporary = d.pop("temporary", UNSET)
+        temporary = d.pop("temporary", OMIT)
 
         history = cls(
             available_from=available_from,

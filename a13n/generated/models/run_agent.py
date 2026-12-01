@@ -9,7 +9,7 @@ from attrs import field as _attrs_field
 from ..models.run_agent_source import RunAgentSource
 
 if TYPE_CHECKING:
-    from ..models.agent_config_output import AgentConfigOutput
+    from ..models.agent_config import AgentConfig
     from ..models.agent_revision import AgentRevision
 
 
@@ -22,13 +22,13 @@ class RunAgent:
     applied. Models, connections and templates the configuration names stay live.
 
         Attributes:
-            config (AgentConfigOutput):
+            config (AgentConfig):
             definition_id (str):
             revision (AgentRevision | None):
             source (RunAgentSource):
     """
 
-    config: AgentConfigOutput
+    config: AgentConfig
     definition_id: str
     revision: AgentRevision | None
     source: RunAgentSource
@@ -64,11 +64,11 @@ class RunAgent:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.agent_config_output import AgentConfigOutput
+        from ..models.agent_config import AgentConfig
         from ..models.agent_revision import AgentRevision
 
         d = dict(src_dict)
-        config = AgentConfigOutput.from_dict(d.pop("config"))
+        config = AgentConfig.from_dict(d.pop("config"))
 
         definition_id = d.pop("definition_id")
 

@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.grant_view_source import GrantViewSource
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.principal_summary import PrincipalSummary
@@ -28,8 +28,8 @@ class GrantView:
         principal (PrincipalSummary):
         role (str):
         workspace_id (None | str):
-        overrides_sso (bool | Unset): The manual grant overrides an SSO default at this scope.
-        source (GrantViewSource | Unset):
+        overrides_sso (bool | Omit): The manual grant overrides an SSO default at this scope.
+        source (GrantViewSource | Omit):
     """
 
     created_at: datetime.datetime
@@ -39,8 +39,8 @@ class GrantView:
     principal: PrincipalSummary
     role: str
     workspace_id: str | None
-    overrides_sso: bool | Unset = UNSET
-    source: GrantViewSource | Unset = UNSET
+    overrides_sso: bool | Omit = OMIT
+    source: GrantViewSource | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -61,8 +61,8 @@ class GrantView:
 
         overrides_sso = self.overrides_sso
 
-        source: str | Unset = UNSET
-        if not isinstance(self.source, Unset):
+        source: str | Omit = OMIT
+        if not isinstance(self.source, Omit):
             source = self.source.value
 
         field_dict: dict[str, Any] = {}
@@ -78,9 +78,9 @@ class GrantView:
                 "workspace_id": workspace_id,
             }
         )
-        if overrides_sso is not UNSET:
+        if overrides_sso is not OMIT:
             field_dict["overrides_sso"] = overrides_sso
-        if source is not UNSET:
+        if source is not OMIT:
             field_dict["source"] = source
 
         return field_dict
@@ -109,12 +109,12 @@ class GrantView:
 
         workspace_id = _parse_workspace_id(d.pop("workspace_id"))
 
-        overrides_sso = d.pop("overrides_sso", UNSET)
+        overrides_sso = d.pop("overrides_sso", OMIT)
 
-        _source = d.pop("source", UNSET)
-        source: GrantViewSource | Unset
-        if isinstance(_source, Unset):
-            source = UNSET
+        _source = d.pop("source", OMIT)
+        source: GrantViewSource | Omit
+        if isinstance(_source, Omit):
+            source = OMIT
         else:
             source = GrantViewSource(_source)
 

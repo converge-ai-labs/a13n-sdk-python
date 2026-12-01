@@ -94,3 +94,7 @@ class MemoryFileState:
 
     def __contains__(self, key: str) -> bool:
         return key in self.additional_properties
+
+    @property
+    def etag(self) -> str | None:
+        return self.file.etag if self.file is not None else None

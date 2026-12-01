@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="GitHubSource")
 
@@ -20,33 +20,33 @@ class GitHubSource:
         Attributes:
             kind (Literal['github']):
             repository (str):
-            commit (None | str | Unset):
-            path (str | Unset):
-            ref (None | str | Unset):
+            commit (None | str | Omit):
+            path (str | Omit):
+            ref (None | str | Omit):
     """
 
     kind: Literal["github"]
     repository: str
-    commit: str | Unset | None = UNSET
-    path: str | Unset = UNSET
-    ref: str | Unset | None = UNSET
+    commit: str | Omit | None = OMIT
+    path: str | Omit = OMIT
+    ref: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         kind = self.kind
 
         repository = self.repository
 
-        commit: str | Unset | None
-        if isinstance(self.commit, Unset):
-            commit = UNSET
+        commit: str | Omit | None
+        if isinstance(self.commit, Omit):
+            commit = OMIT
         else:
             commit = self.commit
 
         path = self.path
 
-        ref: str | Unset | None
-        if isinstance(self.ref, Unset):
-            ref = UNSET
+        ref: str | Omit | None
+        if isinstance(self.ref, Omit):
+            ref = OMIT
         else:
             ref = self.ref
 
@@ -58,11 +58,11 @@ class GitHubSource:
                 "repository": repository,
             }
         )
-        if commit is not UNSET:
+        if commit is not OMIT:
             field_dict["commit"] = commit
-        if path is not UNSET:
+        if path is not OMIT:
             field_dict["path"] = path
-        if ref is not UNSET:
+        if ref is not OMIT:
             field_dict["ref"] = ref
 
         return field_dict
@@ -76,25 +76,25 @@ class GitHubSource:
 
         repository = d.pop("repository")
 
-        def _parse_commit(data: object) -> str | Unset | None:
+        def _parse_commit(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        commit = _parse_commit(d.pop("commit", UNSET))
+        commit = _parse_commit(d.pop("commit", OMIT))
 
-        path = d.pop("path", UNSET)
+        path = d.pop("path", OMIT)
 
-        def _parse_ref(data: object) -> str | Unset | None:
+        def _parse_ref(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        ref = _parse_ref(d.pop("ref", UNSET))
+        ref = _parse_ref(d.pop("ref", OMIT))
 
         git_hub_source = cls(
             kind=kind,

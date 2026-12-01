@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.file_memory_guidance import FileMemoryGuidance
@@ -21,47 +21,47 @@ class MemorySpaceCreate:
     """
     Attributes:
         name (str):
-        always_load (list[str] | Unset):
-        description (None | str | Unset):
-        enabled (bool | Unset):
-        guidance (FileMemoryGuidance | Unset):
-        labels (MemorySpaceCreateLabels | Unset):
-        organization (OrganizationPolicy | Unset):
+        always_load (list[str] | Omit):
+        description (None | str | Omit):
+        enabled (bool | Omit):
+        guidance (FileMemoryGuidance | Omit):
+        labels (MemorySpaceCreateLabels | Omit):
+        organization (OrganizationPolicy | Omit):
     """
 
     name: str
-    always_load: list[str] | Unset = UNSET
-    description: str | Unset | None = UNSET
-    enabled: bool | Unset = UNSET
-    guidance: FileMemoryGuidance | Unset = UNSET
-    labels: MemorySpaceCreateLabels | Unset = UNSET
-    organization: OrganizationPolicy | Unset = UNSET
+    always_load: list[str] | Omit = OMIT
+    description: str | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
+    guidance: FileMemoryGuidance | Omit = OMIT
+    labels: MemorySpaceCreateLabels | Omit = OMIT
+    organization: OrganizationPolicy | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
-        always_load: list[str] | Unset = UNSET
-        if not isinstance(self.always_load, Unset):
+        always_load: list[str] | Omit = OMIT
+        if not isinstance(self.always_load, Omit):
             always_load = self.always_load
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
         enabled = self.enabled
 
-        guidance: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.guidance, Unset):
+        guidance: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.guidance, Omit):
             guidance = self.guidance.to_dict()
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
-        organization: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.organization, Unset):
+        organization: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.organization, Omit):
             organization = self.organization.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -71,17 +71,17 @@ class MemorySpaceCreate:
                 "name": name,
             }
         )
-        if always_load is not UNSET:
+        if always_load is not OMIT:
             field_dict["always_load"] = always_load
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if guidance is not UNSET:
+        if guidance is not OMIT:
             field_dict["guidance"] = guidance
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if organization is not UNSET:
+        if organization is not OMIT:
             field_dict["organization"] = organization
 
         return field_dict
@@ -95,37 +95,37 @@ class MemorySpaceCreate:
         d = dict(src_dict)
         name = d.pop("name")
 
-        always_load = cast(list[str], d.pop("always_load", UNSET))
+        always_load = cast(list[str], d.pop("always_load", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        _guidance = d.pop("guidance", UNSET)
-        guidance: FileMemoryGuidance | Unset
-        if isinstance(_guidance, Unset):
-            guidance = UNSET
+        _guidance = d.pop("guidance", OMIT)
+        guidance: FileMemoryGuidance | Omit
+        if isinstance(_guidance, Omit):
+            guidance = OMIT
         else:
             guidance = FileMemoryGuidance.from_dict(_guidance)
 
-        _labels = d.pop("labels", UNSET)
-        labels: MemorySpaceCreateLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: MemorySpaceCreateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = MemorySpaceCreateLabels.from_dict(_labels)
 
-        _organization = d.pop("organization", UNSET)
-        organization: OrganizationPolicy | Unset
-        if isinstance(_organization, Unset):
-            organization = UNSET
+        _organization = d.pop("organization", OMIT)
+        organization: OrganizationPolicy | Omit
+        if isinstance(_organization, Omit):
+            organization = OMIT
         else:
             organization = OrganizationPolicy.from_dict(_organization)
 

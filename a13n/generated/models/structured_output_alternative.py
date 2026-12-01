@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.structured_output_alternative_resources import StructuredOutputAlternativeResources
@@ -22,15 +22,15 @@ class StructuredOutputAlternative:
         kind (Literal['structured']):
         name (str):
         schema (StructuredOutputAlternativeSchema):
-        description (None | str | Unset):
-        resources (StructuredOutputAlternativeResources | Unset):
+        description (None | str | Omit):
+        resources (StructuredOutputAlternativeResources | Omit):
     """
 
     kind: Literal["structured"]
     name: str
     schema: StructuredOutputAlternativeSchema
-    description: str | Unset | None = UNSET
-    resources: StructuredOutputAlternativeResources | Unset = UNSET
+    description: str | Omit | None = OMIT
+    resources: StructuredOutputAlternativeResources | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         kind = self.kind
@@ -39,14 +39,14 @@ class StructuredOutputAlternative:
 
         schema = self.schema.to_dict()
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        resources: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.resources, Unset):
+        resources: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.resources, Omit):
             resources = self.resources.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -58,9 +58,9 @@ class StructuredOutputAlternative:
                 "schema": schema,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if resources is not UNSET:
+        if resources is not OMIT:
             field_dict["resources"] = resources
 
         return field_dict
@@ -81,19 +81,19 @@ class StructuredOutputAlternative:
 
         schema = StructuredOutputAlternativeSchema.from_dict(d.pop("schema"))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        _resources = d.pop("resources", UNSET)
-        resources: StructuredOutputAlternativeResources | Unset
-        if isinstance(_resources, Unset):
-            resources = UNSET
+        _resources = d.pop("resources", OMIT)
+        resources: StructuredOutputAlternativeResources | Omit
+        if isinstance(_resources, Omit):
+            resources = OMIT
         else:
             resources = StructuredOutputAlternativeResources.from_dict(_resources)
 

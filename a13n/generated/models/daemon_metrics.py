@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DaemonMetrics")
 
@@ -16,37 +16,37 @@ class DaemonMetrics:
     Attributes:
         connections (int):
         sessions (int):
-        processes (int | None | Unset):
-        retained_output_bytes (int | None | Unset):
-        transfers (int | None | Unset):
+        processes (int | None | Omit):
+        retained_output_bytes (int | None | Omit):
+        transfers (int | None | Omit):
     """
 
     connections: int
     sessions: int
-    processes: int | Unset | None = UNSET
-    retained_output_bytes: int | Unset | None = UNSET
-    transfers: int | Unset | None = UNSET
+    processes: int | Omit | None = OMIT
+    retained_output_bytes: int | Omit | None = OMIT
+    transfers: int | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         connections = self.connections
 
         sessions = self.sessions
 
-        processes: int | Unset | None
-        if isinstance(self.processes, Unset):
-            processes = UNSET
+        processes: int | Omit | None
+        if isinstance(self.processes, Omit):
+            processes = OMIT
         else:
             processes = self.processes
 
-        retained_output_bytes: int | Unset | None
-        if isinstance(self.retained_output_bytes, Unset):
-            retained_output_bytes = UNSET
+        retained_output_bytes: int | Omit | None
+        if isinstance(self.retained_output_bytes, Omit):
+            retained_output_bytes = OMIT
         else:
             retained_output_bytes = self.retained_output_bytes
 
-        transfers: int | Unset | None
-        if isinstance(self.transfers, Unset):
-            transfers = UNSET
+        transfers: int | Omit | None
+        if isinstance(self.transfers, Omit):
+            transfers = OMIT
         else:
             transfers = self.transfers
 
@@ -58,11 +58,11 @@ class DaemonMetrics:
                 "sessions": sessions,
             }
         )
-        if processes is not UNSET:
+        if processes is not OMIT:
             field_dict["processes"] = processes
-        if retained_output_bytes is not UNSET:
+        if retained_output_bytes is not OMIT:
             field_dict["retained_output_bytes"] = retained_output_bytes
-        if transfers is not UNSET:
+        if transfers is not OMIT:
             field_dict["transfers"] = transfers
 
         return field_dict
@@ -74,32 +74,32 @@ class DaemonMetrics:
 
         sessions = d.pop("sessions")
 
-        def _parse_processes(data: object) -> int | Unset | None:
+        def _parse_processes(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        processes = _parse_processes(d.pop("processes", UNSET))
+        processes = _parse_processes(d.pop("processes", OMIT))
 
-        def _parse_retained_output_bytes(data: object) -> int | Unset | None:
+        def _parse_retained_output_bytes(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        retained_output_bytes = _parse_retained_output_bytes(d.pop("retained_output_bytes", UNSET))
+        retained_output_bytes = _parse_retained_output_bytes(d.pop("retained_output_bytes", OMIT))
 
-        def _parse_transfers(data: object) -> int | Unset | None:
+        def _parse_transfers(data: object) -> int | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(int | Unset | None, data)
+            return cast(int | Omit | None, data)
 
-        transfers = _parse_transfers(d.pop("transfers", UNSET))
+        transfers = _parse_transfers(d.pop("transfers", OMIT))
 
         daemon_metrics = cls(
             connections=connections,

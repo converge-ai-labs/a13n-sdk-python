@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.allowlist_destinations import AllowlistDestinations
@@ -21,11 +21,11 @@ class EgressConfiguration:
     """
     Attributes:
         destinations (AllowlistDestinations | PublicDestinations):
-        secrets (list[SecretReference] | Unset):
+        secrets (list[SecretReference] | Omit):
     """
 
     destinations: AllowlistDestinations | PublicDestinations
-    secrets: list[SecretReference] | Unset = UNSET
+    secrets: list[SecretReference] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.public_destinations import PublicDestinations
@@ -36,8 +36,8 @@ class EgressConfiguration:
         else:
             destinations = self.destinations.to_dict()
 
-        secrets: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.secrets, Unset):
+        secrets: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.secrets, Omit):
             secrets = []
             for secrets_item_data in self.secrets:
                 secrets_item = secrets_item_data.to_dict()
@@ -50,7 +50,7 @@ class EgressConfiguration:
                 "destinations": destinations,
             }
         )
-        if secrets is not UNSET:
+        if secrets is not OMIT:
             field_dict["secrets"] = secrets
 
         return field_dict
@@ -80,9 +80,9 @@ class EgressConfiguration:
 
         destinations = _parse_destinations(d.pop("destinations"))
 
-        _secrets = d.pop("secrets", UNSET)
-        secrets: list[SecretReference] | Unset = UNSET
-        if _secrets is not UNSET:
+        _secrets = d.pop("secrets", OMIT)
+        secrets: list[SecretReference] | Omit = OMIT
+        if _secrets is not OMIT:
             secrets = []
             for secrets_item_data in _secrets:
                 secrets_item = SecretReference.from_dict(secrets_item_data)

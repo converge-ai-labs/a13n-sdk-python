@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.desktop_viewer_mode import DesktopViewerMode
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DesktopViewer")
 
@@ -23,7 +23,7 @@ class DesktopViewer:
         mode (DesktopViewerMode):
         password (str):
         websocket_url (str):
-        viewer_id (None | str | Unset):
+        viewer_id (None | str | Omit):
     """
 
     episode: int
@@ -32,7 +32,7 @@ class DesktopViewer:
     mode: DesktopViewerMode
     password: str
     websocket_url: str
-    viewer_id: str | Unset | None = UNSET
+    viewer_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -48,9 +48,9 @@ class DesktopViewer:
 
         websocket_url = self.websocket_url
 
-        viewer_id: str | Unset | None
-        if isinstance(self.viewer_id, Unset):
-            viewer_id = UNSET
+        viewer_id: str | Omit | None
+        if isinstance(self.viewer_id, Omit):
+            viewer_id = OMIT
         else:
             viewer_id = self.viewer_id
 
@@ -66,7 +66,7 @@ class DesktopViewer:
                 "websocket_url": websocket_url,
             }
         )
-        if viewer_id is not UNSET:
+        if viewer_id is not OMIT:
             field_dict["viewer_id"] = viewer_id
 
         return field_dict
@@ -86,14 +86,14 @@ class DesktopViewer:
 
         websocket_url = d.pop("websocket_url")
 
-        def _parse_viewer_id(data: object) -> str | Unset | None:
+        def _parse_viewer_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        viewer_id = _parse_viewer_id(d.pop("viewer_id", UNSET))
+        viewer_id = _parse_viewer_id(d.pop("viewer_id", OMIT))
 
         desktop_viewer = cls(
             episode=episode,

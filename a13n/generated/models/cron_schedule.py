@@ -5,7 +5,7 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="CronSchedule")
 
@@ -16,12 +16,12 @@ class CronSchedule:
     Attributes:
         expression (str):
         timezone (str):
-        type_ (Literal['cron'] | Unset):
+        type_ (Literal['cron'] | Omit):
     """
 
     expression: str
     timezone: str
-    type_: Literal["cron"] | Unset = UNSET
+    type_: Literal["cron"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         expression = self.expression
@@ -38,7 +38,7 @@ class CronSchedule:
                 "timezone": timezone,
             }
         )
-        if type_ is not UNSET:
+        if type_ is not OMIT:
             field_dict["type"] = type_
 
         return field_dict
@@ -50,8 +50,8 @@ class CronSchedule:
 
         timezone = d.pop("timezone")
 
-        type_ = cast(Literal["cron"] | Unset, d.pop("type", UNSET))
-        if type_ != "cron" and not isinstance(type_, Unset):
+        type_ = cast(Literal["cron"] | Omit, d.pop("type", OMIT))
+        if type_ != "cron" and not isinstance(type_, Omit):
             raise ValueError(f"type must match const 'cron', got '{type_}'")
 
         cron_schedule = cls(

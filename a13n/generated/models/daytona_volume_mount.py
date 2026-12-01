@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DaytonaVolumeMount")
 
@@ -16,21 +16,21 @@ class DaytonaVolumeMount:
     Attributes:
         mount_path (str):
         volume_id (str):
-        subpath (None | str | Unset):
+        subpath (None | str | Omit):
     """
 
     mount_path: str
     volume_id: str
-    subpath: str | Unset | None = UNSET
+    subpath: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         mount_path = self.mount_path
 
         volume_id = self.volume_id
 
-        subpath: str | Unset | None
-        if isinstance(self.subpath, Unset):
-            subpath = UNSET
+        subpath: str | Omit | None
+        if isinstance(self.subpath, Omit):
+            subpath = OMIT
         else:
             subpath = self.subpath
 
@@ -42,7 +42,7 @@ class DaytonaVolumeMount:
                 "volume_id": volume_id,
             }
         )
-        if subpath is not UNSET:
+        if subpath is not OMIT:
             field_dict["subpath"] = subpath
 
         return field_dict
@@ -54,14 +54,14 @@ class DaytonaVolumeMount:
 
         volume_id = d.pop("volume_id")
 
-        def _parse_subpath(data: object) -> str | Unset | None:
+        def _parse_subpath(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        subpath = _parse_subpath(d.pop("subpath", UNSET))
+        subpath = _parse_subpath(d.pop("subpath", OMIT))
 
         daytona_volume_mount = cls(
             mount_path=mount_path,

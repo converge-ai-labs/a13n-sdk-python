@@ -1,11 +1,11 @@
 import asyncio
 
-import httpx2
+import httpx
 import pytest
 
-from a13n import ApiError, Client
+from a13n import APIStatusError, Client
 from a13n.generated import models as wire
-from a13n.generated.types import UNSET
+from a13n.generated.types import OMIT
 from tests.test_interaction import NOW, run_view
 
 
@@ -89,7 +89,7 @@ def test_recent_tail_above_limit_and_historical_windows_are_native_single_reques
     async def scenario() -> None:
         queries: list[dict[str, str]] = []
 
-        def handle(request: httpx2.Request) -> httpx2.Response:
+        def handle(request: httpx.Request) -> httpx.Response:
             assert request.method == "GET" and request.url.path == "/api/v1/runs/run_1/items"
             query = dict(request.url.params)
             queries.append(query)
@@ -99,7 +99,7 @@ def test_recent_tail_above_limit_and_historical_windows_are_native_single_reques
                 ordinals = [1, 2]
             else:
                 ordinals = [5, 6, 7]  # All mutable tail retained despite limit=1.
-            return httpx2.Response(
+            return httpx.Response(
                 200,
                 json={
                     "run": run_view(status=status),
@@ -110,14 +110,14 @@ def test_recent_tail_above_limit_and_historical_windows_are_native_single_reques
                 },
             )
 
-        async with Client("https://service.example", transport=httpx2.MockTransport(handle)) as client:
+        async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
             items = client.runs("run_1").items
-            baseline = (await items.get(limit=1)).value
+            baseline = await items.get(limit=1)
             assert baseline.complete == (status == "completed") and len(baseline.items) == 3
             assert baseline.items[0].ordinal == 5  # Even sealed does not mean all history loaded.
             assert baseline.items[0].state == ("in_progress" if status == "running" else "completed")
             assert baseline.items[0].content.to_dict()["subagentRunId"] == "child"
-            for page in [(await items.get(before=5, limit=2)).value, (await items.get(after=0, limit=2)).value]:
+            for page in [(await items.get(before=5, limit=2)), (await items.get(after=0, limit=2))]:
                 assert page.complete == (status == "completed")
             await items.get()
             await items.get(before=None, after=None)
@@ -131,11 +131,11 @@ def test_invalid_ordinal_queries_propagate_service_errors_without_replay(query: 
     async def scenario() -> None:
         calls = 0
 
-        def handle(request: httpx2.Request) -> httpx2.Response:
+        def handle(request: httpx.Request) -> httpx.Response:
             nonlocal calls
             calls += 1
             assert dict(request.url.params) == {key: str(value) for key, value in query.items()}
-            return httpx2.Response(
+            return httpx.Response(
                 400,
                 json={
                     "error": {
@@ -147,10 +147,10 @@ def test_invalid_ordinal_queries_propagate_service_errors_without_replay(query: 
                 },
             )
 
-        async with Client("https://service.example", transport=httpx2.MockTransport(handle)) as client:
-            with pytest.raises(ApiError) as error:
+        async with Client.public("https://service.example", transport=httpx.MockTransport(handle)) as client:
+            with pytest.raises(APIStatusError) as error:
                 await client.runs("run_1").items.get(**query)
-            assert error.value.status == 400 and error.value.code == "invalid_argument"
+            assert error.value.status_code == 400 and error.value.code == "invalid_argument"
         assert calls == 1
 
     asyncio.run(scenario())
@@ -159,8 +159,8 @@ def test_invalid_ordinal_queries_propagate_service_errors_without_replay(query: 
 def test_removed_readback_fields_are_not_generated_attributes() -> None:
     from attrs import fields
 
-    assert "display_position" not in {field.name for field in fields(wire.RunView)}
-    assert "message_history" not in {field.name for field in fields(wire.ThreadView)}
+    assert "display_position" not in {field.name for field in fields(wire.Run)}
+    assert "message_history" not in {field.name for field in fields(wire.Thread)}
     assert {field.name for field in fields(wire.RunItems)} == {"run", "items", "complete", "additional_properties"}
     with pytest.raises(KeyError):
         wire.RunItems.from_dict({"run": run_view(), "items": []})
@@ -171,5 +171,5 @@ def test_continuation_arguments_explicit_null_and_omission_are_distinct() -> Non
     value["arguments"] = None
     assert wire.DisplayContinuation.from_dict(value).to_dict()["arguments"] is None
     del value["arguments"]
-    assert wire.DisplayContinuation.from_dict(value).arguments is UNSET
+    assert wire.DisplayContinuation.from_dict(value).arguments is OMIT
     assert wire.DisplayContinuation.from_dict(value).to_dict() == value

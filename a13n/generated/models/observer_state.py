@@ -1,16 +1,17 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.observer_state_children import ObserverStateChildren
     from ..models.observer_state_parts import ObserverStateParts
+    from ..models.observer_state_text_message_ids import ObserverStateTextMessageIds
     from ..models.observer_state_threads import ObserverStateThreads
 
 
@@ -21,43 +22,61 @@ T = TypeVar("T", bound="ObserverState")
 class ObserverState:
     """
     Attributes:
-        children (ObserverStateChildren | Unset):
-        parts (ObserverStateParts | Unset):
-        request_index (int | Unset):
-        threads (ObserverStateThreads | Unset):
+        children (ObserverStateChildren | Omit):
+        parts (ObserverStateParts | Omit):
+        parts_request_index (int | None | Omit):
+        request_index (int | Omit):
+        text_message_ids (ObserverStateTextMessageIds | Omit):
+        threads (ObserverStateThreads | Omit):
     """
 
-    children: ObserverStateChildren | Unset = UNSET
-    parts: ObserverStateParts | Unset = UNSET
-    request_index: int | Unset = UNSET
-    threads: ObserverStateThreads | Unset = UNSET
+    children: ObserverStateChildren | Omit = OMIT
+    parts: ObserverStateParts | Omit = OMIT
+    parts_request_index: int | Omit | None = OMIT
+    request_index: int | Omit = OMIT
+    text_message_ids: ObserverStateTextMessageIds | Omit = OMIT
+    threads: ObserverStateThreads | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        children: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.children, Unset):
+        children: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.children, Omit):
             children = self.children.to_dict()
 
-        parts: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.parts, Unset):
+        parts: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.parts, Omit):
             parts = self.parts.to_dict()
+
+        parts_request_index: int | Omit | None
+        if isinstance(self.parts_request_index, Omit):
+            parts_request_index = OMIT
+        else:
+            parts_request_index = self.parts_request_index
 
         request_index = self.request_index
 
-        threads: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.threads, Unset):
+        text_message_ids: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.text_message_ids, Omit):
+            text_message_ids = self.text_message_ids.to_dict()
+
+        threads: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.threads, Omit):
             threads = self.threads.to_dict()
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
-        if children is not UNSET:
+        if children is not OMIT:
             field_dict["children"] = children
-        if parts is not UNSET:
+        if parts is not OMIT:
             field_dict["parts"] = parts
-        if request_index is not UNSET:
+        if parts_request_index is not OMIT:
+            field_dict["parts_request_index"] = parts_request_index
+        if request_index is not OMIT:
             field_dict["request_index"] = request_index
-        if threads is not UNSET:
+        if text_message_ids is not OMIT:
+            field_dict["text_message_ids"] = text_message_ids
+        if threads is not OMIT:
             field_dict["threads"] = threads
 
         return field_dict
@@ -66,36 +85,55 @@ class ObserverState:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.observer_state_children import ObserverStateChildren
         from ..models.observer_state_parts import ObserverStateParts
+        from ..models.observer_state_text_message_ids import ObserverStateTextMessageIds
         from ..models.observer_state_threads import ObserverStateThreads
 
         d = dict(src_dict)
-        _children = d.pop("children", UNSET)
-        children: ObserverStateChildren | Unset
-        if isinstance(_children, Unset):
-            children = UNSET
+        _children = d.pop("children", OMIT)
+        children: ObserverStateChildren | Omit
+        if isinstance(_children, Omit):
+            children = OMIT
         else:
             children = ObserverStateChildren.from_dict(_children)
 
-        _parts = d.pop("parts", UNSET)
-        parts: ObserverStateParts | Unset
-        if isinstance(_parts, Unset):
-            parts = UNSET
+        _parts = d.pop("parts", OMIT)
+        parts: ObserverStateParts | Omit
+        if isinstance(_parts, Omit):
+            parts = OMIT
         else:
             parts = ObserverStateParts.from_dict(_parts)
 
-        request_index = d.pop("request_index", UNSET)
+        def _parse_parts_request_index(data: object) -> int | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(int | Omit | None, data)
 
-        _threads = d.pop("threads", UNSET)
-        threads: ObserverStateThreads | Unset
-        if isinstance(_threads, Unset):
-            threads = UNSET
+        parts_request_index = _parse_parts_request_index(d.pop("parts_request_index", OMIT))
+
+        request_index = d.pop("request_index", OMIT)
+
+        _text_message_ids = d.pop("text_message_ids", OMIT)
+        text_message_ids: ObserverStateTextMessageIds | Omit
+        if isinstance(_text_message_ids, Omit):
+            text_message_ids = OMIT
+        else:
+            text_message_ids = ObserverStateTextMessageIds.from_dict(_text_message_ids)
+
+        _threads = d.pop("threads", OMIT)
+        threads: ObserverStateThreads | Omit
+        if isinstance(_threads, Omit):
+            threads = OMIT
         else:
             threads = ObserverStateThreads.from_dict(_threads)
 
         observer_state = cls(
             children=children,
             parts=parts,
+            parts_request_index=parts_request_index,
             request_index=request_index,
+            text_message_ids=text_message_ids,
             threads=threads,
         )
 

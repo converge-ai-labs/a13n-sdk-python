@@ -5,7 +5,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="FileSource")
 
@@ -17,13 +17,13 @@ class FileSource:
         bytes_ (int):
         path (str):
         sha256 (str):
-        truncated (bool | Unset):
+        truncated (bool | Omit):
     """
 
     bytes_: int
     path: str
     sha256: str
-    truncated: bool | Unset = UNSET
+    truncated: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         bytes_ = self.bytes_
@@ -43,7 +43,7 @@ class FileSource:
                 "sha256": sha256,
             }
         )
-        if truncated is not UNSET:
+        if truncated is not OMIT:
             field_dict["truncated"] = truncated
 
         return field_dict
@@ -57,7 +57,7 @@ class FileSource:
 
         sha256 = d.pop("sha256")
 
-        truncated = d.pop("truncated", UNSET)
+        truncated = d.pop("truncated", OMIT)
 
         file_source = cls(
             bytes_=bytes_,

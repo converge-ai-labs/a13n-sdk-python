@@ -7,7 +7,7 @@ from typing import Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="AuthorizationStart")
 
@@ -19,13 +19,13 @@ class AuthorizationStart:
         attempt_id (str):
         authorization_url (str):
         expires_at (datetime.datetime):
-        method (Literal['manual_callback'] | Unset):
+        method (Literal['manual_callback'] | Omit):
     """
 
     attempt_id: str
     authorization_url: str
     expires_at: datetime.datetime
-    method: Literal["manual_callback"] | Unset = UNSET
+    method: Literal["manual_callback"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -46,7 +46,7 @@ class AuthorizationStart:
                 "expires_at": expires_at,
             }
         )
-        if method is not UNSET:
+        if method is not OMIT:
             field_dict["method"] = method
 
         return field_dict
@@ -60,8 +60,8 @@ class AuthorizationStart:
 
         expires_at = datetime.datetime.fromisoformat(d.pop("expires_at"))
 
-        method = cast(Literal["manual_callback"] | Unset, d.pop("method", UNSET))
-        if method != "manual_callback" and not isinstance(method, Unset):
+        method = cast(Literal["manual_callback"] | Omit, d.pop("method", OMIT))
+        if method != "manual_callback" and not isinstance(method, Omit):
             raise ValueError(f"method must match const 'manual_callback', got '{method}'")
 
         authorization_start = cls(

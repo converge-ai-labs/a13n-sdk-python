@@ -1,135 +1,134 @@
-"""Python SDK for a13n Native Service."""
+"""Async Python SDK for a13n Service."""
 
-from importlib.metadata import PackageNotFoundError, version
+from importlib import import_module
+from typing import TYPE_CHECKING
 
-try:
-    __version__ = version("a13n")
-except PackageNotFoundError:  # pragma: no cover - source-tree imports without installation
-    __version__ = "0.0.0"
-
-from ._interaction import Agent, InboxEntry, Interaction, Run, RunOutcome, Submitted, Thread
-from ._resources import Result
-from ._values import (
-    AgentOverride,
-    Answer,
-    Approve,
-    AssetPart,
-    Deny,
-    ExecutionOverride,
-    Failed,
-    Failure,
-    Input,
-    JsonPart,
-    MemoryMount,
-    MountCreate,
-    Pending,
-    PendingRequest,
-    Returned,
-    RunConfiguration,
-    RunOptions,
-    TextPart,
-    ToolExecutionOverride,
-    UrlPart,
-    UsageLimit,
-)
-from .client import Client
-from .errors import (
-    A13nError,
-    ApiError,
-    PreviewInterrupted,
-    ProtocolError,
-    SubmissionError,
-    TransportError,
-    UnknownOutcomeError,
-)
-from .generated.models import Delivery, RunStatus
-from .generated.resources import Organization, Session, Workspace
-from .generated.types import UNSET, Unset
-from .session_streaming import (
-    SessionAppReadyFrame,
-    SessionDeltaFrame,
-    SessionFrame,
-    SessionGapFrame,
-    SessionInteractionsFrame,
-    SessionItemsFrame,
-    SessionOccurrenceFrame,
-    SessionScheduleFrame,
-    SessionStream,
-    SessionThreadFrame,
-)
-from .streaming import (
-    BoundaryFrame,
-    ChangedFrame,
-    DeltaFrame,
-    GapFrame,
-    ResetFrame,
-    StreamResponse,
-    ThreadFrame,
-    ThreadStream,
-)
+if TYPE_CHECKING:
+    from . import types as types
+    from . import webhooks as webhooks
+    from ._resources import CursorPage as CursorPage
+    from ._resources import RawResponse as RawResponse
+    from .client import Client as Client
+    from .client import HTTPEvent as HTTPEvent
+    from .errors import (
+        A13nError as A13nError,
+    )
+    from .errors import (
+        APIConnectionError as APIConnectionError,
+    )
+    from .errors import (
+        APIError as APIError,
+    )
+    from .errors import (
+        APIStatusError as APIStatusError,
+    )
+    from .errors import (
+        APITimeoutError as APITimeoutError,
+    )
+    from .errors import (
+        AuthenticationError as AuthenticationError,
+    )
+    from .errors import (
+        BadRequestError as BadRequestError,
+    )
+    from .errors import (
+        ConflictError as ConflictError,
+    )
+    from .errors import (
+        InboxEntryError as InboxEntryError,
+    )
+    from .errors import (
+        InternalServerError as InternalServerError,
+    )
+    from .errors import (
+        NotFoundError as NotFoundError,
+    )
+    from .errors import (
+        PermissionDeniedError as PermissionDeniedError,
+    )
+    from .errors import (
+        PreconditionFailedError as PreconditionFailedError,
+    )
+    from .errors import (
+        PreconditionRequiredError as PreconditionRequiredError,
+    )
+    from .errors import (
+        RateLimitError as RateLimitError,
+    )
+    from .errors import (
+        UnexpectedResponseError as UnexpectedResponseError,
+    )
+    from .errors import (
+        UnknownOutcomeError as UnknownOutcomeError,
+    )
+    from .errors import (
+        UnprocessableEntityError as UnprocessableEntityError,
+    )
+    from .types import Approve as Approve
+    from .types import Deny as Deny
+    from .types import Failed as Failed
+    from .types import Returned as Returned
 
 __all__ = [
-    "UNSET",
     "A13nError",
-    "Agent",
-    "AgentOverride",
-    "Answer",
-    "ApiError",
+    "APIConnectionError",
+    "APIError",
+    "APIStatusError",
+    "APITimeoutError",
     "Approve",
-    "AssetPart",
-    "BoundaryFrame",
-    "ChangedFrame",
+    "AuthenticationError",
+    "BadRequestError",
     "Client",
-    "Delivery",
-    "DeltaFrame",
+    "ConflictError",
+    "CursorPage",
     "Deny",
-    "ExecutionOverride",
     "Failed",
-    "Failure",
-    "GapFrame",
-    "InboxEntry",
-    "Input",
-    "Interaction",
-    "JsonPart",
-    "MemoryMount",
-    "MountCreate",
-    "Organization",
-    "Pending",
-    "PendingRequest",
-    "PreviewInterrupted",
-    "ProtocolError",
-    "ResetFrame",
-    "Result",
+    "HTTPEvent",
+    "InboxEntryError",
+    "InternalServerError",
+    "NotFoundError",
+    "PermissionDeniedError",
+    "PreconditionFailedError",
+    "PreconditionRequiredError",
+    "RateLimitError",
+    "RawResponse",
     "Returned",
-    "Run",
-    "RunConfiguration",
-    "RunOptions",
-    "RunOutcome",
-    "RunStatus",
-    "Session",
-    "SessionAppReadyFrame",
-    "SessionDeltaFrame",
-    "SessionFrame",
-    "SessionGapFrame",
-    "SessionInteractionsFrame",
-    "SessionItemsFrame",
-    "SessionOccurrenceFrame",
-    "SessionScheduleFrame",
-    "SessionStream",
-    "SessionThreadFrame",
-    "StreamResponse",
-    "SubmissionError",
-    "Submitted",
-    "TextPart",
-    "Thread",
-    "ThreadFrame",
-    "ThreadStream",
-    "ToolExecutionOverride",
-    "TransportError",
+    "UnexpectedResponseError",
     "UnknownOutcomeError",
-    "Unset",
-    "UrlPart",
-    "UsageLimit",
-    "Workspace",
-    "__version__",
+    "UnprocessableEntityError",
+    "types",
+    "webhooks",
 ]
+
+_MODULES = {
+    "Client": "client",
+    "HTTPEvent": "client",
+    "RawResponse": "_resources",
+    "CursorPage": "_resources",
+    "Approve": "types",
+    "Deny": "types",
+    "Failed": "types",
+    "Returned": "types",
+}
+
+
+def __getattr__(name: str):
+    if name == "__version__":
+        from importlib.metadata import PackageNotFoundError, version
+
+        try:
+            value = version("a13n")
+        except PackageNotFoundError:
+            value = "0.0.0"
+    elif name in {"types", "webhooks"}:
+        value = import_module(f".{name}", __name__)
+    elif name in __all__:
+        value = getattr(import_module(f".{_MODULES.get(name, 'errors')}", __name__), name)
+    else:
+        raise AttributeError(name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted({*__all__, "__version__"})

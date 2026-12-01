@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.fragment_state_pending import FragmentStatePending
@@ -19,16 +19,16 @@ class FragmentState:
     """Incomplete custom payloads, not a journal of completed events.
 
     Attributes:
-        gap (bool | Unset):
-        max_bytes (int | Unset):
-        max_pending (int | Unset):
-        pending (FragmentStatePending | Unset):
+        gap (bool | Omit):
+        max_bytes (int | Omit):
+        max_pending (int | Omit):
+        pending (FragmentStatePending | Omit):
     """
 
-    gap: bool | Unset = UNSET
-    max_bytes: int | Unset = UNSET
-    max_pending: int | Unset = UNSET
-    pending: FragmentStatePending | Unset = UNSET
+    gap: bool | Omit = OMIT
+    max_bytes: int | Omit = OMIT
+    max_pending: int | Omit = OMIT
+    pending: FragmentStatePending | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         gap = self.gap
@@ -37,20 +37,20 @@ class FragmentState:
 
         max_pending = self.max_pending
 
-        pending: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.pending, Unset):
+        pending: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.pending, Omit):
             pending = self.pending.to_dict()
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if gap is not UNSET:
+        if gap is not OMIT:
             field_dict["gap"] = gap
-        if max_bytes is not UNSET:
+        if max_bytes is not OMIT:
             field_dict["max_bytes"] = max_bytes
-        if max_pending is not UNSET:
+        if max_pending is not OMIT:
             field_dict["max_pending"] = max_pending
-        if pending is not UNSET:
+        if pending is not OMIT:
             field_dict["pending"] = pending
 
         return field_dict
@@ -60,16 +60,16 @@ class FragmentState:
         from ..models.fragment_state_pending import FragmentStatePending
 
         d = dict(src_dict)
-        gap = d.pop("gap", UNSET)
+        gap = d.pop("gap", OMIT)
 
-        max_bytes = d.pop("max_bytes", UNSET)
+        max_bytes = d.pop("max_bytes", OMIT)
 
-        max_pending = d.pop("max_pending", UNSET)
+        max_pending = d.pop("max_pending", OMIT)
 
-        _pending = d.pop("pending", UNSET)
-        pending: FragmentStatePending | Unset
-        if isinstance(_pending, Unset):
-            pending = UNSET
+        _pending = d.pop("pending", OMIT)
+        pending: FragmentStatePending | Omit
+        if isinstance(_pending, Omit):
+            pending = OMIT
         else:
             pending = FragmentStatePending.from_dict(_pending)
 

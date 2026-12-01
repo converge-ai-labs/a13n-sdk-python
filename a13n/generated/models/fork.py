@@ -6,13 +6,13 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.delivery import Delivery
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.memory_mount import MemoryMount
     from ..models.message_payload import MessagePayload
     from ..models.mount_create import MountCreate
-    from ..models.run_options_input import RunOptionsInput
+    from ..models.run_options import RunOptions
 
 
 T = TypeVar("T", bound="Fork")
@@ -24,43 +24,43 @@ class Fork:
     Attributes:
         agent_id (str):
         payload (MessagePayload):
-        agent_revision_id (None | str | Unset):
-        delivery (Delivery | Unset):
-        environments (list[MountCreate] | Unset):
-        fresh_environments (bool | Unset):
-        kind (Literal['message'] | Unset):
-        memories (list[MemoryMount] | Unset):
-        options (RunOptionsInput | Unset): What a message may choose for the run it starts. A steer joins a run with the
+        agent_revision_id (None | str | Omit):
+        delivery (Delivery | Omit):
+        environments (list[MountCreate] | Omit):
+        fresh_environments (bool | Omit):
+        kind (Literal['message'] | Omit):
+        memories (list[MemoryMount] | Omit):
+        options (RunOptions | Omit): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
     """
 
     agent_id: str
     payload: MessagePayload
-    agent_revision_id: str | Unset | None = UNSET
-    delivery: Delivery | Unset = UNSET
-    environments: list[MountCreate] | Unset = UNSET
-    fresh_environments: bool | Unset = UNSET
-    kind: Literal["message"] | Unset = UNSET
-    memories: list[MemoryMount] | Unset = UNSET
-    options: RunOptionsInput | Unset = UNSET
+    agent_revision_id: str | Omit | None = OMIT
+    delivery: Delivery | Omit = OMIT
+    environments: list[MountCreate] | Omit = OMIT
+    fresh_environments: bool | Omit = OMIT
+    kind: Literal["message"] | Omit = OMIT
+    memories: list[MemoryMount] | Omit = OMIT
+    options: RunOptions | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         agent_id = self.agent_id
 
         payload = self.payload.to_dict()
 
-        agent_revision_id: str | Unset | None
-        if isinstance(self.agent_revision_id, Unset):
-            agent_revision_id = UNSET
+        agent_revision_id: str | Omit | None
+        if isinstance(self.agent_revision_id, Omit):
+            agent_revision_id = OMIT
         else:
             agent_revision_id = self.agent_revision_id
 
-        delivery: str | Unset = UNSET
-        if not isinstance(self.delivery, Unset):
+        delivery: str | Omit = OMIT
+        if not isinstance(self.delivery, Omit):
             delivery = self.delivery.value
 
-        environments: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.environments, Unset):
+        environments: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.environments, Omit):
             environments = []
             for componentsschemas_initial_mounts_item_data in self.environments:
                 componentsschemas_initial_mounts_item = componentsschemas_initial_mounts_item_data.to_dict()
@@ -70,15 +70,15 @@ class Fork:
 
         kind = self.kind
 
-        memories: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.memories, Unset):
+        memories: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.memories, Omit):
             memories = []
             for memories_item_data in self.memories:
                 memories_item = memories_item_data.to_dict()
                 memories.append(memories_item)
 
-        options: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.options, Unset):
+        options: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.options, Omit):
             options = self.options.to_dict()
 
         field_dict: dict[str, Any] = {}
@@ -89,19 +89,19 @@ class Fork:
                 "payload": payload,
             }
         )
-        if agent_revision_id is not UNSET:
+        if agent_revision_id is not OMIT:
             field_dict["agent_revision_id"] = agent_revision_id
-        if delivery is not UNSET:
+        if delivery is not OMIT:
             field_dict["delivery"] = delivery
-        if environments is not UNSET:
+        if environments is not OMIT:
             field_dict["environments"] = environments
-        if fresh_environments is not UNSET:
+        if fresh_environments is not OMIT:
             field_dict["fresh_environments"] = fresh_environments
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
-        if memories is not UNSET:
+        if memories is not OMIT:
             field_dict["memories"] = memories
-        if options is not UNSET:
+        if options is not OMIT:
             field_dict["options"] = options
 
         return field_dict
@@ -111,32 +111,32 @@ class Fork:
         from ..models.memory_mount import MemoryMount
         from ..models.message_payload import MessagePayload
         from ..models.mount_create import MountCreate
-        from ..models.run_options_input import RunOptionsInput
+        from ..models.run_options import RunOptions
 
         d = dict(src_dict)
         agent_id = d.pop("agent_id")
 
         payload = MessagePayload.from_dict(d.pop("payload"))
 
-        def _parse_agent_revision_id(data: object) -> str | Unset | None:
+        def _parse_agent_revision_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        agent_revision_id = _parse_agent_revision_id(d.pop("agent_revision_id", UNSET))
+        agent_revision_id = _parse_agent_revision_id(d.pop("agent_revision_id", OMIT))
 
-        _delivery = d.pop("delivery", UNSET)
-        delivery: Delivery | Unset
-        if isinstance(_delivery, Unset):
-            delivery = UNSET
+        _delivery = d.pop("delivery", OMIT)
+        delivery: Delivery | Omit
+        if isinstance(_delivery, Omit):
+            delivery = OMIT
         else:
             delivery = Delivery(_delivery)
 
-        _environments = d.pop("environments", UNSET)
-        environments: list[MountCreate] | Unset = UNSET
-        if _environments is not UNSET:
+        _environments = d.pop("environments", OMIT)
+        environments: list[MountCreate] | Omit = OMIT
+        if _environments is not OMIT:
             environments = []
             for componentsschemas_initial_mounts_item_data in _environments:
                 componentsschemas_initial_mounts_item = MountCreate.from_dict(
@@ -145,27 +145,27 @@ class Fork:
 
                 environments.append(componentsschemas_initial_mounts_item)
 
-        fresh_environments = d.pop("fresh_environments", UNSET)
+        fresh_environments = d.pop("fresh_environments", OMIT)
 
-        kind = cast(Literal["message"] | Unset, d.pop("kind", UNSET))
-        if kind != "message" and not isinstance(kind, Unset):
+        kind = cast(Literal["message"] | Omit, d.pop("kind", OMIT))
+        if kind != "message" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'message', got '{kind}'")
 
-        _memories = d.pop("memories", UNSET)
-        memories: list[MemoryMount] | Unset = UNSET
-        if _memories is not UNSET:
+        _memories = d.pop("memories", OMIT)
+        memories: list[MemoryMount] | Omit = OMIT
+        if _memories is not OMIT:
             memories = []
             for memories_item_data in _memories:
                 memories_item = MemoryMount.from_dict(memories_item_data)
 
                 memories.append(memories_item)
 
-        _options = d.pop("options", UNSET)
-        options: RunOptionsInput | Unset
-        if isinstance(_options, Unset):
-            options = UNSET
+        _options = d.pop("options", OMIT)
+        options: RunOptions | Omit
+        if isinstance(_options, Omit):
+            options = OMIT
         else:
-            options = RunOptionsInput.from_dict(_options)
+            options = RunOptions.from_dict(_options)
 
         fork = cls(
             agent_id=agent_id,

@@ -1,7 +1,7 @@
 """Wire regressions for the Service output-alternative contract."""
 
 from a13n.generated import models as wire
-from a13n.generated.types import UNSET
+from a13n.generated.types import OMIT
 
 
 def test_output_alternative_variants_round_trip_without_losing_null_or_references() -> None:
@@ -18,5 +18,5 @@ def test_output_alternative_variants_round_trip_without_losing_null_or_reference
     assert isinstance(output.alternatives[1], wire.StructuredOutputAlternative)
     assert isinstance(output.alternatives[2], wire.ClientOutputAlternative)
     assert output.alternatives[1].description is None
-    assert output.alternatives[2].description is UNSET
+    assert output.alternatives[2].description is OMIT
     assert output.to_dict() == payload

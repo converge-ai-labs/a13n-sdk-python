@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.export_health import ExportHealth
@@ -23,14 +23,14 @@ class LocalResult:
     Attributes:
         history (History):
         observation (Observation):
-        export (ExportHealth | None | Unset):
-        source (Literal['temporary'] | Unset):
+        export (ExportHealth | None | Omit):
+        source (Literal['temporary'] | Omit):
     """
 
     history: History
     observation: Observation
-    export: ExportHealth | Unset | None = UNSET
-    source: Literal["temporary"] | Unset = UNSET
+    export: ExportHealth | Omit | None = OMIT
+    source: Literal["temporary"] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -40,9 +40,9 @@ class LocalResult:
 
         observation = self.observation.to_dict()
 
-        export: dict[str, Any] | Unset | None
-        if isinstance(self.export, Unset):
-            export = UNSET
+        export: dict[str, Any] | Omit | None
+        if isinstance(self.export, Omit):
+            export = OMIT
         elif isinstance(self.export, ExportHealth):
             export = self.export.to_dict()
         else:
@@ -58,9 +58,9 @@ class LocalResult:
                 "observation": observation,
             }
         )
-        if export is not UNSET:
+        if export is not OMIT:
             field_dict["export"] = export
-        if source is not UNSET:
+        if source is not OMIT:
             field_dict["source"] = source
 
         return field_dict
@@ -76,10 +76,10 @@ class LocalResult:
 
         observation = Observation.from_dict(d.pop("observation"))
 
-        def _parse_export(data: object) -> ExportHealth | Unset | None:
+        def _parse_export(data: object) -> ExportHealth | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -89,12 +89,12 @@ class LocalResult:
                 return export_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ExportHealth | Unset | None, data)
+            return cast(ExportHealth | Omit | None, data)
 
-        export = _parse_export(d.pop("export", UNSET))
+        export = _parse_export(d.pop("export", OMIT))
 
-        source = cast(Literal["temporary"] | Unset, d.pop("source", UNSET))
-        if source != "temporary" and not isinstance(source, Unset):
+        source = cast(Literal["temporary"] | Omit, d.pop("source", OMIT))
+        if source != "temporary" and not isinstance(source, Omit):
             raise ValueError(f"source must match const 'temporary', got '{source}'")
 
         local_result = cls(

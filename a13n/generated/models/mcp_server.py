@@ -6,7 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.mcp_auth import McpAuth
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="McpServer")
 
@@ -20,10 +20,10 @@ class McpServer:
         key (str):
         name (str):
         url (str):
-        documentation_url (None | str | Unset):
-        header_names (list[str] | Unset):
-        logo_url (None | str | Unset):
-        requirements (str | Unset):
+        documentation_url (None | str | Omit):
+        header_names (list[str] | Omit):
+        logo_url (None | str | Omit):
+        requirements (str | Omit):
     """
 
     auth: McpAuth
@@ -31,10 +31,10 @@ class McpServer:
     key: str
     name: str
     url: str
-    documentation_url: str | Unset | None = UNSET
-    header_names: list[str] | Unset = UNSET
-    logo_url: str | Unset | None = UNSET
-    requirements: str | Unset = UNSET
+    documentation_url: str | Omit | None = OMIT
+    header_names: list[str] | Omit = OMIT
+    logo_url: str | Omit | None = OMIT
+    requirements: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         auth = self.auth.value
@@ -47,19 +47,19 @@ class McpServer:
 
         url = self.url
 
-        documentation_url: str | Unset | None
-        if isinstance(self.documentation_url, Unset):
-            documentation_url = UNSET
+        documentation_url: str | Omit | None
+        if isinstance(self.documentation_url, Omit):
+            documentation_url = OMIT
         else:
             documentation_url = self.documentation_url
 
-        header_names: list[str] | Unset = UNSET
-        if not isinstance(self.header_names, Unset):
+        header_names: list[str] | Omit = OMIT
+        if not isinstance(self.header_names, Omit):
             header_names = self.header_names
 
-        logo_url: str | Unset | None
-        if isinstance(self.logo_url, Unset):
-            logo_url = UNSET
+        logo_url: str | Omit | None
+        if isinstance(self.logo_url, Omit):
+            logo_url = OMIT
         else:
             logo_url = self.logo_url
 
@@ -76,13 +76,13 @@ class McpServer:
                 "url": url,
             }
         )
-        if documentation_url is not UNSET:
+        if documentation_url is not OMIT:
             field_dict["documentation_url"] = documentation_url
-        if header_names is not UNSET:
+        if header_names is not OMIT:
             field_dict["header_names"] = header_names
-        if logo_url is not UNSET:
+        if logo_url is not OMIT:
             field_dict["logo_url"] = logo_url
-        if requirements is not UNSET:
+        if requirements is not OMIT:
             field_dict["requirements"] = requirements
 
         return field_dict
@@ -100,27 +100,27 @@ class McpServer:
 
         url = d.pop("url")
 
-        def _parse_documentation_url(data: object) -> str | Unset | None:
+        def _parse_documentation_url(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        documentation_url = _parse_documentation_url(d.pop("documentation_url", UNSET))
+        documentation_url = _parse_documentation_url(d.pop("documentation_url", OMIT))
 
-        header_names = cast(list[str], d.pop("header_names", UNSET))
+        header_names = cast(list[str], d.pop("header_names", OMIT))
 
-        def _parse_logo_url(data: object) -> str | Unset | None:
+        def _parse_logo_url(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        logo_url = _parse_logo_url(d.pop("logo_url", UNSET))
+        logo_url = _parse_logo_url(d.pop("logo_url", OMIT))
 
-        requirements = d.pop("requirements", UNSET)
+        requirements = d.pop("requirements", OMIT)
 
         mcp_server = cls(
             auth=auth,

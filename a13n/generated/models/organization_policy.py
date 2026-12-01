@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.any_change_trigger import AnyChangeTrigger
@@ -20,22 +20,22 @@ T = TypeVar("T", bound="OrganizationPolicy")
 class OrganizationPolicy:
     """
     Attributes:
-        check_interval_seconds (int | Unset):
-        cooldown_seconds (int | Unset):
-        enabled (bool | Unset):
-        history (AutomaticOrganizationHistory | None | Unset):
-        instructions (None | str | Unset):
-        model (None | str | Unset):
-        trigger (AnyChangeTrigger | ChangeCountTrigger | Unset):
+        check_interval_seconds (int | Omit):
+        cooldown_seconds (int | Omit):
+        enabled (bool | Omit):
+        history (AutomaticOrganizationHistory | None | Omit):
+        instructions (None | str | Omit):
+        model (None | str | Omit):
+        trigger (AnyChangeTrigger | ChangeCountTrigger | Omit):
     """
 
-    check_interval_seconds: int | Unset = UNSET
-    cooldown_seconds: int | Unset = UNSET
-    enabled: bool | Unset = UNSET
-    history: AutomaticOrganizationHistory | Unset | None = UNSET
-    instructions: str | Unset | None = UNSET
-    model: str | Unset | None = UNSET
-    trigger: AnyChangeTrigger | ChangeCountTrigger | Unset = UNSET
+    check_interval_seconds: int | Omit = OMIT
+    cooldown_seconds: int | Omit = OMIT
+    enabled: bool | Omit = OMIT
+    history: AutomaticOrganizationHistory | Omit | None = OMIT
+    instructions: str | Omit | None = OMIT
+    model: str | Omit | None = OMIT
+    trigger: AnyChangeTrigger | ChangeCountTrigger | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.any_change_trigger import AnyChangeTrigger
@@ -47,29 +47,29 @@ class OrganizationPolicy:
 
         enabled = self.enabled
 
-        history: dict[str, Any] | Unset | None
-        if isinstance(self.history, Unset):
-            history = UNSET
+        history: dict[str, Any] | Omit | None
+        if isinstance(self.history, Omit):
+            history = OMIT
         elif isinstance(self.history, AutomaticOrganizationHistory):
             history = self.history.to_dict()
         else:
             history = self.history
 
-        instructions: str | Unset | None
-        if isinstance(self.instructions, Unset):
-            instructions = UNSET
+        instructions: str | Omit | None
+        if isinstance(self.instructions, Omit):
+            instructions = OMIT
         else:
             instructions = self.instructions
 
-        model: str | Unset | None
-        if isinstance(self.model, Unset):
-            model = UNSET
+        model: str | Omit | None
+        if isinstance(self.model, Omit):
+            model = OMIT
         else:
             model = self.model
 
-        trigger: dict[str, Any] | Unset
-        if isinstance(self.trigger, Unset):
-            trigger = UNSET
+        trigger: dict[str, Any] | Omit
+        if isinstance(self.trigger, Omit):
+            trigger = OMIT
         elif isinstance(self.trigger, AnyChangeTrigger):
             trigger = self.trigger.to_dict()
         else:
@@ -78,19 +78,19 @@ class OrganizationPolicy:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if check_interval_seconds is not UNSET:
+        if check_interval_seconds is not OMIT:
             field_dict["check_interval_seconds"] = check_interval_seconds
-        if cooldown_seconds is not UNSET:
+        if cooldown_seconds is not OMIT:
             field_dict["cooldown_seconds"] = cooldown_seconds
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if history is not UNSET:
+        if history is not OMIT:
             field_dict["history"] = history
-        if instructions is not UNSET:
+        if instructions is not OMIT:
             field_dict["instructions"] = instructions
-        if model is not UNSET:
+        if model is not OMIT:
             field_dict["model"] = model
-        if trigger is not UNSET:
+        if trigger is not OMIT:
             field_dict["trigger"] = trigger
 
         return field_dict
@@ -102,16 +102,16 @@ class OrganizationPolicy:
         from ..models.change_count_trigger import ChangeCountTrigger
 
         d = dict(src_dict)
-        check_interval_seconds = d.pop("check_interval_seconds", UNSET)
+        check_interval_seconds = d.pop("check_interval_seconds", OMIT)
 
-        cooldown_seconds = d.pop("cooldown_seconds", UNSET)
+        cooldown_seconds = d.pop("cooldown_seconds", OMIT)
 
-        enabled = d.pop("enabled", UNSET)
+        enabled = d.pop("enabled", OMIT)
 
-        def _parse_history(data: object) -> AutomaticOrganizationHistory | Unset | None:
+        def _parse_history(data: object) -> AutomaticOrganizationHistory | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -121,30 +121,30 @@ class OrganizationPolicy:
                 return history_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(AutomaticOrganizationHistory | Unset | None, data)
+            return cast(AutomaticOrganizationHistory | Omit | None, data)
 
-        history = _parse_history(d.pop("history", UNSET))
+        history = _parse_history(d.pop("history", OMIT))
 
-        def _parse_instructions(data: object) -> str | Unset | None:
+        def _parse_instructions(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        instructions = _parse_instructions(d.pop("instructions", UNSET))
+        instructions = _parse_instructions(d.pop("instructions", OMIT))
 
-        def _parse_model(data: object) -> str | Unset | None:
+        def _parse_model(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        model = _parse_model(d.pop("model", UNSET))
+        model = _parse_model(d.pop("model", OMIT))
 
-        def _parse_trigger(data: object) -> AnyChangeTrigger | ChangeCountTrigger | Unset:
-            if isinstance(data, Unset):
+        def _parse_trigger(data: object) -> AnyChangeTrigger | ChangeCountTrigger | Omit:
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -160,7 +160,7 @@ class OrganizationPolicy:
 
             return trigger_type_1
 
-        trigger = _parse_trigger(d.pop("trigger", UNSET))
+        trigger = _parse_trigger(d.pop("trigger", OMIT))
 
         organization_policy = cls(
             check_interval_seconds=check_interval_seconds,

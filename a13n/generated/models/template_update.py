@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.template_config import TemplateConfig
@@ -24,79 +24,79 @@ class TemplateUpdate:
     refuses new environments, including reserved ones never created; created ones keep working.
 
         Attributes:
-            config (None | TemplateConfig | Unset):
-            description (None | str | Unset):
-            enabled (bool | None | Unset):
-            labels (None | TemplateUpdateLabelsType0 | Unset):
-            name (None | str | Unset):
-            provider_id (None | str | Unset):
+            config (None | TemplateConfig | Omit):
+            description (None | str | Omit):
+            enabled (bool | None | Omit):
+            labels (None | TemplateUpdateLabelsType0 | Omit):
+            name (None | str | Omit):
+            provider_id (None | str | Omit):
     """
 
-    config: TemplateConfig | Unset | None = UNSET
-    description: str | Unset | None = UNSET
-    enabled: bool | Unset | None = UNSET
-    labels: TemplateUpdateLabelsType0 | Unset | None = UNSET
-    name: str | Unset | None = UNSET
-    provider_id: str | Unset | None = UNSET
+    config: TemplateConfig | Omit | None = OMIT
+    description: str | Omit | None = OMIT
+    enabled: bool | Omit | None = OMIT
+    labels: TemplateUpdateLabelsType0 | Omit | None = OMIT
+    name: str | Omit | None = OMIT
+    provider_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.template_config import TemplateConfig
         from ..models.template_update_labels_type_0 import TemplateUpdateLabelsType0
 
-        config: dict[str, Any] | Unset | None
-        if isinstance(self.config, Unset):
-            config = UNSET
+        config: dict[str, Any] | Omit | None
+        if isinstance(self.config, Omit):
+            config = OMIT
         elif isinstance(self.config, TemplateConfig):
             config = self.config.to_dict()
         else:
             config = self.config
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        enabled: bool | Unset | None
-        if isinstance(self.enabled, Unset):
-            enabled = UNSET
+        enabled: bool | Omit | None
+        if isinstance(self.enabled, Omit):
+            enabled = OMIT
         else:
             enabled = self.enabled
 
-        labels: dict[str, Any] | Unset | None
-        if isinstance(self.labels, Unset):
-            labels = UNSET
+        labels: dict[str, Any] | Omit | None
+        if isinstance(self.labels, Omit):
+            labels = OMIT
         elif isinstance(self.labels, TemplateUpdateLabelsType0):
             labels = self.labels.to_dict()
         else:
             labels = self.labels
 
-        name: str | Unset | None
-        if isinstance(self.name, Unset):
-            name = UNSET
+        name: str | Omit | None
+        if isinstance(self.name, Omit):
+            name = OMIT
         else:
             name = self.name
 
-        provider_id: str | Unset | None
-        if isinstance(self.provider_id, Unset):
-            provider_id = UNSET
+        provider_id: str | Omit | None
+        if isinstance(self.provider_id, Omit):
+            provider_id = OMIT
         else:
             provider_id = self.provider_id
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
-        if config is not UNSET:
+        if config is not OMIT:
             field_dict["config"] = config
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if enabled is not UNSET:
+        if enabled is not OMIT:
             field_dict["enabled"] = enabled
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if name is not UNSET:
+        if name is not OMIT:
             field_dict["name"] = name
-        if provider_id is not UNSET:
+        if provider_id is not OMIT:
             field_dict["provider_id"] = provider_id
 
         return field_dict
@@ -108,10 +108,10 @@ class TemplateUpdate:
 
         d = dict(src_dict)
 
-        def _parse_config(data: object) -> TemplateConfig | Unset | None:
+        def _parse_config(data: object) -> TemplateConfig | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -121,32 +121,32 @@ class TemplateUpdate:
                 return config_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(TemplateConfig | Unset | None, data)
+            return cast(TemplateConfig | Omit | None, data)
 
-        config = _parse_config(d.pop("config", UNSET))
+        config = _parse_config(d.pop("config", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_enabled(data: object) -> bool | Unset | None:
+        def _parse_enabled(data: object) -> bool | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(bool | Unset | None, data)
+            return cast(bool | Omit | None, data)
 
-        enabled = _parse_enabled(d.pop("enabled", UNSET))
+        enabled = _parse_enabled(d.pop("enabled", OMIT))
 
-        def _parse_labels(data: object) -> TemplateUpdateLabelsType0 | Unset | None:
+        def _parse_labels(data: object) -> TemplateUpdateLabelsType0 | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -156,27 +156,27 @@ class TemplateUpdate:
                 return labels_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(TemplateUpdateLabelsType0 | Unset | None, data)
+            return cast(TemplateUpdateLabelsType0 | Omit | None, data)
 
-        labels = _parse_labels(d.pop("labels", UNSET))
+        labels = _parse_labels(d.pop("labels", OMIT))
 
-        def _parse_name(data: object) -> str | Unset | None:
+        def _parse_name(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        name = _parse_name(d.pop("name", UNSET))
+        name = _parse_name(d.pop("name", OMIT))
 
-        def _parse_provider_id(data: object) -> str | Unset | None:
+        def _parse_provider_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        provider_id = _parse_provider_id(d.pop("provider_id", UNSET))
+        provider_id = _parse_provider_id(d.pop("provider_id", OMIT))
 
         template_update = cls(
             config=config,

@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
+from attrs import field as _attrs_field
 
 T = TypeVar("T", bound="Approve")
 
@@ -15,7 +16,7 @@ class Approve:
         action (Literal['approve']):
     """
 
-    action: Literal["approve"]
+    action: Literal["approve"] = _attrs_field(default="approve", kw_only=True)
 
     def to_dict(self) -> dict[str, Any]:
         action = self.action

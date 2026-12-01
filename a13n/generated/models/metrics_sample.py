@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cgroup_metrics import CgroupMetrics
@@ -31,13 +31,13 @@ class MetricsSample:
         sampled_at (datetime.datetime):
         sequence (int):
         system (SystemMetrics):
-        cgroup_v2 (CgroupMetrics | None | Unset):
-        connections (ConnectionMetrics | None | Unset):
-        daemon (DaemonMetrics | None | Unset):
-        disks (DiskMetrics | None | Unset):
-        filesystems (MetricsSampleFilesystems | Unset):
-        local_filesystems (FilesystemInventory | None | Unset):
-        network (NetworkMetrics | None | Unset):
+        cgroup_v2 (CgroupMetrics | None | Omit):
+        connections (ConnectionMetrics | None | Omit):
+        daemon (DaemonMetrics | None | Omit):
+        disks (DiskMetrics | None | Omit):
+        filesystems (MetricsSampleFilesystems | Omit):
+        local_filesystems (FilesystemInventory | None | Omit):
+        network (NetworkMetrics | None | Omit):
     """
 
     collection_duration_ms: int
@@ -45,13 +45,13 @@ class MetricsSample:
     sampled_at: datetime.datetime
     sequence: int
     system: SystemMetrics
-    cgroup_v2: CgroupMetrics | Unset | None = UNSET
-    connections: ConnectionMetrics | Unset | None = UNSET
-    daemon: DaemonMetrics | Unset | None = UNSET
-    disks: DiskMetrics | Unset | None = UNSET
-    filesystems: MetricsSampleFilesystems | Unset = UNSET
-    local_filesystems: FilesystemInventory | Unset | None = UNSET
-    network: NetworkMetrics | Unset | None = UNSET
+    cgroup_v2: CgroupMetrics | Omit | None = OMIT
+    connections: ConnectionMetrics | Omit | None = OMIT
+    daemon: DaemonMetrics | Omit | None = OMIT
+    disks: DiskMetrics | Omit | None = OMIT
+    filesystems: MetricsSampleFilesystems | Omit = OMIT
+    local_filesystems: FilesystemInventory | Omit | None = OMIT
+    network: NetworkMetrics | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cgroup_metrics import CgroupMetrics
@@ -71,53 +71,53 @@ class MetricsSample:
 
         system = self.system.to_dict()
 
-        cgroup_v2: dict[str, Any] | Unset | None
-        if isinstance(self.cgroup_v2, Unset):
-            cgroup_v2 = UNSET
+        cgroup_v2: dict[str, Any] | Omit | None
+        if isinstance(self.cgroup_v2, Omit):
+            cgroup_v2 = OMIT
         elif isinstance(self.cgroup_v2, CgroupMetrics):
             cgroup_v2 = self.cgroup_v2.to_dict()
         else:
             cgroup_v2 = self.cgroup_v2
 
-        connections: dict[str, Any] | Unset | None
-        if isinstance(self.connections, Unset):
-            connections = UNSET
+        connections: dict[str, Any] | Omit | None
+        if isinstance(self.connections, Omit):
+            connections = OMIT
         elif isinstance(self.connections, ConnectionMetrics):
             connections = self.connections.to_dict()
         else:
             connections = self.connections
 
-        daemon: dict[str, Any] | Unset | None
-        if isinstance(self.daemon, Unset):
-            daemon = UNSET
+        daemon: dict[str, Any] | Omit | None
+        if isinstance(self.daemon, Omit):
+            daemon = OMIT
         elif isinstance(self.daemon, DaemonMetrics):
             daemon = self.daemon.to_dict()
         else:
             daemon = self.daemon
 
-        disks: dict[str, Any] | Unset | None
-        if isinstance(self.disks, Unset):
-            disks = UNSET
+        disks: dict[str, Any] | Omit | None
+        if isinstance(self.disks, Omit):
+            disks = OMIT
         elif isinstance(self.disks, DiskMetrics):
             disks = self.disks.to_dict()
         else:
             disks = self.disks
 
-        filesystems: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.filesystems, Unset):
+        filesystems: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.filesystems, Omit):
             filesystems = self.filesystems.to_dict()
 
-        local_filesystems: dict[str, Any] | Unset | None
-        if isinstance(self.local_filesystems, Unset):
-            local_filesystems = UNSET
+        local_filesystems: dict[str, Any] | Omit | None
+        if isinstance(self.local_filesystems, Omit):
+            local_filesystems = OMIT
         elif isinstance(self.local_filesystems, FilesystemInventory):
             local_filesystems = self.local_filesystems.to_dict()
         else:
             local_filesystems = self.local_filesystems
 
-        network: dict[str, Any] | Unset | None
-        if isinstance(self.network, Unset):
-            network = UNSET
+        network: dict[str, Any] | Omit | None
+        if isinstance(self.network, Omit):
+            network = OMIT
         elif isinstance(self.network, NetworkMetrics):
             network = self.network.to_dict()
         else:
@@ -134,19 +134,19 @@ class MetricsSample:
                 "system": system,
             }
         )
-        if cgroup_v2 is not UNSET:
+        if cgroup_v2 is not OMIT:
             field_dict["cgroup_v2"] = cgroup_v2
-        if connections is not UNSET:
+        if connections is not OMIT:
             field_dict["connections"] = connections
-        if daemon is not UNSET:
+        if daemon is not OMIT:
             field_dict["daemon"] = daemon
-        if disks is not UNSET:
+        if disks is not OMIT:
             field_dict["disks"] = disks
-        if filesystems is not UNSET:
+        if filesystems is not OMIT:
             field_dict["filesystems"] = filesystems
-        if local_filesystems is not UNSET:
+        if local_filesystems is not OMIT:
             field_dict["local_filesystems"] = local_filesystems
-        if network is not UNSET:
+        if network is not OMIT:
             field_dict["network"] = network
 
         return field_dict
@@ -173,10 +173,10 @@ class MetricsSample:
 
         system = SystemMetrics.from_dict(d.pop("system"))
 
-        def _parse_cgroup_v2(data: object) -> CgroupMetrics | Unset | None:
+        def _parse_cgroup_v2(data: object) -> CgroupMetrics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -186,14 +186,14 @@ class MetricsSample:
                 return cgroup_v2_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(CgroupMetrics | Unset | None, data)
+            return cast(CgroupMetrics | Omit | None, data)
 
-        cgroup_v2 = _parse_cgroup_v2(d.pop("cgroup_v2", UNSET))
+        cgroup_v2 = _parse_cgroup_v2(d.pop("cgroup_v2", OMIT))
 
-        def _parse_connections(data: object) -> ConnectionMetrics | Unset | None:
+        def _parse_connections(data: object) -> ConnectionMetrics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -203,14 +203,14 @@ class MetricsSample:
                 return connections_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(ConnectionMetrics | Unset | None, data)
+            return cast(ConnectionMetrics | Omit | None, data)
 
-        connections = _parse_connections(d.pop("connections", UNSET))
+        connections = _parse_connections(d.pop("connections", OMIT))
 
-        def _parse_daemon(data: object) -> DaemonMetrics | Unset | None:
+        def _parse_daemon(data: object) -> DaemonMetrics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -220,14 +220,14 @@ class MetricsSample:
                 return daemon_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DaemonMetrics | Unset | None, data)
+            return cast(DaemonMetrics | Omit | None, data)
 
-        daemon = _parse_daemon(d.pop("daemon", UNSET))
+        daemon = _parse_daemon(d.pop("daemon", OMIT))
 
-        def _parse_disks(data: object) -> DiskMetrics | Unset | None:
+        def _parse_disks(data: object) -> DiskMetrics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -237,21 +237,21 @@ class MetricsSample:
                 return disks_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DiskMetrics | Unset | None, data)
+            return cast(DiskMetrics | Omit | None, data)
 
-        disks = _parse_disks(d.pop("disks", UNSET))
+        disks = _parse_disks(d.pop("disks", OMIT))
 
-        _filesystems = d.pop("filesystems", UNSET)
-        filesystems: MetricsSampleFilesystems | Unset
-        if isinstance(_filesystems, Unset):
-            filesystems = UNSET
+        _filesystems = d.pop("filesystems", OMIT)
+        filesystems: MetricsSampleFilesystems | Omit
+        if isinstance(_filesystems, Omit):
+            filesystems = OMIT
         else:
             filesystems = MetricsSampleFilesystems.from_dict(_filesystems)
 
-        def _parse_local_filesystems(data: object) -> FilesystemInventory | Unset | None:
+        def _parse_local_filesystems(data: object) -> FilesystemInventory | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -261,14 +261,14 @@ class MetricsSample:
                 return local_filesystems_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(FilesystemInventory | Unset | None, data)
+            return cast(FilesystemInventory | Omit | None, data)
 
-        local_filesystems = _parse_local_filesystems(d.pop("local_filesystems", UNSET))
+        local_filesystems = _parse_local_filesystems(d.pop("local_filesystems", OMIT))
 
-        def _parse_network(data: object) -> NetworkMetrics | Unset | None:
+        def _parse_network(data: object) -> NetworkMetrics | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -278,9 +278,9 @@ class MetricsSample:
                 return network_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(NetworkMetrics | Unset | None, data)
+            return cast(NetworkMetrics | Omit | None, data)
 
-        network = _parse_network(d.pop("network", UNSET))
+        network = _parse_network(d.pop("network", OMIT))
 
         metrics_sample = cls(
             collection_duration_ms=collection_duration_ms,

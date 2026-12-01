@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.file_memory_guidance import FileMemoryGuidance
@@ -22,68 +22,68 @@ class MemoryCreate:
 
         Attributes:
             name (str):
-            always_load (list[str] | Unset):
-            description (None | str | Unset):
-            guidance (FileMemoryGuidance | None | Unset):
-            guide (None | str | Unset):
-            labels (MemoryCreateLabels | Unset):
-            namespace (None | str | Unset):
-            provider_id (None | str | Unset):
-            type_ (str | Unset):
+            always_load (list[str] | Omit):
+            description (None | str | Omit):
+            guidance (FileMemoryGuidance | None | Omit):
+            guide (None | str | Omit):
+            labels (MemoryCreateLabels | Omit):
+            namespace (None | str | Omit):
+            provider_id (None | str | Omit):
+            type_ (str | Omit):
     """
 
     name: str
-    always_load: list[str] | Unset = UNSET
-    description: str | Unset | None = UNSET
-    guidance: FileMemoryGuidance | Unset | None = UNSET
-    guide: str | Unset | None = UNSET
-    labels: MemoryCreateLabels | Unset = UNSET
-    namespace: str | Unset | None = UNSET
-    provider_id: str | Unset | None = UNSET
-    type_: str | Unset = UNSET
+    always_load: list[str] | Omit = OMIT
+    description: str | Omit | None = OMIT
+    guidance: FileMemoryGuidance | Omit | None = OMIT
+    guide: str | Omit | None = OMIT
+    labels: MemoryCreateLabels | Omit = OMIT
+    namespace: str | Omit | None = OMIT
+    provider_id: str | Omit | None = OMIT
+    type_: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.file_memory_guidance import FileMemoryGuidance
 
         name = self.name
 
-        always_load: list[str] | Unset = UNSET
-        if not isinstance(self.always_load, Unset):
+        always_load: list[str] | Omit = OMIT
+        if not isinstance(self.always_load, Omit):
             always_load = self.always_load
 
-        description: str | Unset | None
-        if isinstance(self.description, Unset):
-            description = UNSET
+        description: str | Omit | None
+        if isinstance(self.description, Omit):
+            description = OMIT
         else:
             description = self.description
 
-        guidance: dict[str, Any] | Unset | None
-        if isinstance(self.guidance, Unset):
-            guidance = UNSET
+        guidance: dict[str, Any] | Omit | None
+        if isinstance(self.guidance, Omit):
+            guidance = OMIT
         elif isinstance(self.guidance, FileMemoryGuidance):
             guidance = self.guidance.to_dict()
         else:
             guidance = self.guidance
 
-        guide: str | Unset | None
-        if isinstance(self.guide, Unset):
-            guide = UNSET
+        guide: str | Omit | None
+        if isinstance(self.guide, Omit):
+            guide = OMIT
         else:
             guide = self.guide
 
-        labels: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.labels, Unset):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
 
-        namespace: str | Unset | None
-        if isinstance(self.namespace, Unset):
-            namespace = UNSET
+        namespace: str | Omit | None
+        if isinstance(self.namespace, Omit):
+            namespace = OMIT
         else:
             namespace = self.namespace
 
-        provider_id: str | Unset | None
-        if isinstance(self.provider_id, Unset):
-            provider_id = UNSET
+        provider_id: str | Omit | None
+        if isinstance(self.provider_id, Omit):
+            provider_id = OMIT
         else:
             provider_id = self.provider_id
 
@@ -96,21 +96,21 @@ class MemoryCreate:
                 "name": name,
             }
         )
-        if always_load is not UNSET:
+        if always_load is not OMIT:
             field_dict["always_load"] = always_load
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if guidance is not UNSET:
+        if guidance is not OMIT:
             field_dict["guidance"] = guidance
-        if guide is not UNSET:
+        if guide is not OMIT:
             field_dict["guide"] = guide
-        if labels is not UNSET:
+        if labels is not OMIT:
             field_dict["labels"] = labels
-        if namespace is not UNSET:
+        if namespace is not OMIT:
             field_dict["namespace"] = namespace
-        if provider_id is not UNSET:
+        if provider_id is not OMIT:
             field_dict["provider_id"] = provider_id
-        if type_ is not UNSET:
+        if type_ is not OMIT:
             field_dict["type"] = type_
 
         return field_dict
@@ -123,21 +123,21 @@ class MemoryCreate:
         d = dict(src_dict)
         name = d.pop("name")
 
-        always_load = cast(list[str], d.pop("always_load", UNSET))
+        always_load = cast(list[str], d.pop("always_load", OMIT))
 
-        def _parse_description(data: object) -> str | Unset | None:
+        def _parse_description(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_guidance(data: object) -> FileMemoryGuidance | Unset | None:
+        def _parse_guidance(data: object) -> FileMemoryGuidance | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -147,45 +147,45 @@ class MemoryCreate:
                 return guidance_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(FileMemoryGuidance | Unset | None, data)
+            return cast(FileMemoryGuidance | Omit | None, data)
 
-        guidance = _parse_guidance(d.pop("guidance", UNSET))
+        guidance = _parse_guidance(d.pop("guidance", OMIT))
 
-        def _parse_guide(data: object) -> str | Unset | None:
+        def _parse_guide(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        guide = _parse_guide(d.pop("guide", UNSET))
+        guide = _parse_guide(d.pop("guide", OMIT))
 
-        _labels = d.pop("labels", UNSET)
-        labels: MemoryCreateLabels | Unset
-        if isinstance(_labels, Unset):
-            labels = UNSET
+        _labels = d.pop("labels", OMIT)
+        labels: MemoryCreateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
         else:
             labels = MemoryCreateLabels.from_dict(_labels)
 
-        def _parse_namespace(data: object) -> str | Unset | None:
+        def _parse_namespace(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        namespace = _parse_namespace(d.pop("namespace", UNSET))
+        namespace = _parse_namespace(d.pop("namespace", OMIT))
 
-        def _parse_provider_id(data: object) -> str | Unset | None:
+        def _parse_provider_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        provider_id = _parse_provider_id(d.pop("provider_id", UNSET))
+        provider_id = _parse_provider_id(d.pop("provider_id", OMIT))
 
-        type_ = d.pop("type", UNSET)
+        type_ = d.pop("type", OMIT)
 
         memory_create = cls(
             name=name,

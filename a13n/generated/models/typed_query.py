@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..models.typed_query_history import TypedQueryHistory
 from ..models.typed_query_metric_type_0 import TypedQueryMetricType0
 from ..models.typed_query_metric_type_1 import TypedQueryMetricType1
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="TypedQuery")
 
@@ -18,13 +18,13 @@ class TypedQuery:
     """
     Attributes:
         metric (TypedQueryMetricType0 | TypedQueryMetricType1):
-        history (TypedQueryHistory | Unset):
-        kind (Literal['metric'] | Unset):
+        history (TypedQueryHistory | Omit):
+        kind (Literal['metric'] | Omit):
     """
 
     metric: TypedQueryMetricType0 | TypedQueryMetricType1
-    history: TypedQueryHistory | Unset = UNSET
-    kind: Literal["metric"] | Unset = UNSET
+    history: TypedQueryHistory | Omit = OMIT
+    kind: Literal["metric"] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         metric: str
@@ -33,8 +33,8 @@ class TypedQuery:
         else:
             metric = self.metric.value
 
-        history: str | Unset = UNSET
-        if not isinstance(self.history, Unset):
+        history: str | Omit = OMIT
+        if not isinstance(self.history, Omit):
             history = self.history.value
 
         kind = self.kind
@@ -46,9 +46,9 @@ class TypedQuery:
                 "metric": metric,
             }
         )
-        if history is not UNSET:
+        if history is not OMIT:
             field_dict["history"] = history
-        if kind is not UNSET:
+        if kind is not OMIT:
             field_dict["kind"] = kind
 
         return field_dict
@@ -74,15 +74,15 @@ class TypedQuery:
 
         metric = _parse_metric(d.pop("metric"))
 
-        _history = d.pop("history", UNSET)
-        history: TypedQueryHistory | Unset
-        if isinstance(_history, Unset):
-            history = UNSET
+        _history = d.pop("history", OMIT)
+        history: TypedQueryHistory | Omit
+        if isinstance(_history, Omit):
+            history = OMIT
         else:
             history = TypedQueryHistory(_history)
 
-        kind = cast(Literal["metric"] | Unset, d.pop("kind", UNSET))
-        if kind != "metric" and not isinstance(kind, Unset):
+        kind = cast(Literal["metric"] | Omit, d.pop("kind", OMIT))
+        if kind != "metric" and not isinstance(kind, Omit):
             raise ValueError(f"kind must match const 'metric', got '{kind}'")
 
         typed_query = cls(

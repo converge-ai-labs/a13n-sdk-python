@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="SkillSelection")
 
@@ -15,18 +15,18 @@ class SkillSelection:
     """
     Attributes:
         skill_id (str):
-        revision_id (None | str | Unset):
+        revision_id (None | str | Omit):
     """
 
     skill_id: str
-    revision_id: str | Unset | None = UNSET
+    revision_id: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         skill_id = self.skill_id
 
-        revision_id: str | Unset | None
-        if isinstance(self.revision_id, Unset):
-            revision_id = UNSET
+        revision_id: str | Omit | None
+        if isinstance(self.revision_id, Omit):
+            revision_id = OMIT
         else:
             revision_id = self.revision_id
 
@@ -37,7 +37,7 @@ class SkillSelection:
                 "skill_id": skill_id,
             }
         )
-        if revision_id is not UNSET:
+        if revision_id is not OMIT:
             field_dict["revision_id"] = revision_id
 
         return field_dict
@@ -47,14 +47,14 @@ class SkillSelection:
         d = dict(src_dict)
         skill_id = d.pop("skill_id")
 
-        def _parse_revision_id(data: object) -> str | Unset | None:
+        def _parse_revision_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        revision_id = _parse_revision_id(d.pop("revision_id", UNSET))
+        revision_id = _parse_revision_id(d.pop("revision_id", OMIT))
 
         skill_selection = cls(
             skill_id=skill_id,

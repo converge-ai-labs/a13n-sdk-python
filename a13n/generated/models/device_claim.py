@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="DeviceClaim")
 
@@ -17,17 +17,17 @@ class DeviceClaim:
         default_working_directory (str):
         device_id (str):
         name (str):
-        computer_use (bool | Unset):
-        environment_id (None | str | Unset):
-        full_control (bool | Unset):
+        computer_use (bool | Omit):
+        environment_id (None | str | Omit):
+        full_control (bool | Omit):
     """
 
     default_working_directory: str
     device_id: str
     name: str
-    computer_use: bool | Unset = UNSET
-    environment_id: str | Unset | None = UNSET
-    full_control: bool | Unset = UNSET
+    computer_use: bool | Omit = OMIT
+    environment_id: str | Omit | None = OMIT
+    full_control: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         default_working_directory = self.default_working_directory
@@ -38,9 +38,9 @@ class DeviceClaim:
 
         computer_use = self.computer_use
 
-        environment_id: str | Unset | None
-        if isinstance(self.environment_id, Unset):
-            environment_id = UNSET
+        environment_id: str | Omit | None
+        if isinstance(self.environment_id, Omit):
+            environment_id = OMIT
         else:
             environment_id = self.environment_id
 
@@ -55,11 +55,11 @@ class DeviceClaim:
                 "name": name,
             }
         )
-        if computer_use is not UNSET:
+        if computer_use is not OMIT:
             field_dict["computer_use"] = computer_use
-        if environment_id is not UNSET:
+        if environment_id is not OMIT:
             field_dict["environment_id"] = environment_id
-        if full_control is not UNSET:
+        if full_control is not OMIT:
             field_dict["full_control"] = full_control
 
         return field_dict
@@ -73,18 +73,18 @@ class DeviceClaim:
 
         name = d.pop("name")
 
-        computer_use = d.pop("computer_use", UNSET)
+        computer_use = d.pop("computer_use", OMIT)
 
-        def _parse_environment_id(data: object) -> str | Unset | None:
+        def _parse_environment_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
+            if isinstance(data, Omit):
                 return data
-            return cast(str | Unset | None, data)
+            return cast(str | Omit | None, data)
 
-        environment_id = _parse_environment_id(d.pop("environment_id", UNSET))
+        environment_id = _parse_environment_id(d.pop("environment_id", OMIT))
 
-        full_control = d.pop("full_control", UNSET)
+        full_control = d.pop("full_control", OMIT)
 
         device_claim = cls(
             default_working_directory=default_working_directory,

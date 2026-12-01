@@ -5,7 +5,7 @@ from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
-from ..types import UNSET, Unset
+from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ServiceAccountCreate")
 
@@ -15,13 +15,13 @@ class ServiceAccountCreate:
     """
     Attributes:
         name (str):
-        description (str | Unset):
-        role (str | Unset):
+        description (str | Omit):
+        role (str | Omit):
     """
 
     name: str
-    description: str | Unset = UNSET
-    role: str | Unset = UNSET
+    description: str | Omit = OMIT
+    role: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         name = self.name
@@ -37,9 +37,9 @@ class ServiceAccountCreate:
                 "name": name,
             }
         )
-        if description is not UNSET:
+        if description is not OMIT:
             field_dict["description"] = description
-        if role is not UNSET:
+        if role is not OMIT:
             field_dict["role"] = role
 
         return field_dict
@@ -49,9 +49,9 @@ class ServiceAccountCreate:
         d = dict(src_dict)
         name = d.pop("name")
 
-        description = d.pop("description", UNSET)
+        description = d.pop("description", OMIT)
 
-        role = d.pop("role", UNSET)
+        role = d.pop("role", OMIT)
 
         service_account_create = cls(
             name=name,
