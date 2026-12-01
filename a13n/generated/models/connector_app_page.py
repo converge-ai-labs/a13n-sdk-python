@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.connector_app import ConnectorApp
+    from ..models.connector_app_summary import ConnectorAppSummary
 
 
 T = TypeVar("T", bound="ConnectorAppPage")
@@ -17,11 +17,11 @@ T = TypeVar("T", bound="ConnectorAppPage")
 class ConnectorAppPage:
     """
     Attributes:
-        items (list[ConnectorApp]):
+        items (list[ConnectorAppSummary]):
         next_cursor (None | str):
     """
 
-    items: list[ConnectorApp]
+    items: list[ConnectorAppSummary]
     next_cursor: str | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -47,13 +47,13 @@ class ConnectorAppPage:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.connector_app import ConnectorApp
+        from ..models.connector_app_summary import ConnectorAppSummary
 
         d = dict(src_dict)
         items = []
         _items = d.pop("items")
         for items_item_data in _items:
-            items_item = ConnectorApp.from_dict(items_item_data)
+            items_item = ConnectorAppSummary.from_dict(items_item_data)
 
             items.append(items_item)
 

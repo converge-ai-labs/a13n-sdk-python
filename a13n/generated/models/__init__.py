@@ -129,6 +129,9 @@ from .cgroup_metrics import CgroupMetrics
 from .change_count_trigger import ChangeCountTrigger
 from .child_environment_policy import ChildEnvironmentPolicy
 from .child_environment_policy_mode import ChildEnvironmentPolicyMode
+from .citation import Citation
+from .citation_anchor import CitationAnchor
+from .citation_anchor_kind import CitationAnchorKind
 from .claim_result import ClaimResult
 from .claim_result_state import ClaimResultState
 from .client_authentication import ClientAuthentication
@@ -141,6 +144,7 @@ from .client_output_alternative_resources import ClientOutputAlternativeResource
 from .client_output_alternative_schema import ClientOutputAlternativeSchema
 from .client_tool_definition import ClientToolDefinition
 from .client_tool_definition_metadata import ClientToolDefinitionMetadata
+from .client_tool_definition_mode import ClientToolDefinitionMode
 from .client_tool_definition_parameters_json_schema import ClientToolDefinitionParametersJsonSchema
 from .client_tool_definition_permission import ClientToolDefinitionPermission
 from .collection import Collection
@@ -176,8 +180,15 @@ from .connector_action_page import ConnectorActionPage
 from .connector_app import ConnectorApp
 from .connector_app_page import ConnectorAppPage
 from .connector_app_setup_schema import ConnectorAppSetupSchema
+from .connector_app_summary import ConnectorAppSummary
 from .connector_config import ConnectorConfig
 from .connector_config_setup import ConnectorConfigSetup
+from .connector_event import ConnectorEvent
+from .connector_event_payload_type_0 import ConnectorEventPayloadType0
+from .connector_event_state import ConnectorEventState
+from .connector_trigger import ConnectorTrigger
+from .connector_trigger_parameters import ConnectorTriggerParameters
+from .connector_trigger_state import ConnectorTriggerState
 from .content_ref import ContentRef
 from .content_ref_media_type import ContentRefMediaType
 from .content_summary import ContentSummary
@@ -256,7 +267,9 @@ from .disk_metrics import DiskMetrics
 from .disk_metrics_devices import DiskMetricsDevices
 from .display_continuation import DisplayContinuation
 from .display_continuation_memory_sources import DisplayContinuationMemorySources
+from .display_continuation_open_request_items import DisplayContinuationOpenRequestItems
 from .display_continuation_response_groups import DisplayContinuationResponseGroups
+from .document_citation_source import DocumentCitationSource
 from .dynamic_subagents_input import DynamicSubagentsInput
 from .dynamic_subagents_output import DynamicSubagentsOutput
 from .egress_configuration import EgressConfiguration
@@ -295,7 +308,14 @@ from .error_body_details import ErrorBodyDetails
 from .error_code import ErrorCode
 from .error_envelope import ErrorEnvelope
 from .event import Event
+from .event_page import EventPage
+from .event_thread_target import EventThreadTarget
+from .event_type import EventType
+from .event_type_config_schema import EventTypeConfigSchema
+from .event_type_page import EventTypePage
+from .event_type_payload_schema_type_0 import EventTypePayloadSchemaType0
 from .evidence import Evidence
+from .execution_kind import ExecutionKind
 from .execution_observation import ExecutionObservation
 from .execution_observation_source import ExecutionObservationSource
 from .execution_override import ExecutionOverride
@@ -304,12 +324,17 @@ from .execution_view import ExecutionView
 from .execution_view_status import ExecutionViewStatus
 from .existing_run_environment_input import ExistingRunEnvironmentInput
 from .existing_run_environment_output import ExistingRunEnvironmentOutput
+from .existing_thread_target import ExistingThreadTarget
 from .export import Export
 from .export_health import ExportHealth
 from .export_protocol import ExportProtocol
+from .external_execution_kind import ExternalExecutionKind
+from .external_execution_view import ExternalExecutionView
+from .external_execution_view_arguments import ExternalExecutionViewArguments
 from .external_target_create import ExternalTargetCreate
 from .external_target_create_metrics_labels import ExternalTargetCreateMetricsLabels
 from .failed import Failed
+from .failed_response import FailedResponse
 from .failure import Failure
 from .failure_summary import FailureSummary
 from .file_memory_guidance import FileMemoryGuidance
@@ -352,9 +377,14 @@ from .health_response_health import HealthResponseHealth
 from .historical_desktop_pending import HistoricalDesktopPending
 from .history import History
 from .history_purge import HistoryPurge
+from .ice_server import IceServer
+from .idle_policy import IdlePolicy
 from .image_input_policy import ImageInputPolicy
 from .inbox_order import InboxOrder
 from .initial_run import InitialRun
+from .inline_environment_create import InlineEnvironmentCreate
+from .inline_environment_create_metrics_labels import InlineEnvironmentCreateMetricsLabels
+from .inline_environment_create_recipe import InlineEnvironmentCreateRecipe
 from .instance_diagnostics import InstanceDiagnostics
 from .instant_query import InstantQuery
 from .instrumentation_scope import InstrumentationScope
@@ -535,6 +565,7 @@ from .observer_continuation import ObserverContinuation
 from .observer_state import ObserverState
 from .observer_state_children import ObserverStateChildren
 from .observer_state_parts import ObserverStateParts
+from .observer_state_text_message_ids import ObserverStateTextMessageIds
 from .observer_state_threads import ObserverStateThreads
 from .occurrence import Occurrence
 from .occurrence_event import OccurrenceEvent
@@ -654,6 +685,9 @@ from .range_query import RangeQuery
 from .read_run_item_content_field import ReadRunItemContentField
 from .read_span_content_section import ReadSpanContentSection
 from .read_view import ReadView
+from .realtime_availability import RealtimeAvailability
+from .realtime_session_create import RealtimeSessionCreate
+from .realtime_session_ticket import RealtimeSessionTicket
 from .recipe_overrides import RecipeOverrides
 from .recipe_overrides_volume_mounts import RecipeOverridesVolumeMounts
 from .reclamation import Reclamation
@@ -716,6 +750,7 @@ from .run_view_labels import RunViewLabels
 from .run_view_revision_selection import RunViewRevisionSelection
 from .run_view_usage_at_seal_type_0 import RunViewUsageAtSealType0
 from .sandbox_grant import SandboxGrant
+from .saved_new_thread_target import SavedNewThreadTarget
 from .schedule import Schedule
 from .schedule_command import ScheduleCommand
 from .schedule_configuration import ScheduleConfiguration
@@ -825,6 +860,7 @@ from .status import Status
 from .status_change import StatusChange
 from .status_change_status import StatusChangeStatus
 from .steering import Steering
+from .store_only import StoreOnly
 from .stream_position import StreamPosition
 from .structured_output_alternative import StructuredOutputAlternative
 from .structured_output_alternative_resources import StructuredOutputAlternativeResources
@@ -843,6 +879,7 @@ from .subscription_create import SubscriptionCreate
 from .subscription_filter import SubscriptionFilter
 from .subscription_page import SubscriptionPage
 from .subscription_update import SubscriptionUpdate
+from .successful_response import SuccessfulResponse
 from .system_info import SystemInfo
 from .system_metrics import SystemMetrics
 from .system_preset import SystemPreset
@@ -861,6 +898,12 @@ from .template_update_labels_type_0 import TemplateUpdateLabelsType0
 from .text_part import TextPart
 from .text_read import TextRead
 from .text_read_media_type import TextReadMediaType
+from .thread_detail import ThreadDetail
+from .thread_detail_labels import ThreadDetailLabels
+from .thread_detail_mcp_headers import ThreadDetailMcpHeaders
+from .thread_detail_mcp_headers_additional_property import ThreadDetailMcpHeadersAdditionalProperty
+from .thread_detail_origin import ThreadDetailOrigin
+from .thread_detail_purpose import ThreadDetailPurpose
 from .thread_navigation import ThreadNavigation
 from .thread_navigation_origin import ThreadNavigationOrigin
 from .thread_navigation_page import ThreadNavigationPage
@@ -910,7 +953,13 @@ from .trace_backend import TraceBackend
 from .trace_backend_type_type_0 import TraceBackendTypeType0
 from .trace_search_item import TraceSearchItem
 from .trace_search_page import TraceSearchPage
+from .transition_connector_trigger_command import TransitionConnectorTriggerCommand
+from .transport import Transport
 from .trigger import Trigger
+from .trigger_create import TriggerCreate
+from .trigger_create_parameters import TriggerCreateParameters
+from .trigger_page import TriggerPage
+from .trigger_update import TriggerUpdate
 from .typed_query import TypedQuery
 from .typed_query_history import TypedQueryHistory
 from .typed_query_metric_type_0 import TypedQueryMetricType0
@@ -946,7 +995,9 @@ from .vm_backend import VmBackend
 from .vm_isolation import VmIsolation
 from .vm_mount import VmMount
 from .wait_reason import WaitReason
+from .web_citation_source import WebCitationSource
 from .web_operation import WebOperation
+from .webhook import Webhook
 from .webhook_delivery import WebhookDelivery
 from .webhook_delivery_payload import WebhookDeliveryPayload
 from .webhook_delivery_status import WebhookDeliveryStatus
@@ -1087,6 +1138,9 @@ __all__ = (
     "ChangeCountTrigger",
     "ChildEnvironmentPolicy",
     "ChildEnvironmentPolicyMode",
+    "Citation",
+    "CitationAnchor",
+    "CitationAnchorKind",
     "ClaimResult",
     "ClaimResultState",
     "ClientAuthentication",
@@ -1099,6 +1153,7 @@ __all__ = (
     "ClientOutputAlternativeSchema",
     "ClientToolDefinition",
     "ClientToolDefinitionMetadata",
+    "ClientToolDefinitionMode",
     "ClientToolDefinitionParametersJsonSchema",
     "ClientToolDefinitionPermission",
     "Collection",
@@ -1134,8 +1189,15 @@ __all__ = (
     "ConnectorApp",
     "ConnectorAppPage",
     "ConnectorAppSetupSchema",
+    "ConnectorAppSummary",
     "ConnectorConfig",
     "ConnectorConfigSetup",
+    "ConnectorEvent",
+    "ConnectorEventPayloadType0",
+    "ConnectorEventState",
+    "ConnectorTrigger",
+    "ConnectorTriggerParameters",
+    "ConnectorTriggerState",
     "ContentRef",
     "ContentRefMediaType",
     "ContentSummary",
@@ -1214,7 +1276,9 @@ __all__ = (
     "DiskMetricsDevices",
     "DisplayContinuation",
     "DisplayContinuationMemorySources",
+    "DisplayContinuationOpenRequestItems",
     "DisplayContinuationResponseGroups",
+    "DocumentCitationSource",
     "DynamicSubagentsInput",
     "DynamicSubagentsOutput",
     "EgressConfiguration",
@@ -1253,7 +1317,14 @@ __all__ = (
     "ErrorCode",
     "ErrorEnvelope",
     "Event",
+    "EventPage",
+    "EventThreadTarget",
+    "EventType",
+    "EventTypeConfigSchema",
+    "EventTypePage",
+    "EventTypePayloadSchemaType0",
     "Evidence",
+    "ExecutionKind",
     "ExecutionObservation",
     "ExecutionObservationSource",
     "ExecutionOverride",
@@ -1262,12 +1333,17 @@ __all__ = (
     "ExecutionViewStatus",
     "ExistingRunEnvironmentInput",
     "ExistingRunEnvironmentOutput",
+    "ExistingThreadTarget",
     "Export",
     "ExportHealth",
     "ExportProtocol",
+    "ExternalExecutionKind",
+    "ExternalExecutionView",
+    "ExternalExecutionViewArguments",
     "ExternalTargetCreate",
     "ExternalTargetCreateMetricsLabels",
     "Failed",
+    "FailedResponse",
     "Failure",
     "FailureSummary",
     "FileMemoryGuidance",
@@ -1310,9 +1386,14 @@ __all__ = (
     "HistoricalDesktopPending",
     "History",
     "HistoryPurge",
+    "IceServer",
+    "IdlePolicy",
     "ImageInputPolicy",
     "InboxOrder",
     "InitialRun",
+    "InlineEnvironmentCreate",
+    "InlineEnvironmentCreateMetricsLabels",
+    "InlineEnvironmentCreateRecipe",
     "InstanceDiagnostics",
     "InstantQuery",
     "InstrumentationScope",
@@ -1495,6 +1576,7 @@ __all__ = (
     "ObserverState",
     "ObserverStateChildren",
     "ObserverStateParts",
+    "ObserverStateTextMessageIds",
     "ObserverStateThreads",
     "Occurrence",
     "OccurrenceEvent",
@@ -1610,6 +1692,9 @@ __all__ = (
     "ReadRunItemContentField",
     "ReadSpanContentSection",
     "ReadView",
+    "RealtimeAvailability",
+    "RealtimeSessionCreate",
+    "RealtimeSessionTicket",
     "RecipeOverrides",
     "RecipeOverridesVolumeMounts",
     "Reclamation",
@@ -1672,6 +1757,7 @@ __all__ = (
     "RunViewRevisionSelection",
     "RunViewUsageAtSealType0",
     "SandboxGrant",
+    "SavedNewThreadTarget",
     "Schedule",
     "ScheduleCommand",
     "ScheduleConfiguration",
@@ -1781,6 +1867,7 @@ __all__ = (
     "StatusChange",
     "StatusChangeStatus",
     "Steering",
+    "StoreOnly",
     "StreamPosition",
     "StructuredOutputAlternative",
     "StructuredOutputAlternativeResources",
@@ -1799,6 +1886,7 @@ __all__ = (
     "SubscriptionFilter",
     "SubscriptionPage",
     "SubscriptionUpdate",
+    "SuccessfulResponse",
     "SystemInfo",
     "SystemMetrics",
     "SystemPreset",
@@ -1817,6 +1905,12 @@ __all__ = (
     "TextPart",
     "TextRead",
     "TextReadMediaType",
+    "ThreadDetail",
+    "ThreadDetailLabels",
+    "ThreadDetailMcpHeaders",
+    "ThreadDetailMcpHeadersAdditionalProperty",
+    "ThreadDetailOrigin",
+    "ThreadDetailPurpose",
     "ThreadNavigation",
     "ThreadNavigationOrigin",
     "ThreadNavigationPage",
@@ -1866,7 +1960,13 @@ __all__ = (
     "TraceBackendTypeType0",
     "TraceSearchItem",
     "TraceSearchPage",
+    "TransitionConnectorTriggerCommand",
+    "Transport",
     "Trigger",
+    "TriggerCreate",
+    "TriggerCreateParameters",
+    "TriggerPage",
+    "TriggerUpdate",
     "TypedQuery",
     "TypedQueryHistory",
     "TypedQueryMetricType0",
@@ -1902,7 +2002,9 @@ __all__ = (
     "VmIsolation",
     "VmMount",
     "WaitReason",
+    "WebCitationSource",
     "WebOperation",
+    "Webhook",
     "WebhookDelivery",
     "WebhookDeliveryPayload",
     "WebhookDeliveryStatus",

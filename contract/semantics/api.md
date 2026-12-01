@@ -34,11 +34,15 @@ The `expected_version` argument (the `If-Match` precondition) remains caller-sup
 
 Feature-owned typed definitions own names, arguments, descriptions and effects. OpenAPI admission and new HTTP fields cannot expand this contract. Definitions invoke existing application use cases, retaining their authorization, audit, validation, transactions, idempotency and execution owners. A fixed Distribution contributes definitions explicitly and ships a matching generated catalog; missing, extra or mismatched contributions prevent readiness. HTTP and external management MCP remain independent supported interfaces.
 
+The default-disabled `execution_control` group exposes `create_thread`, `send_thread_message` and `interrupt_run`; [Independent conversation tools](05-runs.md#independent-conversation-tools) owns their bounded inputs, receipts and authority. External management MCP and raw HTTP admission do not expand with this group.
+
+The internal `environments` group discovers usable instances and appends named mounts to the executing Run; [Agent-initiated connections](06-environments.md#agent-initiated-connections) owns authorization, optional Thread persistence and next-model-request application. Its `expected_version` is required exactly when `persist_to_thread` is true; other versioned tools retain their unconditional requirement.
+
 Inputs express business changes directly. Conditional mutations require `expected_version`, the observed `id:version` (or Model `key:version`), optionally quoted. A historical Agent `base_revision_id` is distinct from the head version and requires an explicit `make_default` choice; omission is `invalid_argument`, so a historical base cannot silently replace the active default. Omission preserves existing fields; nullable fields explicitly document clearing. Collection replacement is explicit. Agent changes preserve unmentioned configuration, validate linked changes atomically and publish through the same revision owner. Model and Template edits preserve unmentioned settings; changing a Template provider requires a valid replacement recipe. Skills retain package source validation and exact immutable pins. Schedule tools construct invocation from task inputs and maintain omitted invocation choices; [Schedules](13-schedules.md#management-api) owns snapshots and dispatch semantics.
 
 Connections expose nonsecret configuration and readiness. Confidential setup uses the existing trusted configuration/authorization flow; a Host without that interaction reports `setup_required`. No credential, client secret or confidential setup enters a model argument or continuation. Provider connectivity tests retain their externally effective write classification.
 
-Results contain business identities, state, resource versions, pagination and request identity without an HTTP status/header/body envelope. Accepted dispatch remains distinct from execution completion. Errors retain their Service code and safe details. Missing or stale versions fail; approval binds the actual target, delta and original version. Neither approval nor retries may refresh that version. Unknown write outcomes require reconciliation, never automatic replay.
+Results contain business identities, state, resource versions, pagination and request identity without an HTTP status/header/body envelope. Accepted dispatch remains distinct from execution completion. Errors retain their Service code and safe details. Missing or stale versions fail; approval binds the actual target, delta and original version. Neither approval nor retries may refresh that version. Unknown write outcomes require reconciliation. The explicit conversation submission tools support exact replay with the original idempotency key and unchanged arguments; other writes are never automatically replayed.
 
 Large execution reads return bounded summaries and authenticated content references. References bind the Run, workspace and source representation, convey no authority, and repeat the source's current workspace authorization on every read or search. Analysis selections do not restrict these reads; successful trace reads are recorded independently of the initial selection. Item-list discovery references defer payload loading and version selection until the first content read or search. That response returns a version-bound reference and continuation; subsequent reads through either reject changed content. Reusing the original item discovery reference starts a new snapshot. Other source references bind their version at the parent read. Continuations remain snapshot-consistent and preserve original redaction and truncation evidence.
 
@@ -58,7 +62,9 @@ Every route requires a credential except the health routes, the OpenAPI document
 
 A missing or dead credential is 401 `unauthenticated`. Every authenticated response, a route's own response and an error after authentication included, carries `Cache-Control: no-store` (stored content keeps its own `private, no-store`, [representations](#representations)) and any renewed login cookie.
 
-On API-serving roles, an explicitly supplied `Authorization` header is authenticated before HTTP route admission, including public paths. Public paths remain accessible without a credential; supplying an invalid credential yields 401. A Run credential also requires explicit operation admission even on a public path.
+On API-serving roles, Service-authenticated paths validate an explicitly supplied `Authorization` header before HTTP route admission, including public paths. Those public paths remain accessible without a credential; supplying an invalid credential yields 401. A Run credential also requires explicit operation admission even on those public paths.
+
+[Connector signature callbacks](16-connector-events.md#durable-receipt) and third-party App webhooks instead authenticate their sender through their own protocol. They ignore Service credentials, including Run credentials; those credentials cannot replace a valid sender signature.
 
 While the distribution keeps the local authenticator, the OpenAPI document declares these credentials as the security schemes `apiKey` (bearer), `loginSession` (the cookie) and `csrf` (the `X-CSRF-Token` header). Every authenticated operation accepts `apiKey` or `loginSession`, the latter together with `csrf` on methods other than GET, HEAD and OPTIONS; the public operations declare no scheme.
 
@@ -352,14 +358,15 @@ Paths are relative to `/api/v1` unless they start at the root. `{org}` is an org
 
 ### Sessions, threads and runs
 
-Retained-execution list, detail and bounded-result queries are admitted to MCP under execution/read. Cancellation remains an HTTP command outside MCP.
+Retained-execution list, detail and bounded-result queries are admitted to MCP under execution/read. Settlement and cancellation remain HTTP commands outside MCP.
 
-| Path                                                   | Methods | Owner                                     |
-| ------------------------------------------------------ | ------- | ----------------------------------------- |
-| `/threads/{thread}/tool-executions`                    | GET     | [05](05-runs.md#retained-tool-executions) |
-| `/threads/{thread}/tool-executions/{execution}`        | GET     | [05](05-runs.md#retained-tool-executions) |
-| `/threads/{thread}/tool-executions/{execution}/result` | GET     | [05](05-runs.md#retained-tool-executions) |
-| `/threads/{thread}/tool-executions/{execution}/cancel` | POST    | [05](05-runs.md#retained-tool-executions) |
+| Path                                                    | Methods | Owner                                     |
+| ------------------------------------------------------- | ------- | ----------------------------------------- |
+| `/threads/{thread}/tool-executions`                     | GET     | [05](05-runs.md#retained-tool-executions) |
+| `/threads/{thread}/tool-executions/{execution}`         | GET     | [05](05-runs.md#retained-tool-executions) |
+| `/threads/{thread}/tool-executions/{execution}/result`  | GET     | [05](05-runs.md#retained-tool-executions) |
+| `/threads/{thread}/tool-executions/{execution}/cancel`  | POST    | [05](05-runs.md#retained-tool-executions) |
+| `/threads/{thread}/tool-executions/{execution}/respond` | POST    | [05](05-runs.md#external-requests)        |
 
 | Path                                    | Methods            | Owner                                             |
 | --------------------------------------- | ------------------ | ------------------------------------------------- |
@@ -369,6 +376,8 @@ Retained-execution list, detail and bounded-result queries are admitted to MCP u
 | `/sessions/{session}/threads`           | GET                | [05](05-runs.md#reads)                            |
 | `/sessions/{session}/stream`            | GET                | [07](07-facts-and-delivery.md#the-session-stream) |
 | `/threads`                              | GET, POST          | [05](05-runs.md#submit-and-accept)                |
+| `/realtime`                             | GET                | [09](09-runtime.md#realtime-conversations)        |
+| `/realtime/sessions`                    | POST               | [09](09-runtime.md#realtime-conversations)        |
 | `/threads/{thread}`                     | GET, PATCH         | [05](05-runs.md#reads)                            |
 | `/threads/{thread}/archive`             | POST               | [05](05-runs.md#waiting-interrupt-and-fork)       |
 | `/threads/{thread}/runs`                | GET                | [05](05-runs.md#reads)                            |
@@ -393,21 +402,28 @@ Retained-execution list, detail and bounded-result queries are admitted to MCP u
 | `/runs/{run}/attempts`                  | GET                | [05](05-runs.md#reads)                            |
 | `/runs/{run}/attempts/{attempt}`        | GET                | [05](05-runs.md#reads)                            |
 
+**Realtime sessions (Alpha).** `GET /api/v1/realtime` reports availability, transports, input capabilities, model audio rates, interruption support and the server maximum call duration. `POST /api/v1/realtime/sessions` returns a single-use ticket, both audio rates and the effective `max_duration_seconds`. Both responses carry `maturity: "alpha"`. If configured, `control.realtime_ice_servers` is returned only with WebRTC tickets; credentials are delivered to the caller and omitted from logs. `accepts_images` is `false` and `supported_image_types` is empty while image input is unavailable on this protocol.
+
+Clients redeem the ticket at `/api/v1/workspaces/{workspace_id}/realtime`. WebSocket `error` frames carry a machine-readable `code`; `sealed` frames carry an optional `reason`. `realtime_transport_failed` and `worker_draining` can be retried with a fresh ticket once the Thread is eligible. `duration_limit`, `idle_timeout`, `usage_limit_exceeded` and `authority_revoked` identify terminal outcomes. [Realtime conversations](09-runtime.md#realtime-conversations) owns the call lifecycle, limits and media rules.
+
+**Realtime session playback.** Realtime WebSocket output uses raw PCM binary frames. The initial offset is zero. Each frame starts at the preceding frame’s end unless a JSON `playback_position` event supplies the `offset` of the next binary frame after a discontinuity. A PCM client sends `interrupt.played_bytes` in this coordinate system at the actual device playhead, discards its outstanding playback, and resumes on `interrupted`. Playback-only clients may ignore position updates. WebRTC uses provider-side playback and truncation semantics. After interrupting WebRTC audio, mute the media element and unmute on `playback_start` for OpenAI Realtime or `playback_end` for GPT-Live. Service sends `playback_end` when the interrupted exchange finishes, or immediately if it already finished.
+
 ### Environments
 
-| Path                                                                                                           | Methods            | Owner                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `/environment-templates`                                                                                       | GET, POST          | [04](04-resources.md#environment-templates)                                                             |
-| `/environment-templates/{template}`                                                                            | GET, PATCH         | [04](04-resources.md#environment-templates)                                                             |
-| `/client-environments`                                                                                         | POST               | [Client registration](06-environments.md#identity-and-credentials)                                      |
-| `/client-environments/{environment}`                                                                           | GET                | [Client registration](06-environments.md#identity-and-credentials)                                      |
-| `/client-environments/{environment}/status`                                                                    | PATCH              | [Client status](06-environments.md#identity-and-credentials)                                            |
-| `/client-environments/{environment}/rotate-credential`, `/client-environments/{environment}/revoke-credential` | POST               | [Dedicated credentials](06-environments.md#identity-and-credentials)                                    |
-| `/environments`                                                                                                | GET, POST          | [06](06-environments.md#mounts), [external targets](06-environments.md#external-targets)                |
-| `/environments/{environment}`                                                                                  | GET, PATCH, DELETE | [06](06-environments.md#stop-start-and-delete), [external targets](06-environments.md#external-targets) |
-| `/environments/{environment}/stop`                                                                             | POST               | [06](06-environments.md#stop-start-and-delete)                                                          |
-| `/threads/{thread}/environments`                                                                               | GET, POST          | [06](06-environments.md#mounts)                                                                         |
-| `/threads/{thread}/environments/{name}`                                                                        | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                         |
+| Path                                                                                                           | Methods            | Owner                                                                                                     |
+| -------------------------------------------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
+| `/environment-templates`                                                                                       | GET, POST          | [04](04-resources.md#environment-templates)                                                               |
+| `/environment-templates/{template}`                                                                            | GET, PATCH         | [04](04-resources.md#environment-templates)                                                               |
+| `/client-environments`                                                                                         | POST               | [Client registration](06-environments.md#identity-and-credentials)                                        |
+| `/client-environments/{environment}`                                                                           | GET                | [Client registration](06-environments.md#identity-and-credentials)                                        |
+| `/client-environments/{environment}/status`                                                                    | PATCH              | [Client status](06-environments.md#identity-and-credentials)                                              |
+| `/client-environments/{environment}/rotate-credential`, `/client-environments/{environment}/revoke-credential` | POST               | [Dedicated credentials](06-environments.md#identity-and-credentials)                                      |
+| `/environments`                                                                                                | GET, POST          | [06](06-environments.md#templates-and-instances), [external targets](06-environments.md#external-targets) |
+| `/environments/{environment}`                                                                                  | GET, PATCH, DELETE | [06](06-environments.md#stop-start-and-delete), [external targets](06-environments.md#external-targets)   |
+| `/environments/{environment}/stop`                                                                             | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
+| `/environments/{environment}/start`                                                                            | POST               | [06](06-environments.md#stop-start-and-delete)                                                            |
+| `/threads/{thread}/environments`                                                                               | GET, POST          | [06](06-environments.md#mounts)                                                                           |
+| `/threads/{thread}/environments/{name}`                                                                        | PATCH, DELETE      | [06](06-environments.md#mounts)                                                                           |
 
 ### Memories
 
@@ -472,3 +488,7 @@ A file `{path}` is the file's path in the memory, with its `/` separators. A fil
 - `thread-stream.schema.json`, the JSON Schema of each thread-stream frame's `data`, keyed by SSE event name (`delta`, `boundary`, `changed`, `reset`, `gap`).
 
 `make service-contract-generate` exports both and regenerates the Console's typed client; `make service-contract-check` fails when either export or the client differs from the code. A change to a route, schema or frame updates these exports in the same change.
+
+## Connector event routes
+
+[Connector events](16-connector-events.md#http-surface) owns event directory, callback setup, subscriptions and history routes. Only the exact `POST /connector-webhooks/{provider_id}` uses provider signatures in place of Service credentials; other paths keep ordinary authentication.

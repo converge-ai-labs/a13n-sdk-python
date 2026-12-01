@@ -42,9 +42,11 @@ class ProviderType:
         model_apis (list[str] | None | Unset):
         oauth_scheme (None | str | Unset):
         operations (list[WebOperation] | None | Unset):
+        realtime_model_apis (list[str] | None | Unset):
         settings_schemas (None | ProviderTypeSettingsSchemasType0 | Unset):
         supports_destroy (bool | None | Unset):
         supports_model_discovery (bool | Unset):
+        supports_restricted_scrape (bool | None | Unset):
         supports_stop (bool | None | Unset):
         supports_viewer (bool | None | Unset):
     """
@@ -65,9 +67,11 @@ class ProviderType:
     model_apis: list[str] | Unset | None = UNSET
     oauth_scheme: str | Unset | None = UNSET
     operations: list[WebOperation] | Unset | None = UNSET
+    realtime_model_apis: list[str] | Unset | None = UNSET
     settings_schemas: ProviderTypeSettingsSchemasType0 | Unset | None = UNSET
     supports_destroy: bool | Unset | None = UNSET
     supports_model_discovery: bool | Unset = UNSET
+    supports_restricted_scrape: bool | Unset | None = UNSET
     supports_stop: bool | Unset | None = UNSET
     supports_viewer: bool | Unset | None = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -167,6 +171,15 @@ class ProviderType:
         else:
             operations = self.operations
 
+        realtime_model_apis: list[str] | Unset | None
+        if isinstance(self.realtime_model_apis, Unset):
+            realtime_model_apis = UNSET
+        elif isinstance(self.realtime_model_apis, list):
+            realtime_model_apis = self.realtime_model_apis
+
+        else:
+            realtime_model_apis = self.realtime_model_apis
+
         settings_schemas: dict[str, Any] | Unset | None
         if isinstance(self.settings_schemas, Unset):
             settings_schemas = UNSET
@@ -182,6 +195,12 @@ class ProviderType:
             supports_destroy = self.supports_destroy
 
         supports_model_discovery = self.supports_model_discovery
+
+        supports_restricted_scrape: bool | Unset | None
+        if isinstance(self.supports_restricted_scrape, Unset):
+            supports_restricted_scrape = UNSET
+        else:
+            supports_restricted_scrape = self.supports_restricted_scrape
 
         supports_stop: bool | Unset | None
         if isinstance(self.supports_stop, Unset):
@@ -225,12 +244,16 @@ class ProviderType:
             field_dict["oauth_scheme"] = oauth_scheme
         if operations is not UNSET:
             field_dict["operations"] = operations
+        if realtime_model_apis is not UNSET:
+            field_dict["realtime_model_apis"] = realtime_model_apis
         if settings_schemas is not UNSET:
             field_dict["settings_schemas"] = settings_schemas
         if supports_destroy is not UNSET:
             field_dict["supports_destroy"] = supports_destroy
         if supports_model_discovery is not UNSET:
             field_dict["supports_model_discovery"] = supports_model_discovery
+        if supports_restricted_scrape is not UNSET:
+            field_dict["supports_restricted_scrape"] = supports_restricted_scrape
         if supports_stop is not UNSET:
             field_dict["supports_stop"] = supports_stop
         if supports_viewer is not UNSET:
@@ -415,6 +438,23 @@ class ProviderType:
 
         operations = _parse_operations(d.pop("operations", UNSET))
 
+        def _parse_realtime_model_apis(data: object) -> list[str] | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                realtime_model_apis_type_0 = cast(list[str], data)
+
+                return realtime_model_apis_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | Unset | None, data)
+
+        realtime_model_apis = _parse_realtime_model_apis(d.pop("realtime_model_apis", UNSET))
+
         def _parse_settings_schemas(data: object) -> ProviderTypeSettingsSchemasType0 | Unset | None:
             if data is None:
                 return data
@@ -442,6 +482,15 @@ class ProviderType:
         supports_destroy = _parse_supports_destroy(d.pop("supports_destroy", UNSET))
 
         supports_model_discovery = d.pop("supports_model_discovery", UNSET)
+
+        def _parse_supports_restricted_scrape(data: object) -> bool | Unset | None:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | Unset | None, data)
+
+        supports_restricted_scrape = _parse_supports_restricted_scrape(d.pop("supports_restricted_scrape", UNSET))
 
         def _parse_supports_stop(data: object) -> bool | Unset | None:
             if data is None:
@@ -478,9 +527,11 @@ class ProviderType:
             model_apis=model_apis,
             oauth_scheme=oauth_scheme,
             operations=operations,
+            realtime_model_apis=realtime_model_apis,
             settings_schemas=settings_schemas,
             supports_destroy=supports_destroy,
             supports_model_discovery=supports_model_discovery,
+            supports_restricted_scrape=supports_restricted_scrape,
             supports_stop=supports_stop,
             supports_viewer=supports_viewer,
         )

@@ -40,6 +40,7 @@ class AgentConfigInput:
     """
     Attributes:
         model (str):
+        async_user_questions (bool | Unset):
         background_compaction (BackgroundCompactionPolicy | Unset): Host-selected overlap policy, separate from the
             common compaction trigger.
         builtin_skills (list[Literal['platform-operations']] | Unset):
@@ -74,6 +75,7 @@ class AgentConfigInput:
     """
 
     model: str
+    async_user_questions: bool | Unset = UNSET
     background_compaction: BackgroundCompactionPolicy | Unset = UNSET
     builtin_skills: list[Literal["platform-operations"]] | Unset = UNSET
     client_tools: list[ClientToolDefinition] | Unset = UNSET
@@ -113,6 +115,8 @@ class AgentConfigInput:
         from ..models.tool_search import ToolSearch
 
         model = self.model
+
+        async_user_questions = self.async_user_questions
 
         background_compaction: dict[str, Any] | Unset = UNSET
         if not isinstance(self.background_compaction, Unset):
@@ -274,6 +278,8 @@ class AgentConfigInput:
                 "model": model,
             }
         )
+        if async_user_questions is not UNSET:
+            field_dict["async_user_questions"] = async_user_questions
         if background_compaction is not UNSET:
             field_dict["background_compaction"] = background_compaction
         if builtin_skills is not UNSET:
@@ -357,6 +363,8 @@ class AgentConfigInput:
 
         d = dict(src_dict)
         model = d.pop("model")
+
+        async_user_questions = d.pop("async_user_questions", UNSET)
 
         _background_compaction = d.pop("background_compaction", UNSET)
         background_compaction: BackgroundCompactionPolicy | Unset
@@ -640,6 +648,7 @@ class AgentConfigInput:
 
         agent_config_input = cls(
             model=model,
+            async_user_questions=async_user_questions,
             background_compaction=background_compaction,
             builtin_skills=builtin_skills,
             client_tools=client_tools,

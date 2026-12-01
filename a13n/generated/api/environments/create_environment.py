@@ -7,13 +7,14 @@ from ...client import AuthenticatedClient, Client
 from ...models.environment_view import EnvironmentView
 from ...models.error_envelope import ErrorEnvelope
 from ...models.external_target_create import ExternalTargetCreate
+from ...models.inline_environment_create import InlineEnvironmentCreate
 from ...models.managed_environment_create import ManagedEnvironmentCreate
 from ...types import UNSET, Response, Unset
 
 
 def build_request(
     *,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -26,6 +27,8 @@ def build_request(
     }
 
     if isinstance(body, ManagedEnvironmentCreate):
+        _kwargs["json"] = body.to_dict()
+    elif isinstance(body, InlineEnvironmentCreate):
         _kwargs["json"] = body.to_dict()
     else:
         _kwargs["json"] = body.to_dict()
@@ -73,19 +76,18 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[EnvironmentView | ErrorEnvelope]:
     """Create Environment
 
-     Reserve a managed sandbox from a template (`creating`), or register an external envd target
-    (`ready`).
+     Create a managed instance from a template or provider recipe, or register an external envd target.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (ExternalTargetCreate | ManagedEnvironmentCreate):
+        body (ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -110,19 +112,18 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> EnvironmentView | ErrorEnvelope | None:
     """Create Environment
 
-     Reserve a managed sandbox from a template (`creating`), or register an external envd target
-    (`ready`).
+     Create a managed instance from a template or provider recipe, or register an external envd target.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (ExternalTargetCreate | ManagedEnvironmentCreate):
+        body (ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -142,19 +143,18 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[EnvironmentView | ErrorEnvelope]:
     """Create Environment
 
-     Reserve a managed sandbox from a template (`creating`), or register an external envd target
-    (`ready`).
+     Create a managed instance from a template or provider recipe, or register an external envd target.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (ExternalTargetCreate | ManagedEnvironmentCreate):
+        body (ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -177,19 +177,18 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient,
-    body: ExternalTargetCreate | ManagedEnvironmentCreate,
+    body: ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> EnvironmentView | ErrorEnvelope | None:
     """Create Environment
 
-     Reserve a managed sandbox from a template (`creating`), or register an external envd target
-    (`ready`).
+     Create a managed instance from a template or provider recipe, or register an external envd target.
 
     Args:
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
-        body (ExternalTargetCreate | ManagedEnvironmentCreate):
+        body (ExternalTargetCreate | InlineEnvironmentCreate | ManagedEnvironmentCreate):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

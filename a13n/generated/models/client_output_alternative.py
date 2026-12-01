@@ -23,6 +23,7 @@ class ClientOutputAlternative:
         name (str):
         schema (ClientOutputAlternativeSchema):
         description (None | str | Unset):
+        mode (Literal['blocking'] | Unset):
         resources (ClientOutputAlternativeResources | Unset):
     """
 
@@ -30,6 +31,7 @@ class ClientOutputAlternative:
     name: str
     schema: ClientOutputAlternativeSchema
     description: str | Unset | None = UNSET
+    mode: Literal["blocking"] | Unset = UNSET
     resources: ClientOutputAlternativeResources | Unset = UNSET
 
     def to_dict(self) -> dict[str, Any]:
@@ -44,6 +46,8 @@ class ClientOutputAlternative:
             description = UNSET
         else:
             description = self.description
+
+        mode = self.mode
 
         resources: dict[str, Any] | Unset = UNSET
         if not isinstance(self.resources, Unset):
@@ -60,6 +64,8 @@ class ClientOutputAlternative:
         )
         if description is not UNSET:
             field_dict["description"] = description
+        if mode is not UNSET:
+            field_dict["mode"] = mode
         if resources is not UNSET:
             field_dict["resources"] = resources
 
@@ -88,6 +94,10 @@ class ClientOutputAlternative:
 
         description = _parse_description(d.pop("description", UNSET))
 
+        mode = cast(Literal["blocking"] | Unset, d.pop("mode", UNSET))
+        if mode != "blocking" and not isinstance(mode, Unset):
+            raise ValueError(f"mode must match const 'blocking', got '{mode}'")
+
         _resources = d.pop("resources", UNSET)
         resources: ClientOutputAlternativeResources | Unset
         if isinstance(_resources, Unset):
@@ -100,6 +110,7 @@ class ClientOutputAlternative:
             name=name,
             schema=schema,
             description=description,
+            mode=mode,
             resources=resources,
         )
 

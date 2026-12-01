@@ -17,6 +17,7 @@ def build_request(
     session_id: str | Unset | None = UNSET,
     thread_id: str | Unset | None = UNSET,
     run_id: str | Unset | None = UNSET,
+    agent_id: str | Unset | None = UNSET,
     attribute: list[str] | Unset = UNSET,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -56,6 +57,13 @@ def build_request(
     else:
         json_run_id = run_id
     params["run_id"] = json_run_id
+
+    json_agent_id: str | Unset | None
+    if isinstance(agent_id, Unset):
+        json_agent_id = UNSET
+    else:
+        json_agent_id = agent_id
+    params["agent_id"] = json_agent_id
 
     json_attribute: list[str] | Unset = UNSET
     if not isinstance(attribute, Unset):
@@ -170,6 +178,7 @@ def sync_detailed(
     session_id: str | Unset | None = UNSET,
     thread_id: str | Unset | None = UNSET,
     run_id: str | Unset | None = UNSET,
+    agent_id: str | Unset | None = UNSET,
     attribute: list[str] | Unset = UNSET,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -196,6 +205,9 @@ def sync_detailed(
         session_id (None | str | Unset): Scope a comparison across Threads to this Session.
         thread_id (None | str | Unset):
         run_id (None | str | Unset):
+        agent_id (None | str | Unset): Match the owning Service Run's recorded Agent ID. Traces
+            without Agent correlation are excluded; omit this filter to retain historical lookup
+            behavior.
         attribute (list[str] | Unset):
         started_after (datetime.datetime):
         started_before (datetime.datetime):
@@ -224,6 +236,7 @@ def sync_detailed(
         session_id=session_id,
         thread_id=thread_id,
         run_id=run_id,
+        agent_id=agent_id,
         attribute=attribute,
         started_after=started_after,
         started_before=started_before,
@@ -251,6 +264,7 @@ def sync(
     session_id: str | Unset | None = UNSET,
     thread_id: str | Unset | None = UNSET,
     run_id: str | Unset | None = UNSET,
+    agent_id: str | Unset | None = UNSET,
     attribute: list[str] | Unset = UNSET,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -277,6 +291,9 @@ def sync(
         session_id (None | str | Unset): Scope a comparison across Threads to this Session.
         thread_id (None | str | Unset):
         run_id (None | str | Unset):
+        agent_id (None | str | Unset): Match the owning Service Run's recorded Agent ID. Traces
+            without Agent correlation are excluded; omit this filter to retain historical lookup
+            behavior.
         attribute (list[str] | Unset):
         started_after (datetime.datetime):
         started_before (datetime.datetime):
@@ -306,6 +323,7 @@ def sync(
         session_id=session_id,
         thread_id=thread_id,
         run_id=run_id,
+        agent_id=agent_id,
         attribute=attribute,
         started_after=started_after,
         started_before=started_before,
@@ -327,6 +345,7 @@ async def asyncio_detailed(
     session_id: str | Unset | None = UNSET,
     thread_id: str | Unset | None = UNSET,
     run_id: str | Unset | None = UNSET,
+    agent_id: str | Unset | None = UNSET,
     attribute: list[str] | Unset = UNSET,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -353,6 +372,9 @@ async def asyncio_detailed(
         session_id (None | str | Unset): Scope a comparison across Threads to this Session.
         thread_id (None | str | Unset):
         run_id (None | str | Unset):
+        agent_id (None | str | Unset): Match the owning Service Run's recorded Agent ID. Traces
+            without Agent correlation are excluded; omit this filter to retain historical lookup
+            behavior.
         attribute (list[str] | Unset):
         started_after (datetime.datetime):
         started_before (datetime.datetime):
@@ -381,6 +403,7 @@ async def asyncio_detailed(
         session_id=session_id,
         thread_id=thread_id,
         run_id=run_id,
+        agent_id=agent_id,
         attribute=attribute,
         started_after=started_after,
         started_before=started_before,
@@ -406,6 +429,7 @@ async def asyncio(
     session_id: str | Unset | None = UNSET,
     thread_id: str | Unset | None = UNSET,
     run_id: str | Unset | None = UNSET,
+    agent_id: str | Unset | None = UNSET,
     attribute: list[str] | Unset = UNSET,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -432,6 +456,9 @@ async def asyncio(
         session_id (None | str | Unset): Scope a comparison across Threads to this Session.
         thread_id (None | str | Unset):
         run_id (None | str | Unset):
+        agent_id (None | str | Unset): Match the owning Service Run's recorded Agent ID. Traces
+            without Agent correlation are excluded; omit this filter to retain historical lookup
+            behavior.
         attribute (list[str] | Unset):
         started_after (datetime.datetime):
         started_before (datetime.datetime):
@@ -462,6 +489,7 @@ async def asyncio(
             session_id=session_id,
             thread_id=thread_id,
             run_id=run_id,
+            agent_id=agent_id,
             attribute=attribute,
             started_after=started_after,
             started_before=started_before,

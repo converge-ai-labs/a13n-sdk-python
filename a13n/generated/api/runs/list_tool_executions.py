@@ -6,6 +6,7 @@ import httpx2 as httpx
 
 from ...client import AuthenticatedClient, Client
 from ...models.error_envelope import ErrorEnvelope
+from ...models.execution_kind import ExecutionKind
 from ...models.execution_page import ExecutionPage
 from ...types import UNSET, Response, Unset
 
@@ -17,6 +18,7 @@ def build_request(
     active: bool | Unset | None = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset | None = UNSET,
+    kind: ExecutionKind | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -47,6 +49,15 @@ def build_request(
     else:
         json_cursor = cursor
     params["cursor"] = json_cursor
+
+    json_kind: str | Unset | None
+    if isinstance(kind, Unset):
+        json_kind = UNSET
+    elif isinstance(kind, ExecutionKind):
+        json_kind = kind.value
+    else:
+        json_kind = kind
+    params["kind"] = json_kind
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -102,6 +113,7 @@ def sync_detailed(
     active: bool | Unset | None = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset | None = UNSET,
+    kind: ExecutionKind | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | ExecutionPage]:
     """List Tool Executions
@@ -112,6 +124,7 @@ def sync_detailed(
         active (bool | None | Unset):
         limit (int | Unset):
         cursor (None | str | Unset):
+        kind (ExecutionKind | None | Unset):
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
@@ -130,6 +143,7 @@ def sync_detailed(
         active=active,
         limit=limit,
         cursor=cursor,
+        kind=kind,
         x_workspace_id=x_workspace_id,
     )
 
@@ -148,6 +162,7 @@ def sync(
     active: bool | Unset | None = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset | None = UNSET,
+    kind: ExecutionKind | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | ExecutionPage | None:
     """List Tool Executions
@@ -158,6 +173,7 @@ def sync(
         active (bool | None | Unset):
         limit (int | Unset):
         cursor (None | str | Unset):
+        kind (ExecutionKind | None | Unset):
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
@@ -177,6 +193,7 @@ def sync(
         active=active,
         limit=limit,
         cursor=cursor,
+        kind=kind,
         x_workspace_id=x_workspace_id,
     ).parsed
 
@@ -189,6 +206,7 @@ async def asyncio_detailed(
     active: bool | Unset | None = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset | None = UNSET,
+    kind: ExecutionKind | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> Response[ErrorEnvelope | ExecutionPage]:
     """List Tool Executions
@@ -199,6 +217,7 @@ async def asyncio_detailed(
         active (bool | None | Unset):
         limit (int | Unset):
         cursor (None | str | Unset):
+        kind (ExecutionKind | None | Unset):
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
@@ -217,6 +236,7 @@ async def asyncio_detailed(
         active=active,
         limit=limit,
         cursor=cursor,
+        kind=kind,
         x_workspace_id=x_workspace_id,
     )
 
@@ -233,6 +253,7 @@ async def asyncio(
     active: bool | Unset | None = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset | None = UNSET,
+    kind: ExecutionKind | Unset | None = UNSET,
     x_workspace_id: str | Unset | None = UNSET,
 ) -> ErrorEnvelope | ExecutionPage | None:
     """List Tool Executions
@@ -243,6 +264,7 @@ async def asyncio(
         active (bool | None | Unset):
         limit (int | Unset):
         cursor (None | str | Unset):
+        kind (ExecutionKind | None | Unset):
         x_workspace_id (None | str | Unset): The workspace ID a login session acts in; required
             with a login session. An API key acts in its own workspace and needs none; naming another
             is forbidden.
@@ -263,6 +285,7 @@ async def asyncio(
             active=active,
             limit=limit,
             cursor=cursor,
+            kind=kind,
             x_workspace_id=x_workspace_id,
         )
     ).parsed

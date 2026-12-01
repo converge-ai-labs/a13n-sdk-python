@@ -1,0 +1,52 @@
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, Literal, TypeVar, cast
+
+from attrs import define as _attrs_define
+
+T = TypeVar("T", bound="SuccessfulResponse")
+
+
+@_attrs_define(repr=False)
+class SuccessfulResponse:
+    """
+    Attributes:
+        status (Literal['succeeded']):
+        value (Any):
+    """
+
+    status: Literal["succeeded"]
+    value: Any
+
+    def to_dict(self) -> dict[str, Any]:
+        status = self.status
+
+        value = self.value
+
+        field_dict: dict[str, Any] = {}
+
+        field_dict.update(
+            {
+                "status": status,
+                "value": value,
+            }
+        )
+
+        return field_dict
+
+    @classmethod
+    def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        d = dict(src_dict)
+        status = cast(Literal["succeeded"], d.pop("status"))
+        if status != "succeeded":
+            raise ValueError(f"status must match const 'succeeded', got '{status}'")
+
+        value = d.pop("value")
+
+        successful_response = cls(
+            status=status,
+            value=value,
+        )
+
+        return successful_response

@@ -3,6 +3,7 @@ from enum import StrEnum
 
 class CompareAgentRevisionsSection(StrEnum):
     ALL = "all"
+    ASYNC_USER_QUESTIONS = "async_user_questions"
     BUILTIN_SKILLS = "builtin_skills"
     CLIENT_TOOLS = "client_tools"
     CONNECTION_TOOLS = "connection_tools"

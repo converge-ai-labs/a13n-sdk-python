@@ -26,8 +26,8 @@ At execution, accepted input distinguishes message content from a deferred-resul
 - A **session** groups related threads. Its `last_run_id` names the most recently accepted run of any of its threads.
 - A **thread** advances one history at a time. It has an inbox, desired environment and memory mounts ([06](06-environments.md#mounts), [11](11-memory.md#mounts)) and caller headers ([04](04-resources.md#caller-headers)).
 - An **entry** is one queued input: a `message`, `child_result`, `child_message`, `tool_result`, `browser_handback` or `desktop_handback`. Only a pending `message` can be edited.
-- A **run** starts from one source, either an entry or the answers that resume a waiting run. It freezes an agent revision, options and an execution identity, and may incorporate further compatible entries. Its initial history never changes.
-- An **attempt** executes a run under a renewable lease. Recovery and handoff replace the attempt; the run and its assigned inputs stay.
+- A **run** starts from one source: an inbox entry, the answers that resume a waiting run, or redemption of a realtime session ticket. It freezes an agent revision, options and an execution identity, and may incorporate further compatible entries. Its initial history never changes.
+- An **attempt** executes a run under a renewable lease. Ordinary run recovery and handoff replace the attempt while preserving the run and its assigned inputs. A realtime run has at most one attempt.
 - A **checkpoint** is resumable Harness state, committed by moving the run's pointer to an immutable object. The display committed with it is what viewers see ([07](07-facts-and-delivery.md#checkpoints-and-display)). A checkpoint never rolls back external effects.
 
 [Schedules](13-schedules.md#objects-and-ownership) select a mutable Session/Thread target, create new Threads or queue messages in a fixed Thread. Their trigger Entry and waiting/resume Run associations are owned by that contract; ordinary input and Run lifecycles remain unchanged.
@@ -50,7 +50,7 @@ A Session optionally carries a caller-owned `title` and structured `origin`, ind
 
 ## Execution queries
 
-Read-only JSON queries expose Session and Thread lists/details, inbox lists/entries, Thread Runs, Run details, a Run's agent, display items and saved content, lineage, Attempt lists/details, traces and Findings through the HTTP API and explicitly admitted MCP operations. Live output streams and execution commands remain outside internal platform admission.
+Read-only JSON queries expose Session and Thread lists/details, inbox lists/entries, Thread Runs, Run details, a Run's agent, display items and saved content, lineage, Attempt lists/details, traces and Findings through the HTTP API and explicitly admitted MCP operations. The client-only realtime availability query checks whether the caller can open a voice connection for its current selection. Live output streams, fork and resume remain outside internal platform admission. The separate opt-in `execution_control` group admits the commands described below. Thread detail includes desired `environment_mounts` and their Thread version from one database statement; lists, submission receipts and stream Thread views retain their smaller shape. Run detail continues to expose that Run's accepted mounts.
 
 `GET /runs` searches within the selected workspace independently of Session IDs. Optional `agent_id`, `session_id`, `thread_id`, `principal_id` and `status` filters combine with timezone-aware `created_after` (inclusive) and `created_before` (exclusive) bounds on Run creation time. Results use newest-first `(created_at, id)` keyset pagination; cursors are bound to workspace and filters. Time bounds must be ordered. This finds historical failures, unlike Session filters based on each Session's latest Run.
 
@@ -68,11 +68,23 @@ Default excerpt budgets are 8 KiB per user message (6 KiB head, 2 KiB tail) and 
 
 The private tail object keeps per-message terms, compact user terms and completed/pending display ordinals. Recovery restores this ledger without reindexing inherited history or resurrecting evicted messages. Runtime term reference counts remove a term only when no retained message references it. Failed transactions discard candidate caches; unchanged term sets skip the vector write. Changed vectors are still complete PostgreSQL values and incur normal MVCC/TOAST/GIN work; this is not an in-place delta update. Retention logs contain sizes/counts, never text.
 
+## Independent conversation tools
+
+`execution_control` is default disabled, including in Composer. `create_thread`, `send_thread_message` and `interrupt_run` are writes whose inherited permission is `ask`. All invoke the existing submission or interruption use case with the authenticated, Run-constrained principal and current workspace. Existing Agent, Session/App ownership, environment, archive and inbox checks remain authoritative. They impose no separate creator-only target policy and create no subagent relationship or automatic child-result delivery.
+
+`create_thread` accepts an Agent, optional revision, first text message, idempotency key, optional existing Session ID or new Session title/labels, and optional normal initial environment mounts. Omitted Session selection creates a Session. Omitted mounts use normal Agent defaults. Caller history, MCP headers, context and bot-specific identity are not copied. `send_thread_message` accepts the target Thread, Agent/revision, text, `steer|next_run` delivery and idempotency key. Both return Session, Thread and entry IDs with entry state and nullable Run ID/state. Submission is distinct from execution completion; ordinary execution queries provide progress and output.
+
+Creation and message submission retain principal/workspace idempotency and authority checks before replay. An exact retry reuses the original key and arguments; a mismatched request fails. Replays may expose later assignment or state. Audit records commit with each new mutation, recording the target Thread and entry and the calling Run/Attempt when present, without message content. Replays do not create another audit event.
+
+`interrupt_run` returns Run ID, Thread ID, status and cancellation-request time. It cancels accepted work or asks running work to stop at a safe boundary; it preserves the existing sealed-outcome conflicts. Repeated cancellation requests are harmless and do not add duplicate audit events. Cancellation stops automatic queue advancement until an explicit action continues the Thread; interruption does not archive it or establish a bot-specific persistent pause. Bare Session/Run creation, fork, resume and bot-specific lifecycle controls are not part of this group.
+
 ## Model-visible execution identity
 
 At each normal model request, the Service adds a `service-context` JSON block with `service_run_id` from the executing Run and, for known native targets, the current [Computer admission projection](06a-environment-management.md#model-visible-admission). This is the ID used as `run_id` in Service Run query APIs and tools; query guidance belongs in the built-in platform operations skill. The Harness context's `harness_run_id` identifies one Harness execution and is not a Service Run resource ID. These identifiers grant no additional authority.
 
 Root agents and inline subagents receive the containing Service Run ID; their Harness execution IDs remain distinct. Recovery and handoff retain the Service Run ID, while a successor or separately scheduled child Run receives its own ID. Fresh context uses current execution bindings, leaving historical context unchanged under the [Harness projection contract](../a13n-harness/09-context-and-memory.md#eligible-requests-and-placement).
+
+Accepted environment entries remain fixed, but a running Run may append named environments through [Agent-initiated connections](06-environments.md#agent-initiated-connections). The next root model request sees the updated environment context. Retained tool executions keep the environment snapshot visible when they were admitted.
 
 ## Request context
 
@@ -160,6 +172,13 @@ inbox_entries
   UNIQUE (workspace_id, principal_id, request_key) WHERE request_key IS NOT NULL
   UNIQUE (child_run_id) WHERE kind = 'child_result'
 
+realtime_tickets
+  digest PRIMARY KEY  workspace_id  expires_at  request
+  INDEX (workspace_id, expires_at)
+
+realtime_calls
+  run_id PRIMARY KEY  transport  credential  provider_session NULL  hangup_retry_at NULL
+
 runs
   id  organization_id  workspace_id  session_id  thread_id  agent_id  agent_revision_id
   revision_selection  principal_id  authority  options  options_digest  mcp_headers  environment_mounts
@@ -172,11 +191,11 @@ runs
   checkpoint NULL  tail NULL  output NULL  failure NULL  usage_at_seal NULL
   labels  started_at NULL  sealed_at NULL  version  created_at  updated_at
   revision_selection IN ('pinned', 'default', 'inherited', 'snapshot')
-  trigger IN ('input', 'queued', 'resume', 'child_result', 'child_message', 'tool_result', 'browser_handback', 'desktop_handback', 'spawned')
+  trigger IN ('input', 'queued', 'resume', 'child_result', 'child_message', 'tool_result', 'browser_handback', 'desktop_handback', 'spawned', 'realtime')
   lineage IN ('root', 'continue', 'fork')
   status IN ('accepted', 'running', 'waiting', 'completed', 'failed', 'cancelled')
   wait_reason IN ('approval', 'call', 'multiple')
-  CHECK ((source_entry_id IS NULL) <> (resume IS NULL))
+  CHECK ((source_entry_id IS NULL) = (trigger IN ('resume', 'realtime')))
   CHECK ((resume IS NULL) = (resumed_by_id IS NULL))
   CHECK ((request_key IS NULL) = (request_digest IS NULL))
   CHECK (request_key IS NULL OR resume IS NOT NULL)
@@ -223,7 +242,7 @@ Triggers enforce what a CHECK cannot:
 
 `last_run_id` is the most recently sealed run, whatever its outcome: the history a successor continues. A run sealed before its first checkpoint leaves the state it started from, so continuation reads the nearest checkpoint along its parents. `runs.checkpoint` and `runs.tail` are typed pointers to immutable objects ([07](07-facts-and-delivery.md#checkpoints-and-display)); they move only in fenced worker transactions and freeze at seal. Changes confined to `checkpoint`, `tail`, `memory_cursors` and `search_vector` keep the run's version, so a checkpoint commit changes no run ETag.
 
-`runs.options` holds the message's options frozen at acceptance (`labels`, `max_usage`, `overrides` with pins resolved), and the run's `labels` start as the options' labels. `runs.options_digest` is the SHA-256 of the canonical JSON of the options as the source submitted them; a resume or child-result successor inherits its origin's. `runs.mcp_headers` holds the thread's caller headers frozen at acceptance; no view shows them. `runs.environment_mounts` is the mount set frozen at acceptance, `[{name, environment_id, working_directory}]`. `runs.memory_mounts` is the memory mount set frozen at acceptance, `[{name, memory_id, access, recall, space_id, roots}]` (Space identity and roots are absent on standalone mounts), and `runs.memory_cursors` holds, per memory and visible scope, the cursor of the memory context its committed history holds ([11](11-memory.md#execution)). `max_attempts` is `worker.max_attempts` at acceptance.
+`runs.options` holds the message's options frozen at acceptance (`labels`, `max_usage`, `overrides` with pins resolved), and the run's `labels` start as the options' labels. `runs.options_digest` is the SHA-256 of the canonical JSON of the options as the source submitted them; a resume or child-result successor inherits its origin's. `runs.mcp_headers` holds the thread's caller headers frozen at acceptance; no view shows them. `runs.environment_mounts` records individually frozen mount selections, including their directory, permission ceiling and Session binding/version. Acceptance installs the initial set; authorized [agent connections](06-environments.md#agent-initiated-connections) may append named mounts while running. `runs.memory_mounts` is the memory mount set frozen at acceptance, `[{name, memory_id, access, recall, space_id, roots}]` (Space identity and roots are absent on standalone mounts), and `runs.memory_cursors` holds, per memory and visible scope, the cursor of the memory context its committed history holds ([11](11-memory.md#execution)). `max_attempts` is `worker.max_attempts` at acceptance.
 
 The thread `version` changes on every inbox, mount, pointer, header, label or archive change; inserting or updating entries and changing mounts bump it by trigger. It is the ETag for inbox, mount and header edits and the change signal of the [session stream](07-facts-and-delivery.md#the-session-stream).
 
@@ -283,16 +302,26 @@ An append or pending edit that would exceed either limit is `rate_limited` with 
 | Otherwise                                                   | The lowest-position pending entry                                                                      |
 | Latest sealed run failed or cancelled (paused), in addition | Only the explicit entry of the current submission; unrelated pending entries never replace it          |
 
-Every waiting run requires an explicit resume, including a wait containing only questions. Ordinary messages and child results stay pending regardless of when they arrive; acceptance returns before scanning them. Once eligible, `accept` examines up to 16 pending entries per call. An entry whose start is refused fails in place with the refusal's code, or a conflict's reason (such as `environment_limit`), inside its own savepoint, and the next candidate is tried. A transient refusal (`unavailable`) aborts the whole transaction instead: the caller gets 503 and nothing is stored.
+Every waiting run requires an explicit resume, including a wait containing only questions. Ordinary messages and child results stay pending regardless of when they arrive; acceptance returns before scanning them. Once eligible, `accept` examines up to 16 pending entries per call. A permanent business refusal fails the entry in place with the refusal's code, or a conflict's reason, inside its own savepoint, and the next candidate is tried. A temporary refusal or internal error aborts the whole transaction instead. A new submission stores nothing; a previously committed pending entry remains pending for native acceptance to revisit. HTTP callers receive the original Service error. Atomic initial-resource acceptance still rolls back the complete new Thread on any refusal.
 
 `start_run` starts from a loaded source: its principal, still valid with its frozen authority ([03](03-tenancy.md#execution-authority)); its revision, which is the pinned revision (`pinned`), the agent's default (`default`), the origin run's revision for resume and child-result sources (`inherited`), or the owning Thread's retained definition (`snapshot`); and its options, with a message's overrides validated against that revision and frozen. The submission's own entry is loaded by its validation in the same transaction, and every other source by `accept` or the operation that starts it. A resume or child-result successor inherits its origin's options, overrides included; options are never reconstructed from an editable entry, a changed default or a later thread edit. Under the thread lock, `start_run`:
 
 1. Checks that the workspace is not archived (`disabled`).
 2. Chooses the parent: the thread's last sealed run (`continue`), otherwise a fork thread's origin run (`fork`), otherwise none (`root`).
 3. Freezes the environment mount set ([06](06-environments.md#mounts)) and the memory mount set, which at the thread's first acceptance first takes the agent's default memory mounts ([11](11-memory.md#mounts)), checks that each asset of a message source still reaches the model under the selected revision, frozen overrides and frozen mounts ([files](#how-files-reach-the-model)), and asks the admission policy ([09](09-runtime.md#extension-points)) to accept the run.
-4. Inserts the accepted run with the thread's `mcp_headers` frozen into `runs.mcp_headers` and its parent's memory cursors for the memories still mounted under the same name, assigns the source entry, sets `threads.current_run_id` and the session's `last_run_id`, stages `run.accepted` webhooks ([07](07-facts-and-delivery.md#lifecycle-webhooks)) and registers the after-commit claim wakeup ([09](09-runtime.md#worker-claim-wakeups)).
+4. Inserts the accepted run with the thread's `mcp_headers` frozen into `runs.mcp_headers` and its parent's memory cursors for the memories still mounted under the same name, assigns the source entry when present, sets `threads.current_run_id` and the session's `last_run_id`, stages `run.accepted` webhooks ([07](07-facts-and-delivery.md#lifecycle-webhooks)) and registers the after-commit claim wakeup ([09](09-runtime.md#worker-claim-wakeups)).
 
-The trigger records why the run started: `input` (the submission's own entry), `queued` (an earlier entry), `resume`, the kind of the internal entry that started it, or `spawned` (a child's first run).
+The trigger records why the run started: `input` (the submission's own entry), `queued` (an earlier entry), `resume`, the kind of the internal entry that started it, `spawned` (a child's first run), or `realtime` (a redeemed voice session ticket).
+
+### Submission failures and retries
+
+Ordinary messages, Schedule occurrences and Connector events use the same existing-Thread preparation function: scoped lookup and acceptance lock, open-state and App ownership checks, then message validation and Inbox append with the caller's explicit execution authority. The caller owns its transaction, idempotency, source attribution and acceptance; Schedule delegation ceilings and occurrence markers remain intact.
+
+Native submission and acceptance share temporary-error classification. `unavailable`, `rate_limited` and `request_timeout` are temporary. Conflicts require an explicit kind/reason match: Workspace `environment_limit` and Browser `browser_preparing` can resolve without changing the input. Unrecognized conflicts are not automatically retried. Database disconnects, serialization/deadlock conflicts, lock/statement timeouts, server shutdown/recovery and connection exhaustion can retry the whole transaction. Constraint violations, invalid SQL, authentication failures and unknown programming errors are not presumed temporary. An unexplained failure to accept an atomic first Run is an internal error, not proof of temporary capacity pressure.
+
+Schedule and Connector dispatch use exponential backoff starting at five seconds, capped at five minutes, with 80–100% jitter. A finite nonnegative numeric `retry_after_seconds` is a minimum wait even when it exceeds that cap; invalid hints are ignored. Schedule deadlines and each source's attempt limit remain separate. After rollback, failure recording checks that the original source is still pending; a committed receipt wins over a lost commit response. Cancellation propagates and does not consume an attempt. Failed source records retain safe error codes and bounded machine reasons; diagnostic logs exclude exception messages, SQL and input contents.
+
+A committed Inbox receipt is a successful handoff, including a message queued behind an active Run. Later acceptance or Run failure does not cause Schedule or Connector dispatch to append the message again. These retry rules do not apply to remote subscription creation or Agent tool/model calls.
 
 ### Editing queued input
 
@@ -356,6 +385,8 @@ A worker scans every `worker.scan_seconds` and wakes early on a Redis marker ([0
 
 Claim takes run → attempt → execution context and never the Thread row; archive and interrupt take thread → run, so the run lock arbitrates between them. A Thread's execution context colocates overlapping attempts and retained Environment work on one worker. Existing unexpired attempt and retained-execution leases maintain this affinity; an idle context has no independent lease or heartbeat. Claim filters another live owner before applying the batch limit. Once no live lease remains, a successor claims the context and advances its ownership generation. Claim does not recheck cancellation or archive: interrupt and archive seal an accepted run at once, so an accepted run never carries a cancellation request. A run is claimable only when the checkpoint it continues from (its own, or before its first commit its parent's) has a format no newer than the worker's, so a newer format waits for a worker that reads it; supported older formats are read and upgraded at the next checkpoint, while unsupported older formats are claimed and fail with `checkpoint_incompatible`.
 
+The final primary model uses a realtime API exactly when the Run trigger is `realtime`. This trigger starts directly from ticket redemption, has no source Inbox entry or resume payload, and uses a dedicated realtime Worker slot. A lost realtime Attempt seals its Run at lease expiry. Realtime Runs end on handoff or other recovery instead of creating a successor Attempt. A new connection can continue the Thread from its committed history. [Realtime conversations](09-runtime.md#realtime-conversations) owns the transport and startup deadline.
+
 A claim batch is atomic: attempt creation, run updates, lifecycle deliveries and takeover cleanup intents commit together. Any failure, including a deferred constraint failure at commit, rolls back the entire batch; there is no per-run fallback. Leases and successful-claim observations are published only after commit. A failed claim is logged and retried after one scan interval without disturbing running attempts.
 
 One predicate, evaluated after the relevant locks with fresh database time, proves a worker still holds its attempt:
@@ -418,7 +449,7 @@ Harness owns the actual invocation, coroutine and native process handle. Each wo
 
 A retained CodeAct execution is the whole original evaluation, including nested awaits. Its runtime bindings and clients remain on the admitting worker until cleanup finishes. Explicit CodeAct `store`/`load`/`forget` values have one PostgreSQL owner per Thread; writes survive Run checkpoint changes and later evaluation failure. Temporary interpreter bindings remain local. A later Run never replaces shared values with a stale checkpoint snapshot.
 
-### Ownership and lifetime
+### Worker ownership and lifetime
 
 Admission durably records the invocation under the current Attempt lease before effects start. Thereafter, only its current worker incarnation and secret lease may publish progress or a terminal result. A successor may claim a recoverable native Shell after relinquishment or lease expiry, replacing the secret lease before reconnecting. Its renewable lease is independent of the originating Run's status. Dependent calls recheck current principal authority against the original accepted ceiling, cancellation and the retained lease. The worker renews leases while cancellation cleanup is running. New calls are refused after cancellation, revocation or lease loss; accepted effects may already have happened. Cancellation and principal revocation still permit the original invocation's bounded process termination, wait and release while its retained lease remains valid. Cleanup does not authorize new effects, another owner, or an expired lease.
 
@@ -436,7 +467,7 @@ Only locally active invocations, including their cleanup and terminal publicatio
 
 An execution retains its frozen Environment mounts as active use until terminal publication or owner-loss reconciliation. A native Shell awaiting takeover remains active use even after its lease expires. Native completion is published durably before releasing its original process handle; the same live owner lease permits that final cleanup. Cancellation acceptance alone cannot release a mount. Host clients, Toolsets, Environment execution scopes and nested bindings close only when all retained users release them.
 
-Archiving a Thread requests cancellation of every nonterminal retained execution in that Thread, including calls from older completed Runs. Archive and initial admission serialize on the Thread lock, so a late admission cannot escape cancellation.
+Archiving a Thread requests cancellation of every nonterminal worker-backed execution in that Thread, including calls from older completed Runs. Archive and initial admission serialize on the Thread lock, so a late admission cannot escape cancellation.
 
 Explicit Thread-ordering opt-ins span workers and attempts under the [Harness execution contract](../a13n-harness/07-tool-execution.md#host-held-tool-executions). The native per-tool batch flag does not opt into that wider ordering. The same normalized intent governs both local calls and the durable older-attempt gate: an explicitly sequential call waits for all earlier active invocations; a later ordinary call waits for earlier explicit sequential ones. Ordinary calls may otherwise overlap, including independent CodeAct/browser work after a live Shell receipt. A retained call stays `queued` while waiting for these barriers and becomes `running` only when dispatch may begin. Recovery recognizes admitted tool-call identities and returns their retained receipt or outcome instead of replaying them, even when the Run checkpoint still shows a pending call.
 
@@ -458,15 +489,15 @@ Workspace readers inspect executions by exact Thread and execution ID through a 
 
 ### Results and delivery
 
-Terminal publication persists the Harness result, retry prompt and spill content as an immutable object, then commits its pointer and one deduplicated `tool_result` outbox intent for a released foreground call. Service owns the completion notice. Its model input keeps the inbox entry ID for consumption and identifies the completed execution for Harness notification suppression. Inspection of status and result availability does not consume the result. Agent result retrieval and first mailbox delivery acknowledge it. Managed inline Findings analyses instead acknowledge native results only in the transaction committing their answering checkpoint; foreground reconciliation never starts delivered retention early. They restore retained results in the same Run and suppress completion-triggered inbox successors, as specified in [Findings and analysis](07-facts-and-delivery.md#findings-and-analysis). Human HTTP inspection, including result reads and automatic observation refresh, never acknowledges delivery, shortens retention or suppresses the completion notification. The mailbox contains only the execution ID, tool name and status; full errors and retry prompts remain in the retained result. Recovery and late foreground release reuse the existing outbox intent without resetting an active claim or settled delivery. Delivery requires a current outbox claim, participates in inbox capacity, and appends at most once. A full inbox defers delivery without acknowledging it. Normal acceptance determines whether a hint steers active work or starts a successor; paused and waiting Threads retain their ordinary rules. An archived Thread or interrupted origin suppresses automatic continuation.
+Worker-backed terminal publication persists the Harness result, retry prompt and spill content as an immutable object, then commits its pointer and one deduplicated `tool_result` outbox intent for a released foreground call. Service owns the completion notice. Its model input keeps the inbox entry ID for consumption and identifies the completed execution for Harness notification suppression. Inspection of status and result availability does not consume the result. Agent result retrieval and first mailbox delivery acknowledge it. Managed inline Findings analyses instead acknowledge native results only in the transaction committing their answering checkpoint; foreground reconciliation never starts delivered retention early. They restore retained results in the same Run and suppress completion-triggered inbox successors, as specified in [Findings and analysis](07-facts-and-delivery.md#findings-and-analysis). Human HTTP inspection, including result reads and automatic observation refresh, never acknowledges delivery, shortens retention or suppresses the completion notification. Worker-backed notices carry the execution ID, tool name and status; full errors and retry prompts remain in the retained result. Recovery and late foreground release reuse the existing outbox intent without resetting an active claim or settled delivery. Delivery requires a current outbox claim, participates in inbox capacity, and appends at most once. A full inbox defers delivery without acknowledging it. Normal acceptance determines whether a hint steers active work or starts a successor; paused and waiting Threads retain their ordinary rules. An archived Thread suppresses automatic continuation; an interrupted origin also suppresses worker-backed completions.
 
 Results expire at the earlier of completion plus `tool_executions.max_retention_seconds` and first delivery plus `tool_executions.delivered_retention_seconds`. Repeated reads do not extend retention. Expired records disappear from public reads; bounded cleanup removes payload bytes while retaining invocation identity evidence against replay. Active executions have no result-expiry deadline. Late usage retains the original Run/Attempt attribution and follows [usage records](07-facts-and-delivery.md#usage-records), without rewriting `usage_at_seal`.
 
 ```
 tool_executions
-  id  organization_id  workspace_id  thread_id  run_id  attempt_id  worker_id
-  lease_token_hash  lease_expires_at  status  sequential  record  environment_mounts
-  shell NULL  result_ref NULL  payload_pruned  created_at  completed_at NULL
+  id  organization_id  workspace_id  thread_id  run_id  attempt_id  worker_id NULL
+  lease_token_hash NULL  lease_expires_at NULL  status  sequential  record  environment_mounts
+  shell NULL  mcp_task NULL  external NULL  result_ref NULL  payload_pruned  created_at  completed_at NULL
   cancel_requested_at NULL  first_delivered_at NULL  expires_at NULL
   status IN ('queued', 'running', 'succeeded', 'failed', 'cancelled', 'lost')
   CHECK ((status IN ('queued', 'running')) = (completed_at IS NULL))
@@ -480,7 +511,17 @@ thread_codeact
   thread_id PRIMARY KEY  values
 ```
 
-Thread-scoped list, detail and result queries require `read`; cancellation requires `run`. Lists use newest-first `(created_at, id)` pagination with optional originating Service `run_id` and `active` filters. Views retain Harness execution identity and expose Service Run, Attempt and worker correlation, never lease secrets. Result reads use bounded versioned text fragments. Cancellation returns 202 with the current observation, not proof of termination. The Console inspects these records within existing Thread and Run views. Completion-triggered Runs render as system tool notifications with tool name, status and execution ID, without user attribution or raw envelope JSON.
+Thread-scoped list, detail and result queries require `read`; cancellation requires `run`. Lists use newest-first `(created_at, id)` pagination with optional originating Service `run_id`, `active`, and `kind` filters (`shell`, `mcp_task`, `external`). Views retain Harness execution identity and expose Service Run, Attempt and worker correlation, never lease secrets. Result reads use bounded versioned text fragments. Cancellation returns 202 with the current observation. For worker-backed calls, terminal status follows execution cleanup. The Console inspects these records within existing Thread and Run views. Completion-triggered Runs render as system tool notifications with tool name, status and execution ID, without user attribution or raw envelope JSON.
+
+### External requests
+
+An Agent revision enables `ask_user_question_async` with `async_user_questions: true` and declares application-executed asynchronous tools with `client_tools[].mode: "async"`. Both modes return a retained Tool Execution receipt while the Run continues. Blocking tools and questions keep their resume contract; terminal client-tool output is always blocking.
+
+An external execution begins in `running` with a frozen descriptor for its kind, tool identity and arguments and `awaiting_response: true`. Admission is create-if-absent by execution identity: a retry returns the existing record, including after settlement. A Thread permits up to eight open external executions. They have no worker lease, native Shell or MCP task handle, and do not join worker backlog, recovery, lease expiry or sequential barriers. They survive the originating Run's termination.
+
+A principal with `run` authority on the execution's workspace can settle it through `POST /threads/{thread}/tool-executions/{execution}/respond`. Questions require human authority. Requests carry `{"status":"succeeded","value":…}` validated against the frozen declaration, or `{"status":"failed","error":"…"}` with an error of at most 2,048 characters. Settlement closes the request and stores the immutable result. The same normalized response returns the settled view; a different response or a cancelled execution returns 409. Archived Threads reject responses. Cancelling an open external execution or archiving its Thread immediately closes it as `cancelled` without a completion notice.
+
+Successful and failed responses enqueue one durable release notice in the same transaction as settlement. An active Run receives it as steering input and acknowledges it with a checkpoint. A waiting Run keeps it queued until the explicit resume. For an idle Thread, a response can start a Run even after failure or cancellation; automatic starts inherit the originating authority and compatible model and options. Idle realtime Threads consume background notices when a new realtime Run is opened.
 
 ### Durable MCP input
 
