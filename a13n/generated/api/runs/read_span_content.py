@@ -4,7 +4,7 @@ from urllib.parse import quote
 import httpx
 
 from ...models.read_span_content_section import ReadSpanContentSection
-from ...models.span_content_page import SpanContentPage
+from ...models.text_read import TextRead
 from ...types import OMIT, Omit
 
 
@@ -64,9 +64,9 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> SpanContentPage:
+def _parse_response(response: httpx.Response) -> TextRead:
     if response.status_code == 200:
-        response_200 = SpanContentPage.from_dict(response.json())
+        response_200 = TextRead.from_dict(response.json())
 
         return response_200
 

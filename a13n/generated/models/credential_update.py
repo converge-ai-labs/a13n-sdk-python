@@ -15,11 +15,11 @@ class CredentialUpdate:
     """
     Attributes:
         description (None | str | Omit):
-        name (None | str | Omit):
+        name (str | Omit):
     """
 
     description: str | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         description: str | Omit | None
@@ -28,11 +28,7 @@ class CredentialUpdate:
         else:
             description = self.description
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -57,14 +53,7 @@ class CredentialUpdate:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         credential_update = cls(
             description=description,

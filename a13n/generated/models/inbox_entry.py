@@ -8,8 +8,8 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.delivery import Delivery
+from ..models.entry_kind import EntryKind
 from ..models.entry_status import EntryStatus
-from ..models.inbox_entry_kind import InboxEntryKind
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -36,7 +36,7 @@ class InboxEntry:
         id (str):
         incorporated_checkpoint_seq (int | None):
         input_ (InboxEntryInput):
-        kind (InboxEntryKind):
+        kind (EntryKind):
         options (RunOptionsOutput): What a message may choose for the run it starts. A steer joins a run with the
             defaults or equal options.
         origin_run_id (None | str):
@@ -59,7 +59,7 @@ class InboxEntry:
     id: str
     incorporated_checkpoint_seq: int | None
     input_: InboxEntryInput
-    kind: InboxEntryKind
+    kind: EntryKind
     options: RunOptionsOutput
     origin_run_id: str | None
     position: int
@@ -247,7 +247,7 @@ class InboxEntry:
 
         input_ = InboxEntryInput.from_dict(d.pop("input"))
 
-        kind = InboxEntryKind(d.pop("kind"))
+        kind = EntryKind(d.pop("kind"))
 
         options = RunOptionsOutput.from_dict(d.pop("options"))
 

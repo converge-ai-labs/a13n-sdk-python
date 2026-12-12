@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime
 from collections.abc import Mapping
 from typing import Any, TypeVar, cast
 
@@ -19,12 +20,12 @@ class CollectorStatus:
     """
     Attributes:
         state (CollectorStatusStateType1 | State):
-        checked_at (float | None | Omit):
+        checked_at (datetime.datetime | None | Omit):
         collector (Collector | None | Omit):
     """
 
     state: CollectorStatusStateType1 | State
-    checked_at: float | Omit | None = OMIT
+    checked_at: datetime.datetime | Omit | None = OMIT
     collector: Collector | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -35,9 +36,11 @@ class CollectorStatus:
         else:
             state = self.state.value
 
-        checked_at: float | Omit | None
+        checked_at: str | Omit | None
         if isinstance(self.checked_at, Omit):
             checked_at = OMIT
+        elif isinstance(self.checked_at, datetime.datetime):
+            checked_at = self.checked_at.isoformat()
         else:
             checked_at = self.checked_at
 
@@ -84,12 +87,20 @@ class CollectorStatus:
 
         state = _parse_state(d.pop("state"))
 
-        def _parse_checked_at(data: object) -> float | Omit | None:
+        def _parse_checked_at(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
                 return data
-            return cast(float | Omit | None, data)
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                checked_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return checked_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | Omit | None, data)
 
         checked_at = _parse_checked_at(d.pop("checked_at", OMIT))
 

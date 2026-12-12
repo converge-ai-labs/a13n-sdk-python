@@ -12,7 +12,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.item import Item
     from ..models.item_summary import ItemSummary
-    from ..models.run_summary import RunSummary
+    from ..models.run_compact import RunCompact
 
 
 T = TypeVar("T", bound="ItemPage")
@@ -24,7 +24,7 @@ class ItemPage:
     Attributes:
         complete (bool):
         items (list[Item | ItemSummary]):
-        run (RunSummary):
+        run (RunCompact):
         view (ItemPageView):
         next_after (int | None | Omit):
         next_before (int | None | Omit):
@@ -32,7 +32,7 @@ class ItemPage:
 
     complete: bool
     items: list[Item | ItemSummary]
-    run: RunSummary
+    run: RunCompact
     view: ItemPageView
     next_after: int | Omit | None = OMIT
     next_before: int | Omit | None = OMIT
@@ -90,7 +90,7 @@ class ItemPage:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.item import Item
         from ..models.item_summary import ItemSummary
-        from ..models.run_summary import RunSummary
+        from ..models.run_compact import RunCompact
 
         d = dict(src_dict)
         complete = d.pop("complete")
@@ -118,7 +118,7 @@ class ItemPage:
 
             items.append(items_item)
 
-        run = RunSummary.from_dict(d.pop("run"))
+        run = RunCompact.from_dict(d.pop("run"))
 
         view = ItemPageView(d.pop("view"))
 

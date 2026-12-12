@@ -9,6 +9,7 @@ class ErrorCode(StrEnum):
     INTERNAL = "internal"
     INVALID_ARGUMENT = "invalid_argument"
     INVALID_CURSOR = "invalid_cursor"
+    INVALID_SKILL_POLICY = "invalid_skill_policy"
     NOT_FOUND = "not_found"
     PAYLOAD_TOO_LARGE = "payload_too_large"
     PRECONDITION_FAILED = "precondition_failed"

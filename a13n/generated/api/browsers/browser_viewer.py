@@ -3,7 +3,7 @@ from urllib.parse import quote
 
 import httpx
 
-from ...models.viewer import Viewer
+from ...models.browser_viewer import BrowserViewer
 from ...types import OMIT, Omit
 
 
@@ -27,9 +27,9 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> Viewer:
+def _parse_response(response: httpx.Response) -> BrowserViewer:
     if response.status_code == 200:
-        response_200 = Viewer.from_dict(response.json())
+        response_200 = BrowserViewer.from_dict(response.json())
 
         return response_200
 

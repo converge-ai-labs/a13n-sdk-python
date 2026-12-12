@@ -73,7 +73,7 @@ def validate_overlay(document: dict, overlay: dict) -> dict:
         if repeat:
             retry = "idempotent_keyed_post" if "Idempotency-Key" in params else "safe_repeat_post"
         else:
-            retry = "safe_read" if method == "GET" else "none"
+            retry = "safe_read" if method in {"GET", "HEAD"} and op.get("x-a13n-retry") != "none" else "none"
         if row["retry"] != retry:
             raise ValueError(f"Overlay replay policy drift: {name}")
         if row["pagination"] == "cursor" and (method != "GET" or "cursor" not in params):

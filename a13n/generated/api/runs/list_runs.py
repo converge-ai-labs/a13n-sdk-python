@@ -18,6 +18,9 @@ def build_request(
     status: ListRunsStatusType0 | Omit | None = OMIT,
     created_after: datetime.datetime | Omit | None = OMIT,
     created_before: datetime.datetime | Omit | None = OMIT,
+    sealed_after: datetime.datetime | Omit | None = OMIT,
+    sealed_before: datetime.datetime | Omit | None = OMIT,
+    agent_revision_id: str | Omit | None = OMIT,
     limit: int | Omit = OMIT,
     cursor: str | Omit | None = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
@@ -89,6 +92,31 @@ def build_request(
     else:
         json_created_before = created_before
     params["created_before"] = json_created_before
+
+    json_sealed_after: str | Omit | None
+    if isinstance(sealed_after, Omit):
+        json_sealed_after = OMIT
+    elif isinstance(sealed_after, datetime.datetime):
+        json_sealed_after = sealed_after.isoformat()
+    else:
+        json_sealed_after = sealed_after
+    params["sealed_after"] = json_sealed_after
+
+    json_sealed_before: str | Omit | None
+    if isinstance(sealed_before, Omit):
+        json_sealed_before = OMIT
+    elif isinstance(sealed_before, datetime.datetime):
+        json_sealed_before = sealed_before.isoformat()
+    else:
+        json_sealed_before = sealed_before
+    params["sealed_before"] = json_sealed_before
+
+    json_agent_revision_id: str | Omit | None
+    if isinstance(agent_revision_id, Omit):
+        json_agent_revision_id = OMIT
+    else:
+        json_agent_revision_id = agent_revision_id
+    params["agent_revision_id"] = json_agent_revision_id
 
     params["limit"] = limit
 

@@ -21,8 +21,8 @@ def build_request(
         headers["X-Workspace-ID"] = x_workspace_id
 
     _kwargs: dict[str, Any] = {
-        "method": "delete",
-        "url": "/api/v1/assets/{asset_id}".format(
+        "method": "post",
+        "url": "/api/v1/assets/{asset_id}/retire".format(
             asset_id=quote(str(asset_id), safe=""),
         ),
     }

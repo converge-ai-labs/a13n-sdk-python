@@ -20,7 +20,7 @@ T = TypeVar("T", bound="CatalogModel")
 
 @_attrs_define(repr=False)
 class CatalogModel:
-    """A catalog model, with the characteristics and pricing a model created from it starts with.
+    """A directory model with starting characteristics and an optional reference rate.
 
     Attributes:
         characteristics (HarnessModelCharacteristicsOutput): Resolved Harness characteristics of the active Agent model.

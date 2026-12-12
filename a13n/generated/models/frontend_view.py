@@ -1,10 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+from ..types import OMIT, Omit
+
+if TYPE_CHECKING:
+    from ..models.theme_view import ThemeView
+
 
 T = TypeVar("T", bound="FrontendView")
 
@@ -14,47 +20,82 @@ class FrontendView:
     """
     Attributes:
         bridge (int):
-        entry (str):
         styles (list[str]):
+        entry (None | str | Omit):
+        themes (list[ThemeView] | Omit):
     """
 
     bridge: int
-    entry: str
     styles: list[str]
+    entry: str | Omit | None = OMIT
+    themes: list[ThemeView] | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         bridge = self.bridge
 
-        entry = self.entry
-
         styles = self.styles
+
+        entry: str | Omit | None
+        if isinstance(self.entry, Omit):
+            entry = OMIT
+        else:
+            entry = self.entry
+
+        themes: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.themes, Omit):
+            themes = []
+            for themes_item_data in self.themes:
+                themes_item = themes_item_data.to_dict()
+                themes.append(themes_item)
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "bridge": bridge,
-                "entry": entry,
                 "styles": styles,
             }
         )
+        if entry is not OMIT:
+            field_dict["entry"] = entry
+        if themes is not OMIT:
+            field_dict["themes"] = themes
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.theme_view import ThemeView
+
         d = dict(src_dict)
         bridge = d.pop("bridge")
 
-        entry = d.pop("entry")
-
         styles = cast(list[str], d.pop("styles"))
+
+        def _parse_entry(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        entry = _parse_entry(d.pop("entry", OMIT))
+
+        _themes = d.pop("themes", OMIT)
+        themes: list[ThemeView] | Omit = OMIT
+        if _themes is not OMIT:
+            themes = []
+            for themes_item_data in _themes:
+                themes_item = ThemeView.from_dict(themes_item_data)
+
+                themes.append(themes_item)
 
         frontend_view = cls(
             bridge=bridge,
-            entry=entry,
             styles=styles,
+            entry=entry,
+            themes=themes,
         )
 
         frontend_view.additional_properties = d

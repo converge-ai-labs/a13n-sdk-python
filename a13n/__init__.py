@@ -36,6 +36,9 @@ if TYPE_CHECKING:
         ConflictError as ConflictError,
     )
     from .errors import (
+        FieldIssue as FieldIssue,
+    )
+    from .errors import (
         InboxEntryError as InboxEntryError,
     )
     from .errors import (
@@ -84,6 +87,7 @@ __all__ = [
     "CursorPage",
     "Deny",
     "Failed",
+    "FieldIssue",
     "HTTPEvent",
     "InboxEntryError",
     "InternalServerError",

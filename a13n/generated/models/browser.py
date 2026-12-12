@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -11,6 +11,10 @@ from ..models.browser_source import BrowserSource
 from ..models.browser_status import BrowserStatus
 from ..models.control_status import ControlStatus
 from ..types import OMIT, Omit
+
+if TYPE_CHECKING:
+    from ..models.browser_size import BrowserSize
+
 
 T = TypeVar("T", bound="Browser")
 
@@ -39,6 +43,9 @@ class Browser:
         version (int):
         workspace_id (str):
         app_id (None | str | Omit):
+        desktop_resize_available (bool | Omit):
+        display_size (BrowserSize | None | Omit):
+        geometry_revision (int | Omit):
     """
 
     control: ControlStatus
@@ -61,9 +68,14 @@ class Browser:
     version: int
     workspace_id: str
     app_id: str | Omit | None = OMIT
+    desktop_resize_available: bool | Omit = OMIT
+    display_size: BrowserSize | Omit | None = OMIT
+    geometry_revision: int | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.browser_size import BrowserSize
+
         control = self.control.value
 
         control_expires_at: str | None
@@ -121,6 +133,18 @@ class Browser:
         else:
             app_id = self.app_id
 
+        desktop_resize_available = self.desktop_resize_available
+
+        display_size: dict[str, Any] | Omit | None
+        if isinstance(self.display_size, Omit):
+            display_size = OMIT
+        elif isinstance(self.display_size, BrowserSize):
+            display_size = self.display_size.to_dict()
+        else:
+            display_size = self.display_size
+
+        geometry_revision = self.geometry_revision
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -148,11 +172,19 @@ class Browser:
         )
         if app_id is not OMIT:
             field_dict["app_id"] = app_id
+        if desktop_resize_available is not OMIT:
+            field_dict["desktop_resize_available"] = desktop_resize_available
+        if display_size is not OMIT:
+            field_dict["display_size"] = display_size
+        if geometry_revision is not OMIT:
+            field_dict["geometry_revision"] = geometry_revision
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.browser_size import BrowserSize
+
         d = dict(src_dict)
         control = ControlStatus(d.pop("control"))
 
@@ -252,6 +284,27 @@ class Browser:
 
         app_id = _parse_app_id(d.pop("app_id", OMIT))
 
+        desktop_resize_available = d.pop("desktop_resize_available", OMIT)
+
+        def _parse_display_size(data: object) -> BrowserSize | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                display_size_type_0 = BrowserSize.from_dict(data)
+
+                return display_size_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(BrowserSize | Omit | None, data)
+
+        display_size = _parse_display_size(d.pop("display_size", OMIT))
+
+        geometry_revision = d.pop("geometry_revision", OMIT)
+
         browser = cls(
             control=control,
             control_expires_at=control_expires_at,
@@ -273,6 +326,9 @@ class Browser:
             version=version,
             workspace_id=workspace_id,
             app_id=app_id,
+            desktop_resize_available=desktop_resize_available,
+            display_size=display_size,
+            geometry_revision=geometry_revision,
         )
 
         browser.additional_properties = d

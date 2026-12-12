@@ -7,6 +7,52 @@ from a13n.generated import models as wire
 from tests.test_interaction import run_view
 
 
+def test_run_listing_compact_read_and_aggregate_summary_are_distinct():
+    saved = run_view(status="completed")
+    fields = "agent_id agent_revision_id attempts created_at current_attempt_id id lineage max_attempts parent_run_id principal_id sealed_at session_id source_entry_id started_at status thread_id trigger updated_at version wait_reason workspace_id".split()
+    base = {name: saved[name] for name in fields}
+    preview = {"text": "hello", "truncated": False}
+
+    def respond(request):
+        match request.url.path:
+            case "/api/v1/runs":
+                return httpx.Response(200, json={"items": [{**base, "input_preview": preview}], "next_cursor": None})
+            case "/api/v1/runs/run_1":
+                assert request.url.params["view"] == "compact"
+                return httpx.Response(
+                    200,
+                    json={
+                        **base,
+                        "view": "compact",
+                        "agent_name": "test",
+                        "failure": None,
+                        "revision_selection": "default",
+                        "input": preview,
+                        "output": preview,
+                        "usage": preview,
+                    },
+                )
+            case "/api/v1/runs/summary":
+                assert request.url.params["sealed_after"] == "2026-11-27T12:00:00+00:00"
+                return httpx.Response(200, json={"groups": [], "omitted_groups": 0, "total": 0})
+            case other:
+                raise AssertionError(other)
+
+    async def scenario():
+        from datetime import datetime
+
+        async with Client.public("https://service.test", transport=httpx.MockTransport(respond)) as client:
+            page = await client.runs.list()
+            assert isinstance(page, wire.RunPage) and isinstance(page.items[0], wire.RunListItem)
+            assert page.items[0].input_preview.text == "hello"
+            compact = await client.runs("run_1").get(view=wire.ReadView.COMPACT)
+            assert isinstance(compact, wire.RunCompact) and compact.input_.text == "hello"
+            summary = await client.runs.summarize(sealed_after=datetime.fromisoformat("2026-11-27T12:00:00+00:00"))
+            assert isinstance(summary, wire.RunSummary) and summary.total == 0 and summary.groups == []
+
+    asyncio.run(scenario())
+
+
 def test_thread_run_pages_are_lazy_and_only_anchor_the_first_request():
     async def scenario():
         requests = []

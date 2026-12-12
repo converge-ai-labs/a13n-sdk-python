@@ -21,7 +21,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
 TARGET = ROOT / "a13n/generated"
-SNAPSHOT = ROOT / "contract/service-090-contract"
+SNAPSHOT = ROOT / "contract/service-100-contract"
 OVERLAY = ROOT / "contract/sdk-overlay.json"
 
 
@@ -68,6 +68,13 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
             schemas[new] = schemas.pop(old)
             schemas[new]["title"] = new
 
+    # A component that is only a $ref has no independent model shape. Follow
+    # the reference so the client generator does not emit a duplicate class.
+    for name, schema in list(schemas.items()):
+        if schema.keys() == {"$ref"} and schema["$ref"].startswith("#/components/schemas/"):
+            renames[name] = schema["$ref"].rsplit("/", 1)[1]
+            schemas.pop(name)
+
     def rewrite(value: Any) -> Any:
         if isinstance(value, dict):
             return {key: rewrite(child) for key, child in value.items()}
@@ -75,19 +82,21 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
             return [rewrite(child) for child in value]
         if isinstance(value, str) and value.startswith("#/components/schemas/"):
             name = value.split("/")[-1]
-            return "#/components/schemas/" + renames.get(name, name)
+            while name in renames:
+                name = renames[name]
+            return "#/components/schemas/" + name
         return value
 
     schemas["Run"]["properties"]["labels"]["title"] = "ResourceLabels"
     document = rewrite(document)
     schemas = document["components"]["schemas"]
 
-    # Browser and desktop operations use distinct wire models with identical
-    # short titles. Preserve browser names and disambiguate desktop models.
-    for model in ("Takeover", "Viewer"):
-        name = f"a13n_service__runs__environments__desktop__schemas__{model}"
-        if name in schemas:
-            schemas[name]["title"] = f"Desktop{model}"
+    # Keep the filesystem entry enum distinct from the inbox EntryKind.
+    if "Entry" in schemas:
+        kind = schemas["Entry"]["properties"]["kind"]
+        if "enum" in kind:
+            schemas["FileEntryKind"] = {**kind, "title": "FileEntryKind"}
+            schemas["Entry"]["properties"]["kind"] = {"$ref": "#/components/schemas/FileEntryKind"}
 
     for name, schema in schemas.items():
         strip_defaults(schema)

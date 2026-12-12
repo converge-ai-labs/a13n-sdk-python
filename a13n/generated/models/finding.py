@@ -42,6 +42,7 @@ class Finding:
         updated_at (datetime.datetime):
         version (int):
         workspace_id (str):
+        closed_at (datetime.datetime | None | Omit):
         limitations (str | Omit):
         severity (Severity | Omit):
     """
@@ -65,6 +66,7 @@ class Finding:
     updated_at: datetime.datetime
     version: int
     workspace_id: str
+    closed_at: datetime.datetime | Omit | None = OMIT
     limitations: str | Omit = OMIT
     severity: Severity | Omit = OMIT
 
@@ -113,6 +115,14 @@ class Finding:
 
         workspace_id = self.workspace_id
 
+        closed_at: str | Omit | None
+        if isinstance(self.closed_at, Omit):
+            closed_at = OMIT
+        elif isinstance(self.closed_at, datetime.datetime):
+            closed_at = self.closed_at.isoformat()
+        else:
+            closed_at = self.closed_at
+
         limitations = self.limitations
 
         severity: str | Omit = OMIT
@@ -144,6 +154,8 @@ class Finding:
                 "workspace_id": workspace_id,
             }
         )
+        if closed_at is not OMIT:
+            field_dict["closed_at"] = closed_at
         if limitations is not OMIT:
             field_dict["limitations"] = limitations
         if severity is not OMIT:
@@ -214,6 +226,23 @@ class Finding:
 
         workspace_id = d.pop("workspace_id")
 
+        def _parse_closed_at(data: object) -> datetime.datetime | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                closed_at_type_0 = datetime.datetime.fromisoformat(data)
+
+                return closed_at_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(datetime.datetime | Omit | None, data)
+
+        closed_at = _parse_closed_at(d.pop("closed_at", OMIT))
+
         limitations = d.pop("limitations", OMIT)
 
         _severity = d.pop("severity", OMIT)
@@ -243,6 +272,7 @@ class Finding:
             updated_at=updated_at,
             version=version,
             workspace_id=workspace_id,
+            closed_at=closed_at,
             limitations=limitations,
             severity=severity,
         )

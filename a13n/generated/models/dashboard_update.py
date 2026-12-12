@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -18,29 +18,19 @@ T = TypeVar("T", bound="DashboardUpdate")
 class DashboardUpdate:
     """
     Attributes:
-        config (DashboardConfig | None | Omit):
-        name (None | str | Omit):
+        config (DashboardConfig | Omit):
+        name (str | Omit):
     """
 
-    config: DashboardConfig | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    config: DashboardConfig | Omit = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.dashboard_config import DashboardConfig
-
-        config: dict[str, Any] | Omit | None
-        if isinstance(self.config, Omit):
-            config = OMIT
-        elif isinstance(self.config, DashboardConfig):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
-        else:
-            config = self.config
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -57,32 +47,14 @@ class DashboardUpdate:
         from ..models.dashboard_config import DashboardConfig
 
         d = dict(src_dict)
+        _config = d.pop("config", OMIT)
+        config: DashboardConfig | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
+        else:
+            config = DashboardConfig.from_dict(_config)
 
-        def _parse_config(data: object) -> DashboardConfig | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                config_type_0 = DashboardConfig.from_dict(data)
-
-                return config_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DashboardConfig | Omit | None, data)
-
-        config = _parse_config(d.pop("config", OMIT))
-
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         dashboard_update = cls(
             config=config,

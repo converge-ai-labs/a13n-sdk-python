@@ -1,4 +1,4 @@
-"""Run the installed Python SDK against the disposable Service 0.8+ fixture.
+"""Run the installed Python SDK against the disposable Service 0.19.0 fixture.
 
 The runner owns provisioning and teardown. This program reports pass/fail and
 fixture IDs; it never prints request bodies or credentials.
@@ -10,9 +10,11 @@ import asyncio
 import json
 import os
 from dataclasses import dataclass
+from datetime import timedelta
 from pathlib import Path
+from uuid import uuid4
 
-from a13n import Client, InboxEntryError, apply_item_patch, types
+from a13n import BadRequestError, Client, InboxEntryError, apply_item_patch, types
 
 HELLO = "Hello from a13n scripted model."
 
@@ -34,6 +36,81 @@ def preview_status(preview: str) -> str:
     if not preview:
         return "not_observed"
     return "complete" if preview == HELLO else "partial"
+
+
+async def verify_management_contract(client: Client, first: types.Run, asset: types.Asset) -> None:
+    agent = client.agents(first.agent_id)
+    current = await agent.get()
+    description = "Installed SDK PATCH acceptance"
+    described = await agent.update(body=types.AgentUpdate(description=description), if_match=current.etag)
+    updated = await agent.update(body=types.AgentUpdate(name=f"{current.name} (acceptance)"), if_match=described.etag)
+    assert updated.description == description
+    cleared = await agent.update(body=types.AgentUpdate(description=None), if_match=updated.etag)
+    assert cleared.description == "" and (await agent.get()).description == ""
+    try:
+        await agent.update(body=types.AgentUpdate(name=""), if_match=cleared.etag)
+    except BadRequestError as error:
+        assert error.status_code == 400 and error.code == types.ErrorCode.INVALID_ARGUMENT
+        assert error.details["fields"] == error.field_issues
+        assert {"field": "body.name", "reason": "string_too_short"} in error.field_issues
+    else:
+        raise AssertionError("An empty Agent name should produce a field-level invalid_argument")
+
+    scheduled = await client.schedules.create(
+        body=types.ScheduleCreate(
+            name="SDK archive acceptance",
+            invocation=types.ScheduleInvocationInput(
+                agent_id=first.agent_id,
+                agent_revision_id=None,
+                payload=types.MessagePayload(content=[types.TextPart(text="say hello")]),
+            ),
+            schedule=types.OnceSchedule(type_="once", run_at=first.created_at + timedelta(days=1)),
+            state=types.ScheduleCreateState.PAUSED,
+        ),
+        idempotency_key=str(uuid4()),
+    )
+    archived = await client.schedules(scheduled.id).archive(if_match=scheduled.etag)
+    assert archived.id == scheduled.id and archived.state == types.ScheduleState.ARCHIVED
+    assert archived.archived_at is not None
+    retired = await client.assets(asset.id).retire(if_match=asset.etag)
+    assert retired.id == asset.id and retired.retired_at is not None
+
+    sealed_after = first.created_at - timedelta(minutes=1)
+    summary = await client.runs.summarize(
+        sealed_after=sealed_after, agent_id=first.agent_id, session_ids=[first.session_id]
+    )
+    assert isinstance(summary, types.RunSummary) and isinstance(summary.completed, int) and summary.completed >= 1
+    assert first.agent_revision_id is not None
+    runs = await client.runs.list(
+        sealed_after=sealed_after, agent_id=first.agent_id, agent_revision_id=first.agent_revision_id
+    )
+    assert any(isinstance(run, types.RunListItem) and run.id == first.id for run in runs.items)
+    compact = await client.runs(first.id).get(view=types.ReadView.COMPACT)
+    assert isinstance(compact, types.RunCompact) and compact.id == first.id
+
+    bindings = await client.with_raw_response.threads(first.thread_id).browsers.get()
+    assert bindings.status_code == 200 and bindings.parsed.items == []
+    assert bindings.headers["etag"].startswith(f'"{first.thread_id}:')
+    # The fixture allows this origin; the connection is only stored, never contacted.
+    connection = await client.connections.create(
+        body=types.ConnectionCreate(
+            type_="mcp", name="SDK archive acceptance", config=types.McpConfig(url="http://model:8080/mcp")
+        )
+    )
+    assert not connection.archived
+    archived_connection = await client.connections(connection.id).update(
+        body=types.ConnectionUpdate(archived=True), if_match=connection.etag
+    )
+    assert archived_connection.archived
+    archived_connections = await client.connections.list(archive_view=types.ListConnectionsArchiveView.ARCHIVED)
+    assert connection.id in {item.id for item in archived_connections.items if item.archived}
+    assert connection.id not in {item.id async for item in client.connections.list()}
+
+    revision = await agent.revisions(first.agent_revision_id).get()
+    assert isinstance(revision, types.AgentRevision)
+    pricing = await client.models(revision.config.model).pricing()
+    assert isinstance(pricing.status, types.PricingStatus)
+    assert pricing.effective_pricing is None and pricing.source is None  # Scripted model has no catalog price.
 
 
 async def verify() -> dict[str, str]:
@@ -132,6 +209,7 @@ async def verify() -> dict[str, str]:
         asset = await client.assets.upload(b"SDK asset upload\n", filename="acceptance.txt")
         assert (await client.assets(asset.id).get()).id == asset.id
         assert (await client.with_raw_response.assets(asset.id).content.get()).content == b"SDK asset upload\n"
+        await verify_management_contract(client, first, asset)
 
     if creds_file := os.getenv("A13N_LOGIN_CREDENTIALS_FILE"):
         creds = json.loads(Path(creds_file).read_text())

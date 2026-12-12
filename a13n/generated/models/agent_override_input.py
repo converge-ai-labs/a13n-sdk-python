@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from ..models.plugin_selection import PluginSelection
     from ..models.retry_override import RetryOverride
     from ..models.shared_skill_sync import SharedSkillSync
+    from ..models.skill_policy import SkillPolicy
     from ..models.skill_selection import SkillSelection
     from ..models.subagents_input import SubagentsInput
     from ..models.tool_search import ToolSearch
@@ -51,6 +52,7 @@ class AgentOverrideInput:
             plugins (list[PluginSelection] | None | Omit):
             retries (None | RetryOverride | Omit):
             reviewer (AgentReviewer | None | Omit):
+            skill_policy (None | SkillPolicy | Omit):
             skill_sync (IsolatedSkillSync | None | SharedSkillSync | Omit):
             skills (list[SkillSelection] | None | Omit):
             subagents (None | SubagentsInput | Omit):
@@ -71,6 +73,7 @@ class AgentOverrideInput:
     plugins: list[PluginSelection] | Omit | None = OMIT
     retries: RetryOverride | Omit | None = OMIT
     reviewer: AgentReviewer | Omit | None = OMIT
+    skill_policy: SkillPolicy | Omit | None = OMIT
     skill_sync: IsolatedSkillSync | SharedSkillSync | Omit | None = OMIT
     skills: list[SkillSelection] | Omit | None = OMIT
     subagents: SubagentsInput | Omit | None = OMIT
@@ -90,6 +93,7 @@ class AgentOverrideInput:
         from ..models.output_spec import OutputSpec
         from ..models.retry_override import RetryOverride
         from ..models.shared_skill_sync import SharedSkillSync
+        from ..models.skill_policy import SkillPolicy
         from ..models.subagents_input import SubagentsInput
         from ..models.tool_search import ToolSearch
 
@@ -206,6 +210,14 @@ class AgentOverrideInput:
         else:
             reviewer = self.reviewer
 
+        skill_policy: dict[str, Any] | Omit | None
+        if isinstance(self.skill_policy, Omit):
+            skill_policy = OMIT
+        elif isinstance(self.skill_policy, SkillPolicy):
+            skill_policy = self.skill_policy.to_dict()
+        else:
+            skill_policy = self.skill_policy
+
         skill_sync: dict[str, Any] | Omit | None
         if isinstance(self.skill_sync, Omit):
             skill_sync = OMIT
@@ -283,6 +295,8 @@ class AgentOverrideInput:
             field_dict["retries"] = retries
         if reviewer is not OMIT:
             field_dict["reviewer"] = reviewer
+        if skill_policy is not OMIT:
+            field_dict["skill_policy"] = skill_policy
         if skill_sync is not OMIT:
             field_dict["skill_sync"] = skill_sync
         if skills is not OMIT:
@@ -313,6 +327,7 @@ class AgentOverrideInput:
         from ..models.plugin_selection import PluginSelection
         from ..models.retry_override import RetryOverride
         from ..models.shared_skill_sync import SharedSkillSync
+        from ..models.skill_policy import SkillPolicy
         from ..models.skill_selection import SkillSelection
         from ..models.subagents_input import SubagentsInput
         from ..models.tool_search import ToolSearch
@@ -547,6 +562,23 @@ class AgentOverrideInput:
 
         reviewer = _parse_reviewer(d.pop("reviewer", OMIT))
 
+        def _parse_skill_policy(data: object) -> SkillPolicy | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                skill_policy_type_0 = SkillPolicy.from_dict(data)
+
+                return skill_policy_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(SkillPolicy | Omit | None, data)
+
+        skill_policy = _parse_skill_policy(d.pop("skill_policy", OMIT))
+
         def _parse_skill_sync(data: object) -> IsolatedSkillSync | SharedSkillSync | Omit | None:
             if data is None:
                 return data
@@ -667,6 +699,7 @@ class AgentOverrideInput:
             plugins=plugins,
             retries=retries,
             reviewer=reviewer,
+            skill_policy=skill_policy,
             skill_sync=skill_sync,
             skills=skills,
             subagents=subagents,

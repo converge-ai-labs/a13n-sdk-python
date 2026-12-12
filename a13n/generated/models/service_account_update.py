@@ -5,7 +5,7 @@ from typing import Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
-from ..models.service_account_update_status_type_0 import ServiceAccountUpdateStatusType0
+from ..models.service_account_update_status import ServiceAccountUpdateStatus
 from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ServiceAccountUpdate")
@@ -16,15 +16,15 @@ class ServiceAccountUpdate:
     """
     Attributes:
         description (None | str | Omit):
-        name (None | str | Omit):
-        role (None | str | Omit):
-        status (None | ServiceAccountUpdateStatusType0 | Omit):
+        name (str | Omit):
+        role (str | Omit):
+        status (ServiceAccountUpdateStatus | Omit):
     """
 
     description: str | Omit | None = OMIT
-    name: str | Omit | None = OMIT
-    role: str | Omit | None = OMIT
-    status: ServiceAccountUpdateStatusType0 | Omit | None = OMIT
+    name: str | Omit = OMIT
+    role: str | Omit = OMIT
+    status: ServiceAccountUpdateStatus | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         description: str | Omit | None
@@ -33,25 +33,13 @@ class ServiceAccountUpdate:
         else:
             description = self.description
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
-        role: str | Omit | None
-        if isinstance(self.role, Omit):
-            role = OMIT
-        else:
-            role = self.role
+        role = self.role
 
-        status: str | Omit | None
-        if isinstance(self.status, Omit):
-            status = OMIT
-        elif isinstance(self.status, ServiceAccountUpdateStatusType0):
+        status: str | Omit = OMIT
+        if not isinstance(self.status, Omit):
             status = self.status.value
-        else:
-            status = self.status
 
         field_dict: dict[str, Any] = {}
 
@@ -80,40 +68,16 @@ class ServiceAccountUpdate:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
+        name = d.pop("name", OMIT)
 
-        name = _parse_name(d.pop("name", OMIT))
+        role = d.pop("role", OMIT)
 
-        def _parse_role(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        role = _parse_role(d.pop("role", OMIT))
-
-        def _parse_status(data: object) -> ServiceAccountUpdateStatusType0 | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                status_type_0 = ServiceAccountUpdateStatusType0(data)
-
-                return status_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ServiceAccountUpdateStatusType0 | Omit | None, data)
-
-        status = _parse_status(d.pop("status", OMIT))
+        _status = d.pop("status", OMIT)
+        status: ServiceAccountUpdateStatus | Omit
+        if isinstance(_status, Omit):
+            status = OMIT
+        else:
+            status = ServiceAccountUpdateStatus(_status)
 
         service_account_update = cls(
             description=description,

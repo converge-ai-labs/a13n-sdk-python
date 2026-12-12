@@ -10,7 +10,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.session_memory_settings import SessionMemorySettings
     from ..models.session_origin import SessionOrigin
-    from ..models.session_update_labels_type_0 import SessionUpdateLabelsType0
+    from ..models.session_update_labels import SessionUpdateLabels
 
 
 T = TypeVar("T", bound="SessionUpdate")
@@ -21,40 +21,31 @@ class SessionUpdate:
     """
     Attributes:
         auto_recreate_lost_environment (bool | Omit):
-        labels (None | SessionUpdateLabelsType0 | Omit):
-        memory (None | SessionMemorySettings | Omit):
+        labels (SessionUpdateLabels | Omit):
+        memory (SessionMemorySettings | Omit): Participation and complete Space selection; policy belongs to each
+            Space.
         origin (None | SessionOrigin | Omit):
         title (None | str | Omit):
     """
 
     auto_recreate_lost_environment: bool | Omit = OMIT
-    labels: SessionUpdateLabelsType0 | Omit | None = OMIT
-    memory: SessionMemorySettings | Omit | None = OMIT
+    labels: SessionUpdateLabels | Omit = OMIT
+    memory: SessionMemorySettings | Omit = OMIT
     origin: SessionOrigin | Omit | None = OMIT
     title: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.session_memory_settings import SessionMemorySettings
         from ..models.session_origin import SessionOrigin
-        from ..models.session_update_labels_type_0 import SessionUpdateLabelsType0
 
         auto_recreate_lost_environment = self.auto_recreate_lost_environment
 
-        labels: dict[str, Any] | Omit | None
-        if isinstance(self.labels, Omit):
-            labels = OMIT
-        elif isinstance(self.labels, SessionUpdateLabelsType0):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
-        else:
-            labels = self.labels
 
-        memory: dict[str, Any] | Omit | None
-        if isinstance(self.memory, Omit):
-            memory = OMIT
-        elif isinstance(self.memory, SessionMemorySettings):
+        memory: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.memory, Omit):
             memory = self.memory.to_dict()
-        else:
-            memory = self.memory
 
         origin: dict[str, Any] | Omit | None
         if isinstance(self.origin, Omit):
@@ -90,44 +81,24 @@ class SessionUpdate:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.session_memory_settings import SessionMemorySettings
         from ..models.session_origin import SessionOrigin
-        from ..models.session_update_labels_type_0 import SessionUpdateLabelsType0
+        from ..models.session_update_labels import SessionUpdateLabels
 
         d = dict(src_dict)
         auto_recreate_lost_environment = d.pop("auto_recreate_lost_environment", OMIT)
 
-        def _parse_labels(data: object) -> SessionUpdateLabelsType0 | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                labels_type_0 = SessionUpdateLabelsType0.from_dict(data)
+        _labels = d.pop("labels", OMIT)
+        labels: SessionUpdateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
+        else:
+            labels = SessionUpdateLabels.from_dict(_labels)
 
-                return labels_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionUpdateLabelsType0 | Omit | None, data)
-
-        labels = _parse_labels(d.pop("labels", OMIT))
-
-        def _parse_memory(data: object) -> SessionMemorySettings | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                memory_type_0 = SessionMemorySettings.from_dict(data)
-
-                return memory_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionMemorySettings | Omit | None, data)
-
-        memory = _parse_memory(d.pop("memory", OMIT))
+        _memory = d.pop("memory", OMIT)
+        memory: SessionMemorySettings | Omit
+        if isinstance(_memory, Omit):
+            memory = OMIT
+        else:
+            memory = SessionMemorySettings.from_dict(_memory)
 
         def _parse_origin(data: object) -> SessionOrigin | Omit | None:
             if data is None:

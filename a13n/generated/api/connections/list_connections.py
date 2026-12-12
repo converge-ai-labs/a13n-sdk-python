@@ -3,6 +3,7 @@ from typing import Any
 import httpx
 
 from ...models.connection_page import ConnectionPage
+from ...models.list_connections_archive_view import ListConnectionsArchiveView
 from ...types import OMIT, Omit
 
 
@@ -10,6 +11,7 @@ def build_request(
     *,
     limit: int | Omit = OMIT,
     cursor: str | Omit | None = OMIT,
+    archive_view: ListConnectionsArchiveView | Omit = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -26,6 +28,12 @@ def build_request(
     else:
         json_cursor = cursor
     params["cursor"] = json_cursor
+
+    json_archive_view: str | Omit = OMIT
+    if not isinstance(archive_view, Omit):
+        json_archive_view = str(archive_view)
+
+    params["archive_view"] = json_archive_view
 
     params = {k: v for k, v in params.items() if v is not OMIT and v is not None}
 

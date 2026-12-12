@@ -20,15 +20,25 @@ async for agent in client.agents.list(limit=20):
     print(agent.id)
 ```
 
-Awaiting returns one page with the Service cursor. Async iteration yields items over all pages, preserving the filters. Pass `cursor=` to start at a saved opaque cursor. The raw view returns one raw page at a time.
+Awaiting returns one page with the Service cursor. Async iteration yields items over all pages, preserving the filters. Pass `cursor=` to start at a saved opaque cursor. The raw view returns one raw page at a time. Bounded catalogs return their entire result when awaited and do not expose a continuation cursor.
 
 ## Make a conditional edit
 
-Read the resource, prepare a typed request, and supply `if_match=resource.etag` to an update that requires a precondition. The generated signature reflects whether a request must supply it. Decode `PreconditionFailedError` as a conflict to reconcile with the current version.
+Read the resource, prepare a typed request, and supply `if_match=resource.etag` to an update that requires a precondition. The generated signature reflects whether a request must supply it. Use the version of the resource that owns the precondition. For desktop takeover and handback, get the ETag from `client.environments(environment_id).desktop_control.get()` or its raw response. On `PreconditionFailedError`, read the current version and reconcile the edit.
 
 ## Omitted, null, and empty values
 
-Leave an optional keyword unset to omit it from the request. Explicit `None` sends `null` where Service supports it. Empty strings, lists, and mappings are sent as provided. Secret model fields serialize on the wire and are redacted in the model representation.
+An omitted PATCH field leaves the stored value unchanged. Pass `None` to clear a nullable field. Empty collections are explicit values; for example, `AgentUpdate(labels=AgentUpdateLabels.from_dict({}))` sends an empty label map. Secret model fields serialize on the wire and are redacted in the model representation.
+
+```python
+from a13n import types
+
+agent = client.agents(agent_id)
+current = await agent.get()
+renamed = await agent.update(body=types.AgentUpdate(name="Research"), if_match=current.etag)
+# The name stays unchanged while the description is cleared.
+await agent.update(body=types.AgentUpdate(description=None), if_match=renamed.etag)
+```
 
 ## Forward native Model settings
 

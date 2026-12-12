@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from a13n import Client, types
+from a13n.generated.types import OMIT
 from codegen.generate import SNAPSHOT, prepare, project_operations, with_session_models
 from codegen.resources import validate_overlay
 
@@ -17,11 +18,12 @@ OVERLAY = json.loads((ROOT / "contract/sdk-overlay.json").read_bytes())
 OPERATIONS = OVERLAY["operations"]
 
 
-def test_433_operations_have_unique_overlay_and_policy():
+def test_462_operations_have_unique_overlay_and_policy():
     rows = validate_overlay(DOCUMENT, OVERLAY)
-    assert len(rows) == 429 and len(OVERLAY["excluded"]) == 4
+    assert len(rows) == 458 and len(OVERLAY["excluded"]) == 4
+    assert OVERLAY["schema_merges"] == {}
     counts = Counter(row["pagination"] for row in rows.values())
-    assert counts["cursor"] == 76 and counts["hybrid"] == counts["ordinal"] == 1
+    assert counts == {"cursor": 81, "hybrid": 1, "ordinal": 1, "none": 375}
     projected = project_operations(DOCUMENT)
     assert not any(
         op["operationId"] in OVERLAY["excluded"] for item in projected["paths"].values() for op in item.values()
@@ -80,11 +82,17 @@ def test_preserve_directional_models_not_merged_by_the_service_overlay():
         for key in source
         if key.endswith("-Input") and key.removesuffix("-Input") + "-Output" in source
     }
-    assert len(names) == 20
+    assert len(names) == 23
     for name in names:
-        assert name not in projection and f"{name}-Input" in projection and f"{name}-Output" in projection
-        if source[f"{name}-Input"].get("type") == "object":
-            assert f"{name}Input" in dir(types) and f"{name}Output" in dir(types)
+        assert name not in projection
+        for direction in ("Input", "Output"):
+            key = f"{name}-{direction}"
+            if source[key].keys() == {"$ref"}:
+                assert key not in projection  # A pure reference has no separate model shape.
+                continue
+            assert key in projection
+            if source[key].get("type") == "object":
+                assert f"{name}{direction}" in dir(types)
     assert json.dumps(DOCUMENT) == before
     assert not hasattr(types, "RunView") and not hasattr(types, "Submitted")
     for path in (ROOT / "a13n/generated/api").rglob("*.py"):
@@ -93,6 +101,29 @@ def test_preserve_directional_models_not_merged_by_the_service_overlay():
             for node in ast.parse(path.read_text()).body
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
         )
+
+
+def test_all_patch_signatures_distinguish_absent_and_nullable_properties():
+    schemas = DOCUMENT["components"]["schemas"]
+    patch_ops = [item["patch"] for item in DOCUMENT["paths"].values() if "patch" in item]
+    counts = Counter()
+    for op in patch_ops:
+        ref = op["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+        model_name = ref.rsplit("/", 1)[1]
+        schema = schemas[model_name]
+        parameters = inspect.signature(getattr(types, model_name.replace("-", ""))).parameters
+        for field, definition in schema["properties"].items():
+            parameter = parameters.get(field) or parameters[f"{field}_"]
+            optional = field not in schema.get("required", [])
+            nullable = any(branch.get("type") == "null" for branch in definition.get("anyOf", [definition]))
+            alternatives = str(parameter.annotation).split(" | ")
+            context = (op["operationId"], model_name, field)
+            assert (parameter.default is OMIT) == optional, context
+            assert ("Omit" in alternatives) == optional, context
+            assert ("None" in alternatives) == nullable, context
+            counts[optional, nullable] += 1
+    assert len(patch_ops) == 36
+    assert counts == {(True, True): 30, (True, False): 99, (False, False): 5}
 
 
 def test_omission_null_secret_repr_and_decimal_round_trip():

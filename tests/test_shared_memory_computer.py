@@ -24,9 +24,10 @@ def test_memory_settings_policies_and_native_nulls_round_trip(trigger):
     memory = {"enabled": False, "spaces": [{"name": "notes", "space_id": "msp_1", "access": "read"}]}
     assert wire.SessionMemorySettings.from_dict(memory).to_dict() == memory
     assert wire.SessionCreate.from_dict({"memory": memory, "labels": {}}).to_dict() == {"memory": memory, "labels": {}}
-    assert wire.SessionUpdate.from_dict({"memory": memory, "labels": None}).to_dict() == {
+    assert wire.SessionUpdate.from_dict({"memory": memory}).to_dict() == {"memory": memory}
+    assert wire.SessionUpdate.from_dict({"memory": memory, "labels": {}}).to_dict() == {
         "memory": memory,
-        "labels": None,
+        "labels": {},
     }
     policy = {"enabled": False, "check_interval_seconds": 30, "cooldown_seconds": 0, "model": None, "trigger": trigger}
     assert wire.OrganizationPolicy.from_dict(policy).to_dict() == policy

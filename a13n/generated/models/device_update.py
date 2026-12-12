@@ -14,21 +14,17 @@ T = TypeVar("T", bound="DeviceUpdate")
 class DeviceUpdate:
     """
     Attributes:
-        enabled (bool | None | Omit):
+        enabled (bool | Omit):
         metrics_data_source_id (None | str | Omit):
-        name (None | str | Omit):
+        name (str | Omit):
     """
 
-    enabled: bool | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
     metrics_data_source_id: str | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        enabled: bool | Omit | None
-        if isinstance(self.enabled, Omit):
-            enabled = OMIT
-        else:
-            enabled = self.enabled
+        enabled = self.enabled
 
         metrics_data_source_id: str | Omit | None
         if isinstance(self.metrics_data_source_id, Omit):
@@ -36,11 +32,7 @@ class DeviceUpdate:
         else:
             metrics_data_source_id = self.metrics_data_source_id
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -57,15 +49,7 @@ class DeviceUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-
-        def _parse_enabled(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
-
-        enabled = _parse_enabled(d.pop("enabled", OMIT))
+        enabled = d.pop("enabled", OMIT)
 
         def _parse_metrics_data_source_id(data: object) -> str | Omit | None:
             if data is None:
@@ -76,14 +60,7 @@ class DeviceUpdate:
 
         metrics_data_source_id = _parse_metrics_data_source_id(d.pop("metrics_data_source_id", OMIT))
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         device_update = cls(
             enabled=enabled,

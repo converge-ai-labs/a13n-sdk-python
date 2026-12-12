@@ -38,6 +38,11 @@ def build_request(
 
 
 def _parse_response(response: httpx.Response) -> SkillRevision:
+    if response.status_code == 200:
+        response_200 = SkillRevision.from_dict(response.json())
+
+        return response_200
+
     if response.status_code == 201:
         response_201 = SkillRevision.from_dict(response.json())
 

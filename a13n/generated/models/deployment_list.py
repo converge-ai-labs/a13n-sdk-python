@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -19,10 +19,12 @@ class DeploymentList:
     Attributes:
         available (bool):
         items (list[Deployment]):
+        next_cursor (None | str):
     """
 
     available: bool
     items: list[Deployment]
+    next_cursor: str | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -33,12 +35,16 @@ class DeploymentList:
             items_item = items_item_data.to_dict()
             items.append(items_item)
 
+        next_cursor: str | None
+        next_cursor = self.next_cursor
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "available": available,
                 "items": items,
+                "next_cursor": next_cursor,
             }
         )
 
@@ -58,9 +64,17 @@ class DeploymentList:
 
             items.append(items_item)
 
+        def _parse_next_cursor(data: object) -> str | None:
+            if data is None:
+                return data
+            return cast(str | None, data)
+
+        next_cursor = _parse_next_cursor(d.pop("next_cursor"))
+
         deployment_list = cls(
             available=available,
             items=items,
+            next_cursor=next_cursor,
         )
 
         deployment_list.additional_properties = d

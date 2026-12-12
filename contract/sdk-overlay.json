@@ -40,6 +40,44 @@
       ],
       "workspace_scoped": false
     },
+    "access_instance_files": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "environments",
+        "{environment_id}",
+        "files"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/environments/{environment_id}/files",
+      "retry": "none",
+      "sdk_method": "access",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "access_mounted_files": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "threads",
+        "{thread_id}",
+        "environments",
+        "{mount_name}",
+        "files"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/threads/{thread_id}/environments/{mount_name}/files",
+      "retry": "none",
+      "sdk_method": "access",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "add_environment_mount": {
       "idempotency_key": false,
       "if_match": "required",
@@ -152,17 +190,17 @@
     "archive_schedule": {
       "idempotency_key": false,
       "if_match": "required",
-      "method": "DELETE",
+      "method": "POST",
       "node": [
         "schedules",
         "{schedule_id}"
       ],
       "pagination": "none",
-      "path": "/api/v1/schedules/{schedule_id}",
+      "path": "/api/v1/schedules/{schedule_id}/archive",
       "retry": "none",
-      "sdk_method": "delete",
+      "sdk_method": "archive",
       "success_statuses": [
-        204
+        200
       ],
       "workspace_scoped": true
     },
@@ -285,24 +323,6 @@
       ],
       "workspace_scoped": true
     },
-    "bind_browser": {
-      "idempotency_key": false,
-      "if_match": "required",
-      "method": "PUT",
-      "node": [
-        "threads",
-        "{thread_id}",
-        "browser"
-      ],
-      "pagination": "none",
-      "path": "/api/v1/threads/{thread_id}/browser",
-      "retry": "none",
-      "sdk_method": "replace",
-      "success_statuses": [
-        200
-      ],
-      "workspace_scoped": true
-    },
     "bootstrap_administrator": {
       "idempotency_key": false,
       "if_match": "none",
@@ -393,6 +413,23 @@
       ],
       "workspace_scoped": true
     },
+    "cancel_run": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "runs",
+        "{run_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/runs/{run_id}/cancel",
+      "retry": "safe_repeat_post",
+      "sdk_method": "cancel",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "cancel_tool_execution": {
       "idempotency_key": false,
       "if_match": "none",
@@ -405,10 +442,27 @@
       ],
       "pagination": "none",
       "path": "/api/v1/threads/{thread_id}/tool-executions/{execution_id}/cancel",
-      "retry": "none",
+      "retry": "safe_repeat_post",
       "sdk_method": "cancel",
       "success_statuses": [
         202
+      ],
+      "workspace_scoped": true
+    },
+    "change_browser_geometry": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "browsers",
+        "{browser_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/browsers/{browser_id}/geometry",
+      "retry": "none",
+      "sdk_method": "change_geometry",
+      "success_statuses": [
+        200
       ],
       "workspace_scoped": true
     },
@@ -553,7 +607,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/connections/callback",
-      "retry": "safe_read",
+      "retry": "none",
       "sdk_method": "get",
       "success_statuses": [
         200
@@ -594,6 +648,23 @@
       "path": "/api/v1/connector-providers/{provider_id}/event-webhook",
       "retry": "none",
       "sdk_method": "create",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "configure_finding_automation": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "PUT",
+      "node": [
+        "findings",
+        "automation"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/finding-automation",
+      "retry": "none",
+      "sdk_method": "update",
       "success_statuses": [
         200
       ],
@@ -698,6 +769,7 @@
       "retry": "none",
       "sdk_method": "create",
       "success_statuses": [
+        200,
         201
       ],
       "workspace_scoped": true
@@ -766,7 +838,7 @@
       "retry": "none",
       "sdk_method": "create",
       "success_statuses": [
-        200
+        201
       ],
       "workspace_scoped": true
     },
@@ -966,7 +1038,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/findings",
-      "retry": "none",
+      "retry": "safe_repeat_post",
       "sdk_method": "create",
       "success_statuses": [
         201
@@ -1109,6 +1181,24 @@
       ],
       "workspace_scoped": false
     },
+    "create_organization_invite_link": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "organizations",
+        "{organization_id}",
+        "invite_links"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/organizations/{organization_id}/invite-links",
+      "retry": "none",
+      "sdk_method": "create",
+      "success_statuses": [
+        201
+      ],
+      "workspace_scoped": false
+    },
     "create_realtime_session": {
       "idempotency_key": false,
       "if_match": "none",
@@ -1226,6 +1316,7 @@
       "retry": "none",
       "sdk_method": "create",
       "success_statuses": [
+        200,
         201
       ],
       "workspace_scoped": true
@@ -1293,7 +1384,8 @@
       "retry": "idempotent_keyed_post",
       "sdk_method": "create",
       "success_statuses": [
-        200
+        200,
+        201
       ],
       "workspace_scoped": true
     },
@@ -1379,6 +1471,24 @@
       ],
       "pagination": "none",
       "path": "/api/v1/workspaces/{workspace_id}/invitations",
+      "retry": "none",
+      "sdk_method": "create",
+      "success_statuses": [
+        201
+      ],
+      "workspace_scoped": false
+    },
+    "create_workspace_invite_link": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "workspaces",
+        "{workspace_id}",
+        "invite_links"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/workspaces/{workspace_id}/invite-links",
       "retry": "none",
       "sdk_method": "create",
       "success_statuses": [
@@ -1474,6 +1584,25 @@
       ],
       "pagination": "none",
       "path": "/api/v1/browser-providers/{provider_id}",
+      "retry": "none",
+      "sdk_method": "delete",
+      "success_statuses": [
+        204
+      ],
+      "workspace_scoped": true
+    },
+    "delete_connector_event_webhook": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "DELETE",
+      "node": [
+        "providers",
+        "connectors",
+        "{provider_id}",
+        "event_webhook"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connector-providers/{provider_id}/event-webhook",
       "retry": "none",
       "sdk_method": "delete",
       "success_statuses": [
@@ -2040,6 +2169,24 @@
       ],
       "workspace_scoped": true
     },
+    "enable_connector_trigger": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "connectors",
+        "triggers",
+        "{trigger_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connector-triggers/{trigger_id}/enable",
+      "retry": "none",
+      "sdk_method": "enable",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "enable_schedule": {
       "idempotency_key": false,
       "if_match": "required",
@@ -2071,6 +2218,25 @@
       "path": "/api/v1/environment-providers/{provider_id}/references",
       "retry": "safe_read",
       "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "execute_connection_tool": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "connections",
+        "{connection_id}",
+        "tools",
+        "{tool_name}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connections/{connection_id}/tools/{tool_name}/execute",
+      "retry": "none",
+      "sdk_method": "execute",
       "success_statuses": [
         200
       ],
@@ -2165,24 +2331,6 @@
       ],
       "workspace_scoped": true
     },
-    "get_binding": {
-      "idempotency_key": false,
-      "if_match": "none",
-      "method": "GET",
-      "node": [
-        "threads",
-        "{thread_id}",
-        "browser"
-      ],
-      "pagination": "none",
-      "path": "/api/v1/threads/{thread_id}/browser",
-      "retry": "safe_read",
-      "sdk_method": "get",
-      "success_statuses": [
-        200
-      ],
-      "workspace_scoped": true
-    },
     "get_browser": {
       "idempotency_key": false,
       "if_match": "none",
@@ -2193,6 +2341,24 @@
       ],
       "pagination": "none",
       "path": "/api/v1/browsers/{browser_id}",
+      "retry": "safe_read",
+      "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "get_browser_bindings": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "threads",
+        "{thread_id}",
+        "browsers"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/threads/{thread_id}/browsers",
       "retry": "safe_read",
       "sdk_method": "get",
       "success_statuses": [
@@ -2478,6 +2644,25 @@
       ],
       "workspace_scoped": true
     },
+    "get_delivery": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "subscriptions",
+        "{subscription_id}",
+        "deliveries",
+        "{delivery_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/subscriptions/{subscription_id}/deliveries/{delivery_id}",
+      "retry": "safe_read",
+      "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "get_desktop_control": {
       "idempotency_key": false,
       "if_match": "none",
@@ -2631,6 +2816,59 @@
       ],
       "pagination": "none",
       "path": "/api/v1/findings/{finding_id}",
+      "retry": "safe_read",
+      "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "get_finding_analysis": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "findings",
+        "analyses",
+        "{analysis_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/finding-analyses/{analysis_id}",
+      "retry": "safe_read",
+      "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "get_finding_automation": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "findings",
+        "automation"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/finding-automation",
+      "retry": "safe_read",
+      "sdk_method": "get",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "get_finding_automation_status": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "findings",
+        "automation",
+        "status"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/finding-automation/status",
       "retry": "safe_read",
       "sdk_method": "get",
       "success_statuses": [
@@ -2907,6 +3145,23 @@
         200
       ],
       "workspace_scoped": false
+    },
+    "get_model_pricing": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "models",
+        "{key}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/models/{key}/pricing",
+      "retry": "safe_read",
+      "sdk_method": "pricing",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
     },
     "get_model_provider": {
       "idempotency_key": false,
@@ -3669,23 +3924,6 @@
       ],
       "workspace_scoped": true
     },
-    "cancel_run": {
-      "idempotency_key": false,
-      "if_match": "none",
-      "method": "POST",
-      "node": [
-        "runs",
-        "{run_id}"
-      ],
-      "pagination": "none",
-      "path": "/api/v1/runs/{run_id}/cancel",
-      "retry": "safe_repeat_post",
-      "sdk_method": "cancel",
-      "success_statuses": [
-        200
-      ],
-      "workspace_scoped": true
-    },
     "list_account_audit_events": {
       "idempotency_key": false,
       "if_match": "none",
@@ -3850,7 +4088,7 @@
         "providers",
         "cloudflare_deployments"
       ],
-      "pagination": "none",
+      "pagination": "cursor",
       "path": "/api/v1/cloudflare-deployments",
       "retry": "safe_read",
       "sdk_method": "list",
@@ -4214,6 +4452,24 @@
       ],
       "workspace_scoped": true
     },
+    "list_finding_recurrences": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "findings",
+        "{finding_id}",
+        "recurrences"
+      ],
+      "pagination": "cursor",
+      "path": "/api/v1/findings/{finding_id}/recurrences",
+      "retry": "safe_read",
+      "sdk_method": "list",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "list_findings": {
       "idempotency_key": false,
       "if_match": "none",
@@ -4526,6 +4782,24 @@
       ],
       "workspace_scoped": false
     },
+    "list_organization_invite_links": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "organizations",
+        "{organization_id}",
+        "invite_links"
+      ],
+      "pagination": "cursor",
+      "path": "/api/v1/organizations/{organization_id}/invite-links",
+      "retry": "safe_read",
+      "sdk_method": "list",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
     "list_organization_workspaces": {
       "idempotency_key": false,
       "if_match": "none",
@@ -4715,6 +4989,26 @@
         200
       ],
       "workspace_scoped": true
+    },
+    "list_service_account_connections": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "workspaces",
+        "{workspace_id}",
+        "service_accounts",
+        "{account_id}",
+        "connections"
+      ],
+      "pagination": "cursor",
+      "path": "/api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections",
+      "retry": "safe_read",
+      "sdk_method": "list",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
     },
     "list_service_account_keys": {
       "idempotency_key": false,
@@ -5119,6 +5413,24 @@
       ],
       "workspace_scoped": false
     },
+    "list_workspace_invite_links": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "workspaces",
+        "{workspace_id}",
+        "invite_links"
+      ],
+      "pagination": "cursor",
+      "path": "/api/v1/workspaces/{workspace_id}/invite-links",
+      "retry": "safe_read",
+      "sdk_method": "list",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
     "list_workspace_keys": {
       "idempotency_key": false,
       "if_match": "none",
@@ -5317,6 +5629,24 @@
       ],
       "workspace_scoped": false
     },
+    "pause_connector_trigger": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "connectors",
+        "triggers",
+        "{trigger_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connector-triggers/{trigger_id}/pause",
+      "retry": "none",
+      "sdk_method": "pause",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "pause_schedule": {
       "idempotency_key": false,
       "if_match": "required",
@@ -5378,6 +5708,24 @@
       "path": "/api/v1/finding-agent",
       "retry": "none",
       "sdk_method": "prepare_agent",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "preview_model_catalog_pricing": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "providers",
+        "models",
+        "{provider_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/model-providers/{provider_id}/catalog-pricing",
+      "retry": "safe_read",
+      "sdk_method": "catalog_pricing",
       "success_statuses": [
         200
       ],
@@ -5752,6 +6100,42 @@
       ],
       "workspace_scoped": false
     },
+    "reconcile_connector_trigger": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "connectors",
+        "triggers",
+        "{trigger_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connector-triggers/{trigger_id}/reconcile",
+      "retry": "none",
+      "sdk_method": "reconcile",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "redeem_invite_link": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "auth",
+        "invite_links",
+        "{link_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/invite-links/{link_id}/redeem",
+      "retry": "none",
+      "sdk_method": "redeem",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
     "redeliver": {
       "idempotency_key": false,
       "if_match": "none",
@@ -5767,7 +6151,7 @@
       "retry": "none",
       "sdk_method": "redeliver",
       "success_statuses": [
-        200
+        202
       ],
       "workspace_scoped": true
     },
@@ -5788,6 +6172,24 @@
         201
       ],
       "workspace_scoped": true
+    },
+    "register_with_invite_link": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "auth",
+        "invite_links",
+        "{link_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/invite-links/{link_id}/register",
+      "retry": "none",
+      "sdk_method": "register",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
     },
     "release_browser": {
       "idempotency_key": false,
@@ -5814,10 +6216,10 @@
         "threads",
         "{thread_id}",
         "environments",
-        "{name}"
+        "{mount_name}"
       ],
       "pagination": "none",
-      "path": "/api/v1/threads/{thread_id}/environments/{name}",
+      "path": "/api/v1/threads/{thread_id}/environments/{mount_name}",
       "retry": "none",
       "sdk_method": "delete",
       "success_statuses": [
@@ -5892,6 +6294,24 @@
       "path": "/api/v1/threads/{thread_id}/inbox/order",
       "retry": "none",
       "sdk_method": "reorder",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
+    "replace_browser_bindings": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "PUT",
+      "node": [
+        "threads",
+        "{thread_id}",
+        "browsers"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/threads/{thread_id}/browsers",
+      "retry": "none",
+      "sdk_method": "replace",
       "success_statuses": [
         200
       ],
@@ -6039,7 +6459,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/threads/{thread_id}/tool-executions/{execution_id}/respond",
-      "retry": "none",
+      "retry": "safe_repeat_post",
       "sdk_method": "respond",
       "success_statuses": [
         200
@@ -6086,15 +6506,15 @@
     "retire_asset": {
       "idempotency_key": false,
       "if_match": "required",
-      "method": "DELETE",
+      "method": "POST",
       "node": [
         "assets",
         "{asset_id}"
       ],
       "pagination": "none",
-      "path": "/api/v1/assets/{asset_id}",
+      "path": "/api/v1/assets/{asset_id}/retire",
       "retry": "none",
-      "sdk_method": "delete",
+      "sdk_method": "retire",
       "success_statuses": [
         200
       ],
@@ -6115,6 +6535,24 @@
       "sdk_method": "retire",
       "success_statuses": [
         202
+      ],
+      "workspace_scoped": true
+    },
+    "retire_connector_trigger": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "connectors",
+        "triggers",
+        "{trigger_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/connector-triggers/{trigger_id}/retire",
+      "retry": "none",
+      "sdk_method": "retire",
+      "success_statuses": [
+        200
       ],
       "workspace_scoped": true
     },
@@ -6280,6 +6718,25 @@
       ],
       "workspace_scoped": false
     },
+    "revoke_organization_invite_link": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "organizations",
+        "{organization_id}",
+        "invite_links",
+        "{link_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/organizations/{organization_id}/invite-links/{link_id}/revoke",
+      "retry": "none",
+      "sdk_method": "revoke",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
     "revoke_user_key": {
       "idempotency_key": false,
       "if_match": "required",
@@ -6311,6 +6768,25 @@
       ],
       "pagination": "none",
       "path": "/api/v1/workspaces/{workspace_id}/invitations/{invitation_id}/revoke",
+      "retry": "none",
+      "sdk_method": "revoke",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
+    "revoke_workspace_invite_link": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "workspaces",
+        "{workspace_id}",
+        "invite_links",
+        "{link_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/workspaces/{workspace_id}/invite-links/{link_id}/revoke",
       "retry": "none",
       "sdk_method": "revoke",
       "success_statuses": [
@@ -6389,6 +6865,23 @@
       "sdk_method": "replace",
       "success_statuses": [
         202
+      ],
+      "workspace_scoped": true
+    },
+    "run_finding_automation": {
+      "idempotency_key": true,
+      "if_match": "none",
+      "method": "POST",
+      "node": [
+        "findings",
+        "automation"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/finding-automation/run",
+      "retry": "idempotent_keyed_post",
+      "sdk_method": "run_now",
+      "success_statuses": [
+        200
       ],
       "workspace_scoped": true
     },
@@ -6491,7 +6984,7 @@
       ],
       "pagination": "none",
       "path": "/api/v1/sessions/{session_id}/stream",
-      "retry": "safe_read",
+      "retry": "none",
       "sdk_method": "stream",
       "success_statuses": [
         200
@@ -6553,6 +7046,27 @@
         200
       ],
       "workspace_scoped": true
+    },
+    "set_service_account_connection_access": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "PUT",
+      "node": [
+        "workspaces",
+        "{workspace_id}",
+        "service_accounts",
+        "{account_id}",
+        "connections",
+        "{connection_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/workspaces/{workspace_id}/service-accounts/{account_id}/connections/{connection_id}",
+      "retry": "none",
+      "sdk_method": "set_access",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
     },
     "start_analysis": {
       "idempotency_key": true,
@@ -6642,6 +7156,22 @@
       ],
       "workspace_scoped": true
     },
+    "summarize_runs": {
+      "idempotency_key": false,
+      "if_match": "none",
+      "method": "GET",
+      "node": [
+        "runs"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/runs/summary",
+      "retry": "safe_read",
+      "sdk_method": "summarize",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": true
+    },
     "summarize_usage": {
       "idempotency_key": false,
       "if_match": "none",
@@ -6672,7 +7202,7 @@
       "retry": "none",
       "sdk_method": "sync",
       "success_statuses": [
-        202
+        200
       ],
       "workspace_scoped": true
     },
@@ -6846,27 +7376,8 @@
       ],
       "pagination": "none",
       "path": "/api/v1/threads/{thread_id}/stream",
-      "retry": "safe_read",
-      "sdk_method": "stream",
-      "success_statuses": [
-        200
-      ],
-      "workspace_scoped": true
-    },
-    "transition_connector_trigger": {
-      "idempotency_key": false,
-      "if_match": "required",
-      "method": "POST",
-      "node": [
-        "connectors",
-        "triggers",
-        "{trigger_id}",
-        "{command}"
-      ],
-      "pagination": "none",
-      "path": "/api/v1/connector-triggers/{trigger_id}/{command}",
       "retry": "none",
-      "sdk_method": "create",
+      "sdk_method": "stream",
       "success_statuses": [
         200
       ],
@@ -6937,6 +7448,24 @@
       "path": "/api/v1/organizations/{organization_id}/app-plugins/{app_id}",
       "retry": "none",
       "sdk_method": "replace",
+      "success_statuses": [
+        200
+      ],
+      "workspace_scoped": false
+    },
+    "update_app_plugin_defaults": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "PATCH",
+      "node": [
+        "organizations",
+        "{organization_id}",
+        "app_plugins"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/organizations/{organization_id}/app-plugins",
+      "retry": "none",
+      "sdk_method": "update",
       "success_statuses": [
         200
       ],
@@ -7092,10 +7621,10 @@
         "threads",
         "{thread_id}",
         "environments",
-        "{name}"
+        "{mount_name}"
       ],
       "pagination": "none",
-      "path": "/api/v1/threads/{thread_id}/environments/{name}",
+      "path": "/api/v1/threads/{thread_id}/environments/{mount_name}",
       "retry": "none",
       "sdk_method": "update",
       "success_statuses": [
@@ -7528,6 +8057,24 @@
       ],
       "workspace_scoped": false
     },
+    "upgrade_cloudflare_deployment": {
+      "idempotency_key": false,
+      "if_match": "required",
+      "method": "POST",
+      "node": [
+        "providers",
+        "cloudflare_deployments",
+        "{deployment_id}"
+      ],
+      "pagination": "none",
+      "path": "/api/v1/cloudflare-deployments/{deployment_id}/upgrade",
+      "retry": "none",
+      "sdk_method": "upgrade",
+      "success_statuses": [
+        202
+      ],
+      "workspace_scoped": true
+    },
     "usage_agents": {
       "idempotency_key": false,
       "if_match": "none",
@@ -7576,24 +8123,6 @@
       "sdk_method": "get",
       "success_statuses": [
         200
-      ],
-      "workspace_scoped": true
-    },
-    "upgrade_cloudflare_deployment": {
-      "idempotency_key": false,
-      "if_match": "required",
-      "method": "POST",
-      "node": [
-        "providers",
-        "cloudflare_deployments",
-        "{deployment_id}"
-      ],
-      "pagination": "none",
-      "path": "/api/v1/cloudflare-deployments/{deployment_id}/upgrade",
-      "retry": "none",
-      "sdk_method": "upgrade",
-      "success_statuses": [
-        202
       ],
       "workspace_scoped": true
     },

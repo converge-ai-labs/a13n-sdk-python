@@ -15,23 +15,19 @@ T = TypeVar("T", bound="FindingUpdate")
 class FindingUpdate:
     """
     Attributes:
-        assessment (Assessment | None | Omit):
+        assessment (Assessment | Omit):
         assessment_note (None | str | Omit):
-        closed (bool | None | Omit):
+        closed (bool | Omit):
     """
 
-    assessment: Assessment | Omit | None = OMIT
+    assessment: Assessment | Omit = OMIT
     assessment_note: str | Omit | None = OMIT
-    closed: bool | Omit | None = OMIT
+    closed: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        assessment: str | Omit | None
-        if isinstance(self.assessment, Omit):
-            assessment = OMIT
-        elif isinstance(self.assessment, Assessment):
+        assessment: str | Omit = OMIT
+        if not isinstance(self.assessment, Omit):
             assessment = self.assessment.value
-        else:
-            assessment = self.assessment
 
         assessment_note: str | Omit | None
         if isinstance(self.assessment_note, Omit):
@@ -39,11 +35,7 @@ class FindingUpdate:
         else:
             assessment_note = self.assessment_note
 
-        closed: bool | Omit | None
-        if isinstance(self.closed, Omit):
-            closed = OMIT
-        else:
-            closed = self.closed
+        closed = self.closed
 
         field_dict: dict[str, Any] = {}
 
@@ -60,23 +52,12 @@ class FindingUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-
-        def _parse_assessment(data: object) -> Assessment | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                assessment_type_0 = Assessment(data)
-
-                return assessment_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Assessment | Omit | None, data)
-
-        assessment = _parse_assessment(d.pop("assessment", OMIT))
+        _assessment = d.pop("assessment", OMIT)
+        assessment: Assessment | Omit
+        if isinstance(_assessment, Omit):
+            assessment = OMIT
+        else:
+            assessment = Assessment(_assessment)
 
         def _parse_assessment_note(data: object) -> str | Omit | None:
             if data is None:
@@ -87,14 +68,7 @@ class FindingUpdate:
 
         assessment_note = _parse_assessment_note(d.pop("assessment_note", OMIT))
 
-        def _parse_closed(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
-
-        closed = _parse_closed(d.pop("closed", OMIT))
+        closed = d.pop("closed", OMIT)
 
         finding_update = cls(
             assessment=assessment,

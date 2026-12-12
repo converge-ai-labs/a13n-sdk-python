@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.entry_kind import EntryKind
 from ..models.entry_status import EntryStatus
 from ..models.entry_summary_delivery import EntrySummaryDelivery
-from ..models.entry_summary_kind import EntrySummaryKind
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -34,7 +34,7 @@ class EntrySummary:
         finished_at (datetime.datetime | None):
         id (str):
         input_ (Preview):
-        kind (EntrySummaryKind):
+        kind (EntryKind):
         origin_run_id (None | str):
         position (int):
         principal_id (str):
@@ -56,7 +56,7 @@ class EntrySummary:
     finished_at: datetime.datetime | None
     id: str
     input_: Preview
-    kind: EntrySummaryKind
+    kind: EntryKind
     origin_run_id: str | None
     position: int
     principal_id: str
@@ -240,7 +240,7 @@ class EntrySummary:
 
         input_ = Preview.from_dict(d.pop("input"))
 
-        kind = EntrySummaryKind(d.pop("kind"))
+        kind = EntryKind(d.pop("kind"))
 
         def _parse_origin_run_id(data: object) -> str | None:
             if data is None:

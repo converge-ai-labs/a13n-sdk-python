@@ -4,6 +4,7 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 __all__ = [
+    "AccessMode",
     "AccountDisable",
     "Agent",
     "AgentConfigInput",
@@ -39,7 +40,7 @@ __all__ = [
     "AgentRevisionPage",
     "AgentSource",
     "AgentUpdate",
-    "AgentUpdateLabelsType0",
+    "AgentUpdateLabels",
     "AgentUsage",
     "AgentUsagePage",
     "AgentValidate",
@@ -47,6 +48,8 @@ __all__ = [
     "Analysis",
     "AnalysisCreate",
     "AnalysisPage",
+    "AnalysisScope",
+    "AnalysisTrigger",
     "AnyChangeTrigger",
     "ApiKey",
     "ApiKeyPage",
@@ -56,6 +59,7 @@ __all__ = [
     "AppResource",
     "AppResourceMetadata",
     "AppResourceRead",
+    "AppThemeUpdate",
     "AppToolCall",
     "AppToolCallArguments",
     "AppToolResult",
@@ -89,27 +93,41 @@ __all__ = [
     "AuthorizationStatusState",
     "AutomaticOrganizationHistory",
     "AutomaticToolSearch",
+    "AutomationConfig",
+    "AutomationDispatch",
+    "AutomationPolicy",
+    "AutomationStatus",
     "BackgroundCompactionPolicy",
     "BearerCredential",
     "BootstrapInput",
     "BoxdVolumeMount",
+    "Browse",
     "Browser",
     "BrowserAttach",
     "BrowserAttachHeaders",
     "BrowserBinding",
     "BrowserBindingPreparation",
     "BrowserBindingTabAccess",
+    "BrowserBindingsUpdate",
+    "BrowserBindingsView",
     "BrowserCreate",
     "BrowserCreateRecipe",
     "BrowserPage",
+    "BrowserResizeResult",
+    "BrowserResizeResultStatus",
+    "BrowserSize",
     "BrowserSource",
     "BrowserStatus",
+    "BrowserTakeover",
+    "BrowserViewer",
+    "BrowserViewerProtocol",
     "BuiltinSkill",
     "BuiltinSkillCatalog",
     "BuiltinSkillDetail",
     "BuiltinToolsetKey",
     "BusyOccurrence",
     "BusyOccurrencePage",
+    "Cadence",
     "CallbackOutcome",
     "CandidateApplication",
     "CandidateApply",
@@ -158,6 +176,9 @@ __all__ = [
     "ConfigSummary",
     "Configuration",
     "Connection",
+    "ConnectionAccess",
+    "ConnectionAccessPage",
+    "ConnectionAccessUpdate",
     "ConnectionAuth",
     "ConnectionCreate",
     "ConnectionFailure",
@@ -260,22 +281,32 @@ __all__ = [
     "Diagnostics",
     "DiagnosticsEnvd",
     "DiagnosticsRenderedItem",
+    "DirectArguments",
+    "DirectArgumentsArguments",
+    "DirectResult",
+    "DirectResultResultType0",
+    "DirectResultStatus",
+    "Directory",
     "DisabledSandbox",
     "DiscoverySource",
     "DiscoverySourceKind",
     "DiskIoMetrics",
     "DiskMetrics",
     "DiskMetricsDevices",
+    "DispatchOutcome",
+    "DisplaySize",
+    "Document",
     "DynamicSubagentsInput",
     "DynamicSubagentsOutput",
     "EgressConfiguration",
     "EgressMode",
     "EmailChangeConfirm",
+    "Entry",
+    "EntryKind",
     "EntryPage",
     "EntryStatus",
     "EntrySummary",
     "EntrySummaryDelivery",
-    "EntrySummaryKind",
     "EntrySummaryPage",
     "EntryUpdate",
     "EnvironmentAction",
@@ -330,21 +361,30 @@ __all__ = [
     "FailedResponse",
     "Failure",
     "FailureSummary",
+    "FileEntryKind",
+    "FileLocation",
     "FileMemoryGuidance",
     "FileMemoryTarget",
+    "FilePathTrigger",
+    "FileUnderstandingPolicy",
     "FilesystemInventory",
     "FilesystemInventoryFilesystems",
     "FilesystemMetrics",
     "FilesystemObservation",
+    "FilesystemSandbox",
     "Finding",
     "FindingCreate",
     "FindingPage",
+    "FindingRecurrence",
     "FindingUpdate",
     "Fork",
     "FreshRunEnvironmentInput",
     "FreshRunEnvironmentOutput",
     "FrontendView",
     "Gap",
+    "GeometryChange",
+    "GeometryChangeMode",
+    "GeometryResult",
     "GetInboxEntrySectionType0",
     "GetModelCatalogSectionType0",
     "GetRunAgentPart",
@@ -372,7 +412,6 @@ __all__ = [
     "ImageInputPolicy",
     "InboxEntry",
     "InboxEntryInput",
-    "InboxEntryKind",
     "InboxOrder",
     "InitialRun",
     "InlineEnvironmentCreate",
@@ -387,6 +426,14 @@ __all__ = [
     "InvitationPage",
     "InvitationReceipt",
     "InvitationReceiptDelivery",
+    "InviteLink",
+    "InviteLinkCreate",
+    "InviteLinkPage",
+    "InviteLinkReceipt",
+    "InviteLinkRedeem",
+    "InviteLinkRedeemResult",
+    "InviteLinkRedeemResultStatus",
+    "InviteLinkRegister",
     "IsolatedSkillSync",
     "IssuedKey",
     "Item",
@@ -413,7 +460,7 @@ __all__ = [
     "ListAssetsSourceKindType0",
     "ListAssetsStatus",
     "ListAttemptSpansStatusType0",
-    "ListInboxKindType0",
+    "ListConnectionsArchiveView",
     "ListMembersKindType0",
     "ListProviderTypesKind",
     "ListRunsStatusType0",
@@ -430,6 +477,7 @@ __all__ = [
     "ListedAsset",
     "ListedAssetSourceType0",
     "LocalResult",
+    "Locate",
     "LoginInput",
     "LoginOutput",
     "LoginSession",
@@ -452,6 +500,8 @@ __all__ = [
     "McpServer",
     "McpServerPage",
     "MediaDefaults",
+    "MediaProfileOverrideInput",
+    "MediaProfileOverrideOutput",
     "MediaUnderstandingSelection",
     "MemberPage",
     "MemberUsage",
@@ -499,9 +549,9 @@ __all__ = [
     "MemorySpaceLabels",
     "MemorySpacePage",
     "MemorySpaceUpdate",
-    "MemorySpaceUpdateLabelsType0",
+    "MemorySpaceUpdateLabels",
     "MemoryUpdate",
-    "MemoryUpdateLabelsType0",
+    "MemoryUpdateLabels",
     "Message",
     "MessageAuthor",
     "MessageAuthors",
@@ -526,12 +576,15 @@ __all__ = [
     "ModelConfigOutputExtraBody",
     "ModelConfigOutputExtraHeaders",
     "ModelConfigOutputSettings",
+    "ModelCostQuoteSource",
     "ModelCreate",
     "ModelDuplicate",
     "ModelMetrics",
     "ModelPage",
+    "ModelPagePricingStatusByKeyType0",
     "ModelPriceRuleInput",
     "ModelPriceRuleOutput",
+    "ModelPricing",
     "ModelPricingEntryInput",
     "ModelPricingEntryOutput",
     "ModelRequestMetrics",
@@ -628,6 +681,8 @@ __all__ = [
     "PriceTierOutput",
     "PricingConstraint",
     "PricingConstraintKind",
+    "PricingMode",
+    "PricingStatus",
     "PrincipalSummary",
     "ProcessStatusProjection",
     "Profile",
@@ -656,7 +711,7 @@ __all__ = [
     "ProviderTypeSettingsSchemasType0",
     "ProviderTypeSettingsSchemasType0AdditionalProperty",
     "ProviderUpdate",
-    "ProviderUpdateConfigType0",
+    "ProviderUpdateConfig",
     "ProviderUpdateCredentialType0",
     "ProviderUpdateExtraHeaders",
     "PublicDestinations",
@@ -666,6 +721,8 @@ __all__ = [
     "QueryResult",
     "QueryScopeLabels",
     "RangeQuery",
+    "Read",
+    "ReadEncoding",
     "ReadRunItemContentField",
     "ReadSpanContentSection",
     "ReadView",
@@ -676,6 +733,7 @@ __all__ = [
     "RecipeOverridesVolumeMounts",
     "Reclamation",
     "Recognition",
+    "RecurrencePage",
     "Registered",
     "Registration",
     "Renew",
@@ -703,6 +761,9 @@ __all__ = [
     "RunAgent",
     "RunAgentSource",
     "RunAgentSummary",
+    "RunCompact",
+    "RunCompactLineage",
+    "RunCompactRevisionSelection",
     "RunConfigurationInput",
     "RunConfigurationInputExtensions",
     "RunConfigurationOutput",
@@ -724,11 +785,12 @@ __all__ = [
     "RunPage",
     "RunResourceLabels",
     "RunRevisionSelection",
+    "RunSample",
+    "RunSampleKind",
     "RunSnapshot",
     "RunStatus",
     "RunSummary",
-    "RunSummaryLineage",
-    "RunSummaryRevisionSelection",
+    "RunSummaryGroup",
     "RunUsage",
     "RunUsageAtSealType0",
     "RunUsagePage",
@@ -758,13 +820,12 @@ __all__ = [
     "ScheduleTime",
     "ScheduleTrigger",
     "ScheduleUpdate",
-    "ScheduleUpdateLabelsType0",
+    "ScheduleUpdateLabels",
     "SearchTracesDirection",
     "SearchTracesOrderBy",
     "SecretReference",
     "SecurityAdvisory",
     "SecurityAdvisorySeverity",
-    "SelectedTrace",
     "Selection",
     "SelectionMetricsLabels",
     "Series",
@@ -774,7 +835,7 @@ __all__ = [
     "ServiceAccountPage",
     "ServiceAccountStatus",
     "ServiceAccountUpdate",
-    "ServiceAccountUpdateStatusType0",
+    "ServiceAccountUpdateStatus",
     "Session",
     "SessionApplicationSummary",
     "SessionBindingUpdate",
@@ -796,11 +857,12 @@ __all__ = [
     "SessionSummary",
     "SessionSummaryPage",
     "SessionUpdate",
-    "SessionUpdateLabelsType0",
+    "SessionUpdateLabels",
     "SessionUsage",
     "SessionUsagePage",
     "Severity",
     "SharedSkillSync",
+    "ShellCommandTrigger",
     "ShellPreview",
     "Skill",
     "SkillCreate",
@@ -810,21 +872,27 @@ __all__ = [
     "SkillFile",
     "SkillLabels",
     "SkillManifest",
+    "SkillOverride",
     "SkillPage",
+    "SkillPolicy",
+    "SkillPolicyBuiltinOverrides",
+    "SkillPolicyGateMode",
+    "SkillPolicyInstructionCatalogType0",
     "SkillRevision",
     "SkillRevisionCreate",
     "SkillRevisionPage",
     "SkillRevisionSummary",
     "SkillSelection",
+    "SkillTriggerOverride",
+    "SkillTriggerOverrideMode",
     "SkillUpdate",
-    "SkillUpdateLabelsType0",
+    "SkillUpdateLabels",
     "SkillValidate",
     "SpaceBinding",
     "SpaceOrganizationStatus",
     "SpaceTarget",
     "Span",
     "SpanAttributes",
-    "SpanContentPage",
     "SpanEvent",
     "SpanEventAttributes",
     "SpanLink",
@@ -867,7 +935,6 @@ __all__ = [
     "SystemInfo",
     "SystemMetrics",
     "SystemPreset",
-    "Takeover",
     "Template",
     "TemplateConfig",
     "TemplateConfigRecipe",
@@ -878,10 +945,14 @@ __all__ = [
     "TemplateLabels",
     "TemplatePage",
     "TemplateUpdate",
-    "TemplateUpdateLabelsType0",
+    "TemplateUpdateLabels",
     "TextPart",
     "TextRead",
     "TextReadMediaType",
+    "ThemeView",
+    "ThemeViewAppearance",
+    "ThemeViewDescriptionType1",
+    "ThemeViewLabelType1",
     "Thread",
     "ThreadDetail",
     "ThreadDetailLabels",
@@ -906,12 +977,13 @@ __all__ = [
     "ThreadSummary",
     "ThreadSummaryPage",
     "ThreadUpdate",
-    "ThreadUpdateLabelsType0",
+    "ThreadUpdateLabels",
     "ToolDefinition",
     "ToolDefinitionConfigSchema",
     "ToolDefinitionSupportedPermissionsItem",
     "ToolExecutionOverride",
     "ToolExecutionOverrideModeType0",
+    "ToolGroupTrigger",
     "ToolInfo",
     "ToolInfoAnnotations",
     "ToolInfoInputSchema",
@@ -929,6 +1001,7 @@ __all__ = [
     "ToolSearchGroups",
     "ToolSelection",
     "ToolSelectionConfig",
+    "ToolTrigger",
     "ToolsetCatalog",
     "ToolsetDefinition",
     "ToolsetDefinitionConfigSchema",
@@ -939,7 +1012,6 @@ __all__ = [
     "TraceBackendTypeType0",
     "TraceSearchItem",
     "TraceSearchPage",
-    "TransitionConnectorTriggerCommand",
     "Transport",
     "Trigger",
     "TriggerCreate",
@@ -975,8 +1047,7 @@ __all__ = [
     "VercelOptionsRequest",
     "VideoInputPolicy",
     "VideoUrlType",
-    "Viewer",
-    "ViewerProtocol",
+    "ViewportSize",
     "VmBackend",
     "VmIsolation",
     "VmMount",
@@ -992,9 +1063,11 @@ __all__ = [
     "WorkspaceSettings",
     "WorkspaceStorage",
     "WorkspaceUpdate",
+    "Write",
 ]
 
 if TYPE_CHECKING:
+    from .access_mode import AccessMode as AccessMode
     from .account_disable import AccountDisable as AccountDisable
     from .agent import Agent as Agent
     from .agent_config_input import AgentConfigInput as AgentConfigInput
@@ -1044,7 +1117,7 @@ if TYPE_CHECKING:
     from .agent_revision_page import AgentRevisionPage as AgentRevisionPage
     from .agent_source import AgentSource as AgentSource
     from .agent_update import AgentUpdate as AgentUpdate
-    from .agent_update_labels_type_0 import AgentUpdateLabelsType0 as AgentUpdateLabelsType0
+    from .agent_update_labels import AgentUpdateLabels as AgentUpdateLabels
     from .agent_usage import AgentUsage as AgentUsage
     from .agent_usage_page import AgentUsagePage as AgentUsagePage
     from .agent_validate import AgentValidate as AgentValidate
@@ -1052,6 +1125,8 @@ if TYPE_CHECKING:
     from .analysis import Analysis as Analysis
     from .analysis_create import AnalysisCreate as AnalysisCreate
     from .analysis_page import AnalysisPage as AnalysisPage
+    from .analysis_scope import AnalysisScope as AnalysisScope
+    from .analysis_trigger import AnalysisTrigger as AnalysisTrigger
     from .any_change_trigger import AnyChangeTrigger as AnyChangeTrigger
     from .api_key import ApiKey as ApiKey
     from .api_key_page import ApiKeyPage as ApiKeyPage
@@ -1061,6 +1136,7 @@ if TYPE_CHECKING:
     from .app_resource import AppResource as AppResource
     from .app_resource_metadata import AppResourceMetadata as AppResourceMetadata
     from .app_resource_read import AppResourceRead as AppResourceRead
+    from .app_theme_update import AppThemeUpdate as AppThemeUpdate
     from .app_tool_call import AppToolCall as AppToolCall
     from .app_tool_call_arguments import AppToolCallArguments as AppToolCallArguments
     from .app_tool_result import AppToolResult as AppToolResult
@@ -1094,27 +1170,41 @@ if TYPE_CHECKING:
     from .authorization_status_state import AuthorizationStatusState as AuthorizationStatusState
     from .automatic_organization_history import AutomaticOrganizationHistory as AutomaticOrganizationHistory
     from .automatic_tool_search import AutomaticToolSearch as AutomaticToolSearch
+    from .automation_config import AutomationConfig as AutomationConfig
+    from .automation_dispatch import AutomationDispatch as AutomationDispatch
+    from .automation_policy import AutomationPolicy as AutomationPolicy
+    from .automation_status import AutomationStatus as AutomationStatus
     from .background_compaction_policy import BackgroundCompactionPolicy as BackgroundCompactionPolicy
     from .bearer_credential import BearerCredential as BearerCredential
     from .bootstrap_input import BootstrapInput as BootstrapInput
     from .boxd_volume_mount import BoxdVolumeMount as BoxdVolumeMount
+    from .browse import Browse as Browse
     from .browser import Browser as Browser
     from .browser_attach import BrowserAttach as BrowserAttach
     from .browser_attach_headers import BrowserAttachHeaders as BrowserAttachHeaders
     from .browser_binding import BrowserBinding as BrowserBinding
     from .browser_binding_preparation import BrowserBindingPreparation as BrowserBindingPreparation
     from .browser_binding_tab_access import BrowserBindingTabAccess as BrowserBindingTabAccess
+    from .browser_bindings_update import BrowserBindingsUpdate as BrowserBindingsUpdate
+    from .browser_bindings_view import BrowserBindingsView as BrowserBindingsView
     from .browser_create import BrowserCreate as BrowserCreate
     from .browser_create_recipe import BrowserCreateRecipe as BrowserCreateRecipe
     from .browser_page import BrowserPage as BrowserPage
+    from .browser_resize_result import BrowserResizeResult as BrowserResizeResult
+    from .browser_resize_result_status import BrowserResizeResultStatus as BrowserResizeResultStatus
+    from .browser_size import BrowserSize as BrowserSize
     from .browser_source import BrowserSource as BrowserSource
     from .browser_status import BrowserStatus as BrowserStatus
+    from .browser_takeover import BrowserTakeover as BrowserTakeover
+    from .browser_viewer import BrowserViewer as BrowserViewer
+    from .browser_viewer_protocol import BrowserViewerProtocol as BrowserViewerProtocol
     from .builtin_skill import BuiltinSkill as BuiltinSkill
     from .builtin_skill_catalog import BuiltinSkillCatalog as BuiltinSkillCatalog
     from .builtin_skill_detail import BuiltinSkillDetail as BuiltinSkillDetail
     from .builtin_toolset_key import BuiltinToolsetKey as BuiltinToolsetKey
     from .busy_occurrence import BusyOccurrence as BusyOccurrence
     from .busy_occurrence_page import BusyOccurrencePage as BusyOccurrencePage
+    from .cadence import Cadence as Cadence
     from .callback_outcome import CallbackOutcome as CallbackOutcome
     from .candidate_application import CandidateApplication as CandidateApplication
     from .candidate_apply import CandidateApply as CandidateApply
@@ -1169,6 +1259,9 @@ if TYPE_CHECKING:
     from .config_summary import ConfigSummary as ConfigSummary
     from .configuration import Configuration as Configuration
     from .connection import Connection as Connection
+    from .connection_access import ConnectionAccess as ConnectionAccess
+    from .connection_access_page import ConnectionAccessPage as ConnectionAccessPage
+    from .connection_access_update import ConnectionAccessUpdate as ConnectionAccessUpdate
     from .connection_auth import ConnectionAuth as ConnectionAuth
     from .connection_create import ConnectionCreate as ConnectionCreate
     from .connection_failure import ConnectionFailure as ConnectionFailure
@@ -1275,22 +1368,32 @@ if TYPE_CHECKING:
     from .diagnostics import Diagnostics as Diagnostics
     from .diagnostics_envd import DiagnosticsEnvd as DiagnosticsEnvd
     from .diagnostics_rendered_item import DiagnosticsRenderedItem as DiagnosticsRenderedItem
+    from .direct_arguments import DirectArguments as DirectArguments
+    from .direct_arguments_arguments import DirectArgumentsArguments as DirectArgumentsArguments
+    from .direct_result import DirectResult as DirectResult
+    from .direct_result_result_type_0 import DirectResultResultType0 as DirectResultResultType0
+    from .direct_result_status import DirectResultStatus as DirectResultStatus
+    from .directory import Directory as Directory
     from .disabled_sandbox import DisabledSandbox as DisabledSandbox
     from .discovery_source import DiscoverySource as DiscoverySource
     from .discovery_source_kind import DiscoverySourceKind as DiscoverySourceKind
     from .disk_io_metrics import DiskIoMetrics as DiskIoMetrics
     from .disk_metrics import DiskMetrics as DiskMetrics
     from .disk_metrics_devices import DiskMetricsDevices as DiskMetricsDevices
+    from .dispatch_outcome import DispatchOutcome as DispatchOutcome
+    from .display_size import DisplaySize as DisplaySize
+    from .document import Document as Document
     from .dynamic_subagents_input import DynamicSubagentsInput as DynamicSubagentsInput
     from .dynamic_subagents_output import DynamicSubagentsOutput as DynamicSubagentsOutput
     from .egress_configuration import EgressConfiguration as EgressConfiguration
     from .egress_mode import EgressMode as EgressMode
     from .email_change_confirm import EmailChangeConfirm as EmailChangeConfirm
+    from .entry import Entry as Entry
+    from .entry_kind import EntryKind as EntryKind
     from .entry_page import EntryPage as EntryPage
     from .entry_status import EntryStatus as EntryStatus
     from .entry_summary import EntrySummary as EntrySummary
     from .entry_summary_delivery import EntrySummaryDelivery as EntrySummaryDelivery
-    from .entry_summary_kind import EntrySummaryKind as EntrySummaryKind
     from .entry_summary_page import EntrySummaryPage as EntrySummaryPage
     from .entry_update import EntryUpdate as EntryUpdate
     from .environment_action import EnvironmentAction as EnvironmentAction
@@ -1347,21 +1450,30 @@ if TYPE_CHECKING:
     from .failed_response import FailedResponse as FailedResponse
     from .failure import Failure as Failure
     from .failure_summary import FailureSummary as FailureSummary
+    from .file_entry_kind import FileEntryKind as FileEntryKind
+    from .file_location import FileLocation as FileLocation
     from .file_memory_guidance import FileMemoryGuidance as FileMemoryGuidance
     from .file_memory_target import FileMemoryTarget as FileMemoryTarget
+    from .file_path_trigger import FilePathTrigger as FilePathTrigger
+    from .file_understanding_policy import FileUnderstandingPolicy as FileUnderstandingPolicy
     from .filesystem_inventory import FilesystemInventory as FilesystemInventory
     from .filesystem_inventory_filesystems import FilesystemInventoryFilesystems as FilesystemInventoryFilesystems
     from .filesystem_metrics import FilesystemMetrics as FilesystemMetrics
     from .filesystem_observation import FilesystemObservation as FilesystemObservation
+    from .filesystem_sandbox import FilesystemSandbox as FilesystemSandbox
     from .finding import Finding as Finding
     from .finding_create import FindingCreate as FindingCreate
     from .finding_page import FindingPage as FindingPage
+    from .finding_recurrence import FindingRecurrence as FindingRecurrence
     from .finding_update import FindingUpdate as FindingUpdate
     from .fork import Fork as Fork
     from .fresh_run_environment_input import FreshRunEnvironmentInput as FreshRunEnvironmentInput
     from .fresh_run_environment_output import FreshRunEnvironmentOutput as FreshRunEnvironmentOutput
     from .frontend_view import FrontendView as FrontendView
     from .gap import Gap as Gap
+    from .geometry_change import GeometryChange as GeometryChange
+    from .geometry_change_mode import GeometryChangeMode as GeometryChangeMode
+    from .geometry_result import GeometryResult as GeometryResult
     from .get_inbox_entry_section_type_0 import GetInboxEntrySectionType0 as GetInboxEntrySectionType0
     from .get_model_catalog_section_type_0 import GetModelCatalogSectionType0 as GetModelCatalogSectionType0
     from .get_run_agent_part import GetRunAgentPart as GetRunAgentPart
@@ -1393,7 +1505,6 @@ if TYPE_CHECKING:
     from .image_input_policy import ImageInputPolicy as ImageInputPolicy
     from .inbox_entry import InboxEntry as InboxEntry
     from .inbox_entry_input import InboxEntryInput as InboxEntryInput
-    from .inbox_entry_kind import InboxEntryKind as InboxEntryKind
     from .inbox_order import InboxOrder as InboxOrder
     from .initial_run import InitialRun as InitialRun
     from .inline_environment_create import InlineEnvironmentCreate as InlineEnvironmentCreate
@@ -1410,6 +1521,14 @@ if TYPE_CHECKING:
     from .invitation_page import InvitationPage as InvitationPage
     from .invitation_receipt import InvitationReceipt as InvitationReceipt
     from .invitation_receipt_delivery import InvitationReceiptDelivery as InvitationReceiptDelivery
+    from .invite_link import InviteLink as InviteLink
+    from .invite_link_create import InviteLinkCreate as InviteLinkCreate
+    from .invite_link_page import InviteLinkPage as InviteLinkPage
+    from .invite_link_receipt import InviteLinkReceipt as InviteLinkReceipt
+    from .invite_link_redeem import InviteLinkRedeem as InviteLinkRedeem
+    from .invite_link_redeem_result import InviteLinkRedeemResult as InviteLinkRedeemResult
+    from .invite_link_redeem_result_status import InviteLinkRedeemResultStatus as InviteLinkRedeemResultStatus
+    from .invite_link_register import InviteLinkRegister as InviteLinkRegister
     from .isolated_skill_sync import IsolatedSkillSync as IsolatedSkillSync
     from .issued_key import IssuedKey as IssuedKey
     from .item import Item as Item
@@ -1436,7 +1555,7 @@ if TYPE_CHECKING:
     from .list_assets_source_kind_type_0 import ListAssetsSourceKindType0 as ListAssetsSourceKindType0
     from .list_assets_status import ListAssetsStatus as ListAssetsStatus
     from .list_attempt_spans_status_type_0 import ListAttemptSpansStatusType0 as ListAttemptSpansStatusType0
-    from .list_inbox_kind_type_0 import ListInboxKindType0 as ListInboxKindType0
+    from .list_connections_archive_view import ListConnectionsArchiveView as ListConnectionsArchiveView
     from .list_members_kind_type_0 import ListMembersKindType0 as ListMembersKindType0
     from .list_provider_types_kind import ListProviderTypesKind as ListProviderTypesKind
     from .list_runs_status_type_0 import ListRunsStatusType0 as ListRunsStatusType0
@@ -1455,6 +1574,7 @@ if TYPE_CHECKING:
     from .listed_asset import ListedAsset as ListedAsset
     from .listed_asset_source_type_0 import ListedAssetSourceType0 as ListedAssetSourceType0
     from .local_result import LocalResult as LocalResult
+    from .locate import Locate as Locate
     from .login_input import LoginInput as LoginInput
     from .login_output import LoginOutput as LoginOutput
     from .login_session import LoginSession as LoginSession
@@ -1479,6 +1599,8 @@ if TYPE_CHECKING:
     from .mcp_server import McpServer as McpServer
     from .mcp_server_page import McpServerPage as McpServerPage
     from .media_defaults import MediaDefaults as MediaDefaults
+    from .media_profile_override_input import MediaProfileOverrideInput as MediaProfileOverrideInput
+    from .media_profile_override_output import MediaProfileOverrideOutput as MediaProfileOverrideOutput
     from .media_understanding_selection import MediaUnderstandingSelection as MediaUnderstandingSelection
     from .member_page import MemberPage as MemberPage
     from .member_usage import MemberUsage as MemberUsage
@@ -1526,9 +1648,9 @@ if TYPE_CHECKING:
     from .memory_space_labels import MemorySpaceLabels as MemorySpaceLabels
     from .memory_space_page import MemorySpacePage as MemorySpacePage
     from .memory_space_update import MemorySpaceUpdate as MemorySpaceUpdate
-    from .memory_space_update_labels_type_0 import MemorySpaceUpdateLabelsType0 as MemorySpaceUpdateLabelsType0
+    from .memory_space_update_labels import MemorySpaceUpdateLabels as MemorySpaceUpdateLabels
     from .memory_update import MemoryUpdate as MemoryUpdate
-    from .memory_update_labels_type_0 import MemoryUpdateLabelsType0 as MemoryUpdateLabelsType0
+    from .memory_update_labels import MemoryUpdateLabels as MemoryUpdateLabels
     from .message import Message as Message
     from .message_author import MessageAuthor as MessageAuthor
     from .message_authors import MessageAuthors as MessageAuthors
@@ -1553,12 +1675,17 @@ if TYPE_CHECKING:
     from .model_config_output_extra_body import ModelConfigOutputExtraBody as ModelConfigOutputExtraBody
     from .model_config_output_extra_headers import ModelConfigOutputExtraHeaders as ModelConfigOutputExtraHeaders
     from .model_config_output_settings import ModelConfigOutputSettings as ModelConfigOutputSettings
+    from .model_cost_quote_source import ModelCostQuoteSource as ModelCostQuoteSource
     from .model_create import ModelCreate as ModelCreate
     from .model_duplicate import ModelDuplicate as ModelDuplicate
     from .model_metrics import ModelMetrics as ModelMetrics
     from .model_page import ModelPage as ModelPage
+    from .model_page_pricing_status_by_key_type_0 import (
+        ModelPagePricingStatusByKeyType0 as ModelPagePricingStatusByKeyType0,
+    )
     from .model_price_rule_input import ModelPriceRuleInput as ModelPriceRuleInput
     from .model_price_rule_output import ModelPriceRuleOutput as ModelPriceRuleOutput
+    from .model_pricing import ModelPricing as ModelPricing
     from .model_pricing_entry_input import ModelPricingEntryInput as ModelPricingEntryInput
     from .model_pricing_entry_output import ModelPricingEntryOutput as ModelPricingEntryOutput
     from .model_request_metrics import ModelRequestMetrics as ModelRequestMetrics
@@ -1657,6 +1784,8 @@ if TYPE_CHECKING:
     from .price_tier_output import PriceTierOutput as PriceTierOutput
     from .pricing_constraint import PricingConstraint as PricingConstraint
     from .pricing_constraint_kind import PricingConstraintKind as PricingConstraintKind
+    from .pricing_mode import PricingMode as PricingMode
+    from .pricing_status import PricingStatus as PricingStatus
     from .principal_summary import PrincipalSummary as PrincipalSummary
     from .process_status_projection import ProcessStatusProjection as ProcessStatusProjection
     from .profile import Profile as Profile
@@ -1697,7 +1826,7 @@ if TYPE_CHECKING:
         ProviderTypeSettingsSchemasType0AdditionalProperty as ProviderTypeSettingsSchemasType0AdditionalProperty,
     )
     from .provider_update import ProviderUpdate as ProviderUpdate
-    from .provider_update_config_type_0 import ProviderUpdateConfigType0 as ProviderUpdateConfigType0
+    from .provider_update_config import ProviderUpdateConfig as ProviderUpdateConfig
     from .provider_update_credential_type_0 import ProviderUpdateCredentialType0 as ProviderUpdateCredentialType0
     from .provider_update_extra_headers import ProviderUpdateExtraHeaders as ProviderUpdateExtraHeaders
     from .public_destinations import PublicDestinations as PublicDestinations
@@ -1707,6 +1836,8 @@ if TYPE_CHECKING:
     from .query_result import QueryResult as QueryResult
     from .query_scope_labels import QueryScopeLabels as QueryScopeLabels
     from .range_query import RangeQuery as RangeQuery
+    from .read import Read as Read
+    from .read_encoding import ReadEncoding as ReadEncoding
     from .read_run_item_content_field import ReadRunItemContentField as ReadRunItemContentField
     from .read_span_content_section import ReadSpanContentSection as ReadSpanContentSection
     from .read_view import ReadView as ReadView
@@ -1717,6 +1848,7 @@ if TYPE_CHECKING:
     from .recipe_overrides_volume_mounts import RecipeOverridesVolumeMounts as RecipeOverridesVolumeMounts
     from .reclamation import Reclamation as Reclamation
     from .recognition import Recognition as Recognition
+    from .recurrence_page import RecurrencePage as RecurrencePage
     from .registered import Registered as Registered
     from .registration import Registration as Registration
     from .renew import Renew as Renew
@@ -1746,6 +1878,9 @@ if TYPE_CHECKING:
     from .run_agent import RunAgent as RunAgent
     from .run_agent_source import RunAgentSource as RunAgentSource
     from .run_agent_summary import RunAgentSummary as RunAgentSummary
+    from .run_compact import RunCompact as RunCompact
+    from .run_compact_lineage import RunCompactLineage as RunCompactLineage
+    from .run_compact_revision_selection import RunCompactRevisionSelection as RunCompactRevisionSelection
     from .run_configuration_input import RunConfigurationInput as RunConfigurationInput
     from .run_configuration_input_extensions import RunConfigurationInputExtensions as RunConfigurationInputExtensions
     from .run_configuration_output import RunConfigurationOutput as RunConfigurationOutput
@@ -1769,11 +1904,12 @@ if TYPE_CHECKING:
     from .run_page import RunPage as RunPage
     from .run_resource_labels import RunResourceLabels as RunResourceLabels
     from .run_revision_selection import RunRevisionSelection as RunRevisionSelection
+    from .run_sample import RunSample as RunSample
+    from .run_sample_kind import RunSampleKind as RunSampleKind
     from .run_snapshot import RunSnapshot as RunSnapshot
     from .run_status import RunStatus as RunStatus
     from .run_summary import RunSummary as RunSummary
-    from .run_summary_lineage import RunSummaryLineage as RunSummaryLineage
-    from .run_summary_revision_selection import RunSummaryRevisionSelection as RunSummaryRevisionSelection
+    from .run_summary_group import RunSummaryGroup as RunSummaryGroup
     from .run_usage import RunUsage as RunUsage
     from .run_usage_at_seal_type_0 import RunUsageAtSealType0 as RunUsageAtSealType0
     from .run_usage_page import RunUsagePage as RunUsagePage
@@ -1803,13 +1939,12 @@ if TYPE_CHECKING:
     from .schedule_time import ScheduleTime as ScheduleTime
     from .schedule_trigger import ScheduleTrigger as ScheduleTrigger
     from .schedule_update import ScheduleUpdate as ScheduleUpdate
-    from .schedule_update_labels_type_0 import ScheduleUpdateLabelsType0 as ScheduleUpdateLabelsType0
+    from .schedule_update_labels import ScheduleUpdateLabels as ScheduleUpdateLabels
     from .search_traces_direction import SearchTracesDirection as SearchTracesDirection
     from .search_traces_order_by import SearchTracesOrderBy as SearchTracesOrderBy
     from .secret_reference import SecretReference as SecretReference
     from .security_advisory import SecurityAdvisory as SecurityAdvisory
     from .security_advisory_severity import SecurityAdvisorySeverity as SecurityAdvisorySeverity
-    from .selected_trace import SelectedTrace as SelectedTrace
     from .selection import Selection as Selection
     from .selection_metrics_labels import SelectionMetricsLabels as SelectionMetricsLabels
     from .series import Series as Series
@@ -1819,7 +1954,7 @@ if TYPE_CHECKING:
     from .service_account_page import ServiceAccountPage as ServiceAccountPage
     from .service_account_status import ServiceAccountStatus as ServiceAccountStatus
     from .service_account_update import ServiceAccountUpdate as ServiceAccountUpdate
-    from .service_account_update_status_type_0 import ServiceAccountUpdateStatusType0 as ServiceAccountUpdateStatusType0
+    from .service_account_update_status import ServiceAccountUpdateStatus as ServiceAccountUpdateStatus
     from .session import Session as Session
     from .session_application_summary import SessionApplicationSummary as SessionApplicationSummary
     from .session_binding_update import SessionBindingUpdate as SessionBindingUpdate
@@ -1843,11 +1978,12 @@ if TYPE_CHECKING:
     from .session_summary import SessionSummary as SessionSummary
     from .session_summary_page import SessionSummaryPage as SessionSummaryPage
     from .session_update import SessionUpdate as SessionUpdate
-    from .session_update_labels_type_0 import SessionUpdateLabelsType0 as SessionUpdateLabelsType0
+    from .session_update_labels import SessionUpdateLabels as SessionUpdateLabels
     from .session_usage import SessionUsage as SessionUsage
     from .session_usage_page import SessionUsagePage as SessionUsagePage
     from .severity import Severity as Severity
     from .shared_skill_sync import SharedSkillSync as SharedSkillSync
+    from .shell_command_trigger import ShellCommandTrigger as ShellCommandTrigger
     from .shell_preview import ShellPreview as ShellPreview
     from .skill import Skill as Skill
     from .skill_create import SkillCreate as SkillCreate
@@ -1857,21 +1993,29 @@ if TYPE_CHECKING:
     from .skill_file import SkillFile as SkillFile
     from .skill_labels import SkillLabels as SkillLabels
     from .skill_manifest import SkillManifest as SkillManifest
+    from .skill_override import SkillOverride as SkillOverride
     from .skill_page import SkillPage as SkillPage
+    from .skill_policy import SkillPolicy as SkillPolicy
+    from .skill_policy_builtin_overrides import SkillPolicyBuiltinOverrides as SkillPolicyBuiltinOverrides
+    from .skill_policy_gate_mode import SkillPolicyGateMode as SkillPolicyGateMode
+    from .skill_policy_instruction_catalog_type_0 import (
+        SkillPolicyInstructionCatalogType0 as SkillPolicyInstructionCatalogType0,
+    )
     from .skill_revision import SkillRevision as SkillRevision
     from .skill_revision_create import SkillRevisionCreate as SkillRevisionCreate
     from .skill_revision_page import SkillRevisionPage as SkillRevisionPage
     from .skill_revision_summary import SkillRevisionSummary as SkillRevisionSummary
     from .skill_selection import SkillSelection as SkillSelection
+    from .skill_trigger_override import SkillTriggerOverride as SkillTriggerOverride
+    from .skill_trigger_override_mode import SkillTriggerOverrideMode as SkillTriggerOverrideMode
     from .skill_update import SkillUpdate as SkillUpdate
-    from .skill_update_labels_type_0 import SkillUpdateLabelsType0 as SkillUpdateLabelsType0
+    from .skill_update_labels import SkillUpdateLabels as SkillUpdateLabels
     from .skill_validate import SkillValidate as SkillValidate
     from .space_binding import SpaceBinding as SpaceBinding
     from .space_organization_status import SpaceOrganizationStatus as SpaceOrganizationStatus
     from .space_target import SpaceTarget as SpaceTarget
     from .span import Span as Span
     from .span_attributes import SpanAttributes as SpanAttributes
-    from .span_content_page import SpanContentPage as SpanContentPage
     from .span_event import SpanEvent as SpanEvent
     from .span_event_attributes import SpanEventAttributes as SpanEventAttributes
     from .span_link import SpanLink as SpanLink
@@ -1918,7 +2062,6 @@ if TYPE_CHECKING:
     from .system_info import SystemInfo as SystemInfo
     from .system_metrics import SystemMetrics as SystemMetrics
     from .system_preset import SystemPreset as SystemPreset
-    from .takeover import Takeover as Takeover
     from .template import Template as Template
     from .template_config import TemplateConfig as TemplateConfig
     from .template_config_recipe import TemplateConfigRecipe as TemplateConfigRecipe
@@ -1929,10 +2072,14 @@ if TYPE_CHECKING:
     from .template_labels import TemplateLabels as TemplateLabels
     from .template_page import TemplatePage as TemplatePage
     from .template_update import TemplateUpdate as TemplateUpdate
-    from .template_update_labels_type_0 import TemplateUpdateLabelsType0 as TemplateUpdateLabelsType0
+    from .template_update_labels import TemplateUpdateLabels as TemplateUpdateLabels
     from .text_part import TextPart as TextPart
     from .text_read import TextRead as TextRead
     from .text_read_media_type import TextReadMediaType as TextReadMediaType
+    from .theme_view import ThemeView as ThemeView
+    from .theme_view_appearance import ThemeViewAppearance as ThemeViewAppearance
+    from .theme_view_description_type_1 import ThemeViewDescriptionType1 as ThemeViewDescriptionType1
+    from .theme_view_label_type_1 import ThemeViewLabelType1 as ThemeViewLabelType1
     from .thread import Thread as Thread
     from .thread_detail import ThreadDetail as ThreadDetail
     from .thread_detail_labels import ThreadDetailLabels as ThreadDetailLabels
@@ -1961,7 +2108,7 @@ if TYPE_CHECKING:
     from .thread_summary import ThreadSummary as ThreadSummary
     from .thread_summary_page import ThreadSummaryPage as ThreadSummaryPage
     from .thread_update import ThreadUpdate as ThreadUpdate
-    from .thread_update_labels_type_0 import ThreadUpdateLabelsType0 as ThreadUpdateLabelsType0
+    from .thread_update_labels import ThreadUpdateLabels as ThreadUpdateLabels
     from .tool_definition import ToolDefinition as ToolDefinition
     from .tool_definition_config_schema import ToolDefinitionConfigSchema as ToolDefinitionConfigSchema
     from .tool_definition_supported_permissions_item import (
@@ -1969,6 +2116,7 @@ if TYPE_CHECKING:
     )
     from .tool_execution_override import ToolExecutionOverride as ToolExecutionOverride
     from .tool_execution_override_mode_type_0 import ToolExecutionOverrideModeType0 as ToolExecutionOverrideModeType0
+    from .tool_group_trigger import ToolGroupTrigger as ToolGroupTrigger
     from .tool_info import ToolInfo as ToolInfo
     from .tool_info_annotations import ToolInfoAnnotations as ToolInfoAnnotations
     from .tool_info_input_schema import ToolInfoInputSchema as ToolInfoInputSchema
@@ -1986,6 +2134,7 @@ if TYPE_CHECKING:
     from .tool_search_groups import ToolSearchGroups as ToolSearchGroups
     from .tool_selection import ToolSelection as ToolSelection
     from .tool_selection_config import ToolSelectionConfig as ToolSelectionConfig
+    from .tool_trigger import ToolTrigger as ToolTrigger
     from .toolset_catalog import ToolsetCatalog as ToolsetCatalog
     from .toolset_definition import ToolsetDefinition as ToolsetDefinition
     from .toolset_definition_config_schema import ToolsetDefinitionConfigSchema as ToolsetDefinitionConfigSchema
@@ -1996,9 +2145,6 @@ if TYPE_CHECKING:
     from .trace_backend_type_type_0 import TraceBackendTypeType0 as TraceBackendTypeType0
     from .trace_search_item import TraceSearchItem as TraceSearchItem
     from .trace_search_page import TraceSearchPage as TraceSearchPage
-    from .transition_connector_trigger_command import (
-        TransitionConnectorTriggerCommand as TransitionConnectorTriggerCommand,
-    )
     from .transport import Transport as Transport
     from .trigger import Trigger as Trigger
     from .trigger_create import TriggerCreate as TriggerCreate
@@ -2034,8 +2180,7 @@ if TYPE_CHECKING:
     from .vercel_options_request import VercelOptionsRequest as VercelOptionsRequest
     from .video_input_policy import VideoInputPolicy as VideoInputPolicy
     from .video_url_type import VideoUrlType as VideoUrlType
-    from .viewer import Viewer as Viewer
-    from .viewer_protocol import ViewerProtocol as ViewerProtocol
+    from .viewport_size import ViewportSize as ViewportSize
     from .vm_backend import VmBackend as VmBackend
     from .vm_isolation import VmIsolation as VmIsolation
     from .vm_mount import VmMount as VmMount
@@ -2051,8 +2196,10 @@ if TYPE_CHECKING:
     from .workspace_settings import WorkspaceSettings as WorkspaceSettings
     from .workspace_storage import WorkspaceStorage as WorkspaceStorage
     from .workspace_update import WorkspaceUpdate as WorkspaceUpdate
+    from .write import Write as Write
 
 _MODULES = {
+    "AccessMode": "access_mode",
     "AccountDisable": "account_disable",
     "Agent": "agent",
     "AgentConfigInput": "agent_config_input",
@@ -2088,7 +2235,7 @@ _MODULES = {
     "AgentRevisionPage": "agent_revision_page",
     "AgentSource": "agent_source",
     "AgentUpdate": "agent_update",
-    "AgentUpdateLabelsType0": "agent_update_labels_type_0",
+    "AgentUpdateLabels": "agent_update_labels",
     "AgentUsage": "agent_usage",
     "AgentUsagePage": "agent_usage_page",
     "AgentValidate": "agent_validate",
@@ -2096,6 +2243,8 @@ _MODULES = {
     "Analysis": "analysis",
     "AnalysisCreate": "analysis_create",
     "AnalysisPage": "analysis_page",
+    "AnalysisScope": "analysis_scope",
+    "AnalysisTrigger": "analysis_trigger",
     "AnyChangeTrigger": "any_change_trigger",
     "ApiKey": "api_key",
     "ApiKeyPage": "api_key_page",
@@ -2105,6 +2254,7 @@ _MODULES = {
     "AppResource": "app_resource",
     "AppResourceMetadata": "app_resource_metadata",
     "AppResourceRead": "app_resource_read",
+    "AppThemeUpdate": "app_theme_update",
     "AppToolCall": "app_tool_call",
     "AppToolCallArguments": "app_tool_call_arguments",
     "AppToolResult": "app_tool_result",
@@ -2138,27 +2288,41 @@ _MODULES = {
     "AuthorizationStatusState": "authorization_status_state",
     "AutomaticOrganizationHistory": "automatic_organization_history",
     "AutomaticToolSearch": "automatic_tool_search",
+    "AutomationConfig": "automation_config",
+    "AutomationDispatch": "automation_dispatch",
+    "AutomationPolicy": "automation_policy",
+    "AutomationStatus": "automation_status",
     "BackgroundCompactionPolicy": "background_compaction_policy",
     "BearerCredential": "bearer_credential",
     "BootstrapInput": "bootstrap_input",
     "BoxdVolumeMount": "boxd_volume_mount",
+    "Browse": "browse",
     "Browser": "browser",
     "BrowserAttach": "browser_attach",
     "BrowserAttachHeaders": "browser_attach_headers",
     "BrowserBinding": "browser_binding",
     "BrowserBindingPreparation": "browser_binding_preparation",
     "BrowserBindingTabAccess": "browser_binding_tab_access",
+    "BrowserBindingsUpdate": "browser_bindings_update",
+    "BrowserBindingsView": "browser_bindings_view",
     "BrowserCreate": "browser_create",
     "BrowserCreateRecipe": "browser_create_recipe",
     "BrowserPage": "browser_page",
+    "BrowserResizeResult": "browser_resize_result",
+    "BrowserResizeResultStatus": "browser_resize_result_status",
+    "BrowserSize": "browser_size",
     "BrowserSource": "browser_source",
     "BrowserStatus": "browser_status",
+    "BrowserTakeover": "browser_takeover",
+    "BrowserViewer": "browser_viewer",
+    "BrowserViewerProtocol": "browser_viewer_protocol",
     "BuiltinSkill": "builtin_skill",
     "BuiltinSkillCatalog": "builtin_skill_catalog",
     "BuiltinSkillDetail": "builtin_skill_detail",
     "BuiltinToolsetKey": "builtin_toolset_key",
     "BusyOccurrence": "busy_occurrence",
     "BusyOccurrencePage": "busy_occurrence_page",
+    "Cadence": "cadence",
     "CallbackOutcome": "callback_outcome",
     "CandidateApplication": "candidate_application",
     "CandidateApply": "candidate_apply",
@@ -2207,6 +2371,9 @@ _MODULES = {
     "ConfigSummary": "config_summary",
     "Configuration": "configuration",
     "Connection": "connection",
+    "ConnectionAccess": "connection_access",
+    "ConnectionAccessPage": "connection_access_page",
+    "ConnectionAccessUpdate": "connection_access_update",
     "ConnectionAuth": "connection_auth",
     "ConnectionCreate": "connection_create",
     "ConnectionFailure": "connection_failure",
@@ -2309,22 +2476,32 @@ _MODULES = {
     "Diagnostics": "diagnostics",
     "DiagnosticsEnvd": "diagnostics_envd",
     "DiagnosticsRenderedItem": "diagnostics_rendered_item",
+    "DirectArguments": "direct_arguments",
+    "DirectArgumentsArguments": "direct_arguments_arguments",
+    "DirectResult": "direct_result",
+    "DirectResultResultType0": "direct_result_result_type_0",
+    "DirectResultStatus": "direct_result_status",
+    "Directory": "directory",
     "DisabledSandbox": "disabled_sandbox",
     "DiscoverySource": "discovery_source",
     "DiscoverySourceKind": "discovery_source_kind",
     "DiskIoMetrics": "disk_io_metrics",
     "DiskMetrics": "disk_metrics",
     "DiskMetricsDevices": "disk_metrics_devices",
+    "DispatchOutcome": "dispatch_outcome",
+    "DisplaySize": "display_size",
+    "Document": "document",
     "DynamicSubagentsInput": "dynamic_subagents_input",
     "DynamicSubagentsOutput": "dynamic_subagents_output",
     "EgressConfiguration": "egress_configuration",
     "EgressMode": "egress_mode",
     "EmailChangeConfirm": "email_change_confirm",
+    "Entry": "entry",
+    "EntryKind": "entry_kind",
     "EntryPage": "entry_page",
     "EntryStatus": "entry_status",
     "EntrySummary": "entry_summary",
     "EntrySummaryDelivery": "entry_summary_delivery",
-    "EntrySummaryKind": "entry_summary_kind",
     "EntrySummaryPage": "entry_summary_page",
     "EntryUpdate": "entry_update",
     "EnvironmentAction": "environment_action",
@@ -2379,21 +2556,30 @@ _MODULES = {
     "FailedResponse": "failed_response",
     "Failure": "failure",
     "FailureSummary": "failure_summary",
+    "FileEntryKind": "file_entry_kind",
+    "FileLocation": "file_location",
     "FileMemoryGuidance": "file_memory_guidance",
     "FileMemoryTarget": "file_memory_target",
+    "FilePathTrigger": "file_path_trigger",
+    "FileUnderstandingPolicy": "file_understanding_policy",
     "FilesystemInventory": "filesystem_inventory",
     "FilesystemInventoryFilesystems": "filesystem_inventory_filesystems",
     "FilesystemMetrics": "filesystem_metrics",
     "FilesystemObservation": "filesystem_observation",
+    "FilesystemSandbox": "filesystem_sandbox",
     "Finding": "finding",
     "FindingCreate": "finding_create",
     "FindingPage": "finding_page",
+    "FindingRecurrence": "finding_recurrence",
     "FindingUpdate": "finding_update",
     "Fork": "fork",
     "FreshRunEnvironmentInput": "fresh_run_environment_input",
     "FreshRunEnvironmentOutput": "fresh_run_environment_output",
     "FrontendView": "frontend_view",
     "Gap": "gap",
+    "GeometryChange": "geometry_change",
+    "GeometryChangeMode": "geometry_change_mode",
+    "GeometryResult": "geometry_result",
     "GetInboxEntrySectionType0": "get_inbox_entry_section_type_0",
     "GetModelCatalogSectionType0": "get_model_catalog_section_type_0",
     "GetRunAgentPart": "get_run_agent_part",
@@ -2421,7 +2607,6 @@ _MODULES = {
     "ImageInputPolicy": "image_input_policy",
     "InboxEntry": "inbox_entry",
     "InboxEntryInput": "inbox_entry_input",
-    "InboxEntryKind": "inbox_entry_kind",
     "InboxOrder": "inbox_order",
     "InitialRun": "initial_run",
     "InlineEnvironmentCreate": "inline_environment_create",
@@ -2436,6 +2621,14 @@ _MODULES = {
     "InvitationPage": "invitation_page",
     "InvitationReceipt": "invitation_receipt",
     "InvitationReceiptDelivery": "invitation_receipt_delivery",
+    "InviteLink": "invite_link",
+    "InviteLinkCreate": "invite_link_create",
+    "InviteLinkPage": "invite_link_page",
+    "InviteLinkReceipt": "invite_link_receipt",
+    "InviteLinkRedeem": "invite_link_redeem",
+    "InviteLinkRedeemResult": "invite_link_redeem_result",
+    "InviteLinkRedeemResultStatus": "invite_link_redeem_result_status",
+    "InviteLinkRegister": "invite_link_register",
     "IsolatedSkillSync": "isolated_skill_sync",
     "IssuedKey": "issued_key",
     "Item": "item",
@@ -2462,7 +2655,7 @@ _MODULES = {
     "ListAssetsSourceKindType0": "list_assets_source_kind_type_0",
     "ListAssetsStatus": "list_assets_status",
     "ListAttemptSpansStatusType0": "list_attempt_spans_status_type_0",
-    "ListInboxKindType0": "list_inbox_kind_type_0",
+    "ListConnectionsArchiveView": "list_connections_archive_view",
     "ListMembersKindType0": "list_members_kind_type_0",
     "ListProviderTypesKind": "list_provider_types_kind",
     "ListRunsStatusType0": "list_runs_status_type_0",
@@ -2479,6 +2672,7 @@ _MODULES = {
     "ListedAsset": "listed_asset",
     "ListedAssetSourceType0": "listed_asset_source_type_0",
     "LocalResult": "local_result",
+    "Locate": "locate",
     "LoginInput": "login_input",
     "LoginOutput": "login_output",
     "LoginSession": "login_session",
@@ -2501,6 +2695,8 @@ _MODULES = {
     "McpServer": "mcp_server",
     "McpServerPage": "mcp_server_page",
     "MediaDefaults": "media_defaults",
+    "MediaProfileOverrideInput": "media_profile_override_input",
+    "MediaProfileOverrideOutput": "media_profile_override_output",
     "MediaUnderstandingSelection": "media_understanding_selection",
     "MemberPage": "member_page",
     "MemberUsage": "member_usage",
@@ -2548,9 +2744,9 @@ _MODULES = {
     "MemorySpaceLabels": "memory_space_labels",
     "MemorySpacePage": "memory_space_page",
     "MemorySpaceUpdate": "memory_space_update",
-    "MemorySpaceUpdateLabelsType0": "memory_space_update_labels_type_0",
+    "MemorySpaceUpdateLabels": "memory_space_update_labels",
     "MemoryUpdate": "memory_update",
-    "MemoryUpdateLabelsType0": "memory_update_labels_type_0",
+    "MemoryUpdateLabels": "memory_update_labels",
     "Message": "message",
     "MessageAuthor": "message_author",
     "MessageAuthors": "message_authors",
@@ -2575,12 +2771,15 @@ _MODULES = {
     "ModelConfigOutputExtraBody": "model_config_output_extra_body",
     "ModelConfigOutputExtraHeaders": "model_config_output_extra_headers",
     "ModelConfigOutputSettings": "model_config_output_settings",
+    "ModelCostQuoteSource": "model_cost_quote_source",
     "ModelCreate": "model_create",
     "ModelDuplicate": "model_duplicate",
     "ModelMetrics": "model_metrics",
     "ModelPage": "model_page",
+    "ModelPagePricingStatusByKeyType0": "model_page_pricing_status_by_key_type_0",
     "ModelPriceRuleInput": "model_price_rule_input",
     "ModelPriceRuleOutput": "model_price_rule_output",
+    "ModelPricing": "model_pricing",
     "ModelPricingEntryInput": "model_pricing_entry_input",
     "ModelPricingEntryOutput": "model_pricing_entry_output",
     "ModelRequestMetrics": "model_request_metrics",
@@ -2677,6 +2876,8 @@ _MODULES = {
     "PriceTierOutput": "price_tier_output",
     "PricingConstraint": "pricing_constraint",
     "PricingConstraintKind": "pricing_constraint_kind",
+    "PricingMode": "pricing_mode",
+    "PricingStatus": "pricing_status",
     "PrincipalSummary": "principal_summary",
     "ProcessStatusProjection": "process_status_projection",
     "Profile": "profile",
@@ -2705,7 +2906,7 @@ _MODULES = {
     "ProviderTypeSettingsSchemasType0": "provider_type_settings_schemas_type_0",
     "ProviderTypeSettingsSchemasType0AdditionalProperty": "provider_type_settings_schemas_type_0_additional_property",
     "ProviderUpdate": "provider_update",
-    "ProviderUpdateConfigType0": "provider_update_config_type_0",
+    "ProviderUpdateConfig": "provider_update_config",
     "ProviderUpdateCredentialType0": "provider_update_credential_type_0",
     "ProviderUpdateExtraHeaders": "provider_update_extra_headers",
     "PublicDestinations": "public_destinations",
@@ -2715,6 +2916,8 @@ _MODULES = {
     "QueryResult": "query_result",
     "QueryScopeLabels": "query_scope_labels",
     "RangeQuery": "range_query",
+    "Read": "read",
+    "ReadEncoding": "read_encoding",
     "ReadRunItemContentField": "read_run_item_content_field",
     "ReadSpanContentSection": "read_span_content_section",
     "ReadView": "read_view",
@@ -2725,6 +2928,7 @@ _MODULES = {
     "RecipeOverridesVolumeMounts": "recipe_overrides_volume_mounts",
     "Reclamation": "reclamation",
     "Recognition": "recognition",
+    "RecurrencePage": "recurrence_page",
     "Registered": "registered",
     "Registration": "registration",
     "Renew": "renew",
@@ -2752,6 +2956,9 @@ _MODULES = {
     "RunAgent": "run_agent",
     "RunAgentSource": "run_agent_source",
     "RunAgentSummary": "run_agent_summary",
+    "RunCompact": "run_compact",
+    "RunCompactLineage": "run_compact_lineage",
+    "RunCompactRevisionSelection": "run_compact_revision_selection",
     "RunConfigurationInput": "run_configuration_input",
     "RunConfigurationInputExtensions": "run_configuration_input_extensions",
     "RunConfigurationOutput": "run_configuration_output",
@@ -2773,11 +2980,12 @@ _MODULES = {
     "RunPage": "run_page",
     "RunResourceLabels": "run_resource_labels",
     "RunRevisionSelection": "run_revision_selection",
+    "RunSample": "run_sample",
+    "RunSampleKind": "run_sample_kind",
     "RunSnapshot": "run_snapshot",
     "RunStatus": "run_status",
     "RunSummary": "run_summary",
-    "RunSummaryLineage": "run_summary_lineage",
-    "RunSummaryRevisionSelection": "run_summary_revision_selection",
+    "RunSummaryGroup": "run_summary_group",
     "RunUsage": "run_usage",
     "RunUsageAtSealType0": "run_usage_at_seal_type_0",
     "RunUsagePage": "run_usage_page",
@@ -2807,13 +3015,12 @@ _MODULES = {
     "ScheduleTime": "schedule_time",
     "ScheduleTrigger": "schedule_trigger",
     "ScheduleUpdate": "schedule_update",
-    "ScheduleUpdateLabelsType0": "schedule_update_labels_type_0",
+    "ScheduleUpdateLabels": "schedule_update_labels",
     "SearchTracesDirection": "search_traces_direction",
     "SearchTracesOrderBy": "search_traces_order_by",
     "SecretReference": "secret_reference",
     "SecurityAdvisory": "security_advisory",
     "SecurityAdvisorySeverity": "security_advisory_severity",
-    "SelectedTrace": "selected_trace",
     "Selection": "selection",
     "SelectionMetricsLabels": "selection_metrics_labels",
     "Series": "series",
@@ -2823,7 +3030,7 @@ _MODULES = {
     "ServiceAccountPage": "service_account_page",
     "ServiceAccountStatus": "service_account_status",
     "ServiceAccountUpdate": "service_account_update",
-    "ServiceAccountUpdateStatusType0": "service_account_update_status_type_0",
+    "ServiceAccountUpdateStatus": "service_account_update_status",
     "Session": "session",
     "SessionApplicationSummary": "session_application_summary",
     "SessionBindingUpdate": "session_binding_update",
@@ -2845,11 +3052,12 @@ _MODULES = {
     "SessionSummary": "session_summary",
     "SessionSummaryPage": "session_summary_page",
     "SessionUpdate": "session_update",
-    "SessionUpdateLabelsType0": "session_update_labels_type_0",
+    "SessionUpdateLabels": "session_update_labels",
     "SessionUsage": "session_usage",
     "SessionUsagePage": "session_usage_page",
     "Severity": "severity",
     "SharedSkillSync": "shared_skill_sync",
+    "ShellCommandTrigger": "shell_command_trigger",
     "ShellPreview": "shell_preview",
     "Skill": "skill",
     "SkillCreate": "skill_create",
@@ -2859,21 +3067,27 @@ _MODULES = {
     "SkillFile": "skill_file",
     "SkillLabels": "skill_labels",
     "SkillManifest": "skill_manifest",
+    "SkillOverride": "skill_override",
     "SkillPage": "skill_page",
+    "SkillPolicy": "skill_policy",
+    "SkillPolicyBuiltinOverrides": "skill_policy_builtin_overrides",
+    "SkillPolicyGateMode": "skill_policy_gate_mode",
+    "SkillPolicyInstructionCatalogType0": "skill_policy_instruction_catalog_type_0",
     "SkillRevision": "skill_revision",
     "SkillRevisionCreate": "skill_revision_create",
     "SkillRevisionPage": "skill_revision_page",
     "SkillRevisionSummary": "skill_revision_summary",
     "SkillSelection": "skill_selection",
+    "SkillTriggerOverride": "skill_trigger_override",
+    "SkillTriggerOverrideMode": "skill_trigger_override_mode",
     "SkillUpdate": "skill_update",
-    "SkillUpdateLabelsType0": "skill_update_labels_type_0",
+    "SkillUpdateLabels": "skill_update_labels",
     "SkillValidate": "skill_validate",
     "SpaceBinding": "space_binding",
     "SpaceOrganizationStatus": "space_organization_status",
     "SpaceTarget": "space_target",
     "Span": "span",
     "SpanAttributes": "span_attributes",
-    "SpanContentPage": "span_content_page",
     "SpanEvent": "span_event",
     "SpanEventAttributes": "span_event_attributes",
     "SpanLink": "span_link",
@@ -2916,7 +3130,6 @@ _MODULES = {
     "SystemInfo": "system_info",
     "SystemMetrics": "system_metrics",
     "SystemPreset": "system_preset",
-    "Takeover": "takeover",
     "Template": "template",
     "TemplateConfig": "template_config",
     "TemplateConfigRecipe": "template_config_recipe",
@@ -2927,10 +3140,14 @@ _MODULES = {
     "TemplateLabels": "template_labels",
     "TemplatePage": "template_page",
     "TemplateUpdate": "template_update",
-    "TemplateUpdateLabelsType0": "template_update_labels_type_0",
+    "TemplateUpdateLabels": "template_update_labels",
     "TextPart": "text_part",
     "TextRead": "text_read",
     "TextReadMediaType": "text_read_media_type",
+    "ThemeView": "theme_view",
+    "ThemeViewAppearance": "theme_view_appearance",
+    "ThemeViewDescriptionType1": "theme_view_description_type_1",
+    "ThemeViewLabelType1": "theme_view_label_type_1",
     "Thread": "thread",
     "ThreadDetail": "thread_detail",
     "ThreadDetailLabels": "thread_detail_labels",
@@ -2955,12 +3172,13 @@ _MODULES = {
     "ThreadSummary": "thread_summary",
     "ThreadSummaryPage": "thread_summary_page",
     "ThreadUpdate": "thread_update",
-    "ThreadUpdateLabelsType0": "thread_update_labels_type_0",
+    "ThreadUpdateLabels": "thread_update_labels",
     "ToolDefinition": "tool_definition",
     "ToolDefinitionConfigSchema": "tool_definition_config_schema",
     "ToolDefinitionSupportedPermissionsItem": "tool_definition_supported_permissions_item",
     "ToolExecutionOverride": "tool_execution_override",
     "ToolExecutionOverrideModeType0": "tool_execution_override_mode_type_0",
+    "ToolGroupTrigger": "tool_group_trigger",
     "ToolInfo": "tool_info",
     "ToolInfoAnnotations": "tool_info_annotations",
     "ToolInfoInputSchema": "tool_info_input_schema",
@@ -2978,6 +3196,7 @@ _MODULES = {
     "ToolSearchGroups": "tool_search_groups",
     "ToolSelection": "tool_selection",
     "ToolSelectionConfig": "tool_selection_config",
+    "ToolTrigger": "tool_trigger",
     "ToolsetCatalog": "toolset_catalog",
     "ToolsetDefinition": "toolset_definition",
     "ToolsetDefinitionConfigSchema": "toolset_definition_config_schema",
@@ -2988,7 +3207,6 @@ _MODULES = {
     "TraceBackendTypeType0": "trace_backend_type_type_0",
     "TraceSearchItem": "trace_search_item",
     "TraceSearchPage": "trace_search_page",
-    "TransitionConnectorTriggerCommand": "transition_connector_trigger_command",
     "Transport": "transport",
     "Trigger": "trigger",
     "TriggerCreate": "trigger_create",
@@ -3024,8 +3242,7 @@ _MODULES = {
     "VercelOptionsRequest": "vercel_options_request",
     "VideoInputPolicy": "video_input_policy",
     "VideoUrlType": "video_url_type",
-    "Viewer": "viewer",
-    "ViewerProtocol": "viewer_protocol",
+    "ViewportSize": "viewport_size",
     "VmBackend": "vm_backend",
     "VmIsolation": "vm_isolation",
     "VmMount": "vm_mount",
@@ -3041,6 +3258,7 @@ _MODULES = {
     "WorkspaceSettings": "workspace_settings",
     "WorkspaceStorage": "workspace_storage",
     "WorkspaceUpdate": "workspace_update",
+    "Write": "write",
 }
 
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -20,35 +20,28 @@ T = TypeVar("T", bound="TriggerUpdate")
 class TriggerUpdate:
     """
     Attributes:
-        name (None | str | Omit):
-        target (EventThreadTarget | ExistingThreadTarget | None | StoreOnly | Omit):
+        name (str | Omit):
+        target (EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit):
     """
 
-    name: str | Omit | None = OMIT
-    target: EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit | None = OMIT
+    name: str | Omit = OMIT
+    target: EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.event_thread_target import EventThreadTarget
-        from ..models.existing_thread_target import ExistingThreadTarget
         from ..models.store_only import StoreOnly
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
-        target: dict[str, Any] | Omit | None
+        target: dict[str, Any] | Omit
         if isinstance(self.target, Omit):
             target = OMIT
         elif isinstance(self.target, StoreOnly):
             target = self.target.to_dict()
         elif isinstance(self.target, EventThreadTarget):
             target = self.target.to_dict()
-        elif isinstance(self.target, ExistingThreadTarget):
-            target = self.target.to_dict()
         else:
-            target = self.target
+            target = self.target.to_dict()
 
         field_dict: dict[str, Any] = {}
 
@@ -67,19 +60,9 @@ class TriggerUpdate:
         from ..models.store_only import StoreOnly
 
         d = dict(src_dict)
+        name = d.pop("name", OMIT)
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
-
-        def _parse_target(data: object) -> EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit | None:
-            if data is None:
-                return data
+        def _parse_target(data: object) -> EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit:
             if isinstance(data, Omit):
                 return data
             try:
@@ -98,15 +81,11 @@ class TriggerUpdate:
                 return componentsschemas_target_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
+            if not isinstance(data, dict):
+                raise TypeError()
+            componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
 
-                return componentsschemas_target_type_2
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit | None, data)
+            return componentsschemas_target_type_2
 
         target = _parse_target(d.pop("target", OMIT))
 

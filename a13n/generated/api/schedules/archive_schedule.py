@@ -1,8 +1,9 @@
-from typing import Any, cast
+from typing import Any
 from urllib.parse import quote
 
 import httpx
 
+from ...models.schedule import Schedule
 from ...types import OMIT, Omit
 
 
@@ -20,8 +21,8 @@ def build_request(
         headers["X-Workspace-ID"] = x_workspace_id
 
     _kwargs: dict[str, Any] = {
-        "method": "delete",
-        "url": "/api/v1/schedules/{schedule_id}".format(
+        "method": "post",
+        "url": "/api/v1/schedules/{schedule_id}/archive".format(
             schedule_id=quote(str(schedule_id), safe=""),
         ),
     }
@@ -30,9 +31,10 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> Any:
-    if response.status_code == 204:
-        response_204 = cast(Any, None)
-        return response_204
+def _parse_response(response: httpx.Response) -> Schedule:
+    if response.status_code == 200:
+        response_200 = Schedule.from_dict(response.json())
+
+        return response_200
 
     raise ValueError("No parser for accepted status")
