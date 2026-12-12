@@ -15,7 +15,7 @@ Start with the [Quick start](../README.md#quick-start) to run an Agent with a wo
 - [Files and Memory](files-and-memory.md)
 - [Realtime and webhooks](realtime-and-webhooks.md)
 - [Errors and recovery](errors-and-recovery.md)
-- [Execution settings and migration to 1.0](execution-and-migration.md)
+- [Execution settings and migration to 0.19.0](execution-and-migration.md)
 
 ## Reference and development
 

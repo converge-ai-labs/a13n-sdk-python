@@ -1,4 +1,4 @@
-"""Run the installed Python SDK against the disposable Service 1.0 fixture.
+"""Run the installed Python SDK against the disposable Service 0.19.0 fixture.
 
 The runner owns provisioning and teardown. This program reports pass/fail and
 fixture IDs; it never prints request bodies or credentials.
@@ -38,7 +38,7 @@ def preview_status(preview: str) -> str:
     return "complete" if preview == HELLO else "partial"
 
 
-async def verify_service_1_0(client: Client, first: types.Run, asset: types.Asset) -> None:
+async def verify_management_contract(client: Client, first: types.Run, asset: types.Asset) -> None:
     agent = client.agents(first.agent_id)
     current = await agent.get()
     description = "Installed SDK PATCH acceptance"
@@ -46,7 +46,7 @@ async def verify_service_1_0(client: Client, first: types.Run, asset: types.Asse
     updated = await agent.update(body=types.AgentUpdate(name=f"{current.name} (acceptance)"), if_match=described.etag)
     assert updated.description == description
     cleared = await agent.update(body=types.AgentUpdate(description=None), if_match=updated.etag)
-    assert cleared.description is None and (await agent.get()).description is None
+    assert cleared.description == "" and (await agent.get()).description == ""
     try:
         await agent.update(body=types.AgentUpdate(name=""), if_match=cleared.etag)
     except BadRequestError as error:
@@ -209,7 +209,7 @@ async def verify() -> dict[str, str]:
         asset = await client.assets.upload(b"SDK asset upload\n", filename="acceptance.txt")
         assert (await client.assets(asset.id).get()).id == asset.id
         assert (await client.with_raw_response.assets(asset.id).content.get()).content == b"SDK asset upload\n"
-        await verify_service_1_0(client, first, asset)
+        await verify_management_contract(client, first, asset)
 
     if creds_file := os.getenv("A13N_LOGIN_CREDENTIALS_FILE"):
         creds = json.loads(Path(creds_file).read_text())

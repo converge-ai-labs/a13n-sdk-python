@@ -2,7 +2,7 @@
 
 ## Wire fidelity
 
-The SDK preserves the successful response shape, status, meaningful headers and transport errors. An omitted PATCH field preserves the stored value. Passing `None` for a nullable field serializes it as JSON `null`; a non-nullable field excludes `None` from its type. Requests forward caller intent to Service for business validation. Redacted model representations do not change serialization of credential fields.
+The SDK preserves the successful response shape, status, meaningful headers and transport errors. An omitted PATCH field preserves the stored value. Passing `None` for a nullable request field serializes it as JSON `null`; a non-nullable request field excludes `None` from its type. When cleared, a description with a non-null string response type reads back as empty text. Requests forward caller intent to Service for business validation. Redacted model representations do not change serialization of credential fields.
 
 ## Errors and replay
 
@@ -16,4 +16,4 @@ The pinned Service inputs are copied byte-for-byte. OpenAPI owns wire paths, suc
 
 ## Compatibility and validation
 
-The public interface is async-only and targets the pinned Service 1.0 contract. Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.
+The public interface is async-only and targets the pinned Service 0.19.0 contract. Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.

@@ -1,4 +1,4 @@
-"""Targeted regressions for the Service 1.0 wire contract."""
+"""Targeted regressions for the Service 0.19.0 wire contract."""
 
 import asyncio
 import json
