@@ -8,7 +8,7 @@ from attrs import define as _attrs_define
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
-    from ..models.provider_update_config_type_0 import ProviderUpdateConfigType0
+    from ..models.provider_update_config import ProviderUpdateConfig
     from ..models.provider_update_credential_type_0 import ProviderUpdateCredentialType0
     from ..models.provider_update_extra_headers import ProviderUpdateExtraHeaders
 
@@ -20,30 +20,25 @@ T = TypeVar("T", bound="ProviderUpdate")
 class ProviderUpdate:
     """
     Attributes:
-        config (None | ProviderUpdateConfigType0 | Omit):
+        config (ProviderUpdateConfig | Omit):
         credential (None | ProviderUpdateCredentialType0 | Omit):
-        enabled (bool | None | Omit):
+        enabled (bool | Omit):
         extra_headers (ProviderUpdateExtraHeaders | Omit):
-        name (None | str | Omit):
+        name (str | Omit):
     """
 
-    config: ProviderUpdateConfigType0 | Omit | None = OMIT
+    config: ProviderUpdateConfig | Omit = OMIT
     credential: ProviderUpdateCredentialType0 | Omit | None = OMIT
-    enabled: bool | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
     extra_headers: ProviderUpdateExtraHeaders | Omit = OMIT
-    name: str | Omit | None = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.provider_update_config_type_0 import ProviderUpdateConfigType0
         from ..models.provider_update_credential_type_0 import ProviderUpdateCredentialType0
 
-        config: dict[str, Any] | Omit | None
-        if isinstance(self.config, Omit):
-            config = OMIT
-        elif isinstance(self.config, ProviderUpdateConfigType0):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
-        else:
-            config = self.config
 
         credential: dict[str, Any] | Omit | None
         if isinstance(self.credential, Omit):
@@ -53,21 +48,13 @@ class ProviderUpdate:
         else:
             credential = self.credential
 
-        enabled: bool | Omit | None
-        if isinstance(self.enabled, Omit):
-            enabled = OMIT
-        else:
-            enabled = self.enabled
+        enabled = self.enabled
 
         extra_headers: dict[str, Any] | Omit = OMIT
         if not isinstance(self.extra_headers, Omit):
             extra_headers = self.extra_headers.to_dict()
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -87,28 +74,17 @@ class ProviderUpdate:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
-        from ..models.provider_update_config_type_0 import ProviderUpdateConfigType0
+        from ..models.provider_update_config import ProviderUpdateConfig
         from ..models.provider_update_credential_type_0 import ProviderUpdateCredentialType0
         from ..models.provider_update_extra_headers import ProviderUpdateExtraHeaders
 
         d = dict(src_dict)
-
-        def _parse_config(data: object) -> ProviderUpdateConfigType0 | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                config_type_0 = ProviderUpdateConfigType0.from_dict(data)
-
-                return config_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderUpdateConfigType0 | Omit | None, data)
-
-        config = _parse_config(d.pop("config", OMIT))
+        _config = d.pop("config", OMIT)
+        config: ProviderUpdateConfig | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
+        else:
+            config = ProviderUpdateConfig.from_dict(_config)
 
         def _parse_credential(data: object) -> ProviderUpdateCredentialType0 | Omit | None:
             if data is None:
@@ -127,14 +103,7 @@ class ProviderUpdate:
 
         credential = _parse_credential(d.pop("credential", OMIT))
 
-        def _parse_enabled(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
-
-        enabled = _parse_enabled(d.pop("enabled", OMIT))
+        enabled = d.pop("enabled", OMIT)
 
         _extra_headers = d.pop("extra_headers", OMIT)
         extra_headers: ProviderUpdateExtraHeaders | Omit
@@ -143,14 +112,7 @@ class ProviderUpdate:
         else:
             extra_headers = ProviderUpdateExtraHeaders.from_dict(_extra_headers)
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         provider_update = cls(
             config=config,

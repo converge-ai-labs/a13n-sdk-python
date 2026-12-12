@@ -1,6 +1,6 @@
 """Errors raised by the client, distinct from a Run's reported status."""
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 if TYPE_CHECKING:
     from .types import InboxEntry, Run
@@ -20,6 +20,11 @@ class APIConnectionError(APIError):
 
 class APITimeoutError(APIConnectionError):
     """The request or its deadline timed out."""
+
+
+class FieldIssue(TypedDict):
+    field: str
+    reason: str
 
 
 class APIStatusError(APIError):
@@ -44,6 +49,20 @@ class APIStatusError(APIError):
         if status_code == 412 and (etag := self.details.get("current_etag")) is not None:
             summary += f"; read the current resource before retrying (current_etag={etag})"
         super().__init__(summary)
+
+    @property
+    def field_issues(self) -> list[FieldIssue]:
+        """Structured validation issues, in the order reported by Service."""
+        fields = self.details.get("fields")
+        if not isinstance(fields, list):
+            return []
+        return [
+            {"field": field, "reason": reason}
+            for issue in fields
+            if isinstance(issue, dict)
+            and isinstance(field := issue.get("field"), str)
+            and isinstance(reason := issue.get("reason"), str)
+        ]
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(status_code={self.status_code}, code={self.code!r})"

@@ -30,9 +30,9 @@ def build_request(
 
 
 def _parse_response(response: httpx.Response) -> WebhookDelivery:
-    if response.status_code == 200:
-        response_200 = WebhookDelivery.from_dict(response.json())
+    if response.status_code == 202:
+        response_202 = WebhookDelivery.from_dict(response.json())
 
-        return response_200
+        return response_202
 
     raise ValueError("No parser for accepted status")

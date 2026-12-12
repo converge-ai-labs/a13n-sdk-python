@@ -43,6 +43,7 @@ class Deployment:
         stage (str):
         status (DeploymentStatus):
         target_envd_version (None | str):
+        target_fingerprint (str): Opaque fingerprint of the current upgrade target.
         target_gateway_revision (int):
         updated_at (datetime.datetime):
         upgrade_target (DeploymentUpgradeTargetType0 | None):
@@ -72,6 +73,7 @@ class Deployment:
     stage: str
     status: DeploymentStatus
     target_envd_version: str | None
+    target_fingerprint: str
     target_gateway_revision: int
     updated_at: datetime.datetime
     upgrade_target: DeploymentUpgradeTargetType0 | None
@@ -128,6 +130,8 @@ class Deployment:
         target_envd_version: str | None
         target_envd_version = self.target_envd_version
 
+        target_fingerprint = self.target_fingerprint
+
         target_gateway_revision = self.target_gateway_revision
 
         updated_at = self.updated_at.isoformat()
@@ -169,6 +173,7 @@ class Deployment:
                 "stage": stage,
                 "status": status,
                 "target_envd_version": target_envd_version,
+                "target_fingerprint": target_fingerprint,
                 "target_gateway_revision": target_gateway_revision,
                 "updated_at": updated_at,
                 "upgrade_target": upgrade_target,
@@ -252,6 +257,8 @@ class Deployment:
 
         target_envd_version = _parse_target_envd_version(d.pop("target_envd_version"))
 
+        target_fingerprint = d.pop("target_fingerprint")
+
         target_gateway_revision = d.pop("target_gateway_revision")
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
@@ -299,6 +306,7 @@ class Deployment:
             stage=stage,
             status=status,
             target_envd_version=target_envd_version,
+            target_fingerprint=target_fingerprint,
             target_gateway_revision=target_gateway_revision,
             updated_at=updated_at,
             upgrade_target=upgrade_target,

@@ -6,7 +6,7 @@ import httpx
 from ...models.get_run_section_type_0 import GetRunSectionType0
 from ...models.read_view import ReadView
 from ...models.run import Run
-from ...models.run_summary import RunSummary
+from ...models.run_compact import RunCompact
 from ...models.text_read import TextRead
 from ...types import OMIT, Omit
 
@@ -75,10 +75,10 @@ def build_request(
     return _kwargs
 
 
-def _parse_response(response: httpx.Response) -> Run | RunSummary | TextRead:
+def _parse_response(response: httpx.Response) -> Run | RunCompact | TextRead:
     if response.status_code == 200:
 
-        def _parse_response_200(data: object) -> Run | RunSummary | TextRead:
+        def _parse_response_200(data: object) -> Run | RunCompact | TextRead:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
@@ -90,7 +90,7 @@ def _parse_response(response: httpx.Response) -> Run | RunSummary | TextRead:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                response_200_type_1 = RunSummary.from_dict(data)
+                response_200_type_1 = RunCompact.from_dict(data)
 
                 return response_200_type_1
             except (TypeError, ValueError, AttributeError, KeyError):

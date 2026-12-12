@@ -9,6 +9,7 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.image_input_policy import ImageInputPolicy
+    from ..models.media_profile_override_output import MediaProfileOverrideOutput
     from ..models.url_input_support_output import UrlInputSupportOutput
     from ..models.video_input_policy import VideoInputPolicy
 
@@ -26,6 +27,8 @@ class HarnessModelCharacteristicsOutput:
         context_window_tokens (int | None | Omit):
         image_input (ImageInputPolicy | None | Omit): Image preparation policy; omitted uses native defaults, null
             disables automatic preparation.
+        media_profile (MediaProfileOverrideOutput | None | Omit): Native file-input profile overrides for the model;
+            null fields inherit provider defaults.
         proactive_context_management_threshold (float | None | Omit):
         url_input (UrlInputSupportOutput | Omit): URL subtypes consumed natively by the selected transport.
         video_input (VideoInputPolicy | Omit): Base64-after byte budget for both one video and all inline videos in a
@@ -36,12 +39,14 @@ class HarnessModelCharacteristicsOutput:
     compact_threshold: float | Omit = OMIT
     context_window_tokens: int | Omit | None = OMIT
     image_input: ImageInputPolicy | Omit | None = OMIT
+    media_profile: MediaProfileOverrideOutput | Omit | None = OMIT
     proactive_context_management_threshold: float | Omit | None = OMIT
     url_input: UrlInputSupportOutput | Omit = OMIT
     video_input: VideoInputPolicy | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.image_input_policy import ImageInputPolicy
+        from ..models.media_profile_override_output import MediaProfileOverrideOutput
 
         capabilities: list[str] | Omit = OMIT
         if not isinstance(self.capabilities, Omit):
@@ -62,6 +67,14 @@ class HarnessModelCharacteristicsOutput:
             image_input = self.image_input.to_dict()
         else:
             image_input = self.image_input
+
+        media_profile: dict[str, Any] | Omit | None
+        if isinstance(self.media_profile, Omit):
+            media_profile = OMIT
+        elif isinstance(self.media_profile, MediaProfileOverrideOutput):
+            media_profile = self.media_profile.to_dict()
+        else:
+            media_profile = self.media_profile
 
         proactive_context_management_threshold: float | Omit | None
         if isinstance(self.proactive_context_management_threshold, Omit):
@@ -88,6 +101,8 @@ class HarnessModelCharacteristicsOutput:
             field_dict["context_window_tokens"] = context_window_tokens
         if image_input is not OMIT:
             field_dict["image_input"] = image_input
+        if media_profile is not OMIT:
+            field_dict["media_profile"] = media_profile
         if proactive_context_management_threshold is not OMIT:
             field_dict["proactive_context_management_threshold"] = proactive_context_management_threshold
         if url_input is not OMIT:
@@ -100,6 +115,7 @@ class HarnessModelCharacteristicsOutput:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.image_input_policy import ImageInputPolicy
+        from ..models.media_profile_override_output import MediaProfileOverrideOutput
         from ..models.url_input_support_output import UrlInputSupportOutput
         from ..models.video_input_policy import VideoInputPolicy
 
@@ -134,6 +150,23 @@ class HarnessModelCharacteristicsOutput:
 
         image_input = _parse_image_input(d.pop("image_input", OMIT))
 
+        def _parse_media_profile(data: object) -> MediaProfileOverrideOutput | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                media_profile_type_0 = MediaProfileOverrideOutput.from_dict(data)
+
+                return media_profile_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(MediaProfileOverrideOutput | Omit | None, data)
+
+        media_profile = _parse_media_profile(d.pop("media_profile", OMIT))
+
         def _parse_proactive_context_management_threshold(data: object) -> float | Omit | None:
             if data is None:
                 return data
@@ -164,6 +197,7 @@ class HarnessModelCharacteristicsOutput:
             compact_threshold=compact_threshold,
             context_window_tokens=context_window_tokens,
             image_input=image_input,
+            media_profile=media_profile,
             proactive_context_management_threshold=proactive_context_management_threshold,
             url_input=url_input,
             video_input=video_input,

@@ -24,6 +24,7 @@ T = TypeVar("T", bound="Connection")
 class Connection:
     """
     Attributes:
+        archived (bool):
         auth (ConnectionAuth):
         authorization_pending (bool):
         client_secret_configured (bool):
@@ -46,6 +47,7 @@ class Connection:
         workspace_id (str):
     """
 
+    archived: bool
     auth: ConnectionAuth
     authorization_pending: bool
     client_secret_configured: bool
@@ -72,6 +74,8 @@ class Connection:
         from ..models.connection_failure import ConnectionFailure
         from ..models.connection_test_outcome import ConnectionTestOutcome
         from ..models.mcp_config import McpConfig
+
+        archived = self.archived
 
         auth = self.auth.value
 
@@ -130,6 +134,7 @@ class Connection:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "archived": archived,
                 "auth": auth,
                 "authorization_pending": authorization_pending,
                 "client_secret_configured": client_secret_configured,
@@ -163,6 +168,8 @@ class Connection:
         from ..models.mcp_config import McpConfig
 
         d = dict(src_dict)
+        archived = d.pop("archived")
+
         auth = ConnectionAuth(d.pop("auth"))
 
         authorization_pending = d.pop("authorization_pending")
@@ -250,6 +257,7 @@ class Connection:
         workspace_id = d.pop("workspace_id")
 
         connection = cls(
+            archived=archived,
             auth=auth,
             authorization_pending=authorization_pending,
             client_secret_configured=client_secret_configured,

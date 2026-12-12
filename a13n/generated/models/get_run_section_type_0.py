@@ -2,6 +2,8 @@ from enum import StrEnum
 
 
 class GetRunSectionType0(StrEnum):
+    BROWSER_BINDING = "browser_binding"
+    BROWSER_BINDINGS = "browser_bindings"
     ENVIRONMENT_MOUNTS = "environment_mounts"
     FAILURE = "failure"
     INPUT = "input"

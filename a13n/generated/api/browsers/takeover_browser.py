@@ -4,14 +4,14 @@ from urllib.parse import quote
 import httpx
 
 from ...models.browser import Browser
-from ...models.takeover import Takeover
+from ...models.browser_takeover import BrowserTakeover
 from ...types import OMIT, Omit
 
 
 def build_request(
     browser_id: str,
     *,
-    body: Takeover,
+    body: BrowserTakeover | Omit | None = OMIT,
     if_match: str | Omit | None = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
@@ -29,7 +29,10 @@ def build_request(
         ),
     }
 
-    _kwargs["json"] = body.to_dict()
+    if isinstance(body, BrowserTakeover):
+        _kwargs["json"] = body.to_dict()
+    else:
+        _kwargs["json"] = body
 
     headers["Content-Type"] = "application/json"
 

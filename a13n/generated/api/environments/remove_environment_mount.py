@@ -8,7 +8,7 @@ from ...types import OMIT, Omit
 
 def build_request(
     thread_id: str,
-    name: str,
+    mount_name: str,
     *,
     if_match: str | Omit | None = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
@@ -22,9 +22,9 @@ def build_request(
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/api/v1/threads/{thread_id}/environments/{name}".format(
+        "url": "/api/v1/threads/{thread_id}/environments/{mount_name}".format(
             thread_id=quote(str(thread_id), safe=""),
-            name=quote(str(name), safe=""),
+            mount_name=quote(str(mount_name), safe=""),
         ),
     }
 

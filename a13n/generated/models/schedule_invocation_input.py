@@ -25,7 +25,8 @@ class ScheduleInvocationInput:
         agent_id (str):
         agent_revision_id (None | str):
         payload (MessagePayload):
-        browser_binding (BrowserBinding | None | Omit):
+        browser_binding (BrowserBinding | None | str | Omit):
+        browser_bindings (list[BrowserBinding | str] | Omit):
         environments (list[MountCreate] | Omit):
         memories (list[MemoryMount] | Omit):
         options (RunOptionsInput | Omit): What a message may choose for the run it starts. A steer joins a run with the
@@ -35,7 +36,8 @@ class ScheduleInvocationInput:
     agent_id: str
     agent_revision_id: str | None
     payload: MessagePayload
-    browser_binding: BrowserBinding | Omit | None = OMIT
+    browser_binding: BrowserBinding | str | Omit | None = OMIT
+    browser_bindings: list[BrowserBinding | str] | Omit = OMIT
     environments: list[MountCreate] | Omit = OMIT
     memories: list[MemoryMount] | Omit = OMIT
     options: RunOptionsInput | Omit = OMIT
@@ -50,13 +52,28 @@ class ScheduleInvocationInput:
 
         payload = self.payload.to_dict()
 
-        browser_binding: dict[str, Any] | Omit | None
+        browser_binding: dict[str, Any] | str | Omit | None
         if isinstance(self.browser_binding, Omit):
             browser_binding = OMIT
         elif isinstance(self.browser_binding, BrowserBinding):
             browser_binding = self.browser_binding.to_dict()
         else:
             browser_binding = self.browser_binding
+
+        browser_bindings: list[dict[str, Any] | str] | Omit = OMIT
+        if not isinstance(self.browser_bindings, Omit):
+            browser_bindings = []
+            for componentsschemas_browser_bindings_input_input_item_data in self.browser_bindings:
+                componentsschemas_browser_bindings_input_input_item: dict[str, Any] | str
+                if isinstance(componentsschemas_browser_bindings_input_input_item_data, BrowserBinding):
+                    componentsschemas_browser_bindings_input_input_item = (
+                        componentsschemas_browser_bindings_input_input_item_data.to_dict()
+                    )
+                else:
+                    componentsschemas_browser_bindings_input_input_item = (
+                        componentsschemas_browser_bindings_input_input_item_data
+                    )
+                browser_bindings.append(componentsschemas_browser_bindings_input_input_item)
 
         environments: list[dict[str, Any]] | Omit = OMIT
         if not isinstance(self.environments, Omit):
@@ -87,6 +104,8 @@ class ScheduleInvocationInput:
         )
         if browser_binding is not OMIT:
             field_dict["browser_binding"] = browser_binding
+        if browser_bindings is not OMIT:
+            field_dict["browser_bindings"] = browser_bindings
         if environments is not OMIT:
             field_dict["environments"] = environments
         if memories is not OMIT:
@@ -116,7 +135,7 @@ class ScheduleInvocationInput:
 
         payload = MessagePayload.from_dict(d.pop("payload"))
 
-        def _parse_browser_binding(data: object) -> BrowserBinding | Omit | None:
+        def _parse_browser_binding(data: object) -> BrowserBinding | str | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -124,14 +143,39 @@ class ScheduleInvocationInput:
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                browser_binding_type_0 = BrowserBinding.from_dict(data)
+                componentsschemas_browser_binding_input_input_type_1 = BrowserBinding.from_dict(data)
 
-                return browser_binding_type_0
+                return componentsschemas_browser_binding_input_input_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(BrowserBinding | Omit | None, data)
+            return cast(BrowserBinding | str | Omit | None, data)
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
+
+        _browser_bindings = d.pop("browser_bindings", OMIT)
+        browser_bindings: list[BrowserBinding | str] | Omit = OMIT
+        if _browser_bindings is not OMIT:
+            browser_bindings = []
+            for componentsschemas_browser_bindings_input_input_item_data in _browser_bindings:
+
+                def _parse_componentsschemas_browser_bindings_input_input_item(data: object) -> BrowserBinding | str:
+                    try:
+                        if not isinstance(data, dict):
+                            raise TypeError()
+                        componentsschemas_browser_binding_input_input_type_1 = BrowserBinding.from_dict(data)
+
+                        return componentsschemas_browser_binding_input_input_type_1
+                    except (TypeError, ValueError, AttributeError, KeyError):
+                        pass
+                    return cast(BrowserBinding | str, data)
+
+                componentsschemas_browser_bindings_input_input_item = (
+                    _parse_componentsschemas_browser_bindings_input_input_item(
+                        componentsschemas_browser_bindings_input_input_item_data
+                    )
+                )
+
+                browser_bindings.append(componentsschemas_browser_bindings_input_input_item)
 
         _environments = d.pop("environments", OMIT)
         environments: list[MountCreate] | Omit = OMIT
@@ -165,6 +209,7 @@ class ScheduleInvocationInput:
             agent_revision_id=agent_revision_id,
             payload=payload,
             browser_binding=browser_binding,
+            browser_bindings=browser_bindings,
             environments=environments,
             memories=memories,
             options=options,

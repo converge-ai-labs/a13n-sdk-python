@@ -73,6 +73,7 @@ class Run:
         workspace_id (str):
         app_id (None | str | Omit):
         browser_binding (BrowserBinding | None | Omit):
+        browser_bindings (list[BrowserBinding] | Omit):
         finding_analysis_id (None | str | Omit):
         input_ (None | RunInputType0 | Omit):
         schedule_origin (None | ScheduleOrigin | Omit):
@@ -114,6 +115,7 @@ class Run:
     workspace_id: str
     app_id: str | Omit | None = OMIT
     browser_binding: BrowserBinding | Omit | None = OMIT
+    browser_bindings: list[BrowserBinding] | Omit = OMIT
     finding_analysis_id: str | Omit | None = OMIT
     input_: RunInputType0 | Omit | None = OMIT
     schedule_origin: ScheduleOrigin | Omit | None = OMIT
@@ -262,6 +264,13 @@ class Run:
         else:
             browser_binding = self.browser_binding
 
+        browser_bindings: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.browser_bindings, Omit):
+            browser_bindings = []
+            for browser_bindings_item_data in self.browser_bindings:
+                browser_bindings_item = browser_bindings_item_data.to_dict()
+                browser_bindings.append(browser_bindings_item)
+
         finding_analysis_id: str | Omit | None
         if isinstance(self.finding_analysis_id, Omit):
             finding_analysis_id = OMIT
@@ -333,6 +342,8 @@ class Run:
             field_dict["app_id"] = app_id
         if browser_binding is not OMIT:
             field_dict["browser_binding"] = browser_binding
+        if browser_bindings is not OMIT:
+            field_dict["browser_bindings"] = browser_bindings
         if finding_analysis_id is not OMIT:
             field_dict["finding_analysis_id"] = finding_analysis_id
         if input_ is not OMIT:
@@ -623,6 +634,15 @@ class Run:
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
 
+        _browser_bindings = d.pop("browser_bindings", OMIT)
+        browser_bindings: list[BrowserBinding] | Omit = OMIT
+        if _browser_bindings is not OMIT:
+            browser_bindings = []
+            for browser_bindings_item_data in _browser_bindings:
+                browser_bindings_item = BrowserBinding.from_dict(browser_bindings_item_data)
+
+                browser_bindings.append(browser_bindings_item)
+
         def _parse_finding_analysis_id(data: object) -> str | Omit | None:
             if data is None:
                 return data
@@ -711,6 +731,7 @@ class Run:
             workspace_id=workspace_id,
             app_id=app_id,
             browser_binding=browser_binding,
+            browser_bindings=browser_bindings,
             finding_analysis_id=finding_analysis_id,
             input_=input_,
             schedule_origin=schedule_origin,

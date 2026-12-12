@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -14,33 +14,21 @@ T = TypeVar("T", bound="ProfileUpdate")
 class ProfileUpdate:
     """
     Attributes:
-        current_password (None | str | Omit):
-        email (None | str | Omit):
-        name (None | str | Omit):
+        current_password (str | Omit):
+        email (str | Omit):
+        name (str | Omit):
     """
 
-    current_password: str | Omit | None = OMIT
-    email: str | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    current_password: str | Omit = OMIT
+    email: str | Omit = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        current_password: str | Omit | None
-        if isinstance(self.current_password, Omit):
-            current_password = OMIT
-        else:
-            current_password = self.current_password
+        current_password = self.current_password
 
-        email: str | Omit | None
-        if isinstance(self.email, Omit):
-            email = OMIT
-        else:
-            email = self.email
+        email = self.email
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -57,33 +45,11 @@ class ProfileUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
+        current_password = d.pop("current_password", OMIT)
 
-        def _parse_current_password(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
+        email = d.pop("email", OMIT)
 
-        current_password = _parse_current_password(d.pop("current_password", OMIT))
-
-        def _parse_email(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        email = _parse_email(d.pop("email", OMIT))
-
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         profile_update = cls(
             current_password=current_password,

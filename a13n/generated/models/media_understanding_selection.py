@@ -16,11 +16,13 @@ class MediaUnderstandingSelection:
 
     Attributes:
         audio (None | str | Omit):
+        document (None | str | Omit):
         image (None | str | Omit):
         video (None | str | Omit):
     """
 
     audio: str | Omit | None = OMIT
+    document: str | Omit | None = OMIT
     image: str | Omit | None = OMIT
     video: str | Omit | None = OMIT
 
@@ -30,6 +32,12 @@ class MediaUnderstandingSelection:
             audio = OMIT
         else:
             audio = self.audio
+
+        document: str | Omit | None
+        if isinstance(self.document, Omit):
+            document = OMIT
+        else:
+            document = self.document
 
         image: str | Omit | None
         if isinstance(self.image, Omit):
@@ -48,6 +56,8 @@ class MediaUnderstandingSelection:
         field_dict.update({})
         if audio is not OMIT:
             field_dict["audio"] = audio
+        if document is not OMIT:
+            field_dict["document"] = document
         if image is not OMIT:
             field_dict["image"] = image
         if video is not OMIT:
@@ -67,6 +77,15 @@ class MediaUnderstandingSelection:
             return cast(str | Omit | None, data)
 
         audio = _parse_audio(d.pop("audio", OMIT))
+
+        def _parse_document(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        document = _parse_document(d.pop("document", OMIT))
 
         def _parse_image(data: object) -> str | Omit | None:
             if data is None:
@@ -88,6 +107,7 @@ class MediaUnderstandingSelection:
 
         media_understanding_selection = cls(
             audio=audio,
+            document=document,
             image=image,
             video=video,
         )

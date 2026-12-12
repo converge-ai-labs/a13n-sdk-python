@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.pricing_mode import PricingMode
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -28,6 +29,7 @@ class ModelCreate:
         enabled (bool | Omit):
         key (None | str | Omit):
         pricing (ModelPricingEntryInput | None | Omit):
+        pricing_mode (PricingMode | Omit):
     """
 
     config: ModelConfigInput
@@ -38,6 +40,7 @@ class ModelCreate:
     enabled: bool | Omit = OMIT
     key: str | Omit | None = OMIT
     pricing: ModelPricingEntryInput | Omit | None = OMIT
+    pricing_mode: PricingMode | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
@@ -75,6 +78,10 @@ class ModelCreate:
         else:
             pricing = self.pricing
 
+        pricing_mode: str | Omit = OMIT
+        if not isinstance(self.pricing_mode, Omit):
+            pricing_mode = self.pricing_mode.value
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -94,6 +101,8 @@ class ModelCreate:
             field_dict["key"] = key
         if pricing is not OMIT:
             field_dict["pricing"] = pricing
+        if pricing_mode is not OMIT:
+            field_dict["pricing_mode"] = pricing_mode
 
         return field_dict
 
@@ -157,6 +166,13 @@ class ModelCreate:
 
         pricing = _parse_pricing(d.pop("pricing", OMIT))
 
+        _pricing_mode = d.pop("pricing_mode", OMIT)
+        pricing_mode: PricingMode | Omit
+        if isinstance(_pricing_mode, Omit):
+            pricing_mode = OMIT
+        else:
+            pricing_mode = PricingMode(_pricing_mode)
+
         model_create = cls(
             config=config,
             name=name,
@@ -166,6 +182,7 @@ class ModelCreate:
             enabled=enabled,
             key=key,
             pricing=pricing,
+            pricing_mode=pricing_mode,
         )
 
         return model_create

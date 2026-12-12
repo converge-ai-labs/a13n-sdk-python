@@ -19,6 +19,8 @@ except UnknownOutcomeError as error:
 
 `A13nError` is the common base. `APIStatusError` has status-specific subclasses and carries Service code, reason and request ID when available. `UnexpectedResponseError` identifies a malformed or unexpected successful response. Agent business failures are part of the saved Run data. `InboxEntryError` carries the failed or withdrawn entry and its associated `run` when known.
 
+For field-level `400 invalid_argument` errors, iterate `error.field_issues` to read `{field, reason}` pairs in Service order. `error.details` retains the full details object. An invalid Skill policy raises `UnprocessableEntityError` with `error.code == "invalid_skill_policy"`.
+
 ## Save the receipt before waiting
 
 Use `entry = await agent.submit(prompt, idempotency_key=key)` and persist `entry.thread_id` and `entry.id`. Recover with `client.threads(thread_id).inbox(entry_id).wait()`; it binds the exact Run once the entry is consumed.

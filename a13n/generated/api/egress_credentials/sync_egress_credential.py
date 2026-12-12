@@ -28,9 +28,9 @@ def build_request(
 
 
 def _parse_response(response: httpx.Response) -> Credential:
-    if response.status_code == 202:
-        response_202 = Credential.from_dict(response.json())
+    if response.status_code == 200:
+        response_200 = Credential.from_dict(response.json())
 
-        return response_202
+        return response_200
 
     raise ValueError("No parser for accepted status")

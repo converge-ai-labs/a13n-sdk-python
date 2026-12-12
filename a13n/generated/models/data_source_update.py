@@ -19,36 +19,27 @@ T = TypeVar("T", bound="DataSourceUpdate")
 class DataSourceUpdate:
     """
     Attributes:
-        config (Configuration | None | Omit):
-        enabled (bool | None | Omit):
+        config (Configuration | Omit):
+        enabled (bool | Omit):
         export_credentials (Credentials | None | Omit):
-        name (None | str | Omit):
+        name (str | Omit):
         query_credentials (Credentials | None | Omit):
     """
 
-    config: Configuration | Omit | None = OMIT
-    enabled: bool | Omit | None = OMIT
+    config: Configuration | Omit = OMIT
+    enabled: bool | Omit = OMIT
     export_credentials: Credentials | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    name: str | Omit = OMIT
     query_credentials: Credentials | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.configuration import Configuration
         from ..models.credentials import Credentials
 
-        config: dict[str, Any] | Omit | None
-        if isinstance(self.config, Omit):
-            config = OMIT
-        elif isinstance(self.config, Configuration):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
-        else:
-            config = self.config
 
-        enabled: bool | Omit | None
-        if isinstance(self.enabled, Omit):
-            enabled = OMIT
-        else:
-            enabled = self.enabled
+        enabled = self.enabled
 
         export_credentials: dict[str, Any] | Omit | None
         if isinstance(self.export_credentials, Omit):
@@ -58,11 +49,7 @@ class DataSourceUpdate:
         else:
             export_credentials = self.export_credentials
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         query_credentials: dict[str, Any] | Omit | None
         if isinstance(self.query_credentials, Omit):
@@ -94,32 +81,14 @@ class DataSourceUpdate:
         from ..models.credentials import Credentials
 
         d = dict(src_dict)
+        _config = d.pop("config", OMIT)
+        config: Configuration | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
+        else:
+            config = Configuration.from_dict(_config)
 
-        def _parse_config(data: object) -> Configuration | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                config_type_0 = Configuration.from_dict(data)
-
-                return config_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Configuration | Omit | None, data)
-
-        config = _parse_config(d.pop("config", OMIT))
-
-        def _parse_enabled(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
-
-        enabled = _parse_enabled(d.pop("enabled", OMIT))
+        enabled = d.pop("enabled", OMIT)
 
         def _parse_export_credentials(data: object) -> Credentials | Omit | None:
             if data is None:
@@ -138,14 +107,7 @@ class DataSourceUpdate:
 
         export_credentials = _parse_export_credentials(d.pop("export_credentials", OMIT))
 
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         def _parse_query_credentials(data: object) -> Credentials | Omit | None:
             if data is None:

@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import OMIT, Omit
+
 if TYPE_CHECKING:
     from ..models.app_view import AppView
 
@@ -21,12 +23,14 @@ class AppPlugins:
         items (list[AppView]):
         permissions (list[str]):
         version (int):
+        default_theme (None | str | Omit):
     """
 
     id: str
     items: list[AppView]
     permissions: list[str]
     version: int
+    default_theme: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,6 +45,12 @@ class AppPlugins:
 
         version = self.version
 
+        default_theme: str | Omit | None
+        if isinstance(self.default_theme, Omit):
+            default_theme = OMIT
+        else:
+            default_theme = self.default_theme
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -51,6 +61,8 @@ class AppPlugins:
                 "version": version,
             }
         )
+        if default_theme is not OMIT:
+            field_dict["default_theme"] = default_theme
 
         return field_dict
 
@@ -72,11 +84,21 @@ class AppPlugins:
 
         version = d.pop("version")
 
+        def _parse_default_theme(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        default_theme = _parse_default_theme(d.pop("default_theme", OMIT))
+
         app_plugins = cls(
             id=id,
             items=items,
             permissions=permissions,
             version=version,
+            default_theme=default_theme,
         )
 
         app_plugins.additional_properties = d

@@ -16,7 +16,7 @@ T = TypeVar("T", bound="ModelPricingEntryInput")
 
 @_attrs_define(repr=False)
 class ModelPricingEntryInput:
-    """Complete pricing declaration for one provider-qualified model.
+    """Service pricing declaration; the HTTP field names the unit explicitly.
 
     Attributes:
         model (str):
@@ -24,7 +24,7 @@ class ModelPricingEntryInput:
         rules (list[ModelPriceRuleInput]):
         source (str):
         source_revision (str):
-        context_window (int | None | Omit):
+        context_window_tokens (int | None | Omit):
         source_url (None | str | Omit):
     """
 
@@ -33,7 +33,7 @@ class ModelPricingEntryInput:
     rules: list[ModelPriceRuleInput]
     source: str
     source_revision: str
-    context_window: int | Omit | None = OMIT
+    context_window_tokens: int | Omit | None = OMIT
     source_url: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
@@ -50,11 +50,11 @@ class ModelPricingEntryInput:
 
         source_revision = self.source_revision
 
-        context_window: int | Omit | None
-        if isinstance(self.context_window, Omit):
-            context_window = OMIT
+        context_window_tokens: int | Omit | None
+        if isinstance(self.context_window_tokens, Omit):
+            context_window_tokens = OMIT
         else:
-            context_window = self.context_window
+            context_window_tokens = self.context_window_tokens
 
         source_url: str | Omit | None
         if isinstance(self.source_url, Omit):
@@ -73,8 +73,8 @@ class ModelPricingEntryInput:
                 "source_revision": source_revision,
             }
         )
-        if context_window is not OMIT:
-            field_dict["context_window"] = context_window
+        if context_window_tokens is not OMIT:
+            field_dict["context_window_tokens"] = context_window_tokens
         if source_url is not OMIT:
             field_dict["source_url"] = source_url
 
@@ -100,14 +100,14 @@ class ModelPricingEntryInput:
 
         source_revision = d.pop("source_revision")
 
-        def _parse_context_window(data: object) -> int | Omit | None:
+        def _parse_context_window_tokens(data: object) -> int | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
                 return data
             return cast(int | Omit | None, data)
 
-        context_window = _parse_context_window(d.pop("context_window", OMIT))
+        context_window_tokens = _parse_context_window_tokens(d.pop("context_window_tokens", OMIT))
 
         def _parse_source_url(data: object) -> str | Omit | None:
             if data is None:
@@ -124,7 +124,7 @@ class ModelPricingEntryInput:
             rules=rules,
             source=source,
             source_revision=source_revision,
-            context_window=context_window,
+            context_window_tokens=context_window_tokens,
             source_url=source_url,
         )
 

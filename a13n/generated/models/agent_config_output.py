@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from ..models.client_tool_definition import ClientToolDefinition
     from ..models.connection_selection import ConnectionSelection
     from ..models.execution_override import ExecutionOverride
+    from ..models.file_understanding_policy import FileUnderstandingPolicy
     from ..models.isolated_skill_sync import IsolatedSkillSync
     from ..models.media_understanding_selection import MediaUnderstandingSelection
     from ..models.memory_mount import MemoryMount
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from ..models.session_configuration import SessionConfiguration
     from ..models.session_memory_settings import SessionMemorySettings
     from ..models.shared_skill_sync import SharedSkillSync
+    from ..models.skill_policy import SkillPolicy
     from ..models.skill_selection import SkillSelection
     from ..models.subagents_output import SubagentsOutput
     from ..models.tool_search import ToolSearch
@@ -50,6 +52,7 @@ class AgentConfigOutput:
         default_environment_template_id (None | str | Omit):
         default_session_configuration (None | SessionConfiguration | Omit):
         execution (ExecutionOverride | None | Omit):
+        file_understanding (FileUnderstandingPolicy | None | Omit):
         instructions (str | Omit):
         lazy_environment (AgentConfigOutputLazyEnvironmentType0 | bool | Omit):
         media_understanding (MediaUnderstandingSelection | Omit): The model, by key, describing each media kind a model
@@ -65,6 +68,7 @@ class AgentConfigOutput:
         respect_mcp_annotations (bool | Omit):
         retries (None | RetryConfig | Omit):
         reviewer (AgentReviewer | None | Omit):
+        skill_policy (None | SkillPolicy | Omit):
         skill_sync (IsolatedSkillSync | SharedSkillSync | Omit):
         skills (list[SkillSelection] | Omit):
         subagents (SubagentsOutput | Omit):
@@ -84,6 +88,7 @@ class AgentConfigOutput:
     default_environment_template_id: str | Omit | None = OMIT
     default_session_configuration: SessionConfiguration | Omit | None = OMIT
     execution: ExecutionOverride | Omit | None = OMIT
+    file_understanding: FileUnderstandingPolicy | Omit | None = OMIT
     instructions: str | Omit = OMIT
     lazy_environment: AgentConfigOutputLazyEnvironmentType0 | bool | Omit = OMIT
     media_understanding: MediaUnderstandingSelection | Omit = OMIT
@@ -96,6 +101,7 @@ class AgentConfigOutput:
     respect_mcp_annotations: bool | Omit = OMIT
     retries: RetryConfig | Omit | None = OMIT
     reviewer: AgentReviewer | Omit | None = OMIT
+    skill_policy: SkillPolicy | Omit | None = OMIT
     skill_sync: IsolatedSkillSync | SharedSkillSync | Omit = OMIT
     skills: list[SkillSelection] | Omit = OMIT
     subagents: SubagentsOutput | Omit = OMIT
@@ -107,11 +113,13 @@ class AgentConfigOutput:
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_reviewer import AgentReviewer
         from ..models.execution_override import ExecutionOverride
+        from ..models.file_understanding_policy import FileUnderstandingPolicy
         from ..models.native_tool_search import NativeToolSearch
         from ..models.output_spec import OutputSpec
         from ..models.retry_config import RetryConfig
         from ..models.session_configuration import SessionConfiguration
         from ..models.shared_skill_sync import SharedSkillSync
+        from ..models.skill_policy import SkillPolicy
         from ..models.tool_search import ToolSearch
 
         model = self.model
@@ -167,6 +175,14 @@ class AgentConfigOutput:
             execution = self.execution.to_dict()
         else:
             execution = self.execution
+
+        file_understanding: dict[str, Any] | Omit | None
+        if isinstance(self.file_understanding, Omit):
+            file_understanding = OMIT
+        elif isinstance(self.file_understanding, FileUnderstandingPolicy):
+            file_understanding = self.file_understanding.to_dict()
+        else:
+            file_understanding = self.file_understanding
 
         instructions = self.instructions
 
@@ -234,6 +250,14 @@ class AgentConfigOutput:
         else:
             reviewer = self.reviewer
 
+        skill_policy: dict[str, Any] | Omit | None
+        if isinstance(self.skill_policy, Omit):
+            skill_policy = OMIT
+        elif isinstance(self.skill_policy, SkillPolicy):
+            skill_policy = self.skill_policy.to_dict()
+        else:
+            skill_policy = self.skill_policy
+
         skill_sync: dict[str, Any] | Omit
         if isinstance(self.skill_sync, Omit):
             skill_sync = OMIT
@@ -296,6 +320,8 @@ class AgentConfigOutput:
             field_dict["default_session_configuration"] = default_session_configuration
         if execution is not OMIT:
             field_dict["execution"] = execution
+        if file_understanding is not OMIT:
+            field_dict["file_understanding"] = file_understanding
         if instructions is not OMIT:
             field_dict["instructions"] = instructions
         if lazy_environment is not OMIT:
@@ -320,6 +346,8 @@ class AgentConfigOutput:
             field_dict["retries"] = retries
         if reviewer is not OMIT:
             field_dict["reviewer"] = reviewer
+        if skill_policy is not OMIT:
+            field_dict["skill_policy"] = skill_policy
         if skill_sync is not OMIT:
             field_dict["skill_sync"] = skill_sync
         if skills is not OMIT:
@@ -347,6 +375,7 @@ class AgentConfigOutput:
         from ..models.client_tool_definition import ClientToolDefinition
         from ..models.connection_selection import ConnectionSelection
         from ..models.execution_override import ExecutionOverride
+        from ..models.file_understanding_policy import FileUnderstandingPolicy
         from ..models.isolated_skill_sync import IsolatedSkillSync
         from ..models.media_understanding_selection import MediaUnderstandingSelection
         from ..models.memory_mount import MemoryMount
@@ -357,6 +386,7 @@ class AgentConfigOutput:
         from ..models.session_configuration import SessionConfiguration
         from ..models.session_memory_settings import SessionMemorySettings
         from ..models.shared_skill_sync import SharedSkillSync
+        from ..models.skill_policy import SkillPolicy
         from ..models.skill_selection import SkillSelection
         from ..models.subagents_output import SubagentsOutput
         from ..models.tool_search import ToolSearch
@@ -458,6 +488,23 @@ class AgentConfigOutput:
             return cast(ExecutionOverride | Omit | None, data)
 
         execution = _parse_execution(d.pop("execution", OMIT))
+
+        def _parse_file_understanding(data: object) -> FileUnderstandingPolicy | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                file_understanding_type_0 = FileUnderstandingPolicy.from_dict(data)
+
+                return file_understanding_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(FileUnderstandingPolicy | Omit | None, data)
+
+        file_understanding = _parse_file_understanding(d.pop("file_understanding", OMIT))
 
         instructions = d.pop("instructions", OMIT)
 
@@ -575,6 +622,23 @@ class AgentConfigOutput:
 
         reviewer = _parse_reviewer(d.pop("reviewer", OMIT))
 
+        def _parse_skill_policy(data: object) -> SkillPolicy | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                skill_policy_type_0 = SkillPolicy.from_dict(data)
+
+                return skill_policy_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(SkillPolicy | Omit | None, data)
+
+        skill_policy = _parse_skill_policy(d.pop("skill_policy", OMIT))
+
         def _parse_skill_sync(data: object) -> IsolatedSkillSync | SharedSkillSync | Omit:
             if isinstance(data, Omit):
                 return data
@@ -657,6 +721,7 @@ class AgentConfigOutput:
             default_environment_template_id=default_environment_template_id,
             default_session_configuration=default_session_configuration,
             execution=execution,
+            file_understanding=file_understanding,
             instructions=instructions,
             lazy_environment=lazy_environment,
             media_understanding=media_understanding,
@@ -669,6 +734,7 @@ class AgentConfigOutput:
             respect_mcp_annotations=respect_mcp_annotations,
             retries=retries,
             reviewer=reviewer,
+            skill_policy=skill_policy,
             skill_sync=skill_sync,
             skills=skills,
             subagents=subagents,

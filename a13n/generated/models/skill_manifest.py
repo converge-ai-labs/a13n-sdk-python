@@ -1,13 +1,19 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..types import OMIT, Omit
+
 if TYPE_CHECKING:
+    from ..models.file_path_trigger import FilePathTrigger
     from ..models.git_hub_source import GitHubSource
+    from ..models.shell_command_trigger import ShellCommandTrigger
     from ..models.skill_file import SkillFile
+    from ..models.tool_group_trigger import ToolGroupTrigger
+    from ..models.tool_trigger import ToolTrigger
     from ..models.upload_source import UploadSource
 
 
@@ -27,6 +33,8 @@ class SkillManifest:
         root (str): The archive directory holding SKILL.md: "" or "<directory>/"
         size (int): Expanded bytes of all files
         source (GitHubSource | UploadSource):
+        expose_in_instructions (bool | None | Omit):
+        triggers (list[FilePathTrigger | ShellCommandTrigger | ToolGroupTrigger | ToolTrigger] | Omit):
     """
 
     description: str
@@ -37,8 +45,13 @@ class SkillManifest:
     root: str
     size: int
     source: GitHubSource | UploadSource
+    expose_in_instructions: bool | Omit | None = OMIT
+    triggers: list[FilePathTrigger | ShellCommandTrigger | ToolGroupTrigger | ToolTrigger] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.file_path_trigger import FilePathTrigger
+        from ..models.shell_command_trigger import ShellCommandTrigger
+        from ..models.tool_trigger import ToolTrigger
         from ..models.upload_source import UploadSource
 
         description = self.description
@@ -64,6 +77,28 @@ class SkillManifest:
         else:
             source = self.source.to_dict()
 
+        expose_in_instructions: bool | Omit | None
+        if isinstance(self.expose_in_instructions, Omit):
+            expose_in_instructions = OMIT
+        else:
+            expose_in_instructions = self.expose_in_instructions
+
+        triggers: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.triggers, Omit):
+            triggers = []
+            for triggers_item_data in self.triggers:
+                triggers_item: dict[str, Any]
+                if isinstance(triggers_item_data, ShellCommandTrigger):
+                    triggers_item = triggers_item_data.to_dict()
+                elif isinstance(triggers_item_data, FilePathTrigger):
+                    triggers_item = triggers_item_data.to_dict()
+                elif isinstance(triggers_item_data, ToolTrigger):
+                    triggers_item = triggers_item_data.to_dict()
+                else:
+                    triggers_item = triggers_item_data.to_dict()
+
+                triggers.append(triggers_item)
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -78,13 +113,21 @@ class SkillManifest:
                 "source": source,
             }
         )
+        if expose_in_instructions is not OMIT:
+            field_dict["expose_in_instructions"] = expose_in_instructions
+        if triggers is not OMIT:
+            field_dict["triggers"] = triggers
 
         return field_dict
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.file_path_trigger import FilePathTrigger
         from ..models.git_hub_source import GitHubSource
+        from ..models.shell_command_trigger import ShellCommandTrigger
         from ..models.skill_file import SkillFile
+        from ..models.tool_group_trigger import ToolGroupTrigger
+        from ..models.tool_trigger import ToolTrigger
         from ..models.upload_source import UploadSource
 
         d = dict(src_dict)
@@ -124,6 +167,58 @@ class SkillManifest:
 
         source = _parse_source(d.pop("source"))
 
+        def _parse_expose_in_instructions(data: object) -> bool | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(bool | Omit | None, data)
+
+        expose_in_instructions = _parse_expose_in_instructions(d.pop("expose_in_instructions", OMIT))
+
+        _triggers = d.pop("triggers", OMIT)
+        triggers: list[FilePathTrigger | ShellCommandTrigger | ToolGroupTrigger | ToolTrigger] | Omit = OMIT
+        if _triggers is not OMIT:
+            triggers = []
+            for triggers_item_data in _triggers:
+
+                def _parse_triggers_item(
+                    data: object,
+                ) -> FilePathTrigger | ShellCommandTrigger | ToolGroupTrigger | ToolTrigger:
+                    try:
+                        if not isinstance(data, dict):
+                            raise TypeError()
+                        componentsschemas_skill_trigger_type_0 = ShellCommandTrigger.from_dict(data)
+
+                        return componentsschemas_skill_trigger_type_0
+                    except (TypeError, ValueError, AttributeError, KeyError):
+                        pass
+                    try:
+                        if not isinstance(data, dict):
+                            raise TypeError()
+                        componentsschemas_skill_trigger_type_1 = FilePathTrigger.from_dict(data)
+
+                        return componentsschemas_skill_trigger_type_1
+                    except (TypeError, ValueError, AttributeError, KeyError):
+                        pass
+                    try:
+                        if not isinstance(data, dict):
+                            raise TypeError()
+                        componentsschemas_skill_trigger_type_2 = ToolTrigger.from_dict(data)
+
+                        return componentsschemas_skill_trigger_type_2
+                    except (TypeError, ValueError, AttributeError, KeyError):
+                        pass
+                    if not isinstance(data, dict):
+                        raise TypeError()
+                    componentsschemas_skill_trigger_type_3 = ToolGroupTrigger.from_dict(data)
+
+                    return componentsschemas_skill_trigger_type_3
+
+                triggers_item = _parse_triggers_item(triggers_item_data)
+
+                triggers.append(triggers_item)
+
         skill_manifest = cls(
             description=description,
             files=files,
@@ -133,6 +228,8 @@ class SkillManifest:
             root=root,
             size=size,
             source=source,
+            expose_in_instructions=expose_in_instructions,
+            triggers=triggers,
         )
 
         return skill_manifest

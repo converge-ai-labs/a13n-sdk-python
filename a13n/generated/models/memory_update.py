@@ -9,7 +9,7 @@ from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.file_memory_guidance import FileMemoryGuidance
-    from ..models.memory_update_labels_type_0 import MemoryUpdateLabelsType0
+    from ..models.memory_update_labels import MemoryUpdateLabels
 
 
 T = TypeVar("T", bound="MemoryUpdate")
@@ -20,32 +20,24 @@ class MemoryUpdate:
     """Fields left out stay unchanged; `description: null` clears it and `guide: null` inherits the default.
 
     Attributes:
-        always_load (list[str] | None | Omit):
+        always_load (list[str] | Omit):
         description (None | str | Omit):
-        guidance (FileMemoryGuidance | None | Omit):
+        guidance (FileMemoryGuidance | Omit):
         guide (None | str | Omit):
-        labels (MemoryUpdateLabelsType0 | None | Omit):
-        name (None | str | Omit):
+        labels (MemoryUpdateLabels | Omit):
+        name (str | Omit):
     """
 
-    always_load: list[str] | Omit | None = OMIT
+    always_load: list[str] | Omit = OMIT
     description: str | Omit | None = OMIT
-    guidance: FileMemoryGuidance | Omit | None = OMIT
+    guidance: FileMemoryGuidance | Omit = OMIT
     guide: str | Omit | None = OMIT
-    labels: MemoryUpdateLabelsType0 | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    labels: MemoryUpdateLabels | Omit = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.file_memory_guidance import FileMemoryGuidance
-        from ..models.memory_update_labels_type_0 import MemoryUpdateLabelsType0
-
-        always_load: list[str] | Omit | None
-        if isinstance(self.always_load, Omit):
-            always_load = OMIT
-        elif isinstance(self.always_load, list):
-            always_load = self.always_load
-
-        else:
+        always_load: list[str] | Omit = OMIT
+        if not isinstance(self.always_load, Omit):
             always_load = self.always_load
 
         description: str | Omit | None
@@ -54,13 +46,9 @@ class MemoryUpdate:
         else:
             description = self.description
 
-        guidance: dict[str, Any] | Omit | None
-        if isinstance(self.guidance, Omit):
-            guidance = OMIT
-        elif isinstance(self.guidance, FileMemoryGuidance):
+        guidance: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.guidance, Omit):
             guidance = self.guidance.to_dict()
-        else:
-            guidance = self.guidance
 
         guide: str | Omit | None
         if isinstance(self.guide, Omit):
@@ -68,19 +56,11 @@ class MemoryUpdate:
         else:
             guide = self.guide
 
-        labels: dict[str, Any] | Omit | None
-        if isinstance(self.labels, Omit):
-            labels = OMIT
-        elif isinstance(self.labels, MemoryUpdateLabelsType0):
+        labels: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.labels, Omit):
             labels = self.labels.to_dict()
-        else:
-            labels = self.labels
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
@@ -103,26 +83,10 @@ class MemoryUpdate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.file_memory_guidance import FileMemoryGuidance
-        from ..models.memory_update_labels_type_0 import MemoryUpdateLabelsType0
+        from ..models.memory_update_labels import MemoryUpdateLabels
 
         d = dict(src_dict)
-
-        def _parse_always_load(data: object) -> list[str] | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                always_load_type_0 = cast(list[str], data)
-
-                return always_load_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
-
-        always_load = _parse_always_load(d.pop("always_load", OMIT))
+        always_load = cast(list[str], d.pop("always_load", OMIT))
 
         def _parse_description(data: object) -> str | Omit | None:
             if data is None:
@@ -133,22 +97,12 @@ class MemoryUpdate:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_guidance(data: object) -> FileMemoryGuidance | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                guidance_type_0 = FileMemoryGuidance.from_dict(data)
-
-                return guidance_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FileMemoryGuidance | Omit | None, data)
-
-        guidance = _parse_guidance(d.pop("guidance", OMIT))
+        _guidance = d.pop("guidance", OMIT)
+        guidance: FileMemoryGuidance | Omit
+        if isinstance(_guidance, Omit):
+            guidance = OMIT
+        else:
+            guidance = FileMemoryGuidance.from_dict(_guidance)
 
         def _parse_guide(data: object) -> str | Omit | None:
             if data is None:
@@ -159,31 +113,14 @@ class MemoryUpdate:
 
         guide = _parse_guide(d.pop("guide", OMIT))
 
-        def _parse_labels(data: object) -> MemoryUpdateLabelsType0 | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                labels_type_0 = MemoryUpdateLabelsType0.from_dict(data)
+        _labels = d.pop("labels", OMIT)
+        labels: MemoryUpdateLabels | Omit
+        if isinstance(_labels, Omit):
+            labels = OMIT
+        else:
+            labels = MemoryUpdateLabels.from_dict(_labels)
 
-                return labels_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MemoryUpdateLabelsType0 | Omit | None, data)
-
-        labels = _parse_labels(d.pop("labels", OMIT))
-
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         memory_update = cls(
             always_load=always_load,

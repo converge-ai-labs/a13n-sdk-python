@@ -38,6 +38,11 @@ def build_request(
 
 
 def _parse_response(response: httpx.Response) -> AgentRevision:
+    if response.status_code == 200:
+        response_200 = AgentRevision.from_dict(response.json())
+
+        return response_200
+
     if response.status_code == 201:
         response_201 = AgentRevision.from_dict(response.json())
 

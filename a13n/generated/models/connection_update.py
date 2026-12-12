@@ -22,34 +22,33 @@ T = TypeVar("T", bound="ConnectionUpdate")
 class ConnectionUpdate:
     """
     Attributes:
-        auth (ConnectionAuth | None | Omit):
+        archived (bool | Omit):
+        auth (ConnectionAuth | Omit):
         client_secret (None | str | Omit):
-        config (ConnectorConfig | McpConfig | None | Omit):
+        config (ConnectorConfig | McpConfig | Omit):
         credential (BearerCredential | HeadersCredential | None | Omit):
-        enabled (bool | None | Omit):
-        name (None | str | Omit):
+        enabled (bool | Omit):
+        name (str | Omit):
     """
 
-    auth: ConnectionAuth | Omit | None = OMIT
+    archived: bool | Omit = OMIT
+    auth: ConnectionAuth | Omit = OMIT
     client_secret: str | Omit | None = OMIT
-    config: ConnectorConfig | McpConfig | Omit | None = OMIT
+    config: ConnectorConfig | McpConfig | Omit = OMIT
     credential: BearerCredential | HeadersCredential | Omit | None = OMIT
-    enabled: bool | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
+    name: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.bearer_credential import BearerCredential
-        from ..models.connector_config import ConnectorConfig
         from ..models.headers_credential import HeadersCredential
         from ..models.mcp_config import McpConfig
 
-        auth: str | Omit | None
-        if isinstance(self.auth, Omit):
-            auth = OMIT
-        elif isinstance(self.auth, ConnectionAuth):
+        archived = self.archived
+
+        auth: str | Omit = OMIT
+        if not isinstance(self.auth, Omit):
             auth = self.auth.value
-        else:
-            auth = self.auth
 
         client_secret: str | Omit | None
         if isinstance(self.client_secret, Omit):
@@ -57,15 +56,13 @@ class ConnectionUpdate:
         else:
             client_secret = self.client_secret
 
-        config: dict[str, Any] | Omit | None
+        config: dict[str, Any] | Omit
         if isinstance(self.config, Omit):
             config = OMIT
         elif isinstance(self.config, McpConfig):
             config = self.config.to_dict()
-        elif isinstance(self.config, ConnectorConfig):
-            config = self.config.to_dict()
         else:
-            config = self.config
+            config = self.config.to_dict()
 
         credential: dict[str, Any] | Omit | None
         if isinstance(self.credential, Omit):
@@ -77,21 +74,15 @@ class ConnectionUpdate:
         else:
             credential = self.credential
 
-        enabled: bool | Omit | None
-        if isinstance(self.enabled, Omit):
-            enabled = OMIT
-        else:
-            enabled = self.enabled
+        enabled = self.enabled
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
+        if archived is not OMIT:
+            field_dict["archived"] = archived
         if auth is not OMIT:
             field_dict["auth"] = auth
         if client_secret is not OMIT:
@@ -115,23 +106,14 @@ class ConnectionUpdate:
         from ..models.mcp_config import McpConfig
 
         d = dict(src_dict)
+        archived = d.pop("archived", OMIT)
 
-        def _parse_auth(data: object) -> ConnectionAuth | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                auth_type_0 = ConnectionAuth(data)
-
-                return auth_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectionAuth | Omit | None, data)
-
-        auth = _parse_auth(d.pop("auth", OMIT))
+        _auth = d.pop("auth", OMIT)
+        auth: ConnectionAuth | Omit
+        if isinstance(_auth, Omit):
+            auth = OMIT
+        else:
+            auth = ConnectionAuth(_auth)
 
         def _parse_client_secret(data: object) -> str | Omit | None:
             if data is None:
@@ -142,9 +124,7 @@ class ConnectionUpdate:
 
         client_secret = _parse_client_secret(d.pop("client_secret", OMIT))
 
-        def _parse_config(data: object) -> ConnectorConfig | McpConfig | Omit | None:
-            if data is None:
-                return data
+        def _parse_config(data: object) -> ConnectorConfig | McpConfig | Omit:
             if isinstance(data, Omit):
                 return data
             try:
@@ -155,15 +135,11 @@ class ConnectionUpdate:
                 return componentsschemas_connection_config_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_connection_config_type_1 = ConnectorConfig.from_dict(data)
+            if not isinstance(data, dict):
+                raise TypeError()
+            componentsschemas_connection_config_type_1 = ConnectorConfig.from_dict(data)
 
-                return componentsschemas_connection_config_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectorConfig | McpConfig | Omit | None, data)
+            return componentsschemas_connection_config_type_1
 
         config = _parse_config(d.pop("config", OMIT))
 
@@ -192,25 +168,12 @@ class ConnectionUpdate:
 
         credential = _parse_credential(d.pop("credential", OMIT))
 
-        def _parse_enabled(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
+        enabled = d.pop("enabled", OMIT)
 
-        enabled = _parse_enabled(d.pop("enabled", OMIT))
-
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         connection_update = cls(
+            archived=archived,
             auth=auth,
             client_secret=client_secret,
             config=config,

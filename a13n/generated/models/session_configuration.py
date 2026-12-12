@@ -11,6 +11,7 @@ from ..types import OMIT, Omit
 if TYPE_CHECKING:
     from ..models.disabled_sandbox import DisabledSandbox
     from ..models.egress_configuration import EgressConfiguration
+    from ..models.filesystem_sandbox import FilesystemSandbox
     from ..models.native_isolation import NativeIsolation
     from ..models.restricted_sandbox import RestrictedSandbox
     from ..models.session_lifecycle_policy import SessionLifecyclePolicy
@@ -30,7 +31,7 @@ class SessionConfiguration:
         egress_mode (EgressMode | None | Omit):
         isolation (NativeIsolation | None | Omit | VmIsolation):
         lifecycle (None | SessionLifecyclePolicy | Omit):
-        sandbox (DisabledSandbox | None | RestrictedSandbox | Omit):
+        sandbox (DisabledSandbox | FilesystemSandbox | None | RestrictedSandbox | Omit):
         working_directory (None | str | Omit):
     """
 
@@ -39,12 +40,13 @@ class SessionConfiguration:
     egress_mode: EgressMode | Omit | None = OMIT
     isolation: NativeIsolation | Omit | VmIsolation | None = OMIT
     lifecycle: SessionLifecyclePolicy | Omit | None = OMIT
-    sandbox: DisabledSandbox | RestrictedSandbox | Omit | None = OMIT
+    sandbox: DisabledSandbox | FilesystemSandbox | RestrictedSandbox | Omit | None = OMIT
     working_directory: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.disabled_sandbox import DisabledSandbox
         from ..models.egress_configuration import EgressConfiguration
+        from ..models.filesystem_sandbox import FilesystemSandbox
         from ..models.native_isolation import NativeIsolation
         from ..models.restricted_sandbox import RestrictedSandbox
         from ..models.session_lifecycle_policy import SessionLifecyclePolicy
@@ -97,6 +99,8 @@ class SessionConfiguration:
             sandbox = self.sandbox.to_dict()
         elif isinstance(self.sandbox, RestrictedSandbox):
             sandbox = self.sandbox.to_dict()
+        elif isinstance(self.sandbox, FilesystemSandbox):
+            sandbox = self.sandbox.to_dict()
         else:
             sandbox = self.sandbox
 
@@ -130,6 +134,7 @@ class SessionConfiguration:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.disabled_sandbox import DisabledSandbox
         from ..models.egress_configuration import EgressConfiguration
+        from ..models.filesystem_sandbox import FilesystemSandbox
         from ..models.native_isolation import NativeIsolation
         from ..models.restricted_sandbox import RestrictedSandbox
         from ..models.session_lifecycle_policy import SessionLifecyclePolicy
@@ -222,7 +227,7 @@ class SessionConfiguration:
 
         lifecycle = _parse_lifecycle(d.pop("lifecycle", OMIT))
 
-        def _parse_sandbox(data: object) -> DisabledSandbox | RestrictedSandbox | Omit | None:
+        def _parse_sandbox(data: object) -> DisabledSandbox | FilesystemSandbox | RestrictedSandbox | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
@@ -243,7 +248,15 @@ class SessionConfiguration:
                 return componentsschemas_sandbox_policy_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DisabledSandbox | RestrictedSandbox | Omit | None, data)
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                componentsschemas_sandbox_policy_type_2 = FilesystemSandbox.from_dict(data)
+
+                return componentsschemas_sandbox_policy_type_2
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(DisabledSandbox | FilesystemSandbox | RestrictedSandbox | Omit | None, data)
 
         sandbox = _parse_sandbox(d.pop("sandbox", OMIT))
 

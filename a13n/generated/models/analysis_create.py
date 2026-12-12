@@ -17,10 +17,8 @@ class AnalysisCreate:
     """
     Attributes:
         agent_id (None | str | Omit):
-        attribute (list[str] | Omit): Root-span key:value selectors matching the trace listing rules, combined with
-            AND. With agent_id, searches the Agent's newest 100 ended Runs in the window.
+        attribute (list[str] | Omit): Exact key:value selectors on trace roots, combined with AND.
         instructions (str | Omit):
-        max_traces (int | Omit):
         presets (list[Preset] | Omit):
         session_ids (list[str] | Omit):
         started_after (datetime.datetime | None | Omit):
@@ -31,7 +29,6 @@ class AnalysisCreate:
     agent_id: str | Omit | None = OMIT
     attribute: list[str] | Omit = OMIT
     instructions: str | Omit = OMIT
-    max_traces: int | Omit = OMIT
     presets: list[Preset] | Omit = OMIT
     session_ids: list[str] | Omit = OMIT
     started_after: datetime.datetime | Omit | None = OMIT
@@ -50,8 +47,6 @@ class AnalysisCreate:
             attribute = self.attribute
 
         instructions = self.instructions
-
-        max_traces = self.max_traces
 
         presets: list[str] | Omit = OMIT
         if not isinstance(self.presets, Omit):
@@ -95,8 +90,6 @@ class AnalysisCreate:
             field_dict["attribute"] = attribute
         if instructions is not OMIT:
             field_dict["instructions"] = instructions
-        if max_traces is not OMIT:
-            field_dict["max_traces"] = max_traces
         if presets is not OMIT:
             field_dict["presets"] = presets
         if session_ids is not OMIT:
@@ -126,8 +119,6 @@ class AnalysisCreate:
         attribute = cast(list[str], d.pop("attribute", OMIT))
 
         instructions = d.pop("instructions", OMIT)
-
-        max_traces = d.pop("max_traces", OMIT)
 
         _presets = d.pop("presets", OMIT)
         presets: list[Preset] | Omit = OMIT
@@ -187,7 +178,6 @@ class AnalysisCreate:
             agent_id=agent_id,
             attribute=attribute,
             instructions=instructions,
-            max_traces=max_traces,
             presets=presets,
             session_ids=session_ids,
             started_after=started_after,

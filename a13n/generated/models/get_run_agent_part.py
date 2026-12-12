@@ -22,6 +22,7 @@ class GetRunAgentPart(StrEnum):
     RETRIES = "retries"
     REVIEWER = "reviewer"
     SKILLS = "skills"
+    SKILL_POLICY = "skill_policy"
     SKILL_SYNC = "skill_sync"
     SUBAGENTS = "subagents"
     SUMMARIZE = "summarize"

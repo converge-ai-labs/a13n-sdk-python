@@ -3,10 +3,10 @@ from urllib.parse import quote
 
 import httpx
 
+from ...models.entry_kind import EntryKind
 from ...models.entry_page import EntryPage
 from ...models.entry_status import EntryStatus
 from ...models.entry_summary_page import EntrySummaryPage
-from ...models.list_inbox_kind_type_0 import ListInboxKindType0
 from ...models.read_view import ReadView
 from ...types import OMIT, Omit
 
@@ -16,7 +16,7 @@ def build_request(
     *,
     status: list[EntryStatus] | Omit | None = OMIT,
     view: ReadView | Omit = OMIT,
-    kind: ListInboxKindType0 | Omit | None = OMIT,
+    kind: EntryKind | Omit | None = OMIT,
     limit: int | Omit | None = OMIT,
     cursor: str | Omit | None = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
@@ -49,7 +49,7 @@ def build_request(
     json_kind: str | Omit | None
     if isinstance(kind, Omit):
         json_kind = OMIT
-    elif isinstance(kind, ListInboxKindType0):
+    elif isinstance(kind, EntryKind):
         json_kind = str(kind)
     else:
         json_kind = kind

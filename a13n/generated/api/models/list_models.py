@@ -10,6 +10,7 @@ def build_request(
     *,
     limit: int | Omit = OMIT,
     cursor: str | Omit | None = OMIT,
+    include_pricing_status: bool | Omit = OMIT,
     x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
@@ -26,6 +27,8 @@ def build_request(
     else:
         json_cursor = cursor
     params["cursor"] = json_cursor
+
+    params["include_pricing_status"] = include_pricing_status
 
     params = {k: v for k, v in params.items() if v is not OMIT and v is not None}
 

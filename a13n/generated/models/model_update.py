@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.pricing_mode import PricingMode
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -21,23 +22,26 @@ class ModelUpdate:
     """
     Attributes:
         catalog_ref (CatalogRef | None | Omit):
-        config (ModelConfigInput | None | Omit):
+        config (ModelConfigInput | Omit):
         description (None | str | Omit):
-        enabled (bool | None | Omit):
-        name (None | str | Omit):
+        enabled (bool | Omit):
+        name (str | Omit):
         pricing (ModelPricingEntryInput | None | Omit):
+        pricing_mode (PricingMode | Omit):
+        provider_id (str | Omit):
     """
 
     catalog_ref: CatalogRef | Omit | None = OMIT
-    config: ModelConfigInput | Omit | None = OMIT
+    config: ModelConfigInput | Omit = OMIT
     description: str | Omit | None = OMIT
-    enabled: bool | Omit | None = OMIT
-    name: str | Omit | None = OMIT
+    enabled: bool | Omit = OMIT
+    name: str | Omit = OMIT
     pricing: ModelPricingEntryInput | Omit | None = OMIT
+    pricing_mode: PricingMode | Omit = OMIT
+    provider_id: str | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_ref import CatalogRef
-        from ..models.model_config_input import ModelConfigInput
         from ..models.model_pricing_entry_input import ModelPricingEntryInput
 
         catalog_ref: dict[str, Any] | Omit | None
@@ -48,13 +52,9 @@ class ModelUpdate:
         else:
             catalog_ref = self.catalog_ref
 
-        config: dict[str, Any] | Omit | None
-        if isinstance(self.config, Omit):
-            config = OMIT
-        elif isinstance(self.config, ModelConfigInput):
+        config: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.config, Omit):
             config = self.config.to_dict()
-        else:
-            config = self.config
 
         description: str | Omit | None
         if isinstance(self.description, Omit):
@@ -62,17 +62,9 @@ class ModelUpdate:
         else:
             description = self.description
 
-        enabled: bool | Omit | None
-        if isinstance(self.enabled, Omit):
-            enabled = OMIT
-        else:
-            enabled = self.enabled
+        enabled = self.enabled
 
-        name: str | Omit | None
-        if isinstance(self.name, Omit):
-            name = OMIT
-        else:
-            name = self.name
+        name = self.name
 
         pricing: dict[str, Any] | Omit | None
         if isinstance(self.pricing, Omit):
@@ -81,6 +73,12 @@ class ModelUpdate:
             pricing = self.pricing.to_dict()
         else:
             pricing = self.pricing
+
+        pricing_mode: str | Omit = OMIT
+        if not isinstance(self.pricing_mode, Omit):
+            pricing_mode = self.pricing_mode.value
+
+        provider_id = self.provider_id
 
         field_dict: dict[str, Any] = {}
 
@@ -97,6 +95,10 @@ class ModelUpdate:
             field_dict["name"] = name
         if pricing is not OMIT:
             field_dict["pricing"] = pricing
+        if pricing_mode is not OMIT:
+            field_dict["pricing_mode"] = pricing_mode
+        if provider_id is not OMIT:
+            field_dict["provider_id"] = provider_id
 
         return field_dict
 
@@ -125,22 +127,12 @@ class ModelUpdate:
 
         catalog_ref = _parse_catalog_ref(d.pop("catalog_ref", OMIT))
 
-        def _parse_config(data: object) -> ModelConfigInput | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                config_type_0 = ModelConfigInput.from_dict(data)
-
-                return config_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelConfigInput | Omit | None, data)
-
-        config = _parse_config(d.pop("config", OMIT))
+        _config = d.pop("config", OMIT)
+        config: ModelConfigInput | Omit
+        if isinstance(_config, Omit):
+            config = OMIT
+        else:
+            config = ModelConfigInput.from_dict(_config)
 
         def _parse_description(data: object) -> str | Omit | None:
             if data is None:
@@ -151,23 +143,9 @@ class ModelUpdate:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        def _parse_enabled(data: object) -> bool | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(bool | Omit | None, data)
+        enabled = d.pop("enabled", OMIT)
 
-        enabled = _parse_enabled(d.pop("enabled", OMIT))
-
-        def _parse_name(data: object) -> str | Omit | None:
-            if data is None:
-                return data
-            if isinstance(data, Omit):
-                return data
-            return cast(str | Omit | None, data)
-
-        name = _parse_name(d.pop("name", OMIT))
+        name = d.pop("name", OMIT)
 
         def _parse_pricing(data: object) -> ModelPricingEntryInput | Omit | None:
             if data is None:
@@ -186,6 +164,15 @@ class ModelUpdate:
 
         pricing = _parse_pricing(d.pop("pricing", OMIT))
 
+        _pricing_mode = d.pop("pricing_mode", OMIT)
+        pricing_mode: PricingMode | Omit
+        if isinstance(_pricing_mode, Omit):
+            pricing_mode = OMIT
+        else:
+            pricing_mode = PricingMode(_pricing_mode)
+
+        provider_id = d.pop("provider_id", OMIT)
+
         model_update = cls(
             catalog_ref=catalog_ref,
             config=config,
@@ -193,6 +180,8 @@ class ModelUpdate:
             enabled=enabled,
             name=name,
             pricing=pricing,
+            pricing_mode=pricing_mode,
+            provider_id=provider_id,
         )
 
         return model_update

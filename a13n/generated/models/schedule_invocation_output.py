@@ -26,6 +26,7 @@ class ScheduleInvocationOutput:
         agent_revision_id (None | str):
         payload (MessagePayload):
         browser_binding (BrowserBinding | None | Omit):
+        browser_bindings (list[BrowserBinding] | Omit):
         environments (list[MountCreate] | Omit):
         memories (list[MemoryMount] | Omit):
         options (RunOptionsOutput | Omit): What a message may choose for the run it starts. A steer joins a run with
@@ -36,6 +37,7 @@ class ScheduleInvocationOutput:
     agent_revision_id: str | None
     payload: MessagePayload
     browser_binding: BrowserBinding | Omit | None = OMIT
+    browser_bindings: list[BrowserBinding] | Omit = OMIT
     environments: list[MountCreate] | Omit = OMIT
     memories: list[MemoryMount] | Omit = OMIT
     options: RunOptionsOutput | Omit = OMIT
@@ -57,6 +59,15 @@ class ScheduleInvocationOutput:
             browser_binding = self.browser_binding.to_dict()
         else:
             browser_binding = self.browser_binding
+
+        browser_bindings: list[dict[str, Any]] | Omit = OMIT
+        if not isinstance(self.browser_bindings, Omit):
+            browser_bindings = []
+            for componentsschemas_browser_bindings_input_output_item_data in self.browser_bindings:
+                componentsschemas_browser_bindings_input_output_item = (
+                    componentsschemas_browser_bindings_input_output_item_data.to_dict()
+                )
+                browser_bindings.append(componentsschemas_browser_bindings_input_output_item)
 
         environments: list[dict[str, Any]] | Omit = OMIT
         if not isinstance(self.environments, Omit):
@@ -87,6 +98,8 @@ class ScheduleInvocationOutput:
         )
         if browser_binding is not OMIT:
             field_dict["browser_binding"] = browser_binding
+        if browser_bindings is not OMIT:
+            field_dict["browser_bindings"] = browser_bindings
         if environments is not OMIT:
             field_dict["environments"] = environments
         if memories is not OMIT:
@@ -133,6 +146,17 @@ class ScheduleInvocationOutput:
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
 
+        _browser_bindings = d.pop("browser_bindings", OMIT)
+        browser_bindings: list[BrowserBinding] | Omit = OMIT
+        if _browser_bindings is not OMIT:
+            browser_bindings = []
+            for componentsschemas_browser_bindings_input_output_item_data in _browser_bindings:
+                componentsschemas_browser_bindings_input_output_item = BrowserBinding.from_dict(
+                    componentsschemas_browser_bindings_input_output_item_data
+                )
+
+                browser_bindings.append(componentsschemas_browser_bindings_input_output_item)
+
         _environments = d.pop("environments", OMIT)
         environments: list[MountCreate] | Omit = OMIT
         if _environments is not OMIT:
@@ -165,6 +189,7 @@ class ScheduleInvocationOutput:
             agent_revision_id=agent_revision_id,
             payload=payload,
             browser_binding=browser_binding,
+            browser_bindings=browser_bindings,
             environments=environments,
             memories=memories,
             options=options,

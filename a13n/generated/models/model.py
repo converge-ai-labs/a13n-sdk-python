@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.pricing_mode import PricingMode
+
 if TYPE_CHECKING:
     from ..models.catalog_ref import CatalogRef
     from ..models.model_config_output import ModelConfigOutput
@@ -30,6 +32,7 @@ class Model:
         name (str):
         organization_id (str):
         pricing (ModelPricingEntryOutput | None):
+        pricing_mode (PricingMode):
         provider_id (str):
         updated_at (datetime.datetime):
         updated_by_id (str):
@@ -47,6 +50,7 @@ class Model:
     name: str
     organization_id: str
     pricing: ModelPricingEntryOutput | None
+    pricing_mode: PricingMode
     provider_id: str
     updated_at: datetime.datetime
     updated_by_id: str
@@ -86,6 +90,8 @@ class Model:
         else:
             pricing = self.pricing
 
+        pricing_mode = self.pricing_mode.value
+
         provider_id = self.provider_id
 
         updated_at = self.updated_at.isoformat()
@@ -110,6 +116,7 @@ class Model:
                 "name": name,
                 "organization_id": organization_id,
                 "pricing": pricing,
+                "pricing_mode": pricing_mode,
                 "provider_id": provider_id,
                 "updated_at": updated_at,
                 "updated_by_id": updated_by_id,
@@ -174,6 +181,8 @@ class Model:
 
         pricing = _parse_pricing(d.pop("pricing"))
 
+        pricing_mode = PricingMode(d.pop("pricing_mode"))
+
         provider_id = d.pop("provider_id")
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
@@ -195,6 +204,7 @@ class Model:
             name=name,
             organization_id=organization_id,
             pricing=pricing,
+            pricing_mode=pricing_mode,
             provider_id=provider_id,
             updated_at=updated_at,
             updated_by_id=updated_by_id,

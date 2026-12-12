@@ -46,16 +46,16 @@ class ServiceResources(Resource):
         return Auth(self._client, self._bindings)
 
     @property
+    def environments(self) -> Environments:
+        return Environments(self._client, self._bindings)
+
+    @property
     def threads(self) -> Threads:
         return Threads(self._client, self._bindings)
 
     @property
     def memories(self) -> Memories:
         return Memories(self._client, self._bindings)
-
-    @property
-    def environments(self) -> Environments:
-        return Environments(self._client, self._bindings)
 
     @property
     def agents(self) -> Agents:
@@ -98,6 +98,10 @@ class ServiceResources(Resource):
         return Users(self._client, self._bindings)
 
     @property
+    def findings(self) -> Findings:
+        return Findings(self._client, self._bindings)
+
+    @property
     def usage(self) -> Usage:
         return Usage(self._client, self._bindings)
 
@@ -112,10 +116,6 @@ class ServiceResources(Resource):
     @property
     def metrics(self) -> Metrics:
         return Metrics(self._client, self._bindings)
-
-    @property
-    def findings(self) -> Findings:
-        return Findings(self._client, self._bindings)
 
     @property
     def models(self) -> Models:
@@ -181,6 +181,10 @@ class Auth(Resource):
         return AuthPasswordReset(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> AuthInviteLinks:
+        return AuthInviteLinks(self._client, self._bindings)
+
+    @property
     def session(self) -> AuthSession:
         return AuthSession(self._client, self._bindings)
 
@@ -200,6 +204,207 @@ class AuthInvitationsInvitationId(Resource):
                 endpoint._parse_response,
                 (200,),
                 False,
+                "none",
+            )
+        ).parsed
+
+
+class Environments(Resource):
+    async def create(
+        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
+    ) -> wire.EnvironmentView:
+        from .api.environments import create_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+            )
+        ).parsed
+
+    def list(
+        self,
+        *,
+        status: str | Omit | None = OMIT,
+        app_id: str | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> CursorPage[wire.EnvironmentPage, wire.EnvironmentView]:
+        from .api.environments import list_environments as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(status=status, app_id=app_id, limit=limit, cursor=next_cursor),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, environment_id: str) -> EnvironmentsEnvironmentId:
+        return EnvironmentsEnvironmentId(self._client, self._bind("environment_id", environment_id))
+
+    @property
+    def clients(self) -> EnvironmentsClients:
+        return EnvironmentsClients(self._client, self._bindings)
+
+    @property
+    def egress_credentials(self) -> EnvironmentsEgressCredentials:
+        return EnvironmentsEgressCredentials(self._client, self._bindings)
+
+    @property
+    def templates(self) -> EnvironmentsTemplates:
+        return EnvironmentsTemplates(self._client, self._bindings)
+
+
+class EnvironmentsEnvironmentId(Resource):
+    async def delete(self, *, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import delete_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def get(self) -> wire.EnvironmentView:
+        from .api.environments import get_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def desktop_viewer(self, *, body: wire.OpenViewer) -> wire.DesktopViewer:
+        from .api.environments import open_desktop_viewer as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def retry_creation(self, *, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import retry_environment_creation as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def start(self, *, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import start_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def stop(self, *, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import stop_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.EnvironmentUpdate, if_match: str) -> wire.EnvironmentView:
+        from .api.environments import update_environment as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    @property
+    def files(self) -> EnvironmentsEnvironmentIdFiles:
+        return EnvironmentsEnvironmentIdFiles(self._client, self._bindings)
+
+    @property
+    def computer(self) -> EnvironmentsEnvironmentIdComputer:
+        return EnvironmentsEnvironmentIdComputer(self._client, self._bindings)
+
+    @property
+    def metrics(self) -> EnvironmentsEnvironmentIdMetrics:
+        return EnvironmentsEnvironmentIdMetrics(self._client, self._bindings)
+
+    @property
+    def desktop_control(self) -> EnvironmentsEnvironmentIdDesktopControl:
+        return EnvironmentsEnvironmentIdDesktopControl(self._client, self._bindings)
+
+    @property
+    def creation(self) -> EnvironmentsEnvironmentIdCreation:
+        return EnvironmentsEnvironmentIdCreation(self._client, self._bindings)
+
+    @property
+    def desktop_preview(self) -> EnvironmentsEnvironmentIdDesktopPreview:
+        return EnvironmentsEnvironmentIdDesktopPreview(self._client, self._bindings)
+
+    @property
+    def kubernetes(self) -> EnvironmentsEnvironmentIdKubernetes:
+        return EnvironmentsEnvironmentIdKubernetes(self._client, self._bindings)
+
+    @property
+    def credential_sessions(self) -> EnvironmentsEnvironmentIdCredentialSessions:
+        return EnvironmentsEnvironmentIdCredentialSessions(self._client, self._bindings)
+
+    @property
+    def metrics_binding(self) -> EnvironmentsEnvironmentIdMetricsBinding:
+        return EnvironmentsEnvironmentIdMetricsBinding(self._client, self._bindings)
+
+    @property
+    def debug_hold(self) -> EnvironmentsEnvironmentIdDebugHold:
+        return EnvironmentsEnvironmentIdDebugHold(self._client, self._bindings)
+
+
+class EnvironmentsEnvironmentIdFiles(Resource):
+    async def access(
+        self, *, body: wire.Browse | wire.Locate | wire.Read | wire.Write
+    ) -> wire.Directory | wire.Document | wire.FileLocation:
+        from .api.environments import access_instance_files as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
                 "none",
             )
         ).parsed
@@ -331,16 +536,16 @@ class ThreadsThreadId(Resource):
         return ThreadsThreadIdMemories(self._client, self._bindings)
 
     @property
-    def browser(self) -> ThreadsThreadIdBrowser:
-        return ThreadsThreadIdBrowser(self._client, self._bindings)
-
-    @property
     def tool_executions(self) -> ThreadsThreadIdToolExecutions:
         return ThreadsThreadIdToolExecutions(self._client, self._bindings)
 
     @property
     def inbox(self) -> ThreadsThreadIdInbox:
         return ThreadsThreadIdInbox(self._client, self._bindings)
+
+    @property
+    def browsers(self) -> ThreadsThreadIdBrowsers:
+        return ThreadsThreadIdBrowsers(self._client, self._bindings)
 
     @property
     def session_bindings(self) -> ThreadsThreadIdSessionBindings:
@@ -378,8 +583,66 @@ class ThreadsThreadIdEnvironments(Resource):
             )
         ).parsed
 
-    def __call__(self, name: str) -> ThreadsThreadIdEnvironmentsName:
-        return ThreadsThreadIdEnvironmentsName(self._client, self._bind("name", name))
+    def __call__(self, mount_name: str) -> ThreadsThreadIdEnvironmentsMountName:
+        return ThreadsThreadIdEnvironmentsMountName(self._client, self._bind("mount_name", mount_name))
+
+
+class ThreadsThreadIdEnvironmentsMountName(Resource):
+    async def delete(self, *, if_match: str) -> None:
+        from .api.environments import remove_environment_mount as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    if_match=if_match, mount_name=self._bindings["mount_name"], thread_id=self._bindings["thread_id"]
+                ),
+                endpoint._parse_response,
+                (204,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.MountUpdate, if_match: str) -> wire.MountView:
+        from .api.environments import update_environment_mount as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    body=body,
+                    if_match=if_match,
+                    mount_name=self._bindings["mount_name"],
+                    thread_id=self._bindings["thread_id"],
+                ),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    @property
+    def files(self) -> ThreadsThreadIdEnvironmentsMountNameFiles:
+        return ThreadsThreadIdEnvironmentsMountNameFiles(self._client, self._bindings)
+
+
+class ThreadsThreadIdEnvironmentsMountNameFiles(Resource):
+    async def access(
+        self, *, body: wire.Browse | wire.Locate | wire.Read | wire.Write
+    ) -> wire.Directory | wire.Document | wire.FileLocation:
+        from .api.environments import access_mounted_files as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    body=body, mount_name=self._bindings["mount_name"], thread_id=self._bindings["thread_id"]
+                ),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
 
 
 class ThreadsThreadIdMemories(Resource):
@@ -673,57 +936,6 @@ class MemoriesOrganizationsOrganizationIdCandidate(Resource):
         return MemoriesOrganizationsOrganizationIdCandidateReplacement(self._client, self._bindings)
 
 
-class Environments(Resource):
-    async def create(
-        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
-    ) -> wire.EnvironmentView:
-        from .api.environments import create_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
-            )
-        ).parsed
-
-    def list(
-        self,
-        *,
-        status: str | Omit | None = OMIT,
-        app_id: str | Omit | None = OMIT,
-        limit: int | Omit = OMIT,
-        cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.EnvironmentPage, wire.EnvironmentView]:
-        from .api.environments import list_environments as endpoint
-
-        async def fetch(next_cursor: str | Omit | None):
-            return (
-                await self._client._request(
-                    endpoint.build_request(status=status, app_id=app_id, limit=limit, cursor=next_cursor),
-                    endpoint._parse_response,
-                    (200,),
-                    True,
-                    "safe_read",
-                )
-            ).parsed
-
-        return CursorPage(fetch, cursor)
-
-    @property
-    def clients(self) -> EnvironmentsClients:
-        return EnvironmentsClients(self._client, self._bindings)
-
-    def __call__(self, environment_id: str) -> EnvironmentsEnvironmentId:
-        return EnvironmentsEnvironmentId(self._client, self._bind("environment_id", environment_id))
-
-    @property
-    def egress_credentials(self) -> EnvironmentsEgressCredentials:
-        return EnvironmentsEgressCredentials(self._client, self._bindings)
-
-    @property
-    def templates(self) -> EnvironmentsTemplates:
-        return EnvironmentsTemplates(self._client, self._bindings)
-
-
 class EnvironmentsClients(Resource):
     async def connect(self, *, body: wire.ConnectionRequest) -> wire.Registered:
         from .api.client_environments import connect_client_environment as endpoint
@@ -756,7 +968,7 @@ class EnvironmentsClientsPairings(Resource):
         from .api.client_environments import create_client_pairing as endpoint
 
         return (
-            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (201,), True, "none")
         ).parsed
 
     def __call__(self, pairing_id: str) -> EnvironmentsClientsPairingsPairingId:
@@ -1040,14 +1252,14 @@ class Schedules(Resource):
 
 
 class SchedulesScheduleId(Resource):
-    async def delete(self, *, if_match: str) -> None:
+    async def archive(self, *, if_match: str) -> wire.Schedule:
         from .api.schedules import archive_schedule as endpoint
 
         return (
             await self._client._request(
                 endpoint.build_request(if_match=if_match, schedule_id=self._bindings["schedule_id"]),
                 endpoint._parse_response,
-                (204,),
+                (200,),
                 True,
                 "none",
             )
@@ -1346,6 +1558,10 @@ class WorkspacesWorkspaceId(Resource):
         return WorkspacesWorkspaceIdInvitations(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> WorkspacesWorkspaceIdInviteLinks:
+        return WorkspacesWorkspaceIdInviteLinks(self._client, self._bindings)
+
+    @property
     def icon(self) -> WorkspacesWorkspaceIdIcon:
         return WorkspacesWorkspaceIdIcon(self._client, self._bindings)
 
@@ -1419,14 +1635,18 @@ class Connections(Resource):
         ).parsed
 
     def list(
-        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+        self,
+        *,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+        archive_view: wire.ListConnectionsArchiveView | Omit = OMIT,
     ) -> CursorPage[wire.ConnectionPage, wire.Connection]:
         from .api.connections import list_connections as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
                 await self._client._request(
-                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint.build_request(limit=limit, cursor=next_cursor, archive_view=archive_view),
                     endpoint._parse_response,
                     (200,),
                     True,
@@ -1629,6 +1849,21 @@ class ProvidersModelsProviderId(Resource):
             )
         ).parsed
 
+    async def catalog_pricing(self, *, model_name: str, model_api: str | Omit | None = OMIT) -> wire.ModelPricing:
+        from .api.models import preview_model_catalog_pricing as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    model_name=model_name, model_api=model_api, provider_id=self._bindings["provider_id"]
+                ),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
     async def test(self) -> wire.ProviderTest:
         from .api.providers import test_model_provider as endpoint
 
@@ -1664,15 +1899,13 @@ class ProvidersModelsProviderId(Resource):
         return ProvidersModelsProviderIdModels(self._client, self._bindings)
 
 
-class ThreadsThreadIdBrowser(Resource):
-    async def replace(
-        self, *, body: wire.BrowserBinding | Omit | None = OMIT, if_match: str
-    ) -> wire.BrowserBinding | None:
-        from .api.browsers import bind_browser as endpoint
+class BrowsersBrowserId(Resource):
+    async def viewer(self) -> wire.BrowserViewer:
+        from .api.browsers import browser_viewer as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(body=body, if_match=if_match, thread_id=self._bindings["thread_id"]),
+                endpoint.build_request(browser_id=self._bindings["browser_id"]),
                 endpoint._parse_response,
                 (200,),
                 True,
@@ -1680,27 +1913,12 @@ class ThreadsThreadIdBrowser(Resource):
             )
         ).parsed
 
-    async def get(self) -> wire.BrowserBinding | None:
-        from .api.browsers import get_binding as endpoint
+    async def change_geometry(self, *, body: wire.GeometryChange) -> wire.GeometryResult:
+        from .api.browsers import change_browser_geometry as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(thread_id=self._bindings["thread_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "safe_read",
-            )
-        ).parsed
-
-
-class BrowsersBrowserId(Resource):
-    async def viewer(self) -> wire.Viewer:
-        from .api.browsers import browser_viewer as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(browser_id=self._bindings["browser_id"]),
+                endpoint.build_request(body=body, browser_id=self._bindings["browser_id"]),
                 endpoint._parse_response,
                 (200,),
                 True,
@@ -1786,7 +2004,7 @@ class BrowsersBrowserId(Resource):
             )
         ).parsed
 
-    async def takeover(self, *, body: wire.Takeover, if_match: str) -> wire.Browser:
+    async def takeover(self, *, body: wire.BrowserTakeover | Omit | None = OMIT, if_match: str) -> wire.Browser:
         from .api.browsers import takeover_browser as endpoint
 
         return (
@@ -1812,6 +2030,9 @@ class Runs(Resource):
         status: wire.ListRunsStatusType0 | Omit | None = OMIT,
         created_after: datetime.datetime | Omit | None = OMIT,
         created_before: datetime.datetime | Omit | None = OMIT,
+        sealed_after: datetime.datetime | Omit | None = OMIT,
+        sealed_before: datetime.datetime | Omit | None = OMIT,
+        agent_revision_id: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> CursorPage[wire.RunPage, wire.RunListItem]:
@@ -1829,6 +2050,9 @@ class Runs(Resource):
                         status=status,
                         created_after=created_after,
                         created_before=created_before,
+                        sealed_after=sealed_after,
+                        sealed_before=sealed_before,
+                        agent_revision_id=agent_revision_id,
                         limit=limit,
                         cursor=next_cursor,
                     ),
@@ -1841,11 +2065,51 @@ class Runs(Resource):
 
         return CursorPage(fetch, cursor)
 
+    async def summarize(
+        self,
+        *,
+        sealed_after: datetime.datetime,
+        sealed_before: datetime.datetime | Omit | None = OMIT,
+        agent_id: str | Omit | None = OMIT,
+        agent_revision_id: str | Omit | None = OMIT,
+        session_ids: list[str] | Omit = OMIT,
+    ) -> wire.RunSummary:
+        from .api.runs import summarize_runs as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    sealed_after=sealed_after,
+                    sealed_before=sealed_before,
+                    agent_id=agent_id,
+                    agent_revision_id=agent_revision_id,
+                    session_ids=session_ids,
+                ),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
     def __call__(self, run_id: str) -> RunsRunId:
         return RunsRunId(self._client, self._bind("run_id", run_id))
 
 
 class RunsRunId(RunMethods):
+    async def cancel(self) -> wire.Run:
+        from .api.runs import cancel_run as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(run_id=self._bindings["run_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_repeat_post",
+            )
+        ).parsed
+
     async def fork(self, *, body: wire.Fork, idempotency_key: str) -> wire.SubmissionReceipt:
         from .api.runs import fork_run as endpoint
 
@@ -1868,7 +2132,7 @@ class RunsRunId(RunMethods):
         limit: int | Omit = OMIT,
         version: str | Omit | None = OMIT,
         query: str | Omit | None = OMIT,
-    ) -> wire.Run | wire.RunSummary | wire.TextRead:
+    ) -> wire.Run | wire.RunCompact | wire.TextRead:
         from .api.runs import get_run as endpoint
 
         return (
@@ -1886,19 +2150,6 @@ class RunsRunId(RunMethods):
                 (200,),
                 True,
                 "safe_read",
-            )
-        ).parsed
-
-    async def cancel(self) -> wire.Run:
-        from .api.runs import cancel_run as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(run_id=self._bindings["run_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "safe_repeat_post",
             )
         ).parsed
 
@@ -2005,12 +2256,23 @@ class ProvidersCloudflareDeployments(Resource):
             )
         ).parsed
 
-    async def list(self) -> wire.DeploymentList:
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.DeploymentList, wire.Deployment]:
         from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
 
-        return (
-            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
-        ).parsed
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
 
     def __call__(self, deployment_id: str) -> ProvidersCloudflareDeploymentsDeploymentId:
         return ProvidersCloudflareDeploymentsDeploymentId(self._client, self._bind("deployment_id", deployment_id))
@@ -2131,7 +2393,7 @@ class ThreadsThreadIdToolExecutionsExecutionId(ExecutionMethods):
                 endpoint._parse_response,
                 (202,),
                 True,
-                "none",
+                "safe_repeat_post",
             )
         ).parsed
 
@@ -2197,7 +2459,7 @@ class ThreadsThreadIdToolExecutionsExecutionId(ExecutionMethods):
                 endpoint._parse_response,
                 (200,),
                 True,
-                "none",
+                "safe_repeat_post",
             )
         ).parsed
 
@@ -2321,6 +2583,10 @@ class OrganizationsOrganizationId(Resource):
         return OrganizationsOrganizationIdInvitations(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> OrganizationsOrganizationIdInviteLinks:
+        return OrganizationsOrganizationIdInviteLinks(self._client, self._bindings)
+
+    @property
     def workspaces(self) -> OrganizationsOrganizationIdWorkspaces:
         return OrganizationsOrganizationIdWorkspaces(self._client, self._bindings)
 
@@ -2426,7 +2692,7 @@ class Users(Resource):
 
 class UsersMe(Resource):
     async def password(self, *, body: wire.PasswordChange) -> None:
-        from .api.auth import change_password as endpoint
+        from .api.tenancy import change_password as endpoint
 
         return (
             await self._client._request(
@@ -2435,7 +2701,7 @@ class UsersMe(Resource):
         ).parsed
 
     async def disable(self, *, body: wire.AccountDisable) -> None:
-        from .api.auth import disable_account as endpoint
+        from .api.tenancy import disable_account as endpoint
 
         return (
             await self._client._request(
@@ -2444,14 +2710,14 @@ class UsersMe(Resource):
         ).parsed
 
     async def get(self) -> wire.Profile:
-        from .api.auth import get_profile as endpoint
+        from .api.tenancy import get_profile as endpoint
 
         return (
             await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), False, "safe_read")
         ).parsed
 
     async def update(self, *, body: wire.ProfileUpdate, if_match: str) -> wire.Profile:
-        from .api.auth import update_profile as endpoint
+        from .api.tenancy import update_profile as endpoint
 
         return (
             await self._client._request(
@@ -2546,135 +2812,6 @@ class WorkspacesWorkspaceIdGrantsGrantId(Resource):
         ).parsed
 
 
-class EnvironmentsEnvironmentId(Resource):
-    async def delete(self, *, if_match: str) -> wire.EnvironmentView:
-        from .api.environments import delete_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def get(self) -> wire.EnvironmentView:
-        from .api.environments import get_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "safe_read",
-            )
-        ).parsed
-
-    async def desktop_viewer(self, *, body: wire.OpenViewer) -> wire.DesktopViewer:
-        from .api.environments import open_desktop_viewer as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def retry_creation(self, *, if_match: str) -> wire.EnvironmentView:
-        from .api.environments import retry_environment_creation as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def start(self, *, if_match: str) -> wire.EnvironmentView:
-        from .api.environments import start_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def stop(self, *, if_match: str) -> wire.EnvironmentView:
-        from .api.environments import stop_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (202,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def update(self, *, body: wire.EnvironmentUpdate, if_match: str) -> wire.EnvironmentView:
-        from .api.environments import update_environment as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body, if_match=if_match, environment_id=self._bindings["environment_id"]),
-                endpoint._parse_response,
-                (200,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    @property
-    def computer(self) -> EnvironmentsEnvironmentIdComputer:
-        return EnvironmentsEnvironmentIdComputer(self._client, self._bindings)
-
-    @property
-    def metrics(self) -> EnvironmentsEnvironmentIdMetrics:
-        return EnvironmentsEnvironmentIdMetrics(self._client, self._bindings)
-
-    @property
-    def desktop_control(self) -> EnvironmentsEnvironmentIdDesktopControl:
-        return EnvironmentsEnvironmentIdDesktopControl(self._client, self._bindings)
-
-    @property
-    def creation(self) -> EnvironmentsEnvironmentIdCreation:
-        return EnvironmentsEnvironmentIdCreation(self._client, self._bindings)
-
-    @property
-    def desktop_preview(self) -> EnvironmentsEnvironmentIdDesktopPreview:
-        return EnvironmentsEnvironmentIdDesktopPreview(self._client, self._bindings)
-
-    @property
-    def kubernetes(self) -> EnvironmentsEnvironmentIdKubernetes:
-        return EnvironmentsEnvironmentIdKubernetes(self._client, self._bindings)
-
-    @property
-    def credential_sessions(self) -> EnvironmentsEnvironmentIdCredentialSessions:
-        return EnvironmentsEnvironmentIdCredentialSessions(self._client, self._bindings)
-
-    @property
-    def metrics_binding(self) -> EnvironmentsEnvironmentIdMetricsBinding:
-        return EnvironmentsEnvironmentIdMetricsBinding(self._client, self._bindings)
-
-    @property
-    def debug_hold(self) -> EnvironmentsEnvironmentIdDebugHold:
-        return EnvironmentsEnvironmentIdDebugHold(self._client, self._bindings)
-
-
 class EnvironmentsEnvironmentIdComputer(Resource):
     async def check(self) -> wire.ComputerCheck:
         from .api.environments import check_computer as endpoint
@@ -2698,7 +2835,7 @@ class AgentsAgentIdRevisions(Resource):
             await self._client._request(
                 endpoint.build_request(body=body, if_match=if_match, agent_id=self._bindings["agent_id"]),
                 endpoint._parse_response,
-                (201,),
+                (200, 201),
                 True,
                 "none",
             )
@@ -2831,7 +2968,7 @@ class ConnectionsCallback(Resource):
                 endpoint._parse_response,
                 (200,),
                 False,
-                "safe_read",
+                "none",
             )
         ).parsed
 
@@ -2991,6 +3128,19 @@ class ProvidersConnectorsProviderIdEventWebhook(Resource):
             )
         ).parsed
 
+    async def delete(self, *, if_match: str) -> None:
+        from .api.connector_events import delete_connector_event_webhook as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, provider_id=self._bindings["provider_id"]),
+                endpoint._parse_response,
+                (204,),
+                True,
+                "none",
+            )
+        ).parsed
+
     async def get(self) -> wire.Webhook:
         from .api.connector_events import get_connector_event_webhook as endpoint
 
@@ -3003,6 +3153,104 @@ class ProvidersConnectorsProviderIdEventWebhook(Resource):
                 "safe_read",
             )
         ).parsed
+
+
+class Findings(Resource):
+    async def create(self, *, body: wire.FindingCreate) -> wire.Finding:
+        from .api.findings import create_finding as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "safe_repeat_post"
+            )
+        ).parsed
+
+    def list(
+        self,
+        *,
+        agent_id: str | Omit | None = OMIT,
+        category: wire.Category | Omit | None = OMIT,
+        severity: wire.Severity | Omit | None = OMIT,
+        assessment: wire.Assessment | Omit | None = OMIT,
+        closed: bool | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> CursorPage[wire.FindingPage, wire.Finding]:
+        from .api.findings import list_findings as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        agent_id=agent_id,
+                        category=category,
+                        severity=severity,
+                        assessment=assessment,
+                        closed=closed,
+                        limit=limit,
+                        cursor=next_cursor,
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    async def prepare_agent(self) -> wire.Agent:
+        from .api.findings import prepare_finding_agent as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
+        ).parsed
+
+    @property
+    def automation(self) -> FindingsAutomation:
+        return FindingsAutomation(self._client, self._bindings)
+
+    def __call__(self, finding_id: str) -> FindingsFindingId:
+        return FindingsFindingId(self._client, self._bind("finding_id", finding_id))
+
+    @property
+    def analyses(self) -> FindingsAnalyses:
+        return FindingsAnalyses(self._client, self._bindings)
+
+
+class FindingsAutomation(Resource):
+    async def update(self, *, body: wire.AutomationPolicy, if_match: str) -> wire.AutomationConfig:
+        from .api.findings import configure_finding_automation as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match), endpoint._parse_response, (200,), True, "none"
+            )
+        ).parsed
+
+    async def get(self) -> wire.AutomationConfig:
+        from .api.findings import get_finding_automation as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
+        ).parsed
+
+    async def run_now(self, *, idempotency_key: str) -> wire.AutomationDispatch:
+        from .api.findings import run_finding_automation as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(idempotency_key=idempotency_key),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "idempotent_keyed_post",
+            )
+        ).parsed
+
+    @property
+    def status(self) -> FindingsAutomationStatus:
+        return FindingsAutomationStatus(self._client, self._bindings)
 
 
 class AuthEmailChange(Resource):
@@ -3490,65 +3738,6 @@ class MemoriesMemoryIdFiles(Resource):
         return MemoriesMemoryIdFilesPath(self._client, self._bind("path", path))
 
 
-class Findings(Resource):
-    async def create(self, *, body: wire.FindingCreate) -> wire.Finding:
-        from .api.findings import create_finding as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
-            )
-        ).parsed
-
-    def list(
-        self,
-        *,
-        agent_id: str | Omit | None = OMIT,
-        category: wire.Category | Omit | None = OMIT,
-        severity: wire.Severity | Omit | None = OMIT,
-        assessment: wire.Assessment | Omit | None = OMIT,
-        closed: bool | Omit | None = OMIT,
-        limit: int | Omit = OMIT,
-        cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.FindingPage, wire.Finding]:
-        from .api.findings import list_findings as endpoint
-
-        async def fetch(next_cursor: str | Omit | None):
-            return (
-                await self._client._request(
-                    endpoint.build_request(
-                        agent_id=agent_id,
-                        category=category,
-                        severity=severity,
-                        assessment=assessment,
-                        closed=closed,
-                        limit=limit,
-                        cursor=next_cursor,
-                    ),
-                    endpoint._parse_response,
-                    (200,),
-                    True,
-                    "safe_read",
-                )
-            ).parsed
-
-        return CursorPage(fetch, cursor)
-
-    async def prepare_agent(self) -> wire.Agent:
-        from .api.findings import prepare_finding_agent as endpoint
-
-        return (
-            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
-        ).parsed
-
-    def __call__(self, finding_id: str) -> FindingsFindingId:
-        return FindingsFindingId(self._client, self._bind("finding_id", finding_id))
-
-    @property
-    def analyses(self) -> FindingsAnalyses:
-        return FindingsAnalyses(self._client, self._bindings)
-
-
 class ProvidersMemories(Resource):
     async def create(self, *, body: wire.ProviderCreate) -> wire.Provider:
         from .api.providers import create_memory_provider as endpoint
@@ -3632,14 +3821,16 @@ class Models(Resource):
         ).parsed
 
     def list(
-        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT, include_pricing_status: bool | Omit = OMIT
     ) -> CursorPage[wire.ModelPage, wire.Model]:
         from .api.models import list_models as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
                 await self._client._request(
-                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint.build_request(
+                        limit=limit, cursor=next_cursor, include_pricing_status=include_pricing_status
+                    ),
                     endpoint._parse_response,
                     (200,),
                     True,
@@ -3701,9 +3892,47 @@ class OrganizationsOrganizationIdInvitations(Resource):
         )
 
 
+class OrganizationsOrganizationIdInviteLinks(Resource):
+    async def create(self, *, body: wire.InviteLinkCreate) -> wire.InviteLinkReceipt:
+        from .api.tenancy import create_organization_invite_link as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, organization_id=self._bindings["organization_id"]),
+                endpoint._parse_response,
+                (201,),
+                False,
+                "none",
+            )
+        ).parsed
+
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.InviteLinkPage, wire.InviteLink]:
+        from .api.tenancy import list_organization_invite_links as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        limit=limit, cursor=next_cursor, organization_id=self._bindings["organization_id"]
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    False,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, link_id: str) -> OrganizationsOrganizationIdInviteLinksLinkId:
+        return OrganizationsOrganizationIdInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
 class Realtime(RealtimeMethods):
     async def create_session(self, *, body: wire.RealtimeSessionCreate) -> wire.RealtimeSessionTicket:
-        from .api.default import create_realtime_session as endpoint
+        from .api.realtime import create_realtime_session as endpoint
 
         return (
             await self._client._request(
@@ -3720,7 +3949,7 @@ class Realtime(RealtimeMethods):
         fork_run_id: str | Omit | None = OMIT,
         model: str | Omit | None = OMIT,
     ) -> wire.RealtimeAvailability:
-        from .api.default import realtime_availability as endpoint
+        from .api.realtime import realtime_availability as endpoint
 
         return (
             await self._client._request(
@@ -3831,6 +4060,10 @@ class WorkspacesWorkspaceIdServiceAccountsAccountId(Resource):
     @property
     def keys(self) -> WorkspacesWorkspaceIdServiceAccountsAccountIdKeys:
         return WorkspacesWorkspaceIdServiceAccountsAccountIdKeys(self._client, self._bindings)
+
+    @property
+    def connections(self) -> WorkspacesWorkspaceIdServiceAccountsAccountIdConnections:
+        return WorkspacesWorkspaceIdServiceAccountsAccountIdConnections(self._client, self._bindings)
 
 
 class WorkspacesWorkspaceIdServiceAccountsAccountIdKeys(Resource):
@@ -3949,7 +4182,7 @@ class SkillsSkillIdRevisions(Resource):
             await self._client._request(
                 endpoint.build_request(body=body, if_match=if_match, skill_id=self._bindings["skill_id"]),
                 endpoint._parse_response,
-                (201,),
+                (200, 201),
                 True,
                 "none",
             )
@@ -4057,7 +4290,7 @@ class AssetsUploads(Resource):
             await self._client._request(
                 endpoint.build_request(body=body, idempotency_key=idempotency_key),
                 endpoint._parse_response,
-                (200,),
+                (200, 201),
                 True,
                 "idempotent_keyed_post",
             )
@@ -4066,7 +4299,7 @@ class AssetsUploads(Resource):
 
 class UsersMeKeys(Resource):
     async def create(self, *, body: wire.UserKeyCreate) -> wire.IssuedKey:
-        from .api.auth import create_user_key as endpoint
+        from .api.tenancy import create_user_key as endpoint
 
         return (
             await self._client._request(
@@ -4077,7 +4310,7 @@ class UsersMeKeys(Resource):
     def list(
         self, *, workspace_id: str | Omit | None = OMIT, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
     ) -> CursorPage[wire.ApiKeyPage, wire.ApiKey]:
-        from .api.auth import list_user_keys as endpoint
+        from .api.tenancy import list_user_keys as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
@@ -4201,6 +4434,44 @@ class WorkspacesWorkspaceIdInvitations(Resource):
         return WorkspacesWorkspaceIdInvitationsInvitationId(self._client, self._bind("invitation_id", invitation_id))
 
 
+class WorkspacesWorkspaceIdInviteLinks(Resource):
+    async def create(self, *, body: wire.InviteLinkCreate) -> wire.InviteLinkReceipt:
+        from .api.tenancy import create_workspace_invite_link as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, workspace_id=self._bindings["workspace_id"]),
+                endpoint._parse_response,
+                (201,),
+                False,
+                "none",
+            )
+        ).parsed
+
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.InviteLinkPage, wire.InviteLink]:
+        from .api.tenancy import list_workspace_invite_links as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        limit=limit, cursor=next_cursor, workspace_id=self._bindings["workspace_id"]
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    False,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, link_id: str) -> WorkspacesWorkspaceIdInviteLinksLinkId:
+        return WorkspacesWorkspaceIdInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
 class ConnectionsConnectionIdTools(Resource):
     async def list(self) -> wire.ToolPage:
         from .api.connections import list_connection_tools as endpoint
@@ -4218,6 +4489,9 @@ class ConnectionsConnectionIdTools(Resource):
     @property
     def definitions(self) -> ConnectionsConnectionIdToolsDefinitions:
         return ConnectionsConnectionIdToolsDefinitions(self._client, self._bindings)
+
+    def __call__(self, tool_name: str) -> ConnectionsConnectionIdToolsToolName:
+        return ConnectionsConnectionIdToolsToolName(self._client, self._bind("tool_name", tool_name))
 
     @property
     def index(self) -> ConnectionsConnectionIdToolsIndex:
@@ -4987,7 +5261,7 @@ class SubscriptionsSubscriptionId(Resource):
 
 class UsersMeAvatar(Resource):
     async def delete(self, *, if_match: str) -> wire.Profile:
-        from .api.auth import delete_user_avatar as endpoint
+        from .api.tenancy import delete_user_avatar as endpoint
 
         return (
             await self._client._request(
@@ -4996,7 +5270,7 @@ class UsersMeAvatar(Resource):
         ).parsed
 
     async def replace(self, *, body: File, if_match: str) -> wire.Profile:
-        from .api.auth import put_user_avatar as endpoint
+        from .api.tenancy import put_user_avatar as endpoint
 
         return (
             await self._client._request(
@@ -5179,6 +5453,15 @@ class ModelsKey(Resource):
             )
         ).parsed
 
+    async def pricing(self) -> wire.ModelPricing:
+        from .api.models import get_model_pricing as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(key=self._bindings["key"]), endpoint._parse_response, (200,), True, "safe_read"
+            )
+        ).parsed
+
     async def update(self, *, body: wire.ModelUpdate, if_match: str) -> wire.Model:
         from .api.models import update_model as endpoint
 
@@ -5199,7 +5482,7 @@ class ThreadsThreadIdInbox(Resource):
         *,
         status: list[wire.EntryStatus] | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
-        kind: wire.ListInboxKindType0 | Omit | None = OMIT,
+        kind: wire.EntryKind | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> CursorPage[wire.EntryPage | wire.EntrySummaryPage, wire.EntrySummary | wire.InboxEntry]:
@@ -5323,6 +5606,86 @@ class ThreadsThreadIdInboxEntryId(InboxMethods):
         ).parsed
 
 
+class ConnectorsTriggersTriggerId(Resource):
+    async def enable(self, *, if_match: str) -> wire.ConnectorTrigger:
+        from .api.connector_events import enable_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def get(self) -> wire.ConnectorTrigger:
+        from .api.connector_events import get_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def pause(self, *, if_match: str) -> wire.ConnectorTrigger:
+        from .api.connector_events import pause_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def reconcile(self, *, if_match: str) -> wire.ConnectorTrigger:
+        from .api.connector_events import reconcile_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def retire(self, *, if_match: str) -> wire.ConnectorTrigger:
+        from .api.connector_events import retire_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.TriggerUpdate, if_match: str) -> wire.ConnectorTrigger:
+        from .api.connector_events import update_connector_trigger as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+
 class ProvidersEnvironmentsProviderIdReferences(Resource):
     async def get(self) -> wire.EnvironmentProviderReferences:
         from .api.providers import environment_provider_references as endpoint
@@ -5334,6 +5697,23 @@ class ProvidersEnvironmentsProviderIdReferences(Resource):
                 (200,),
                 True,
                 "safe_read",
+            )
+        ).parsed
+
+
+class ConnectionsConnectionIdToolsToolName(Resource):
+    async def execute(self, *, body: wire.DirectArguments) -> wire.DirectResult:
+        from .api.connections import execute_connection_tool as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    body=body, connection_id=self._bindings["connection_id"], tool_name=self._bindings["tool_name"]
+                ),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
             )
         ).parsed
 
@@ -5352,7 +5732,7 @@ class AssetsAssetId(Resource):
             )
         ).parsed
 
-    async def delete(self, *, if_match: str) -> wire.Asset:
+    async def retire(self, *, if_match: str) -> wire.Asset:
         from .api.assets import retire_asset as endpoint
 
         return (
@@ -5368,6 +5748,34 @@ class AssetsAssetId(Resource):
     @property
     def content(self) -> AssetsAssetIdContent:
         return AssetsAssetIdContent(self._client, self._bindings)
+
+
+class ThreadsThreadIdBrowsers(Resource):
+    async def get(self) -> wire.BrowserBindingsView:
+        from .api.browsers import get_browser_bindings as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(thread_id=self._bindings["thread_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def replace(self, *, body: wire.BrowserBindingsUpdate, if_match: str) -> wire.BrowserBindingsView:
+        from .api.browsers import replace_browser_bindings as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, thread_id=self._bindings["thread_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
 
 
 class SkillsBuiltin(Resource):
@@ -5523,13 +5931,49 @@ class ProvidersConnectorsProviderIdAppsAppEventTypesEventType(Resource):
         ).parsed
 
 
-class ConnectorsTriggersTriggerId(Resource):
-    async def get(self) -> wire.ConnectorTrigger:
-        from .api.connector_events import get_connector_trigger as endpoint
+class MetricsDashboardsPreset(Resource):
+    async def get(self) -> wire.DashboardConfig:
+        from .api.metrics_dashboards import get_dashboard_preset as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
+        ).parsed
+
+
+class SubscriptionsSubscriptionIdDeliveries(Resource):
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.DeliveryPage, wire.WebhookDelivery]:
+        from .api.subscriptions import list_deliveries as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        limit=limit, cursor=next_cursor, subscription_id=self._bindings["subscription_id"]
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, delivery_id: str) -> SubscriptionsSubscriptionIdDeliveriesDeliveryId:
+        return SubscriptionsSubscriptionIdDeliveriesDeliveryId(self._client, self._bind("delivery_id", delivery_id))
+
+
+class SubscriptionsSubscriptionIdDeliveriesDeliveryId(Resource):
+    async def get(self) -> wire.WebhookDelivery:
+        from .api.subscriptions import get_delivery as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(trigger_id=self._bindings["trigger_id"]),
+                endpoint.build_request(
+                    delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
+                ),
                 endpoint._parse_response,
                 (200,),
                 True,
@@ -5537,29 +5981,19 @@ class ConnectorsTriggersTriggerId(Resource):
             )
         ).parsed
 
-    async def update(self, *, body: wire.TriggerUpdate, if_match: str) -> wire.ConnectorTrigger:
-        from .api.connector_events import update_connector_trigger as endpoint
+    async def redeliver(self) -> wire.WebhookDelivery:
+        from .api.subscriptions import redeliver as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(body=body, if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+                endpoint.build_request(
+                    delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
+                ),
                 endpoint._parse_response,
-                (200,),
+                (202,),
                 True,
                 "none",
             )
-        ).parsed
-
-    def __call__(self, command: wire.TransitionConnectorTriggerCommand) -> ConnectorsTriggersTriggerIdCommand:
-        return ConnectorsTriggersTriggerIdCommand(self._client, self._bind("command", command))
-
-
-class MetricsDashboardsPreset(Resource):
-    async def get(self) -> wire.DashboardConfig:
-        from .api.metrics_dashboards import get_dashboard_preset as endpoint
-
-        return (
-            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
         ).parsed
 
 
@@ -5651,7 +6085,7 @@ class EnvironmentsEgressCredentialsCredentialId(Resource):
             await self._client._request(
                 endpoint.build_request(credential_id=self._bindings["credential_id"]),
                 endpoint._parse_response,
-                (202,),
+                (200,),
                 True,
                 "none",
             )
@@ -5734,6 +6168,70 @@ class FindingsFindingId(Resource):
                 True,
                 "none",
             )
+        ).parsed
+
+    @property
+    def recurrences(self) -> FindingsFindingIdRecurrences:
+        return FindingsFindingIdRecurrences(self._client, self._bindings)
+
+
+class FindingsAnalyses(Resource):
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.AnalysisPage, wire.Analysis]:
+        from .api.findings import list_finding_analyses as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    async def create(self, *, body: wire.AnalysisCreate, idempotency_key: str) -> wire.Analysis:
+        from .api.findings import start_analysis as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, idempotency_key=idempotency_key),
+                endpoint._parse_response,
+                (200, 201),
+                True,
+                "idempotent_keyed_post",
+            )
+        ).parsed
+
+    def __call__(self, analysis_id: str) -> FindingsAnalysesAnalysisId:
+        return FindingsAnalysesAnalysisId(self._client, self._bind("analysis_id", analysis_id))
+
+
+class FindingsAnalysesAnalysisId(Resource):
+    async def get(self) -> wire.Analysis:
+        from .api.findings import get_finding_analysis as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(analysis_id=self._bindings["analysis_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+
+class FindingsAutomationStatus(Resource):
+    async def get(self) -> wire.AutomationStatus:
+        from .api.findings import get_finding_automation_status as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
         ).parsed
 
 
@@ -6573,7 +7071,7 @@ class UsersUserId(Resource):
 
 class UsersUserIdAvatar(Resource):
     async def get(self) -> File:
-        from .api.auth import get_user_avatar as endpoint
+        from .api.tenancy import get_user_avatar as endpoint
 
         return (
             await self._client._request(
@@ -6667,7 +7165,7 @@ class UsersMeAuditEvents(Resource):
     def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
     ) -> CursorPage[wire.AuditPage, wire.AuditEvent]:
-        from .api.auth import list_account_audit_events as endpoint
+        from .api.tenancy import list_account_audit_events as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
@@ -6694,6 +7192,19 @@ class OrganizationsOrganizationIdAppPlugins(Resource):
                 (200,),
                 False,
                 "safe_read",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.AppThemeUpdate, if_match: str) -> wire.AppPlugins:
+        from .api.app_plugins import update_app_plugin_defaults as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, organization_id=self._bindings["organization_id"]),
+                endpoint._parse_response,
+                (200,),
+                False,
+                "none",
             )
         ).parsed
 
@@ -6759,31 +7270,6 @@ class EnvironmentsEgressCredentialsCredentialIdSessions(Resource):
         return CursorPage(fetch, cursor)
 
 
-class SubscriptionsSubscriptionIdDeliveries(Resource):
-    def list(
-        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
-    ) -> CursorPage[wire.DeliveryPage, wire.WebhookDelivery]:
-        from .api.subscriptions import list_deliveries as endpoint
-
-        async def fetch(next_cursor: str | Omit | None):
-            return (
-                await self._client._request(
-                    endpoint.build_request(
-                        limit=limit, cursor=next_cursor, subscription_id=self._bindings["subscription_id"]
-                    ),
-                    endpoint._parse_response,
-                    (200,),
-                    True,
-                    "safe_read",
-                )
-            ).parsed
-
-        return CursorPage(fetch, cursor)
-
-    def __call__(self, delivery_id: str) -> SubscriptionsSubscriptionIdDeliveriesDeliveryId:
-        return SubscriptionsSubscriptionIdDeliveriesDeliveryId(self._client, self._bind("delivery_id", delivery_id))
-
-
 class EnvironmentsEnvironmentIdCredentialSessions(Resource):
     def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
@@ -6806,16 +7292,16 @@ class EnvironmentsEnvironmentIdCredentialSessions(Resource):
         return CursorPage(fetch, cursor)
 
 
-class FindingsAnalyses(Resource):
+class FindingsFindingIdRecurrences(Resource):
     def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
-    ) -> CursorPage[wire.AnalysisPage, wire.Analysis]:
-        from .api.findings import list_finding_analyses as endpoint
+    ) -> CursorPage[wire.RecurrencePage, wire.FindingRecurrence]:
+        from .api.findings import list_finding_recurrences as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
                 await self._client._request(
-                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint.build_request(limit=limit, cursor=next_cursor, finding_id=self._bindings["finding_id"]),
                     endpoint._parse_response,
                     (200,),
                     True,
@@ -6825,25 +7311,12 @@ class FindingsAnalyses(Resource):
 
         return CursorPage(fetch, cursor)
 
-    async def create(self, *, body: wire.AnalysisCreate, idempotency_key: str) -> wire.Analysis:
-        from .api.findings import start_analysis as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(body=body, idempotency_key=idempotency_key),
-                endpoint._parse_response,
-                (200, 201),
-                True,
-                "idempotent_keyed_post",
-            )
-        ).parsed
-
 
 class UsersMeLoginSessions(Resource):
     def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
     ) -> CursorPage[wire.LoginSessionPage, wire.LoginSession]:
-        from .api.auth import list_login_sessions as endpoint
+        from .api.tenancy import list_login_sessions as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
             return (
@@ -7060,6 +7533,37 @@ class UsageRuns(Resource):
             ).parsed
 
         return CursorPage(fetch, cursor)
+
+
+class WorkspacesWorkspaceIdServiceAccountsAccountIdConnections(Resource):
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT, ready_only: bool | Omit = OMIT
+    ) -> CursorPage[wire.ConnectionAccessPage, wire.ConnectionAccess]:
+        from .api.connections import list_service_account_connections as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        limit=limit,
+                        cursor=next_cursor,
+                        ready_only=ready_only,
+                        account_id=self._bindings["account_id"],
+                        workspace_id=self._bindings["workspace_id"],
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    False,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, connection_id: str) -> WorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId:
+        return WorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId(
+            self._client, self._bind("connection_id", connection_id)
+        )
 
 
 class SessionsSessionIdThreads(Resource):
@@ -7496,7 +8000,7 @@ class TracesTraceIdSpansSpanIdContent(Resource):
         limit: int | Omit = OMIT,
         version: str | Omit | None = OMIT,
         query: str | Omit | None = OMIT,
-    ) -> wire.SpanContentPage:
+    ) -> wire.TextRead:
         from .api.runs import read_span_content as endpoint
 
         return (
@@ -7518,50 +8022,34 @@ class TracesTraceIdSpansSpanIdContent(Resource):
         ).parsed
 
 
-class SubscriptionsSubscriptionIdDeliveriesDeliveryId(Resource):
-    async def redeliver(self) -> wire.WebhookDelivery:
-        from .api.subscriptions import redeliver as endpoint
+class AuthInviteLinks(Resource):
+    def __call__(self, link_id: str) -> AuthInviteLinksLinkId:
+        return AuthInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
+class AuthInviteLinksLinkId(Resource):
+    async def redeem(self, *, body: wire.InviteLinkRedeem) -> wire.InviteLinkRedeemResult:
+        from .api.tenancy import redeem_invite_link as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(
-                    delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
-                ),
+                endpoint.build_request(body=body, link_id=self._bindings["link_id"]),
                 endpoint._parse_response,
                 (200,),
-                True,
+                False,
                 "none",
             )
         ).parsed
 
-
-class ThreadsThreadIdEnvironmentsName(Resource):
-    async def delete(self, *, if_match: str) -> None:
-        from .api.environments import remove_environment_mount as endpoint
+    async def register(self, *, body: wire.InviteLinkRegister) -> wire.LoginOutput:
+        from .api.auth import register_with_invite_link as endpoint
 
         return (
             await self._client._request(
-                endpoint.build_request(
-                    if_match=if_match, name=self._bindings["name"], thread_id=self._bindings["thread_id"]
-                ),
-                endpoint._parse_response,
-                (204,),
-                True,
-                "none",
-            )
-        ).parsed
-
-    async def update(self, *, body: wire.MountUpdate, if_match: str) -> wire.MountView:
-        from .api.environments import update_environment_mount as endpoint
-
-        return (
-            await self._client._request(
-                endpoint.build_request(
-                    body=body, if_match=if_match, name=self._bindings["name"], thread_id=self._bindings["thread_id"]
-                ),
+                endpoint.build_request(body=body, link_id=self._bindings["link_id"]),
                 endpoint._parse_response,
                 (200,),
-                True,
+                False,
                 "none",
             )
         ).parsed
@@ -7713,7 +8201,7 @@ class RunsRunIdMcpInputsRequestId(McpMethods):
 
 class UsersMeLoginSessionsSessionId(Resource):
     async def delete(self) -> None:
-        from .api.auth import revoke_login_session as endpoint
+        from .api.tenancy import revoke_login_session as endpoint
 
         return (
             await self._client._request(
@@ -7726,13 +8214,49 @@ class UsersMeLoginSessionsSessionId(Resource):
         ).parsed
 
 
+class OrganizationsOrganizationIdInviteLinksLinkId(Resource):
+    async def revoke(self, *, if_match: str) -> wire.InviteLink:
+        from .api.tenancy import revoke_organization_invite_link as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    if_match=if_match,
+                    link_id=self._bindings["link_id"],
+                    organization_id=self._bindings["organization_id"],
+                ),
+                endpoint._parse_response,
+                (200,),
+                False,
+                "none",
+            )
+        ).parsed
+
+
 class UsersMeKeysKeyId(Resource):
     async def delete(self, *, if_match: str) -> wire.ApiKey:
-        from .api.auth import revoke_user_key as endpoint
+        from .api.tenancy import revoke_user_key as endpoint
 
         return (
             await self._client._request(
                 endpoint.build_request(if_match=if_match, key_id=self._bindings["key_id"]),
+                endpoint._parse_response,
+                (200,),
+                False,
+                "none",
+            )
+        ).parsed
+
+
+class WorkspacesWorkspaceIdInviteLinksLinkId(Resource):
+    async def revoke(self, *, if_match: str) -> wire.InviteLink:
+        from .api.tenancy import revoke_workspace_invite_link as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(
+                    if_match=if_match, link_id=self._bindings["link_id"], workspace_id=self._bindings["workspace_id"]
+                ),
                 endpoint._parse_response,
                 (200,),
                 False,
@@ -7884,18 +8408,21 @@ class EnvironmentsEnvironmentIdDebugHold(Resource):
         ).parsed
 
 
-class ConnectorsTriggersTriggerIdCommand(Resource):
-    async def create(self, *, if_match: str) -> wire.ConnectorTrigger:
-        from .api.connector_events import transition_connector_trigger as endpoint
+class WorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId(Resource):
+    async def set_access(self, *, body: wire.ConnectionAccessUpdate) -> wire.ConnectionAccess:
+        from .api.connections import set_service_account_connection_access as endpoint
 
         return (
             await self._client._request(
                 endpoint.build_request(
-                    if_match=if_match, command=self._bindings["command"], trigger_id=self._bindings["trigger_id"]
+                    body=body,
+                    account_id=self._bindings["account_id"],
+                    connection_id=self._bindings["connection_id"],
+                    workspace_id=self._bindings["workspace_id"],
                 ),
                 endpoint._parse_response,
                 (200,),
-                True,
+                False,
                 "none",
             )
         ).parsed
@@ -8023,16 +8550,16 @@ class RawServiceResources(Resource):
         return RawAuth(self._client, self._bindings)
 
     @property
+    def environments(self) -> RawEnvironments:
+        return RawEnvironments(self._client, self._bindings)
+
+    @property
     def threads(self) -> RawThreads:
         return RawThreads(self._client, self._bindings)
 
     @property
     def memories(self) -> RawMemories:
         return RawMemories(self._client, self._bindings)
-
-    @property
-    def environments(self) -> RawEnvironments:
-        return RawEnvironments(self._client, self._bindings)
 
     @property
     def agents(self) -> RawAgents:
@@ -8075,6 +8602,10 @@ class RawServiceResources(Resource):
         return RawUsers(self._client, self._bindings)
 
     @property
+    def findings(self) -> RawFindings:
+        return RawFindings(self._client, self._bindings)
+
+    @property
     def usage(self) -> RawUsage:
         return RawUsage(self._client, self._bindings)
 
@@ -8089,10 +8620,6 @@ class RawServiceResources(Resource):
     @property
     def metrics(self) -> RawMetrics:
         return RawMetrics(self._client, self._bindings)
-
-    @property
-    def findings(self) -> RawFindings:
-        return RawFindings(self._client, self._bindings)
 
     @property
     def models(self) -> RawModels:
@@ -8154,6 +8681,10 @@ class RawAuth(Resource):
         return RawAuthPasswordReset(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> RawAuthInviteLinks:
+        return RawAuthInviteLinks(self._client, self._bindings)
+
+    @property
     def session(self) -> RawAuthSession:
         return RawAuthSession(self._client, self._bindings)
 
@@ -8172,6 +8703,184 @@ class RawAuthInvitationsInvitationId(Resource):
             endpoint._parse_response,
             (200,),
             False,
+            "none",
+        )
+
+
+class RawEnvironments(Resource):
+    async def create(
+        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
+    ) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import create_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+        )
+
+    async def list(
+        self,
+        *,
+        status: str | Omit | None = OMIT,
+        app_id: str | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> RawResponse[wire.EnvironmentPage]:
+        from .api.environments import list_environments as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(status=status, app_id=app_id, limit=limit, cursor=cursor),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    def __call__(self, environment_id: str) -> RawEnvironmentsEnvironmentId:
+        return RawEnvironmentsEnvironmentId(self._client, self._bind("environment_id", environment_id))
+
+    @property
+    def clients(self) -> RawEnvironmentsClients:
+        return RawEnvironmentsClients(self._client, self._bindings)
+
+    @property
+    def egress_credentials(self) -> RawEnvironmentsEgressCredentials:
+        return RawEnvironmentsEgressCredentials(self._client, self._bindings)
+
+    @property
+    def templates(self) -> RawEnvironmentsTemplates:
+        return RawEnvironmentsTemplates(self._client, self._bindings)
+
+
+class RawEnvironmentsEnvironmentId(Resource):
+    async def delete(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import delete_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def get(self) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import get_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def desktop_viewer(self, *, body: wire.OpenViewer) -> RawResponse[wire.DesktopViewer]:
+        from .api.environments import open_desktop_viewer as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def retry_creation(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import retry_environment_creation as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def start(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import start_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def stop(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import stop_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
+        )
+
+    async def update(self, *, body: wire.EnvironmentUpdate, if_match: str) -> RawResponse[wire.EnvironmentView]:
+        from .api.environments import update_environment as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    @property
+    def files(self) -> RawEnvironmentsEnvironmentIdFiles:
+        return RawEnvironmentsEnvironmentIdFiles(self._client, self._bindings)
+
+    @property
+    def computer(self) -> RawEnvironmentsEnvironmentIdComputer:
+        return RawEnvironmentsEnvironmentIdComputer(self._client, self._bindings)
+
+    @property
+    def metrics(self) -> RawEnvironmentsEnvironmentIdMetrics:
+        return RawEnvironmentsEnvironmentIdMetrics(self._client, self._bindings)
+
+    @property
+    def desktop_control(self) -> RawEnvironmentsEnvironmentIdDesktopControl:
+        return RawEnvironmentsEnvironmentIdDesktopControl(self._client, self._bindings)
+
+    @property
+    def creation(self) -> RawEnvironmentsEnvironmentIdCreation:
+        return RawEnvironmentsEnvironmentIdCreation(self._client, self._bindings)
+
+    @property
+    def desktop_preview(self) -> RawEnvironmentsEnvironmentIdDesktopPreview:
+        return RawEnvironmentsEnvironmentIdDesktopPreview(self._client, self._bindings)
+
+    @property
+    def kubernetes(self) -> RawEnvironmentsEnvironmentIdKubernetes:
+        return RawEnvironmentsEnvironmentIdKubernetes(self._client, self._bindings)
+
+    @property
+    def credential_sessions(self) -> RawEnvironmentsEnvironmentIdCredentialSessions:
+        return RawEnvironmentsEnvironmentIdCredentialSessions(self._client, self._bindings)
+
+    @property
+    def metrics_binding(self) -> RawEnvironmentsEnvironmentIdMetricsBinding:
+        return RawEnvironmentsEnvironmentIdMetricsBinding(self._client, self._bindings)
+
+    @property
+    def debug_hold(self) -> RawEnvironmentsEnvironmentIdDebugHold:
+        return RawEnvironmentsEnvironmentIdDebugHold(self._client, self._bindings)
+
+
+class RawEnvironmentsEnvironmentIdFiles(Resource):
+    async def access(
+        self, *, body: wire.Browse | wire.Locate | wire.Read | wire.Write
+    ) -> RawResponse[wire.Directory | wire.Document | wire.FileLocation]:
+        from .api.environments import access_instance_files as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
             "none",
         )
 
@@ -8267,7 +8976,7 @@ class RawThreadsThreadId(Resource):
             ),
             (200,),
             True,
-            "safe_read",
+            "none",
         )
 
     async def update(self, *, body: wire.ThreadUpdate, if_match: str) -> RawResponse[wire.Thread]:
@@ -8290,16 +8999,16 @@ class RawThreadsThreadId(Resource):
         return RawThreadsThreadIdMemories(self._client, self._bindings)
 
     @property
-    def browser(self) -> RawThreadsThreadIdBrowser:
-        return RawThreadsThreadIdBrowser(self._client, self._bindings)
-
-    @property
     def tool_executions(self) -> RawThreadsThreadIdToolExecutions:
         return RawThreadsThreadIdToolExecutions(self._client, self._bindings)
 
     @property
     def inbox(self) -> RawThreadsThreadIdInbox:
         return RawThreadsThreadIdInbox(self._client, self._bindings)
+
+    @property
+    def browsers(self) -> RawThreadsThreadIdBrowsers:
+        return RawThreadsThreadIdBrowsers(self._client, self._bindings)
 
     @property
     def session_bindings(self) -> RawThreadsThreadIdSessionBindings:
@@ -8333,8 +9042,60 @@ class RawThreadsThreadIdEnvironments(Resource):
             "safe_read",
         )
 
-    def __call__(self, name: str) -> RawThreadsThreadIdEnvironmentsName:
-        return RawThreadsThreadIdEnvironmentsName(self._client, self._bind("name", name))
+    def __call__(self, mount_name: str) -> RawThreadsThreadIdEnvironmentsMountName:
+        return RawThreadsThreadIdEnvironmentsMountName(self._client, self._bind("mount_name", mount_name))
+
+
+class RawThreadsThreadIdEnvironmentsMountName(Resource):
+    async def delete(self, *, if_match: str) -> RawResponse[None]:
+        from .api.environments import remove_environment_mount as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                if_match=if_match, mount_name=self._bindings["mount_name"], thread_id=self._bindings["thread_id"]
+            ),
+            endpoint._parse_response,
+            (204,),
+            True,
+            "none",
+        )
+
+    async def update(self, *, body: wire.MountUpdate, if_match: str) -> RawResponse[wire.MountView]:
+        from .api.environments import update_environment_mount as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                body=body,
+                if_match=if_match,
+                mount_name=self._bindings["mount_name"],
+                thread_id=self._bindings["thread_id"],
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    @property
+    def files(self) -> RawThreadsThreadIdEnvironmentsMountNameFiles:
+        return RawThreadsThreadIdEnvironmentsMountNameFiles(self._client, self._bindings)
+
+
+class RawThreadsThreadIdEnvironmentsMountNameFiles(Resource):
+    async def access(
+        self, *, body: wire.Browse | wire.Locate | wire.Read | wire.Write
+    ) -> RawResponse[wire.Directory | wire.Document | wire.FileLocation]:
+        from .api.environments import access_mounted_files as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                body=body, mount_name=self._bindings["mount_name"], thread_id=self._bindings["thread_id"]
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
 
 
 class RawThreadsThreadIdMemories(Resource):
@@ -8583,50 +9344,6 @@ class RawMemoriesOrganizationsOrganizationIdCandidate(Resource):
         return RawMemoriesOrganizationsOrganizationIdCandidateReplacement(self._client, self._bindings)
 
 
-class RawEnvironments(Resource):
-    async def create(
-        self, *, body: wire.ExternalTargetCreate | wire.InlineEnvironmentCreate | wire.ManagedEnvironmentCreate
-    ) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import create_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
-        )
-
-    async def list(
-        self,
-        *,
-        status: str | Omit | None = OMIT,
-        app_id: str | Omit | None = OMIT,
-        limit: int | Omit = OMIT,
-        cursor: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.EnvironmentPage]:
-        from .api.environments import list_environments as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(status=status, app_id=app_id, limit=limit, cursor=cursor),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    @property
-    def clients(self) -> RawEnvironmentsClients:
-        return RawEnvironmentsClients(self._client, self._bindings)
-
-    def __call__(self, environment_id: str) -> RawEnvironmentsEnvironmentId:
-        return RawEnvironmentsEnvironmentId(self._client, self._bind("environment_id", environment_id))
-
-    @property
-    def egress_credentials(self) -> RawEnvironmentsEgressCredentials:
-        return RawEnvironmentsEgressCredentials(self._client, self._bindings)
-
-    @property
-    def templates(self) -> RawEnvironmentsTemplates:
-        return RawEnvironmentsTemplates(self._client, self._bindings)
-
-
 class RawEnvironmentsClients(Resource):
     async def connect(self, *, body: wire.ConnectionRequest) -> RawResponse[wire.Registered]:
         from .api.client_environments import connect_client_environment as endpoint
@@ -8654,7 +9371,7 @@ class RawEnvironmentsClientsPairings(Resource):
     async def create(self) -> RawResponse[wire.PairingCreated]:
         from .api.client_environments import create_client_pairing as endpoint
 
-        return await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
+        return await self._client._request(endpoint.build_request(), endpoint._parse_response, (201,), True, "none")
 
     def __call__(self, pairing_id: str) -> RawEnvironmentsClientsPairingsPairingId:
         return RawEnvironmentsClientsPairingsPairingId(self._client, self._bind("pairing_id", pairing_id))
@@ -8899,13 +9616,13 @@ class RawSchedules(Resource):
 
 
 class RawSchedulesScheduleId(Resource):
-    async def delete(self, *, if_match: str) -> RawResponse[None]:
+    async def archive(self, *, if_match: str) -> RawResponse[wire.Schedule]:
         from .api.schedules import archive_schedule as endpoint
 
         return await self._client._request(
             endpoint.build_request(if_match=if_match, schedule_id=self._bindings["schedule_id"]),
             endpoint._parse_response,
-            (204,),
+            (200,),
             True,
             "none",
         )
@@ -9154,6 +9871,10 @@ class RawWorkspacesWorkspaceId(Resource):
         return RawWorkspacesWorkspaceIdInvitations(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> RawWorkspacesWorkspaceIdInviteLinks:
+        return RawWorkspacesWorkspaceIdInviteLinks(self._client, self._bindings)
+
+    @property
     def icon(self) -> RawWorkspacesWorkspaceIdIcon:
         return RawWorkspacesWorkspaceIdIcon(self._client, self._bindings)
 
@@ -9216,12 +9937,20 @@ class RawConnections(Resource):
         )
 
     async def list(
-        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+        self,
+        *,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+        archive_view: wire.ListConnectionsArchiveView | Omit = OMIT,
     ) -> RawResponse[wire.ConnectionPage]:
         from .api.connections import list_connections as endpoint
 
         return await self._client._request(
-            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
+            endpoint.build_request(limit=limit, cursor=cursor, archive_view=archive_view),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
         )
 
     def __call__(self, connection_id: str) -> RawConnectionsConnectionId:
@@ -9392,6 +10121,21 @@ class RawProvidersModelsProviderId(Resource):
             "safe_read",
         )
 
+    async def catalog_pricing(
+        self, *, model_name: str, model_api: str | Omit | None = OMIT
+    ) -> RawResponse[wire.ModelPricing]:
+        from .api.models import preview_model_catalog_pricing as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                model_name=model_name, model_api=model_api, provider_id=self._bindings["provider_id"]
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
     async def test(self) -> RawResponse[wire.ProviderTest]:
         from .api.providers import test_model_provider as endpoint
 
@@ -9423,38 +10167,23 @@ class RawProvidersModelsProviderId(Resource):
         return RawProvidersModelsProviderIdModels(self._client, self._bindings)
 
 
-class RawThreadsThreadIdBrowser(Resource):
-    async def replace(
-        self, *, body: wire.BrowserBinding | Omit | None = OMIT, if_match: str
-    ) -> RawResponse[wire.BrowserBinding | None]:
-        from .api.browsers import bind_browser as endpoint
+class RawBrowsersBrowserId(Resource):
+    async def viewer(self) -> RawResponse[wire.BrowserViewer]:
+        from .api.browsers import browser_viewer as endpoint
 
         return await self._client._request(
-            endpoint.build_request(body=body, if_match=if_match, thread_id=self._bindings["thread_id"]),
+            endpoint.build_request(browser_id=self._bindings["browser_id"]),
             endpoint._parse_response,
             (200,),
             True,
             "none",
         )
 
-    async def get(self) -> RawResponse[wire.BrowserBinding | None]:
-        from .api.browsers import get_binding as endpoint
+    async def change_geometry(self, *, body: wire.GeometryChange) -> RawResponse[wire.GeometryResult]:
+        from .api.browsers import change_browser_geometry as endpoint
 
         return await self._client._request(
-            endpoint.build_request(thread_id=self._bindings["thread_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-
-class RawBrowsersBrowserId(Resource):
-    async def viewer(self) -> RawResponse[wire.Viewer]:
-        from .api.browsers import browser_viewer as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(browser_id=self._bindings["browser_id"]),
+            endpoint.build_request(body=body, browser_id=self._bindings["browser_id"]),
             endpoint._parse_response,
             (200,),
             True,
@@ -9527,7 +10256,9 @@ class RawBrowsersBrowserId(Resource):
             "none",
         )
 
-    async def takeover(self, *, body: wire.Takeover, if_match: str) -> RawResponse[wire.Browser]:
+    async def takeover(
+        self, *, body: wire.BrowserTakeover | Omit | None = OMIT, if_match: str
+    ) -> RawResponse[wire.Browser]:
         from .api.browsers import takeover_browser as endpoint
 
         return await self._client._request(
@@ -9551,6 +10282,9 @@ class RawRuns(Resource):
         status: wire.ListRunsStatusType0 | Omit | None = OMIT,
         created_after: datetime.datetime | Omit | None = OMIT,
         created_before: datetime.datetime | Omit | None = OMIT,
+        sealed_after: datetime.datetime | Omit | None = OMIT,
+        sealed_before: datetime.datetime | Omit | None = OMIT,
+        agent_revision_id: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> RawResponse[wire.RunPage]:
@@ -9566,8 +10300,36 @@ class RawRuns(Resource):
                 status=status,
                 created_after=created_after,
                 created_before=created_before,
+                sealed_after=sealed_after,
+                sealed_before=sealed_before,
+                agent_revision_id=agent_revision_id,
                 limit=limit,
                 cursor=cursor,
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def summarize(
+        self,
+        *,
+        sealed_after: datetime.datetime,
+        sealed_before: datetime.datetime | Omit | None = OMIT,
+        agent_id: str | Omit | None = OMIT,
+        agent_revision_id: str | Omit | None = OMIT,
+        session_ids: list[str] | Omit = OMIT,
+    ) -> RawResponse[wire.RunSummary]:
+        from .api.runs import summarize_runs as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                sealed_after=sealed_after,
+                sealed_before=sealed_before,
+                agent_id=agent_id,
+                agent_revision_id=agent_revision_id,
+                session_ids=session_ids,
             ),
             endpoint._parse_response,
             (200,),
@@ -9580,6 +10342,17 @@ class RawRuns(Resource):
 
 
 class RawRunsRunId(Resource):
+    async def cancel(self) -> RawResponse[wire.Run]:
+        from .api.runs import cancel_run as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(run_id=self._bindings["run_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_repeat_post",
+        )
+
     async def fork(self, *, body: wire.Fork, idempotency_key: str) -> RawResponse[wire.SubmissionReceipt]:
         from .api.runs import fork_run as endpoint
 
@@ -9600,7 +10373,7 @@ class RawRunsRunId(Resource):
         limit: int | Omit = OMIT,
         version: str | Omit | None = OMIT,
         query: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.Run | wire.RunSummary | wire.TextRead]:
+    ) -> RawResponse[wire.Run | wire.RunCompact | wire.TextRead]:
         from .api.runs import get_run as endpoint
 
         return await self._client._request(
@@ -9617,17 +10390,6 @@ class RawRunsRunId(Resource):
             (200,),
             True,
             "safe_read",
-        )
-
-    async def cancel(self) -> RawResponse[wire.Run]:
-        from .api.runs import cancel_run as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(run_id=self._bindings["run_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_repeat_post",
         )
 
     async def resume(self, *, body: wire.Resume, idempotency_key: str) -> RawResponse[wire.Run]:
@@ -9725,11 +10487,13 @@ class RawProvidersCloudflareDeployments(Resource):
             endpoint.build_request(body=body), endpoint._parse_response, (202,), True, "none"
         )
 
-    async def list(self) -> RawResponse[wire.DeploymentList]:
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.DeploymentList]:
         from .api.cloudflare_deployments import list_cloudflare_deployments as endpoint
 
         return await self._client._request(
-            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
+            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
         )
 
     def __call__(self, deployment_id: str) -> RawProvidersCloudflareDeploymentsDeploymentId:
@@ -9833,7 +10597,7 @@ class RawThreadsThreadIdToolExecutionsExecutionId(Resource):
             endpoint._parse_response,
             (202,),
             True,
-            "none",
+            "safe_repeat_post",
         )
 
     async def get(self) -> RawResponse[wire.ExecutionView]:
@@ -9887,7 +10651,7 @@ class RawThreadsThreadIdToolExecutionsExecutionId(Resource):
             endpoint._parse_response,
             (200,),
             True,
-            "none",
+            "safe_repeat_post",
         )
 
 
@@ -9989,6 +10753,10 @@ class RawOrganizationsOrganizationId(Resource):
         return RawOrganizationsOrganizationIdInvitations(self._client, self._bindings)
 
     @property
+    def invite_links(self) -> RawOrganizationsOrganizationIdInviteLinks:
+        return RawOrganizationsOrganizationIdInviteLinks(self._client, self._bindings)
+
+    @property
     def workspaces(self) -> RawOrganizationsOrganizationIdWorkspaces:
         return RawOrganizationsOrganizationIdWorkspaces(self._client, self._bindings)
 
@@ -10079,28 +10847,28 @@ class RawUsers(Resource):
 
 class RawUsersMe(Resource):
     async def password(self, *, body: wire.PasswordChange) -> RawResponse[None]:
-        from .api.auth import change_password as endpoint
+        from .api.tenancy import change_password as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body), endpoint._parse_response, (204,), False, "none"
         )
 
     async def disable(self, *, body: wire.AccountDisable) -> RawResponse[None]:
-        from .api.auth import disable_account as endpoint
+        from .api.tenancy import disable_account as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body), endpoint._parse_response, (204,), False, "none"
         )
 
     async def get(self) -> RawResponse[wire.Profile]:
-        from .api.auth import get_profile as endpoint
+        from .api.tenancy import get_profile as endpoint
 
         return await self._client._request(
             endpoint.build_request(), endpoint._parse_response, (200,), False, "safe_read"
         )
 
     async def update(self, *, body: wire.ProfileUpdate, if_match: str) -> RawResponse[wire.Profile]:
-        from .api.auth import update_profile as endpoint
+        from .api.tenancy import update_profile as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body, if_match=if_match), endpoint._parse_response, (200,), False, "none"
@@ -10176,121 +10944,6 @@ class RawWorkspacesWorkspaceIdGrantsGrantId(Resource):
         )
 
 
-class RawEnvironmentsEnvironmentId(Resource):
-    async def delete(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import delete_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
-
-    async def get(self) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import get_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    async def desktop_viewer(self, *, body: wire.OpenViewer) -> RawResponse[wire.DesktopViewer]:
-        from .api.environments import open_desktop_viewer as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "none",
-        )
-
-    async def retry_creation(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import retry_environment_creation as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
-
-    async def start(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import start_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
-
-    async def stop(self, *, if_match: str) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import stop_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(if_match=if_match, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (202,),
-            True,
-            "none",
-        )
-
-    async def update(self, *, body: wire.EnvironmentUpdate, if_match: str) -> RawResponse[wire.EnvironmentView]:
-        from .api.environments import update_environment as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body, if_match=if_match, environment_id=self._bindings["environment_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "none",
-        )
-
-    @property
-    def computer(self) -> RawEnvironmentsEnvironmentIdComputer:
-        return RawEnvironmentsEnvironmentIdComputer(self._client, self._bindings)
-
-    @property
-    def metrics(self) -> RawEnvironmentsEnvironmentIdMetrics:
-        return RawEnvironmentsEnvironmentIdMetrics(self._client, self._bindings)
-
-    @property
-    def desktop_control(self) -> RawEnvironmentsEnvironmentIdDesktopControl:
-        return RawEnvironmentsEnvironmentIdDesktopControl(self._client, self._bindings)
-
-    @property
-    def creation(self) -> RawEnvironmentsEnvironmentIdCreation:
-        return RawEnvironmentsEnvironmentIdCreation(self._client, self._bindings)
-
-    @property
-    def desktop_preview(self) -> RawEnvironmentsEnvironmentIdDesktopPreview:
-        return RawEnvironmentsEnvironmentIdDesktopPreview(self._client, self._bindings)
-
-    @property
-    def kubernetes(self) -> RawEnvironmentsEnvironmentIdKubernetes:
-        return RawEnvironmentsEnvironmentIdKubernetes(self._client, self._bindings)
-
-    @property
-    def credential_sessions(self) -> RawEnvironmentsEnvironmentIdCredentialSessions:
-        return RawEnvironmentsEnvironmentIdCredentialSessions(self._client, self._bindings)
-
-    @property
-    def metrics_binding(self) -> RawEnvironmentsEnvironmentIdMetricsBinding:
-        return RawEnvironmentsEnvironmentIdMetricsBinding(self._client, self._bindings)
-
-    @property
-    def debug_hold(self) -> RawEnvironmentsEnvironmentIdDebugHold:
-        return RawEnvironmentsEnvironmentIdDebugHold(self._client, self._bindings)
-
-
 class RawEnvironmentsEnvironmentIdComputer(Resource):
     async def check(self) -> RawResponse[wire.ComputerCheck]:
         from .api.environments import check_computer as endpoint
@@ -10311,7 +10964,7 @@ class RawAgentsAgentIdRevisions(Resource):
         return await self._client._request(
             endpoint.build_request(body=body, if_match=if_match, agent_id=self._bindings["agent_id"]),
             endpoint._parse_response,
-            (201,),
+            (200, 201),
             True,
             "none",
         )
@@ -10429,7 +11082,7 @@ class RawConnectionsCallback(Resource):
             endpoint._parse_response,
             (200,),
             False,
-            "safe_read",
+            "none",
         )
 
 
@@ -10561,6 +11214,17 @@ class RawProvidersConnectorsProviderIdEventWebhook(Resource):
             "none",
         )
 
+    async def delete(self, *, if_match: str) -> RawResponse[None]:
+        from .api.connector_events import delete_connector_event_webhook as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, provider_id=self._bindings["provider_id"]),
+            endpoint._parse_response,
+            (204,),
+            True,
+            "none",
+        )
+
     async def get(self) -> RawResponse[wire.Webhook]:
         from .api.connector_events import get_connector_event_webhook as endpoint
 
@@ -10571,6 +11235,91 @@ class RawProvidersConnectorsProviderIdEventWebhook(Resource):
             True,
             "safe_read",
         )
+
+
+class RawFindings(Resource):
+    async def create(self, *, body: wire.FindingCreate) -> RawResponse[wire.Finding]:
+        from .api.findings import create_finding as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "safe_repeat_post"
+        )
+
+    async def list(
+        self,
+        *,
+        agent_id: str | Omit | None = OMIT,
+        category: wire.Category | Omit | None = OMIT,
+        severity: wire.Severity | Omit | None = OMIT,
+        assessment: wire.Assessment | Omit | None = OMIT,
+        closed: bool | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> RawResponse[wire.FindingPage]:
+        from .api.findings import list_findings as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                agent_id=agent_id,
+                category=category,
+                severity=severity,
+                assessment=assessment,
+                closed=closed,
+                limit=limit,
+                cursor=cursor,
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def prepare_agent(self) -> RawResponse[wire.Agent]:
+        from .api.findings import prepare_finding_agent as endpoint
+
+        return await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
+
+    @property
+    def automation(self) -> RawFindingsAutomation:
+        return RawFindingsAutomation(self._client, self._bindings)
+
+    def __call__(self, finding_id: str) -> RawFindingsFindingId:
+        return RawFindingsFindingId(self._client, self._bind("finding_id", finding_id))
+
+    @property
+    def analyses(self) -> RawFindingsAnalyses:
+        return RawFindingsAnalyses(self._client, self._bindings)
+
+
+class RawFindingsAutomation(Resource):
+    async def update(self, *, body: wire.AutomationPolicy, if_match: str) -> RawResponse[wire.AutomationConfig]:
+        from .api.findings import configure_finding_automation as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match), endpoint._parse_response, (200,), True, "none"
+        )
+
+    async def get(self) -> RawResponse[wire.AutomationConfig]:
+        from .api.findings import get_finding_automation as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+    async def run_now(self, *, idempotency_key: str) -> RawResponse[wire.AutomationDispatch]:
+        from .api.findings import run_finding_automation as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(idempotency_key=idempotency_key),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "idempotent_keyed_post",
+        )
+
+    @property
+    def status(self) -> RawFindingsAutomationStatus:
+        return RawFindingsAutomationStatus(self._client, self._bindings)
 
 
 class RawAuthEmailChange(Resource):
@@ -10961,56 +11710,6 @@ class RawMemoriesMemoryIdFiles(Resource):
         return RawMemoriesMemoryIdFilesPath(self._client, self._bind("path", path))
 
 
-class RawFindings(Resource):
-    async def create(self, *, body: wire.FindingCreate) -> RawResponse[wire.Finding]:
-        from .api.findings import create_finding as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
-        )
-
-    async def list(
-        self,
-        *,
-        agent_id: str | Omit | None = OMIT,
-        category: wire.Category | Omit | None = OMIT,
-        severity: wire.Severity | Omit | None = OMIT,
-        assessment: wire.Assessment | Omit | None = OMIT,
-        closed: bool | Omit | None = OMIT,
-        limit: int | Omit = OMIT,
-        cursor: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.FindingPage]:
-        from .api.findings import list_findings as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(
-                agent_id=agent_id,
-                category=category,
-                severity=severity,
-                assessment=assessment,
-                closed=closed,
-                limit=limit,
-                cursor=cursor,
-            ),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    async def prepare_agent(self) -> RawResponse[wire.Agent]:
-        from .api.findings import prepare_finding_agent as endpoint
-
-        return await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "none")
-
-    def __call__(self, finding_id: str) -> RawFindingsFindingId:
-        return RawFindingsFindingId(self._client, self._bind("finding_id", finding_id))
-
-    @property
-    def analyses(self) -> RawFindingsAnalyses:
-        return RawFindingsAnalyses(self._client, self._bindings)
-
-
 class RawProvidersMemories(Resource):
     async def create(self, *, body: wire.ProviderCreate) -> RawResponse[wire.Provider]:
         from .api.providers import create_memory_provider as endpoint
@@ -11069,11 +11768,17 @@ class RawModels(Resource):
             endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
         )
 
-    async def list(self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT) -> RawResponse[wire.ModelPage]:
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT, include_pricing_status: bool | Omit = OMIT
+    ) -> RawResponse[wire.ModelPage]:
         from .api.models import list_models as endpoint
 
         return await self._client._request(
-            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
+            endpoint.build_request(limit=limit, cursor=cursor, include_pricing_status=include_pricing_status),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
         )
 
     def __call__(self, key: str) -> RawModelsKey:
@@ -11119,9 +11824,38 @@ class RawOrganizationsOrganizationIdInvitations(Resource):
         )
 
 
+class RawOrganizationsOrganizationIdInviteLinks(Resource):
+    async def create(self, *, body: wire.InviteLinkCreate) -> RawResponse[wire.InviteLinkReceipt]:
+        from .api.tenancy import create_organization_invite_link as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, organization_id=self._bindings["organization_id"]),
+            endpoint._parse_response,
+            (201,),
+            False,
+            "none",
+        )
+
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.InviteLinkPage]:
+        from .api.tenancy import list_organization_invite_links as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(limit=limit, cursor=cursor, organization_id=self._bindings["organization_id"]),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "safe_read",
+        )
+
+    def __call__(self, link_id: str) -> RawOrganizationsOrganizationIdInviteLinksLinkId:
+        return RawOrganizationsOrganizationIdInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
 class RawRealtime(Resource):
     async def create_session(self, *, body: wire.RealtimeSessionCreate) -> RawResponse[wire.RealtimeSessionTicket]:
-        from .api.default import create_realtime_session as endpoint
+        from .api.realtime import create_realtime_session as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
@@ -11136,7 +11870,7 @@ class RawRealtime(Resource):
         fork_run_id: str | Omit | None = OMIT,
         model: str | Omit | None = OMIT,
     ) -> RawResponse[wire.RealtimeAvailability]:
-        from .api.default import realtime_availability as endpoint
+        from .api.realtime import realtime_availability as endpoint
 
         return await self._client._request(
             endpoint.build_request(
@@ -11228,6 +11962,10 @@ class RawWorkspacesWorkspaceIdServiceAccountsAccountId(Resource):
     @property
     def keys(self) -> RawWorkspacesWorkspaceIdServiceAccountsAccountIdKeys:
         return RawWorkspacesWorkspaceIdServiceAccountsAccountIdKeys(self._client, self._bindings)
+
+    @property
+    def connections(self) -> RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnections:
+        return RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnections(self._client, self._bindings)
 
 
 class RawWorkspacesWorkspaceIdServiceAccountsAccountIdKeys(Resource):
@@ -11329,7 +12067,7 @@ class RawSkillsSkillIdRevisions(Resource):
         return await self._client._request(
             endpoint.build_request(body=body, if_match=if_match, skill_id=self._bindings["skill_id"]),
             endpoint._parse_response,
-            (201,),
+            (200, 201),
             True,
             "none",
         )
@@ -11410,7 +12148,7 @@ class RawAssetsUploads(Resource):
         return await self._client._request(
             endpoint.build_request(body=body, idempotency_key=idempotency_key),
             endpoint._parse_response,
-            (200,),
+            (200, 201),
             True,
             "idempotent_keyed_post",
         )
@@ -11418,7 +12156,7 @@ class RawAssetsUploads(Resource):
 
 class RawUsersMeKeys(Resource):
     async def create(self, *, body: wire.UserKeyCreate) -> RawResponse[wire.IssuedKey]:
-        from .api.auth import create_user_key as endpoint
+        from .api.tenancy import create_user_key as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body), endpoint._parse_response, (201,), False, "none"
@@ -11427,7 +12165,7 @@ class RawUsersMeKeys(Resource):
     async def list(
         self, *, workspace_id: str | Omit | None = OMIT, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
     ) -> RawResponse[wire.ApiKeyPage]:
-        from .api.auth import list_user_keys as endpoint
+        from .api.tenancy import list_user_keys as endpoint
 
         return await self._client._request(
             endpoint.build_request(workspace_id=workspace_id, limit=limit, cursor=cursor),
@@ -11517,6 +12255,35 @@ class RawWorkspacesWorkspaceIdInvitations(Resource):
         return RawWorkspacesWorkspaceIdInvitationsInvitationId(self._client, self._bind("invitation_id", invitation_id))
 
 
+class RawWorkspacesWorkspaceIdInviteLinks(Resource):
+    async def create(self, *, body: wire.InviteLinkCreate) -> RawResponse[wire.InviteLinkReceipt]:
+        from .api.tenancy import create_workspace_invite_link as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, workspace_id=self._bindings["workspace_id"]),
+            endpoint._parse_response,
+            (201,),
+            False,
+            "none",
+        )
+
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.InviteLinkPage]:
+        from .api.tenancy import list_workspace_invite_links as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(limit=limit, cursor=cursor, workspace_id=self._bindings["workspace_id"]),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "safe_read",
+        )
+
+    def __call__(self, link_id: str) -> RawWorkspacesWorkspaceIdInviteLinksLinkId:
+        return RawWorkspacesWorkspaceIdInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
 class RawConnectionsConnectionIdTools(Resource):
     async def list(self) -> RawResponse[wire.ToolPage]:
         from .api.connections import list_connection_tools as endpoint
@@ -11532,6 +12299,9 @@ class RawConnectionsConnectionIdTools(Resource):
     @property
     def definitions(self) -> RawConnectionsConnectionIdToolsDefinitions:
         return RawConnectionsConnectionIdToolsDefinitions(self._client, self._bindings)
+
+    def __call__(self, tool_name: str) -> RawConnectionsConnectionIdToolsToolName:
+        return RawConnectionsConnectionIdToolsToolName(self._client, self._bind("tool_name", tool_name))
 
     @property
     def index(self) -> RawConnectionsConnectionIdToolsIndex:
@@ -12196,14 +12966,14 @@ class RawSubscriptionsSubscriptionId(Resource):
 
 class RawUsersMeAvatar(Resource):
     async def delete(self, *, if_match: str) -> RawResponse[wire.Profile]:
-        from .api.auth import delete_user_avatar as endpoint
+        from .api.tenancy import delete_user_avatar as endpoint
 
         return await self._client._request(
             endpoint.build_request(if_match=if_match), endpoint._parse_response, (200,), False, "none"
         )
 
     async def replace(self, *, body: File, if_match: str) -> RawResponse[wire.Profile]:
-        from .api.auth import put_user_avatar as endpoint
+        from .api.tenancy import put_user_avatar as endpoint
 
         return await self._client._request(
             endpoint.build_request(body=body, if_match=if_match), endpoint._parse_response, (200,), False, "none"
@@ -12354,6 +13124,13 @@ class RawModelsKey(Resource):
             endpoint.build_request(key=self._bindings["key"]), endpoint._parse_response, (200,), True, "safe_read"
         )
 
+    async def pricing(self) -> RawResponse[wire.ModelPricing]:
+        from .api.models import get_model_pricing as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(key=self._bindings["key"]), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
     async def update(self, *, body: wire.ModelUpdate, if_match: str) -> RawResponse[wire.Model]:
         from .api.models import update_model as endpoint
 
@@ -12372,7 +13149,7 @@ class RawThreadsThreadIdInbox(Resource):
         *,
         status: list[wire.EntryStatus] | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
-        kind: wire.ListInboxKindType0 | Omit | None = OMIT,
+        kind: wire.EntryKind | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> RawResponse[wire.EntryPage | wire.EntrySummaryPage]:
@@ -12471,6 +13248,74 @@ class RawThreadsThreadIdInboxEntryId(Resource):
         )
 
 
+class RawConnectorsTriggersTriggerId(Resource):
+    async def enable(self, *, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import enable_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def get(self) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import get_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def pause(self, *, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import pause_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def reconcile(self, *, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import reconcile_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def retire(self, *, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import retire_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def update(self, *, body: wire.TriggerUpdate, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
+        from .api.connector_events import update_connector_trigger as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, trigger_id=self._bindings["trigger_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+
 class RawProvidersEnvironmentsProviderIdReferences(Resource):
     async def get(self) -> RawResponse[wire.EnvironmentProviderReferences]:
         from .api.providers import environment_provider_references as endpoint
@@ -12481,6 +13326,21 @@ class RawProvidersEnvironmentsProviderIdReferences(Resource):
             (200,),
             True,
             "safe_read",
+        )
+
+
+class RawConnectionsConnectionIdToolsToolName(Resource):
+    async def execute(self, *, body: wire.DirectArguments) -> RawResponse[wire.DirectResult]:
+        from .api.connections import execute_connection_tool as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                body=body, connection_id=self._bindings["connection_id"], tool_name=self._bindings["tool_name"]
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
         )
 
 
@@ -12496,7 +13356,7 @@ class RawAssetsAssetId(Resource):
             "safe_read",
         )
 
-    async def delete(self, *, if_match: str) -> RawResponse[wire.Asset]:
+    async def retire(self, *, if_match: str) -> RawResponse[wire.Asset]:
         from .api.assets import retire_asset as endpoint
 
         return await self._client._request(
@@ -12510,6 +13370,32 @@ class RawAssetsAssetId(Resource):
     @property
     def content(self) -> RawAssetsAssetIdContent:
         return RawAssetsAssetIdContent(self._client, self._bindings)
+
+
+class RawThreadsThreadIdBrowsers(Resource):
+    async def get(self) -> RawResponse[wire.BrowserBindingsView]:
+        from .api.browsers import get_browser_bindings as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(thread_id=self._bindings["thread_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def replace(
+        self, *, body: wire.BrowserBindingsUpdate, if_match: str
+    ) -> RawResponse[wire.BrowserBindingsView]:
+        from .api.browsers import replace_browser_bindings as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, thread_id=self._bindings["thread_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
 
 
 class RawSkillsBuiltin(Resource):
@@ -12646,39 +13532,58 @@ class RawProvidersConnectorsProviderIdAppsAppEventTypesEventType(Resource):
         )
 
 
-class RawConnectorsTriggersTriggerId(Resource):
-    async def get(self) -> RawResponse[wire.ConnectorTrigger]:
-        from .api.connector_events import get_connector_trigger as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(trigger_id=self._bindings["trigger_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    async def update(self, *, body: wire.TriggerUpdate, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
-        from .api.connector_events import update_connector_trigger as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body, if_match=if_match, trigger_id=self._bindings["trigger_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "none",
-        )
-
-    def __call__(self, command: wire.TransitionConnectorTriggerCommand) -> RawConnectorsTriggersTriggerIdCommand:
-        return RawConnectorsTriggersTriggerIdCommand(self._client, self._bind("command", command))
-
-
 class RawMetricsDashboardsPreset(Resource):
     async def get(self) -> RawResponse[wire.DashboardConfig]:
         from .api.metrics_dashboards import get_dashboard_preset as endpoint
 
         return await self._client._request(
             endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+
+class RawSubscriptionsSubscriptionIdDeliveries(Resource):
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.DeliveryPage]:
+        from .api.subscriptions import list_deliveries as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(limit=limit, cursor=cursor, subscription_id=self._bindings["subscription_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    def __call__(self, delivery_id: str) -> RawSubscriptionsSubscriptionIdDeliveriesDeliveryId:
+        return RawSubscriptionsSubscriptionIdDeliveriesDeliveryId(self._client, self._bind("delivery_id", delivery_id))
+
+
+class RawSubscriptionsSubscriptionIdDeliveriesDeliveryId(Resource):
+    async def get(self) -> RawResponse[wire.WebhookDelivery]:
+        from .api.subscriptions import get_delivery as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def redeliver(self) -> RawResponse[wire.WebhookDelivery]:
+        from .api.subscriptions import redeliver as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
+            ),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
         )
 
 
@@ -12757,7 +13662,7 @@ class RawEnvironmentsEgressCredentialsCredentialId(Resource):
         return await self._client._request(
             endpoint.build_request(credential_id=self._bindings["credential_id"]),
             endpoint._parse_response,
-            (202,),
+            (200,),
             True,
             "none",
         )
@@ -12829,6 +13734,57 @@ class RawFindingsFindingId(Resource):
             (200,),
             True,
             "none",
+        )
+
+    @property
+    def recurrences(self) -> RawFindingsFindingIdRecurrences:
+        return RawFindingsFindingIdRecurrences(self._client, self._bindings)
+
+
+class RawFindingsAnalyses(Resource):
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.AnalysisPage]:
+        from .api.findings import list_finding_analyses as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+    async def create(self, *, body: wire.AnalysisCreate, idempotency_key: str) -> RawResponse[wire.Analysis]:
+        from .api.findings import start_analysis as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, idempotency_key=idempotency_key),
+            endpoint._parse_response,
+            (200, 201),
+            True,
+            "idempotent_keyed_post",
+        )
+
+    def __call__(self, analysis_id: str) -> RawFindingsAnalysesAnalysisId:
+        return RawFindingsAnalysesAnalysisId(self._client, self._bind("analysis_id", analysis_id))
+
+
+class RawFindingsAnalysesAnalysisId(Resource):
+    async def get(self) -> RawResponse[wire.Analysis]:
+        from .api.findings import get_finding_analysis as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(analysis_id=self._bindings["analysis_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+
+class RawFindingsAutomationStatus(Resource):
+    async def get(self) -> RawResponse[wire.AutomationStatus]:
+        from .api.findings import get_finding_automation_status as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
         )
 
 
@@ -12993,7 +13949,7 @@ class RawSessionsSessionId(Resource):
         from .api.runs import session_stream as endpoint
 
         return self._client._stream(
-            endpoint.build_request(session_id=self._bindings["session_id"]), (200,), True, "safe_read"
+            endpoint.build_request(session_id=self._bindings["session_id"]), (200,), True, "none"
         )
 
     async def update(self, *, body: wire.SessionUpdate, if_match: str) -> RawResponse[wire.Session]:
@@ -13574,7 +14530,7 @@ class RawUsersUserId(Resource):
 
 class RawUsersUserIdAvatar(Resource):
     async def get(self) -> RawResponse[File]:
-        from .api.auth import get_user_avatar as endpoint
+        from .api.tenancy import get_user_avatar as endpoint
 
         return await self._client._request(
             endpoint.build_request(user_id=self._bindings["user_id"]),
@@ -13649,7 +14605,7 @@ class RawAgentsToolsetsIndex(Resource):
 
 class RawUsersMeAuditEvents(Resource):
     async def list(self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT) -> RawResponse[wire.AuditPage]:
-        from .api.auth import list_account_audit_events as endpoint
+        from .api.tenancy import list_account_audit_events as endpoint
 
         return await self._client._request(
             endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), False, "safe_read"
@@ -13666,6 +14622,17 @@ class RawOrganizationsOrganizationIdAppPlugins(Resource):
             (200,),
             False,
             "safe_read",
+        )
+
+    async def update(self, *, body: wire.AppThemeUpdate, if_match: str) -> RawResponse[wire.AppPlugins]:
+        from .api.app_plugins import update_app_plugin_defaults as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, organization_id=self._bindings["organization_id"]),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "none",
         )
 
     def __call__(self, app_id: str) -> RawOrganizationsOrganizationIdAppPluginsAppId:
@@ -13718,24 +14685,6 @@ class RawEnvironmentsEgressCredentialsCredentialIdSessions(Resource):
         )
 
 
-class RawSubscriptionsSubscriptionIdDeliveries(Resource):
-    async def list(
-        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
-    ) -> RawResponse[wire.DeliveryPage]:
-        from .api.subscriptions import list_deliveries as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(limit=limit, cursor=cursor, subscription_id=self._bindings["subscription_id"]),
-            endpoint._parse_response,
-            (200,),
-            True,
-            "safe_read",
-        )
-
-    def __call__(self, delivery_id: str) -> RawSubscriptionsSubscriptionIdDeliveriesDeliveryId:
-        return RawSubscriptionsSubscriptionIdDeliveriesDeliveryId(self._client, self._bind("delivery_id", delivery_id))
-
-
 class RawEnvironmentsEnvironmentIdCredentialSessions(Resource):
     async def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
@@ -13751,25 +14700,18 @@ class RawEnvironmentsEnvironmentIdCredentialSessions(Resource):
         )
 
 
-class RawFindingsAnalyses(Resource):
+class RawFindingsFindingIdRecurrences(Resource):
     async def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
-    ) -> RawResponse[wire.AnalysisPage]:
-        from .api.findings import list_finding_analyses as endpoint
+    ) -> RawResponse[wire.RecurrencePage]:
+        from .api.findings import list_finding_recurrences as endpoint
 
         return await self._client._request(
-            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
-        )
-
-    async def create(self, *, body: wire.AnalysisCreate, idempotency_key: str) -> RawResponse[wire.Analysis]:
-        from .api.findings import start_analysis as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(body=body, idempotency_key=idempotency_key),
+            endpoint.build_request(limit=limit, cursor=cursor, finding_id=self._bindings["finding_id"]),
             endpoint._parse_response,
-            (200, 201),
+            (200,),
             True,
-            "idempotent_keyed_post",
+            "safe_read",
         )
 
 
@@ -13777,7 +14719,7 @@ class RawUsersMeLoginSessions(Resource):
     async def list(
         self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
     ) -> RawResponse[wire.LoginSessionPage]:
-        from .api.auth import list_login_sessions as endpoint
+        from .api.tenancy import list_login_sessions as endpoint
 
         return await self._client._request(
             endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), False, "safe_read"
@@ -13946,6 +14888,32 @@ class RawUsageRuns(Resource):
             (200,),
             True,
             "safe_read",
+        )
+
+
+class RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnections(Resource):
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT, ready_only: bool | Omit = OMIT
+    ) -> RawResponse[wire.ConnectionAccessPage]:
+        from .api.connections import list_service_account_connections as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                limit=limit,
+                cursor=cursor,
+                ready_only=ready_only,
+                account_id=self._bindings["account_id"],
+                workspace_id=self._bindings["workspace_id"],
+            ),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "safe_read",
+        )
+
+    def __call__(self, connection_id: str) -> RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId:
+        return RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId(
+            self._client, self._bind("connection_id", connection_id)
         )
 
 
@@ -14297,7 +15265,7 @@ class RawTracesTraceIdSpansSpanIdContent(Resource):
         limit: int | Omit = OMIT,
         version: str | Omit | None = OMIT,
         query: str | Omit | None = OMIT,
-    ) -> RawResponse[wire.SpanContentPage]:
+    ) -> RawResponse[wire.TextRead]:
         from .api.runs import read_span_content as endpoint
 
         return await self._client._request(
@@ -14317,45 +15285,31 @@ class RawTracesTraceIdSpansSpanIdContent(Resource):
         )
 
 
-class RawSubscriptionsSubscriptionIdDeliveriesDeliveryId(Resource):
-    async def redeliver(self) -> RawResponse[wire.WebhookDelivery]:
-        from .api.subscriptions import redeliver as endpoint
+class RawAuthInviteLinks(Resource):
+    def __call__(self, link_id: str) -> RawAuthInviteLinksLinkId:
+        return RawAuthInviteLinksLinkId(self._client, self._bind("link_id", link_id))
+
+
+class RawAuthInviteLinksLinkId(Resource):
+    async def redeem(self, *, body: wire.InviteLinkRedeem) -> RawResponse[wire.InviteLinkRedeemResult]:
+        from .api.tenancy import redeem_invite_link as endpoint
 
         return await self._client._request(
-            endpoint.build_request(
-                delivery_id=self._bindings["delivery_id"], subscription_id=self._bindings["subscription_id"]
-            ),
+            endpoint.build_request(body=body, link_id=self._bindings["link_id"]),
             endpoint._parse_response,
             (200,),
-            True,
+            False,
             "none",
         )
 
-
-class RawThreadsThreadIdEnvironmentsName(Resource):
-    async def delete(self, *, if_match: str) -> RawResponse[None]:
-        from .api.environments import remove_environment_mount as endpoint
+    async def register(self, *, body: wire.InviteLinkRegister) -> RawResponse[wire.LoginOutput]:
+        from .api.auth import register_with_invite_link as endpoint
 
         return await self._client._request(
-            endpoint.build_request(
-                if_match=if_match, name=self._bindings["name"], thread_id=self._bindings["thread_id"]
-            ),
-            endpoint._parse_response,
-            (204,),
-            True,
-            "none",
-        )
-
-    async def update(self, *, body: wire.MountUpdate, if_match: str) -> RawResponse[wire.MountView]:
-        from .api.environments import update_environment_mount as endpoint
-
-        return await self._client._request(
-            endpoint.build_request(
-                body=body, if_match=if_match, name=self._bindings["name"], thread_id=self._bindings["thread_id"]
-            ),
+            endpoint.build_request(body=body, link_id=self._bindings["link_id"]),
             endpoint._parse_response,
             (200,),
-            True,
+            False,
             "none",
         )
 
@@ -14488,7 +15442,7 @@ class RawRunsRunIdMcpInputsRequestId(Resource):
 
 class RawUsersMeLoginSessionsSessionId(Resource):
     async def delete(self) -> RawResponse[None]:
-        from .api.auth import revoke_login_session as endpoint
+        from .api.tenancy import revoke_login_session as endpoint
 
         return await self._client._request(
             endpoint.build_request(session_id=self._bindings["session_id"]),
@@ -14499,12 +15453,42 @@ class RawUsersMeLoginSessionsSessionId(Resource):
         )
 
 
+class RawOrganizationsOrganizationIdInviteLinksLinkId(Resource):
+    async def revoke(self, *, if_match: str) -> RawResponse[wire.InviteLink]:
+        from .api.tenancy import revoke_organization_invite_link as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                if_match=if_match, link_id=self._bindings["link_id"], organization_id=self._bindings["organization_id"]
+            ),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "none",
+        )
+
+
 class RawUsersMeKeysKeyId(Resource):
     async def delete(self, *, if_match: str) -> RawResponse[wire.ApiKey]:
-        from .api.auth import revoke_user_key as endpoint
+        from .api.tenancy import revoke_user_key as endpoint
 
         return await self._client._request(
             endpoint.build_request(if_match=if_match, key_id=self._bindings["key_id"]),
+            endpoint._parse_response,
+            (200,),
+            False,
+            "none",
+        )
+
+
+class RawWorkspacesWorkspaceIdInviteLinksLinkId(Resource):
+    async def revoke(self, *, if_match: str) -> RawResponse[wire.InviteLink]:
+        from .api.tenancy import revoke_workspace_invite_link as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                if_match=if_match, link_id=self._bindings["link_id"], workspace_id=self._bindings["workspace_id"]
+            ),
             endpoint._parse_response,
             (200,),
             False,
@@ -14640,17 +15624,20 @@ class RawEnvironmentsEnvironmentIdDebugHold(Resource):
         )
 
 
-class RawConnectorsTriggersTriggerIdCommand(Resource):
-    async def create(self, *, if_match: str) -> RawResponse[wire.ConnectorTrigger]:
-        from .api.connector_events import transition_connector_trigger as endpoint
+class RawWorkspacesWorkspaceIdServiceAccountsAccountIdConnectionsConnectionId(Resource):
+    async def set_access(self, *, body: wire.ConnectionAccessUpdate) -> RawResponse[wire.ConnectionAccess]:
+        from .api.connections import set_service_account_connection_access as endpoint
 
         return await self._client._request(
             endpoint.build_request(
-                if_match=if_match, command=self._bindings["command"], trigger_id=self._bindings["trigger_id"]
+                body=body,
+                account_id=self._bindings["account_id"],
+                connection_id=self._bindings["connection_id"],
+                workspace_id=self._bindings["workspace_id"],
             ),
             endpoint._parse_response,
             (200,),
-            True,
+            False,
             "none",
         )
 
