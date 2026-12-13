@@ -51,9 +51,10 @@ class ShellCommandTrigger:
         d = dict(src_dict)
         executable = d.pop("executable")
 
-        kind = cast(Literal["shell_command"], d.pop("kind"))
-        if kind != "shell_command":
-            raise ValueError(f"kind must match const 'shell_command', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "shell_command" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["shell_command"], kind)
 
         subcommands = cast(list[str], d.pop("subcommands", OMIT))
 

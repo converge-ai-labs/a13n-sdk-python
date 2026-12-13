@@ -61,9 +61,10 @@ class Browse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["list"], d.pop("action"))
-        if action != "list":
-            raise ValueError(f"action must match const 'list', got '{action}'")
+        action = d.pop("action")
+        if action != "list" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["list"], action)
 
         environment_id = d.pop("environment_id")
 

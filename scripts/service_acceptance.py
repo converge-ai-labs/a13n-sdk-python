@@ -1,4 +1,4 @@
-"""Run the installed Python SDK against the disposable Service 0.19.0 fixture.
+"""Run the installed Python SDK against the disposable Service source build.
 
 The runner owns provisioning and teardown. This program reports pass/fail and
 fixture IDs; it never prints request bodies or credentials.
@@ -14,7 +14,7 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
-from a13n import BadRequestError, Client, InboxEntryError, apply_item_patch, types
+from a13n import BadRequestError, Client, InboxEntryError, InternalServerError, apply_item_patch, types
 
 HELLO = "Hello from a13n scripted model."
 
@@ -90,7 +90,9 @@ async def verify_management_contract(client: Client, first: types.Run, asset: ty
 
     bindings = await client.with_raw_response.threads(first.thread_id).browsers.get()
     assert bindings.status_code == 200 and bindings.parsed.items == []
-    assert bindings.headers["etag"].startswith(f'"{first.thread_id}:')
+    etag = bindings.etag
+    assert etag is not None and etag == bindings.headers["etag"]
+    assert etag.startswith(f'"{first.thread_id}:')
     # The fixture allows this origin; the connection is only stored, never contacted.
     connection = await client.connections.create(
         body=types.ConnectionCreate(
@@ -113,24 +115,100 @@ async def verify_management_contract(client: Client, first: types.Run, asset: ty
     assert pricing.effective_pricing is None and pricing.source is None  # Scripted model has no catalog price.
 
 
+async def verify_catalogs(client: Client) -> None:
+    providers = await client.with_raw_response.providers.types(types.ListProviderTypesKind.MODEL).list()
+    assert providers.status_code == 200 and providers.parsed.items
+    catalog = await client.with_raw_response.models.catalog.list()
+    assert catalog.status_code == 200 and isinstance(catalog.parsed, types.ModelCatalog)
+
+
+async def verify_login_contract(url: str, ca_bundle: str | None, creds_file: str, agent_id: str) -> None:
+    creds = json.loads(Path(creds_file).read_text())
+    async with await Client.login_session(
+        url, email=creds["email"], password=creds["password"], ca_bundle=ca_bundle
+    ) as login:
+        assert (await login.users.me.get()).id
+        for read in (login.providers.types(types.ListProviderTypesKind.MODEL).list, login.models.catalog.list):
+            try:
+                await read()
+            except BadRequestError as error:
+                assert error.status_code == 400
+            else:
+                raise AssertionError("Catalog read requires X-Workspace-ID for login sessions")
+        scoped = login.with_workspace(creds["workspace_id"])
+        await verify_catalogs(scoped)
+        assert agent_id in [agent.id async for agent in scoped.agents.list()]
+        workspace = await scoped.workspaces(creds["workspace_id"]).get()
+        apps = await scoped.organizations(workspace.organization_id).app_plugins.list()
+        for app in apps.items:
+            assert isinstance(app, types.AppView)
+            assert isinstance(app.provider_types, list)
+            assert all(isinstance(provider, types.ProviderTypeRef) for provider in app.provider_types)
+
+
+async def verify_run_environments(client: Client, agent_id: str) -> None:
+    agent = client.agents(agent_id)
+    run = await agent.run(
+        "say hello", options=types.RunOptionsInput(environment=types.NoPrimaryEnvironment(mode="none"))
+    )
+    assert run.status == "completed" and run.text == HELLO
+    assert isinstance(run.options.environment, types.NoPrimaryEnvironment)
+    assert not run.environment_mounts
+
+    # The disposable stack has no Environment provider account. Check both
+    # selectors via the retained dispatch refusal and its stored options.
+    for selected, output_type in (
+        (
+            types.FreshRunEnvironmentInput(mode="fresh", template_id=f"envtpl_{uuid4().hex}"),
+            types.FreshRunEnvironmentOutput,
+        ),
+        (
+            types.ExistingRunEnvironmentInput(mode="existing", environment_id=f"env_{uuid4().hex}"),
+            types.ExistingRunEnvironmentOutput,
+        ),
+    ):
+        entry = await agent.submit("say hello", options=types.RunOptionsInput(environment=selected))
+        try:
+            await entry.wait(timeout=15)
+        except InboxEntryError as error:
+            assert error.entry.status == "failed" and error.entry.assigned_run_id is None
+            observed = error.entry.options.environment
+            assert isinstance(observed, output_type)
+            assert all(observed.to_dict()[key] == value for key, value in selected.to_dict().items())
+        else:
+            raise AssertionError(f"Run selection should reject the missing {selected.mode} Environment")
+
+
 async def verify() -> dict[str, str]:
     url = required("A13N_SERVICE_URL")
     key = required("A13N_API_KEY")
     agent_id = required("A13N_AGENT")
     client_tool_agent = required("A13N_CLIENT_TOOL_AGENT")
     async_tool_agent = required("A13N_ASYNC_TOOL_AGENT")
+    creds_file = required("A13N_LOGIN_CREDENTIALS_FILE")
     ca_bundle = os.getenv("A13N_CA_BUNDLE")
     async with Client.public(url, ca_bundle=ca_bundle) as public:
         assert (await public.with_raw_response.health()).status_code == 200
         assert (await public.with_raw_response.ready()).status_code == 200
     async with Client(url, key, ca_bundle=ca_bundle) as client:
+        await verify_catalogs(client)
+        await verify_run_environments(client, agent_id)
         assert agent_id in [agent.id async for agent in client.agents.list()]
         agent = client.agents(agent_id)
         first = await agent.run("say hello")
         assert first.status == "completed" and first.text == HELLO
         raw = await client.with_raw_response.runs(first.id).get()
         assert raw.status_code == 200 and isinstance(raw.parsed, types.Run) and raw.parsed.id == first.id
-        assert raw.headers.get("etag", raw.parsed.etag) == raw.parsed.etag
+        assert raw.etag == raw.parsed.etag
+        # The source fixture leaves Traces unconfigured. Exercise SDK query
+        # admission and the declared dependency error on the real route.
+        try:
+            await client.traces.list(run_id=first.id, skill_available="sdk-acceptance-not-installed")
+        except InternalServerError as error:
+            assert error.status_code == 503 and error.code == "unavailable"
+            assert error.details.get("dependency") == "trace"
+        else:
+            raise AssertionError("The fixture has no Trace query backend")
 
         chat = agent.chat(thread=first.thread_id)
         structured = await chat.run("[json]")
@@ -211,17 +289,7 @@ async def verify() -> dict[str, str]:
         assert (await client.with_raw_response.assets(asset.id).content.get()).content == b"SDK asset upload\n"
         await verify_management_contract(client, first, asset)
 
-    if creds_file := os.getenv("A13N_LOGIN_CREDENTIALS_FILE"):
-        creds = json.loads(Path(creds_file).read_text())
-        async with await Client.login_session(
-            url,
-            email=creds["email"],
-            password=creds["password"],
-            ca_bundle=ca_bundle,
-        ) as login:
-            assert (await login.users.me.get()).id
-            scoped = login.with_options(workspace=creds["workspace_id"])
-            assert agent_id in [agent.id async for agent in scoped.agents.list()]
+    await verify_login_contract(url, ca_bundle, creds_file, agent_id)
     return {
         "sdk": "python",
         "service_acceptance": "passed",

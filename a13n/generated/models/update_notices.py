@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -74,15 +74,11 @@ class UpdateNotices:
         def _parse_latest_stable(data: object) -> StableRelease | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                latest_stable_type_0 = StableRelease.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            latest_stable_type_0 = StableRelease.from_dict(data)
 
-                return latest_stable_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(StableRelease | None, data)
+            return latest_stable_type_0
 
         latest_stable = _parse_latest_stable(d.pop("latest_stable"))
 

@@ -95,15 +95,11 @@ class MemoryRecordView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                provenance_type_0 = MemoryRecordProvenance.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            provenance_type_0 = MemoryRecordProvenance.from_dict(data)
 
-                return provenance_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MemoryRecordProvenance | Omit | None, data)
+            return provenance_type_0
 
         provenance = _parse_provenance(d.pop("provenance", OMIT))
 
@@ -121,15 +117,11 @@ class MemoryRecordView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                updated_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            updated_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return updated_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return updated_at_type_0
 
         updated_at = _parse_updated_at(d.pop("updated_at", OMIT))
 

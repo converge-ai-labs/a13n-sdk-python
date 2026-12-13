@@ -138,15 +138,11 @@ class McpConfig:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                oauth_type_0 = OAuthSettings.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            oauth_type_0 = OAuthSettings.from_dict(data)
 
-                return oauth_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OAuthSettings | Omit | None, data)
+            return oauth_type_0
 
         oauth = _parse_oauth(d.pop("oauth", OMIT))
 
@@ -169,15 +165,11 @@ class McpConfig:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                tools_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            tools_type_0 = cast(list[str], data)
 
-                return tools_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return tools_type_0
 
         tools = _parse_tools(d.pop("tools", OMIT))
 

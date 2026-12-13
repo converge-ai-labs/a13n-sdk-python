@@ -33,9 +33,10 @@ class StoreOnly:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["store_only"] | Omit, d.pop("mode", OMIT))
-        if mode != "store_only" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'store_only', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "store_only" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["store_only"] | Omit, mode)
 
         store_only = cls(
             mode=mode,

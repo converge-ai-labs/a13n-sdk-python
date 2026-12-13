@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -66,15 +66,11 @@ class MessageAuthor:
         def _parse_principal(data: object) -> PrincipalSummary | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                principal_type_0 = PrincipalSummary.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            principal_type_0 = PrincipalSummary.from_dict(data)
 
-                return principal_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PrincipalSummary | None, data)
+            return principal_type_0
 
         principal = _parse_principal(d.pop("principal"))
 

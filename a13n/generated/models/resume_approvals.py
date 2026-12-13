@@ -42,19 +42,22 @@ class ResumeApprovals:
         for prop_name, prop_dict in d.items():
 
             def _parse_additional_property(data: object) -> Approve | Deny:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "cbd03fcbe6e5")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_approval_decision_type_0 = Approve.from_dict(data)
 
                     return componentsschemas_approval_decision_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_approval_decision_type_1 = Deny.from_dict(data)
+                if branch == 1:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    componentsschemas_approval_decision_type_1 = Deny.from_dict(data)
 
-                return componentsschemas_approval_decision_type_1
+                    return componentsschemas_approval_decision_type_1
+                raise ValueError("Value does not match its Service union branch")
 
             additional_property = _parse_additional_property(prop_dict)
 

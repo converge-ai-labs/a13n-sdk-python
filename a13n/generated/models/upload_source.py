@@ -39,9 +39,10 @@ class UploadSource:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["upload"], d.pop("kind"))
-        if kind != "upload":
-            raise ValueError(f"kind must match const 'upload', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "upload" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["upload"], kind)
 
         upload_id = d.pop("upload_id")
 

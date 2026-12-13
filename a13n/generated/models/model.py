@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -138,15 +138,11 @@ class Model:
         def _parse_catalog_ref(data: object) -> CatalogRef | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                catalog_ref_type_0 = CatalogRef.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            catalog_ref_type_0 = CatalogRef.from_dict(data)
 
-                return catalog_ref_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CatalogRef | None, data)
+            return catalog_ref_type_0
 
         catalog_ref = _parse_catalog_ref(d.pop("catalog_ref"))
 
@@ -169,15 +165,11 @@ class Model:
         def _parse_pricing(data: object) -> ModelPricingEntryOutput | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
 
-                return pricing_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelPricingEntryOutput | None, data)
+            return pricing_type_0
 
         pricing = _parse_pricing(d.pop("pricing"))
 

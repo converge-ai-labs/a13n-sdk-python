@@ -2,7 +2,7 @@
 
 import asyncio
 import sys
-from importlib.metadata import version
+from importlib.metadata import PackageNotFoundError, requires, version
 from importlib.resources import files
 from pathlib import Path
 
@@ -12,6 +12,13 @@ import a13n
 def verify_imports() -> None:
     assert Path(a13n.__file__).is_relative_to(Path(sys.prefix))
     assert a13n.__version__ == version("a13n")
+    assert all("python-dateutil" not in requirement for requirement in requires("a13n") or ())
+    try:
+        version("python-dateutil")
+    except PackageNotFoundError:
+        pass
+    else:
+        raise AssertionError("The runtime install should not bring in python-dateutil")
     assert "a13n.generated.resources" not in sys.modules
     from a13n import types
 
@@ -31,7 +38,9 @@ async def verify_wire() -> None:
     def handle(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/healthz":
             assert "authorization" not in request.headers
-            return httpx.Response(200, json={"status": "ok"}, headers={"X-Request-ID": "fixture"})
+            return httpx.Response(
+                200, json={"status": "ok"}, headers={"X-Request-ID": "fixture", "ETag": '"fixture:v1"'}
+            )
         assert request.url.path == "/api/v1/model-catalog"
         assert request.headers["authorization"] == "Bearer fixture-key"
         return httpx.Response(200, json={"items": [], "status": "ready"})
@@ -40,6 +49,7 @@ async def verify_wire() -> None:
     async with Client.public("https://service.example", transport=transport) as public:
         raw = await public.with_raw_response.health()
         assert raw.status_code == 200 and raw.request_id == "fixture"
+        assert raw.etag == '"fixture:v1"'
         assert raw.content == b'{"status":"ok"}'
         assert not hasattr(public, "api")
 

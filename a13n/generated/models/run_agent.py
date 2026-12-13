@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -75,15 +75,11 @@ class RunAgent:
         def _parse_revision(data: object) -> AgentRevision | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                revision_type_0 = AgentRevision.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            revision_type_0 = AgentRevision.from_dict(data)
 
-                return revision_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentRevision | None, data)
+            return revision_type_0
 
         revision = _parse_revision(d.pop("revision"))
 

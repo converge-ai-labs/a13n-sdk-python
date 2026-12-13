@@ -88,9 +88,10 @@ class SavedNewThreadTarget:
 
         instruction = d.pop("instruction", OMIT)
 
-        mode = cast(Literal["new_thread"] | Omit, d.pop("mode", OMIT))
-        if mode != "new_thread" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'new_thread', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "new_thread" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["new_thread"] | Omit, mode)
 
         def _parse_session_id(data: object) -> str | Omit | None:
             if data is None:

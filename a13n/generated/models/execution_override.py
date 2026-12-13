@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -82,15 +82,11 @@ class ExecutionOverride:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                environment_type_0 = EnvironmentVariables.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            environment_type_0 = EnvironmentVariables.from_dict(data)
 
-                return environment_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EnvironmentVariables | Omit | None, data)
+            return environment_type_0
 
         environment = _parse_environment(d.pop("environment", OMIT))
 
@@ -99,15 +95,11 @@ class ExecutionOverride:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                steering_type_0 = Steering(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            steering_type_0 = Steering(data)
 
-                return steering_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Steering | Omit | None, data)
+            return steering_type_0
 
         steering = _parse_steering(d.pop("steering", OMIT))
 
@@ -116,15 +108,11 @@ class ExecutionOverride:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                tools_type_0 = ToolExecutionOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            tools_type_0 = ToolExecutionOverride.from_dict(data)
 
-                return tools_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ToolExecutionOverride | Omit | None, data)
+            return tools_type_0
 
         tools = _parse_tools(d.pop("tools", OMIT))
 

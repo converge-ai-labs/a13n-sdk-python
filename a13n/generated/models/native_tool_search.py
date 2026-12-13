@@ -50,9 +50,10 @@ class NativeToolSearch:
         from ..models.automatic_tool_search import AutomaticToolSearch
 
         d = dict(src_dict)
-        mode = cast(Literal["native"], d.pop("mode"))
-        if mode != "native":
-            raise ValueError(f"mode must match const 'native', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "native" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["native"], mode)
 
         _sources = d.pop("sources", OMIT)
         sources: AutomaticToolSearch | Omit

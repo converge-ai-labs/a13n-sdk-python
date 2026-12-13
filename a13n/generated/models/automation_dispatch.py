@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -58,15 +58,11 @@ class AutomationDispatch:
         def _parse_analysis(data: object) -> Analysis | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                analysis_type_0 = Analysis.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            analysis_type_0 = Analysis.from_dict(data)
 
-                return analysis_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Analysis | None, data)
+            return analysis_type_0
 
         analysis = _parse_analysis(d.pop("analysis"))
 

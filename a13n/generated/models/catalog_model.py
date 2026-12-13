@@ -110,15 +110,11 @@ class CatalogModel:
         def _parse_pricing(data: object) -> ModelPricingEntryOutput | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
 
-                return pricing_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelPricingEntryOutput | None, data)
+            return pricing_type_0
 
         pricing = _parse_pricing(d.pop("pricing"))
 

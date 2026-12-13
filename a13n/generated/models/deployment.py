@@ -266,15 +266,11 @@ class Deployment:
         def _parse_upgrade_target(data: object) -> DeploymentUpgradeTargetType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                upgrade_target_type_0 = DeploymentUpgradeTargetType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            upgrade_target_type_0 = DeploymentUpgradeTargetType0(data)
 
-                return upgrade_target_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DeploymentUpgradeTargetType0 | None, data)
+            return upgrade_target_type_0
 
         upgrade_target = _parse_upgrade_target(d.pop("upgrade_target"))
 

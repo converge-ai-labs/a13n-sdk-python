@@ -116,15 +116,11 @@ class DataSourceCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                export_credentials_type_0 = Credentials.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            export_credentials_type_0 = Credentials.from_dict(data)
 
-                return export_credentials_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Credentials | Omit | None, data)
+            return export_credentials_type_0
 
         export_credentials = _parse_export_credentials(d.pop("export_credentials", OMIT))
 
@@ -133,15 +129,11 @@ class DataSourceCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                query_credentials_type_0 = Credentials.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            query_credentials_type_0 = Credentials.from_dict(data)
 
-                return query_credentials_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Credentials | Omit | None, data)
+            return query_credentials_type_0
 
         query_credentials = _parse_query_credentials(d.pop("query_credentials", OMIT))
 

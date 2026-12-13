@@ -65,15 +65,11 @@ class RunConfigurationInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                allowed_hosts_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            allowed_hosts_type_0 = cast(list[str], data)
 
-                return allowed_hosts_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return allowed_hosts_type_0
 
         allowed_hosts = _parse_allowed_hosts(d.pop("allowed_hosts", OMIT))
 

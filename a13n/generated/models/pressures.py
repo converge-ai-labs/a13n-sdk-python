@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -77,15 +77,11 @@ class Pressures:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                cpu_type_0 = Pressure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            cpu_type_0 = Pressure.from_dict(data)
 
-                return cpu_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Pressure | Omit | None, data)
+            return cpu_type_0
 
         cpu = _parse_cpu(d.pop("cpu", OMIT))
 
@@ -94,15 +90,11 @@ class Pressures:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                io_type_0 = Pressure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            io_type_0 = Pressure.from_dict(data)
 
-                return io_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Pressure | Omit | None, data)
+            return io_type_0
 
         io = _parse_io(d.pop("io", OMIT))
 
@@ -111,15 +103,11 @@ class Pressures:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                memory_type_0 = Pressure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            memory_type_0 = Pressure.from_dict(data)
 
-                return memory_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Pressure | Omit | None, data)
+            return memory_type_0
 
         memory = _parse_memory(d.pop("memory", OMIT))
 

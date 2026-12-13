@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -102,15 +102,11 @@ class ProviderCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                credential_type_0 = ProviderCreateCredentialType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            credential_type_0 = ProviderCreateCredentialType0.from_dict(data)
 
-                return credential_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderCreateCredentialType0 | Omit | None, data)
+            return credential_type_0
 
         credential = _parse_credential(d.pop("credential", OMIT))
 

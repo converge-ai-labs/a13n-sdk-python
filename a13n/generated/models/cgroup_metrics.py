@@ -213,23 +213,22 @@ class CgroupMetrics:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "2dbe88c7f3f8")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_cpu_limit_type_0 = UnlimitedCpuLimit.from_dict(data)
 
                 return componentsschemas_cpu_limit_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_cpu_limit_type_1 = LimitedCpuLimit.from_dict(data)
 
                 return componentsschemas_cpu_limit_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(LimitedCpuLimit | UnlimitedCpuLimit | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         cpu_max = _parse_cpu_max(d.pop("cpu_max", OMIT))
 
@@ -292,15 +291,11 @@ class CgroupMetrics:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                io_type_0 = DiskMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            io_type_0 = DiskMetrics.from_dict(data)
 
-                return io_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DiskMetrics | Omit | None, data)
+            return io_type_0
 
         io = _parse_io(d.pop("io", OMIT))
 
@@ -318,23 +313,22 @@ class CgroupMetrics:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "0fd5c4171587")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_memory_limit_type_0 = UnlimitedMemoryLimit.from_dict(data)
 
                 return componentsschemas_memory_limit_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_memory_limit_type_1 = LimitedMemoryLimit.from_dict(data)
 
                 return componentsschemas_memory_limit_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(LimitedMemoryLimit | UnlimitedMemoryLimit | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         memory_max = _parse_memory_max(d.pop("memory_max", OMIT))
 

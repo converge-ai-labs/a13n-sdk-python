@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -122,15 +122,11 @@ class Asset:
         def _parse_retired_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                retired_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            retired_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return retired_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return retired_at_type_0
 
         retired_at = _parse_retired_at(d.pop("retired_at"))
 
@@ -139,15 +135,11 @@ class Asset:
         def _parse_source(data: object) -> AssetSourceType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                source_type_0 = AssetSourceType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            source_type_0 = AssetSourceType0.from_dict(data)
 
-                return source_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AssetSourceType0 | None, data)
+            return source_type_0
 
         source = _parse_source(d.pop("source"))
 

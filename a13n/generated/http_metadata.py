@@ -1,1 +1,2 @@
 RETRY_AFTER_HEADER = "Retry-After"
+DEVICE_CREDENTIAL_HEADER = "X-A13n-Device-Credential"

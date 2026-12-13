@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.browser_provider_availability import BrowserProviderAvailability
 from ..models.browser_source import BrowserSource
 from ..models.browser_status import BrowserStatus
 from ..models.control_status import ControlStatus
@@ -46,6 +47,9 @@ class Browser:
         desktop_resize_available (bool | Omit):
         display_size (BrowserSize | None | Omit):
         geometry_revision (int | Omit):
+        provider_availability (BrowserProviderAvailability | Omit):
+        supports_stop (bool | Omit):
+        supports_viewer (bool | Omit):
     """
 
     control: ControlStatus
@@ -71,6 +75,9 @@ class Browser:
     desktop_resize_available: bool | Omit = OMIT
     display_size: BrowserSize | Omit | None = OMIT
     geometry_revision: int | Omit = OMIT
+    provider_availability: BrowserProviderAvailability | Omit = OMIT
+    supports_stop: bool | Omit = OMIT
+    supports_viewer: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -145,6 +152,14 @@ class Browser:
 
         geometry_revision = self.geometry_revision
 
+        provider_availability: str | Omit = OMIT
+        if not isinstance(self.provider_availability, Omit):
+            provider_availability = self.provider_availability.value
+
+        supports_stop = self.supports_stop
+
+        supports_viewer = self.supports_viewer
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -178,6 +193,12 @@ class Browser:
             field_dict["display_size"] = display_size
         if geometry_revision is not OMIT:
             field_dict["geometry_revision"] = geometry_revision
+        if provider_availability is not OMIT:
+            field_dict["provider_availability"] = provider_availability
+        if supports_stop is not OMIT:
+            field_dict["supports_stop"] = supports_stop
+        if supports_viewer is not OMIT:
+            field_dict["supports_viewer"] = supports_viewer
 
         return field_dict
 
@@ -191,15 +212,11 @@ class Browser:
         def _parse_control_expires_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                control_expires_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            control_expires_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return control_expires_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return control_expires_at_type_0
 
         control_expires_at = _parse_control_expires_at(d.pop("control_expires_at"))
 
@@ -217,15 +234,11 @@ class Browser:
         def _parse_expires_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                expires_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            expires_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return expires_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return expires_at_type_0
 
         expires_at = _parse_expires_at(d.pop("expires_at"))
 
@@ -291,19 +304,26 @@ class Browser:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                display_size_type_0 = BrowserSize.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            display_size_type_0 = BrowserSize.from_dict(data)
 
-                return display_size_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserSize | Omit | None, data)
+            return display_size_type_0
 
         display_size = _parse_display_size(d.pop("display_size", OMIT))
 
         geometry_revision = d.pop("geometry_revision", OMIT)
+
+        _provider_availability = d.pop("provider_availability", OMIT)
+        provider_availability: BrowserProviderAvailability | Omit
+        if isinstance(_provider_availability, Omit):
+            provider_availability = OMIT
+        else:
+            provider_availability = BrowserProviderAvailability(_provider_availability)
+
+        supports_stop = d.pop("supports_stop", OMIT)
+
+        supports_viewer = d.pop("supports_viewer", OMIT)
 
         browser = cls(
             control=control,
@@ -329,6 +349,9 @@ class Browser:
             desktop_resize_available=desktop_resize_available,
             display_size=display_size,
             geometry_revision=geometry_revision,
+            provider_availability=provider_availability,
+            supports_stop=supports_stop,
+            supports_viewer=supports_viewer,
         )
 
         browser.additional_properties = d

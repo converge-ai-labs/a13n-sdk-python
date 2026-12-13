@@ -29,3 +29,9 @@ jobs:
         with:
           enable-cache: true
       - run: make check-all
+      - name: Verify generated bindings
+        run: make check-generated
+      - name: Verify installed wheel types and source distribution
+        run: |
+          bash scripts/check-installed.sh dist/*.whl
+          bash scripts/check-installed.sh dist/*.tar.gz

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -56,30 +56,22 @@ class TraceBackend:
         def _parse_queryable_since(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                queryable_since_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            queryable_since_type_0 = datetime.datetime.fromisoformat(data)
 
-                return queryable_since_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return queryable_since_type_0
 
         queryable_since = _parse_queryable_since(d.pop("queryable_since"))
 
         def _parse_type_(data: object) -> TraceBackendTypeType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                type_type_0 = TraceBackendTypeType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            type_type_0 = TraceBackendTypeType0(data)
 
-                return type_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(TraceBackendTypeType0 | None, data)
+            return type_type_0
 
         type_ = _parse_type_(d.pop("type"))
 

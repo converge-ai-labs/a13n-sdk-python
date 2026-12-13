@@ -144,15 +144,11 @@ class SpanSummary:
         def _parse_ended_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                ended_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            ended_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return ended_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return ended_at_type_0
 
         ended_at = _parse_ended_at(d.pop("ended_at"))
 
@@ -183,9 +179,10 @@ class SpanSummary:
 
         omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
-        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
-        if view != "compact" and not isinstance(view, Omit):
-            raise ValueError(f"view must match const 'compact', got '{view}'")
+        view = d.pop("view", OMIT)
+        if not isinstance(view, Omit) and (view != "compact" or type(view) is not str):
+            raise ValueError("view does not match its Service const")
+        view = cast(Literal["compact"] | Omit, view)
 
         span_summary = cls(
             cost_usd=cost_usd,

@@ -143,15 +143,11 @@ class OrganizationCandidate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                application_type_0 = CandidateApplication.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            application_type_0 = CandidateApplication.from_dict(data)
 
-                return application_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CandidateApplication | Omit | None, data)
+            return application_type_0
 
         application = _parse_application(d.pop("application", OMIT))
 

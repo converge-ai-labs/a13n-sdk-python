@@ -155,9 +155,10 @@ class RealtimeAvailability:
 
         can_start = d.pop("can_start", OMIT)
 
-        maturity = cast(Literal["alpha"] | Omit, d.pop("maturity", OMIT))
-        if maturity != "alpha" and not isinstance(maturity, Omit):
-            raise ValueError(f"maturity must match const 'alpha', got '{maturity}'")
+        maturity = d.pop("maturity", OMIT)
+        if not isinstance(maturity, Omit) and (maturity != "alpha" or type(maturity) is not str):
+            raise ValueError("maturity does not match its Service const")
+        maturity = cast(Literal["alpha"] | Omit, maturity)
 
         def _parse_max_duration_seconds(data: object) -> int | Omit | None:
             if data is None:

@@ -66,9 +66,10 @@ class QueryResult:
         d = dict(src_dict)
         data = QueryData.from_dict(d.pop("data"))
 
-        status = cast(Literal["success"], d.pop("status"))
-        if status != "success":
-            raise ValueError(f"status must match const 'success', got '{status}'")
+        status = d.pop("status")
+        if status != "success" or type(status) is not str:
+            raise ValueError("status does not match its Service const")
+        status = cast(Literal["success"], status)
 
         infos = cast(list[str], d.pop("infos", OMIT))
 

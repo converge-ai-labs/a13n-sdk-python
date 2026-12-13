@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import json
 import logging
 import os
 import ssl
@@ -14,6 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from io import BytesIO
+from ipaddress import ip_address
 from typing import Any, TypedDict, Unpack
 
 import httpx
@@ -27,13 +29,15 @@ from .errors import (
     UnknownOutcomeError,
     status_error,
 )
-from .generated.http_metadata import RETRY_AFTER_HEADER
+from .generated.http_metadata import DEVICE_CREDENTIAL_HEADER, RETRY_AFTER_HEADER
 from .generated.resources import RawServiceResources, ServiceResources
+from .generated.types import OMIT, Omit
 
 _LOG = logging.getLogger("a13n")
 _AMBIGUOUS = {408, 500, 502, 503, 504}
 _RETRYABLE = _AMBIGUOUS | {429}
 _MAX_RETRY_DELAY = 60
+_MAX_ERROR_BODY_BYTES = 1024 * 1024
 _UNSENT = (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
 
 
@@ -69,7 +73,22 @@ def _retry_delay(attempt: int, header: str | None) -> float:
     return min(0.25 * (2**attempt), _MAX_RETRY_DELAY)
 
 
-def _http_failure(response: httpx.Response) -> tuple[APIStatusError | UnexpectedResponseError, bool]:
+async def _read_error_body(response: httpx.Response) -> Any:
+    try:
+        length = response.headers.get("content-length")
+        if length is not None and length.isascii() and length.isdecimal() and int(length) > _MAX_ERROR_BODY_BYTES:
+            return None
+        content = bytearray()
+        async for chunk in response.aiter_bytes():
+            if len(content) + len(chunk) > _MAX_ERROR_BODY_BYTES:
+                return None
+            content.extend(chunk)
+        return json.loads(content)
+    except (httpx.RequestError, ValueError, RecursionError):
+        return None
+
+
+async def _http_failure(response: httpx.Response) -> tuple[APIStatusError | UnexpectedResponseError, bool]:
     request_id = response.headers.get("x-request-id")
     if response.status_code < 400:
         return UnexpectedResponseError(
@@ -77,17 +96,14 @@ def _http_failure(response: httpx.Response) -> tuple[APIStatusError | Unexpected
             status_code=response.status_code,
             request_id=request_id,
         ), False
-    try:
-        body = response.json()
-    except ValueError:
-        body = None
+    body = await _read_error_body(response)
     error = body.get("error") if isinstance(body, dict) else None
     service_envelope = (
         isinstance(error, dict)
         and all(isinstance(error.get(key), str) for key in ("code", "message", "request_id"))
         and isinstance(error.get("details"), dict)
     )
-    return status_error(response.status_code, body, request_id), service_envelope
+    return status_error(response.status_code, body, request_id, headers=response.headers), service_envelope
 
 
 def _replayable(request: dict[str, Any]) -> bool:
@@ -219,6 +235,9 @@ class Client(ServiceResources):
         super().__init__(self)
 
     def with_options(self, *, workspace: str) -> Client:
+        return self.with_workspace(workspace)
+
+    def with_workspace(self, workspace: str) -> Client:
         """Bind a workspace on a login session, sharing HTTP transport and cookies."""
         if not self._auth.session:
             raise ValueError("workspace scoping requires a login session")
@@ -232,7 +251,14 @@ class Client(ServiceResources):
     def with_raw_response(self) -> RawServiceResources:
         return RawServiceResources(self)
 
-    def _build(self, request: dict[str, Any], workspace_scoped: bool, *, streaming: bool = False) -> httpx.Request:
+    def _build(
+        self,
+        request: dict[str, Any],
+        workspace_scoped: bool,
+        *,
+        streaming: bool = False,
+        device_credential: str | Omit = OMIT,
+    ) -> httpx.Request:
         kwargs = dict(request)
         path = kwargs.pop("url")
         url = self._base.join(path.lstrip("/"))
@@ -240,8 +266,21 @@ class Client(ServiceResources):
         built = self._http.build_request(url=url, timeout=timeout, **kwargs)
         # Credential mode is explicit even when a caller injects an HTTP client
         # that has default headers, cookies, auth or redirect handling.
-        for name in ("authorization", "origin", "x-workspace-id", "x-csrf-token"):
+        for name in ("authorization", "origin", "x-workspace-id", "x-csrf-token", DEVICE_CREDENTIAL_HEADER):
             built.headers.pop(name, None)
+        if not isinstance(device_credential, Omit):
+            if not isinstance(device_credential, str) or not device_credential:
+                raise ValueError("A device credential is required")
+            if built.url.scheme != "https" and built.url.host != "localhost":
+                try:
+                    loopback = ip_address(built.url.host).is_loopback
+                except ValueError:
+                    loopback = False
+                if not loopback:
+                    raise ValueError("A native device credential requires HTTPS or a loopback URL")
+            built.headers.pop("cookie", None)
+            built.headers[DEVICE_CREDENTIAL_HEADER] = f"Bearer {device_credential}"
+            return built
         if not self._auth.session:
             built.headers.pop("cookie", None)
         if self._auth.api_key is not None:
@@ -261,6 +300,8 @@ class Client(ServiceResources):
         success: tuple[int, ...],
         workspace_scoped: bool,
         retry: str,
+        *,
+        device_credential: str | Omit = OMIT,
     ) -> RawResponse[T]:
         headers = httpx.Headers(request.get("headers"))
         method = request["method"].upper()
@@ -277,11 +318,19 @@ class Client(ServiceResources):
         try:
             async with asyncio.timeout_at(deadline):
                 for attempt in range(retries + 1):
-                    built = self._build(request, workspace_scoped)
+                    built = self._build(request, workspace_scoped, device_credential=device_credential)
                     await _emit(self._on_request, HTTPEvent(method, attempt + 1))
                     try:
                         in_flight = True
-                        response = await self._http.send(built, auth=None, follow_redirects=False)
+                        response = await self._http.send(built, auth=None, stream=True, follow_redirects=False)
+                        try:
+                            if response.status_code in success:
+                                await response.aread()
+                                rejected = None
+                            else:
+                                rejected = await _http_failure(response)
+                        finally:
+                            await response.aclose()
                         in_flight = False
                     except httpx.TransportError as exc:
                         in_flight = False
@@ -296,8 +345,8 @@ class Client(ServiceResources):
                         raise cls("Service request failed; check the connection and timeout") from exc
                     request_id = response.headers.get("x-request-id")
                     await _emit(self._on_response, HTTPEvent(method, attempt + 1, response.status_code, request_id))
-                    if response.status_code not in success:
-                        failure, service_envelope = _http_failure(response)
+                    if rejected is not None:
+                        failure, service_envelope = rejected
                         if write and response.status_code in _AMBIGUOUS and not service_envelope:
                             possibly_sent = True
                             assert isinstance(failure, APIStatusError)
@@ -359,10 +408,12 @@ class Client(ServiceResources):
                 if response.status_code not in success:
                     try:
                         async with asyncio.timeout(self._timeout):
-                            await response.aread()
-                    except TimeoutError as exc:
-                        raise APITimeoutError("Service stream error response timed out") from exc
-                    raise _http_failure(response)[0]
+                            failure, _ = await _http_failure(response)
+                    except TimeoutError:
+                        failure = status_error(
+                            response.status_code, None, response.headers.get("x-request-id"), headers=response.headers
+                        )
+                    raise failure
                 yield response
             finally:
                 await response.aclose()

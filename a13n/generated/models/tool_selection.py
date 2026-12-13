@@ -72,20 +72,29 @@ class ToolSelection:
         def _parse_permission(data: object) -> Literal["inherit"] | ToolPermissionMode | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "92d4527f5837")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_tool_permission_setting_type_0 = ToolPermissionMode(data)
 
                 return componentsschemas_tool_permission_setting_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            componentsschemas_tool_permission_setting_type_1 = cast(Literal["inherit"], data)
-            if componentsschemas_tool_permission_setting_type_1 != "inherit":
-                raise ValueError(
-                    f"/components/schemas/ToolPermissionSetting_type_1 must match const 'inherit', got '{componentsschemas_tool_permission_setting_type_1}'"
+            if branch == 1:
+                componentsschemas_tool_permission_setting_type_1 = data
+                if (
+                    componentsschemas_tool_permission_setting_type_1 != "inherit"
+                    or type(componentsschemas_tool_permission_setting_type_1) is not str
+                ):
+                    raise ValueError(
+                        "/components/schemas/ToolPermissionSetting_type_1 does not match its Service const"
+                    )
+                componentsschemas_tool_permission_setting_type_1 = cast(
+                    Literal["inherit"], componentsschemas_tool_permission_setting_type_1
                 )
-            return componentsschemas_tool_permission_setting_type_1
+                return componentsschemas_tool_permission_setting_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         permission = _parse_permission(d.pop("permission", OMIT))
 

@@ -89,9 +89,10 @@ class ExistingRunEnvironmentInput:
         d = dict(src_dict)
         environment_id = d.pop("environment_id")
 
-        mode = cast(Literal["existing"], d.pop("mode"))
-        if mode != "existing":
-            raise ValueError(f"mode must match const 'existing', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "existing" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["existing"], mode)
 
         _permission_ceiling = d.pop("permission_ceiling", OMIT)
         permission_ceiling: EnvironmentPermissionSetInput | Omit
@@ -107,15 +108,11 @@ class ExistingRunEnvironmentInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                session_configuration_type_0 = SessionConfiguration.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            session_configuration_type_0 = SessionConfiguration.from_dict(data)
 
-                return session_configuration_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionConfiguration | Omit | None, data)
+            return session_configuration_type_0
 
         session_configuration = _parse_session_configuration(d.pop("session_configuration", OMIT))
 

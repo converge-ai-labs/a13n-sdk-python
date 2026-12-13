@@ -43,9 +43,10 @@ class SpaceTarget:
         d = dict(src_dict)
         id = d.pop("id")
 
-        kind = cast(Literal["space"] | Omit, d.pop("kind", OMIT))
-        if kind != "space" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'space', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "space" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["space"] | Omit, kind)
 
         space_target = cls(
             id=id,

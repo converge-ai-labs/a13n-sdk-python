@@ -75,27 +75,28 @@ def _parse_response(response: httpx.Response) -> ContentSummary | RunContent | T
     if response.status_code == 200:
 
         def _parse_response_200(data: object) -> ContentSummary | RunContent | TextRead:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "ae2905a16e11")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 response_200_type_0 = RunContent.from_dict(data)
 
                 return response_200_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 response_200_type_1 = ContentSummary.from_dict(data)
 
                 return response_200_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            response_200_type_2 = TextRead.from_dict(data)
+            if branch == 2:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_2 = TextRead.from_dict(data)
 
-            return response_200_type_2
+                return response_200_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         response_200 = _parse_response_200(response.json())
 

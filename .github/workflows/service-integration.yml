@@ -12,9 +12,9 @@ permissions:
 
 jobs:
   service-integration:
-    name: Installed wheel against Service 0.19.0
+    name: Installed wheel against pinned Service source
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,13 +34,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           repository: converge-ai-labs/agent-foundation
-          ref: e3bd71149dd730df8ad160a5898206ec52b0dbe1
+          ref: 3de0b8f210682c36b029b4d2a5b3e45bf971b5bf
+          fetch-depth: 0
           path: _sdk_env
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /dev/sdk_env/
-            /dev/fixtures/
       - name: Run installed-wheel acceptance
         id: acceptance
         working-directory: _sdk_env
@@ -48,7 +45,7 @@ jobs:
         run: |
           set -o pipefail
           python3 -m dev.sdk_env run --profile human \
-            --image ghcr.io/converge-ai-labs/a13n-service@sha256:ae1d93638205ac7729760df035c43496d447228b487057296e8bd945d3d7c44a --cwd "$GITHUB_WORKSPACE" -- \
+            --source-ref 3de0b8f210682c36b029b4d2a5b3e45bf971b5bf --cwd "$GITHUB_WORKSPACE" -- \
             "$RUNNER_TEMP/wheel-venv/bin/python" -I scripts/service_acceptance.py \
             2>&1 | tee "$RUNNER_TEMP/sdk-env.log"
       - name: Verify Compose teardown

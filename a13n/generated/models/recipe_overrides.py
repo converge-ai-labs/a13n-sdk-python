@@ -23,6 +23,7 @@ class RecipeOverrides:
     Attributes:
         volume_mounts (RecipeOverridesVolumeMounts | Omit):
         volumes (list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Omit):
+
     """
 
     volume_mounts: RecipeOverridesVolumeMounts | Omit = OMIT
@@ -72,9 +73,12 @@ class RecipeOverrides:
         ) -> list[BoxdVolumeMount] | list[DaytonaVolumeMount] | list[ModalVolumeMount] | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "c7d5005796d7")
+            if branch == 0:
                 if not isinstance(data, list):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 volumes_type_0 = []
                 _volumes_type_0 = data
                 for volumes_type_0_item_data in _volumes_type_0:
@@ -83,11 +87,9 @@ class RecipeOverrides:
                     volumes_type_0.append(volumes_type_0_item)
 
                 return volumes_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, list):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 volumes_type_1 = []
                 _volumes_type_1 = data
                 for volumes_type_1_item_data in _volumes_type_1:
@@ -96,18 +98,18 @@ class RecipeOverrides:
                     volumes_type_1.append(volumes_type_1_item)
 
                 return volumes_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, list):
-                raise TypeError()
-            volumes_type_2 = []
-            _volumes_type_2 = data
-            for volumes_type_2_item_data in _volumes_type_2:
-                volumes_type_2_item = BoxdVolumeMount.from_dict(volumes_type_2_item_data)
+            if branch == 2:
+                if not isinstance(data, list):
+                    raise ValueError("Value does not match its Service union branch")
+                volumes_type_2 = []
+                _volumes_type_2 = data
+                for volumes_type_2_item_data in _volumes_type_2:
+                    volumes_type_2_item = BoxdVolumeMount.from_dict(volumes_type_2_item_data)
 
-                volumes_type_2.append(volumes_type_2_item)
+                    volumes_type_2.append(volumes_type_2_item)
 
-            return volumes_type_2
+                return volumes_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         volumes = _parse_volumes(d.pop("volumes", OMIT))
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -60,15 +60,11 @@ class ToolReviewRule:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                on_flagged_type_0 = ToolReviewRuleOnFlaggedType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            on_flagged_type_0 = ToolReviewRuleOnFlaggedType0(data)
 
-                return on_flagged_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ToolReviewRuleOnFlaggedType0 | Omit | None, data)
+            return on_flagged_type_0
 
         on_flagged = _parse_on_flagged(d.pop("on_flagged", OMIT))
 
@@ -77,15 +73,11 @@ class ToolReviewRule:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                risk_threshold_type_0 = ToolRiskLevel(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            risk_threshold_type_0 = ToolRiskLevel(data)
 
-                return risk_threshold_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ToolRiskLevel | Omit | None, data)
+            return risk_threshold_type_0
 
         risk_threshold = _parse_risk_threshold(d.pop("risk_threshold", OMIT))
 

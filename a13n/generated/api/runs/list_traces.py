@@ -16,6 +16,8 @@ def build_request(
     thread_id: str | Omit | None = OMIT,
     run_id: str | Omit | None = OMIT,
     agent_id: str | Omit | None = OMIT,
+    skill_available: str | Omit | None = OMIT,
+    skill_accessed: str | Omit | None = OMIT,
     attribute: list[str] | Omit | None = OMIT,
     started_after: datetime.datetime | Omit | None = OMIT,
     started_before: datetime.datetime | Omit | None = OMIT,
@@ -60,6 +62,20 @@ def build_request(
     else:
         json_agent_id = agent_id
     params["agent_id"] = json_agent_id
+
+    json_skill_available: str | Omit | None
+    if isinstance(skill_available, Omit):
+        json_skill_available = OMIT
+    else:
+        json_skill_available = skill_available
+    params["skill_available"] = json_skill_available
+
+    json_skill_accessed: str | Omit | None
+    if isinstance(skill_accessed, Omit):
+        json_skill_accessed = OMIT
+    else:
+        json_skill_accessed = skill_accessed
+    params["skill_accessed"] = json_skill_accessed
 
     json_attribute: list[str] | Omit | None
     if isinstance(attribute, Omit):
@@ -148,19 +164,22 @@ def _parse_response(response: httpx.Response) -> SpanPage | SpanReadPage:
     if response.status_code == 200:
 
         def _parse_response_200(data: object) -> SpanPage | SpanReadPage:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "d5c7af83eace")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 response_200_type_0 = SpanPage.from_dict(data)
 
                 return response_200_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            response_200_type_1 = SpanReadPage.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_1 = SpanReadPage.from_dict(data)
 
-            return response_200_type_1
+                return response_200_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         response_200 = _parse_response_200(response.json())
 

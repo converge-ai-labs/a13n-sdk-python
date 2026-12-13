@@ -123,15 +123,11 @@ class SpaceOrganizationStatus:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                due_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            due_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return due_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return due_at_type_0
 
         due_at = _parse_due_at(d.pop("due_at", OMIT))
 
@@ -140,15 +136,11 @@ class SpaceOrganizationStatus:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = Failure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = Failure.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Failure | Omit | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure", OMIT))
 

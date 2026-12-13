@@ -191,15 +191,11 @@ class Span:
         def _parse_ended_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                ended_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            ended_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return ended_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return ended_at_type_0
 
         ended_at = _parse_ended_at(d.pop("ended_at"))
 
@@ -253,15 +249,11 @@ class Span:
         def _parse_scope(data: object) -> InstrumentationScope | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                scope_type_0 = InstrumentationScope.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            scope_type_0 = InstrumentationScope.from_dict(data)
 
-                return scope_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(InstrumentationScope | None, data)
+            return scope_type_0
 
         scope = _parse_scope(d.pop("scope"))
 

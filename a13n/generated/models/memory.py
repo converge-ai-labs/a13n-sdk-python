@@ -195,15 +195,11 @@ class Memory:
         def _parse_guidance(data: object) -> FileMemoryGuidance | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                guidance_type_0 = FileMemoryGuidance.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            guidance_type_0 = FileMemoryGuidance.from_dict(data)
 
-                return guidance_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FileMemoryGuidance | None, data)
+            return guidance_type_0
 
         guidance = _parse_guidance(d.pop("guidance"))
 

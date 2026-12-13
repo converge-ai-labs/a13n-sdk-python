@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -74,15 +74,11 @@ class ToolSearch:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                automatic_type_0 = AutomaticToolSearch.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            automatic_type_0 = AutomaticToolSearch.from_dict(data)
 
-                return automatic_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AutomaticToolSearch | Omit | None, data)
+            return automatic_type_0
 
         automatic = _parse_automatic(d.pop("automatic", OMIT))
 

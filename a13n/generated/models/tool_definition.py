@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -124,15 +124,11 @@ class ToolDefinition:
         def _parse_resource_selector(data: object) -> ToolResourceSelector | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                resource_selector_type_0 = ToolResourceSelector.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            resource_selector_type_0 = ToolResourceSelector.from_dict(data)
 
-                return resource_selector_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ToolResourceSelector | None, data)
+            return resource_selector_type_0
 
         resource_selector = _parse_resource_selector(d.pop("resource_selector"))
 

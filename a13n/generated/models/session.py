@@ -237,15 +237,11 @@ class Session:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                origin_type_0 = SessionOrigin.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            origin_type_0 = SessionOrigin.from_dict(data)
 
-                return origin_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionOrigin | Omit | None, data)
+            return origin_type_0
 
         origin = _parse_origin(d.pop("origin", OMIT))
 
@@ -254,15 +250,11 @@ class Session:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                preview_type_0 = SessionPreview.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            preview_type_0 = SessionPreview.from_dict(data)
 
-                return preview_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionPreview | Omit | None, data)
+            return preview_type_0
 
         preview = _parse_preview(d.pop("preview", OMIT))
 

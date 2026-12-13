@@ -18,6 +18,10 @@ class AnalysisScope:
         agent_id (None | str | Omit):
         attribute (list[str] | Omit): Exact key:value selectors on trace roots, combined with AND.
         session_ids (list[str] | Omit):
+        skill_accessed (None | str | Omit): Exact recorded accessed Skill name for trace discovery; an observed read,
+            not proof of execution.
+        skill_available (None | str | Omit): Exact recorded available Skill name for trace discovery, combined with
+            other root selectors using AND.
         started_after (datetime.datetime | None | Omit):
         started_before (datetime.datetime | None | Omit):
         trace_id (None | str | Omit):
@@ -26,6 +30,8 @@ class AnalysisScope:
     agent_id: str | Omit | None = OMIT
     attribute: list[str] | Omit = OMIT
     session_ids: list[str] | Omit = OMIT
+    skill_accessed: str | Omit | None = OMIT
+    skill_available: str | Omit | None = OMIT
     started_after: datetime.datetime | Omit | None = OMIT
     started_before: datetime.datetime | Omit | None = OMIT
     trace_id: str | Omit | None = OMIT
@@ -44,6 +50,18 @@ class AnalysisScope:
         session_ids: list[str] | Omit = OMIT
         if not isinstance(self.session_ids, Omit):
             session_ids = self.session_ids
+
+        skill_accessed: str | Omit | None
+        if isinstance(self.skill_accessed, Omit):
+            skill_accessed = OMIT
+        else:
+            skill_accessed = self.skill_accessed
+
+        skill_available: str | Omit | None
+        if isinstance(self.skill_available, Omit):
+            skill_available = OMIT
+        else:
+            skill_available = self.skill_available
 
         started_after: str | Omit | None
         if isinstance(self.started_after, Omit):
@@ -76,6 +94,10 @@ class AnalysisScope:
             field_dict["attribute"] = attribute
         if session_ids is not OMIT:
             field_dict["session_ids"] = session_ids
+        if skill_accessed is not OMIT:
+            field_dict["skill_accessed"] = skill_accessed
+        if skill_available is not OMIT:
+            field_dict["skill_available"] = skill_available
         if started_after is not OMIT:
             field_dict["started_after"] = started_after
         if started_before is not OMIT:
@@ -102,20 +124,34 @@ class AnalysisScope:
 
         session_ids = cast(list[str], d.pop("session_ids", OMIT))
 
+        def _parse_skill_accessed(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        skill_accessed = _parse_skill_accessed(d.pop("skill_accessed", OMIT))
+
+        def _parse_skill_available(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        skill_available = _parse_skill_available(d.pop("skill_available", OMIT))
+
         def _parse_started_after(data: object) -> datetime.datetime | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                started_after_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            started_after_type_0 = datetime.datetime.fromisoformat(data)
 
-                return started_after_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return started_after_type_0
 
         started_after = _parse_started_after(d.pop("started_after", OMIT))
 
@@ -124,15 +160,11 @@ class AnalysisScope:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                started_before_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            started_before_type_0 = datetime.datetime.fromisoformat(data)
 
-                return started_before_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return started_before_type_0
 
         started_before = _parse_started_before(d.pop("started_before", OMIT))
 
@@ -149,6 +181,8 @@ class AnalysisScope:
             agent_id=agent_id,
             attribute=attribute,
             session_ids=session_ids,
+            skill_accessed=skill_accessed,
+            skill_available=skill_available,
             started_after=started_after,
             started_before=started_before,
             trace_id=trace_id,

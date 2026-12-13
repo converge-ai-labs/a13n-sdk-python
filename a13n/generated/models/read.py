@@ -64,9 +64,10 @@ class Read:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["read"], d.pop("action"))
-        if action != "read":
-            raise ValueError(f"action must match const 'read', got '{action}'")
+        action = d.pop("action")
+        if action != "read" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["read"], action)
 
         environment_id = d.pop("environment_id")
 

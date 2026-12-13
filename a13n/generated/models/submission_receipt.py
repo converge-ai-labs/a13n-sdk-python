@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -67,15 +67,11 @@ class SubmissionReceipt:
         def _parse_run(data: object) -> Run | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                run_type_0 = Run.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            run_type_0 = Run.from_dict(data)
 
-                return run_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Run | None, data)
+            return run_type_0
 
         run = _parse_run(d.pop("run"))
 

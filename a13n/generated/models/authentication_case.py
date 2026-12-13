@@ -51,7 +51,16 @@ class AuthenticationCase:
         def _parse_equals(data: object) -> bool | int | str | None:
             if data is None:
                 return data
-            return cast(bool | int | str | None, data)
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "2d5d24791c0e")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
+                return cast(int, data)
+            if branch == 2:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
 
         equals = _parse_equals(d.pop("equals"))
 

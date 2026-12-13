@@ -73,9 +73,10 @@ class StructuredOutputAlternative:
         from ..models.structured_output_alternative_schema import StructuredOutputAlternativeSchema
 
         d = dict(src_dict)
-        kind = cast(Literal["structured"], d.pop("kind"))
-        if kind != "structured":
-            raise ValueError(f"kind must match const 'structured', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "structured" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["structured"], kind)
 
         name = d.pop("name")
 

@@ -40,9 +40,10 @@ class Returned:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        status = cast(Literal["returned"], d.pop("status"))
-        if status != "returned":
-            raise ValueError(f"status must match const 'returned', got '{status}'")
+        status = d.pop("status")
+        if status != "returned" or type(status) is not str:
+            raise ValueError("status does not match its Service const")
+        status = cast(Literal["returned"], status)
 
         value = d.pop("value")
 

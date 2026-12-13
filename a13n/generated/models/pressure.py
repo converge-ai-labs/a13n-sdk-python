@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -65,15 +65,11 @@ class Pressure:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                full_type_0 = PressureLevel.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            full_type_0 = PressureLevel.from_dict(data)
 
-                return full_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PressureLevel | Omit | None, data)
+            return full_type_0
 
         full = _parse_full(d.pop("full", OMIT))
 
@@ -82,15 +78,11 @@ class Pressure:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                some_type_0 = PressureLevel.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            some_type_0 = PressureLevel.from_dict(data)
 
-                return some_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PressureLevel | Omit | None, data)
+            return some_type_0
 
         some = _parse_some(d.pop("some", OMIT))
 

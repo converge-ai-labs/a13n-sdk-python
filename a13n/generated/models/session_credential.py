@@ -159,15 +159,11 @@ class SessionCredential:
         def _parse_applied_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                applied_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            applied_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return applied_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return applied_at_type_0
 
         applied_at = _parse_applied_at(d.pop("applied_at"))
 
@@ -239,15 +235,11 @@ class SessionCredential:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                retry_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            retry_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return retry_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return retry_at_type_0
 
         retry_at = _parse_retry_at(d.pop("retry_at", OMIT))
 

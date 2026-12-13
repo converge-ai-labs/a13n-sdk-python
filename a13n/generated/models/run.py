@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from ..models.run_resource_labels import RunResourceLabels
     from ..models.run_usage_at_seal_type_0 import RunUsageAtSealType0
     from ..models.schedule_origin import ScheduleOrigin
+    from .pending_call import PendingCall
 
 
 T = TypeVar("T", bound="Run")
@@ -386,15 +387,11 @@ class Run:
         def _parse_cancel_requested_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                cancel_requested_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            cancel_requested_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return cancel_requested_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return cancel_requested_at_type_0
 
         cancel_requested_at = _parse_cancel_requested_at(d.pop("cancel_requested_at"))
 
@@ -417,15 +414,11 @@ class Run:
         def _parse_failure(data: object) -> Failure | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = Failure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = Failure.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Failure | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure"))
 
@@ -442,21 +435,22 @@ class Run:
         for memory_mounts_item_data in _memory_mounts:
 
             def _parse_memory_mounts_item(data: object) -> MemoryMount | RunMemoryMount:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "6e632cb20749")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
-                    if "roots" in data or "space_id" in data:
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     memory_mounts_item_type_0 = MemoryMount.from_dict(data)
 
                     return memory_mounts_item_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                memory_mounts_item_type_1 = RunMemoryMount.from_dict(data)
+                if branch == 1:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    memory_mounts_item_type_1 = RunMemoryMount.from_dict(data)
 
-                return memory_mounts_item_type_1
+                    return memory_mounts_item_type_1
+                raise ValueError("Value does not match its Service union branch")
 
             memory_mounts_item = _parse_memory_mounts_item(memory_mounts_item_data)
 
@@ -481,23 +475,22 @@ class Run:
         def _parse_pending(data: object) -> HistoricalDesktopPending | Pending | None:
             if data is None:
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "e56856f496f7")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 pending_type_0 = Pending.from_dict(data)
 
                 return pending_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 pending_type_1 = HistoricalDesktopPending.from_dict(data)
 
                 return pending_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(HistoricalDesktopPending | Pending | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         pending = _parse_pending(d.pop("pending"))
 
@@ -506,15 +499,11 @@ class Run:
         def _parse_resume(data: object) -> Resume | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                resume_type_0 = Resume.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            resume_type_0 = Resume.from_dict(data)
 
-                return resume_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Resume | None, data)
+            return resume_type_0
 
         resume = _parse_resume(d.pop("resume"))
 
@@ -530,15 +519,11 @@ class Run:
         def _parse_sealed_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                sealed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            sealed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return sealed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return sealed_at_type_0
 
         sealed_at = _parse_sealed_at(d.pop("sealed_at"))
 
@@ -554,15 +539,11 @@ class Run:
         def _parse_started_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                started_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            started_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return started_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return started_at_type_0
 
         started_at = _parse_started_at(d.pop("started_at"))
 
@@ -577,15 +558,11 @@ class Run:
         def _parse_usage_at_seal(data: object) -> RunUsageAtSealType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                usage_at_seal_type_0 = RunUsageAtSealType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            usage_at_seal_type_0 = RunUsageAtSealType0.from_dict(data)
 
-                return usage_at_seal_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RunUsageAtSealType0 | None, data)
+            return usage_at_seal_type_0
 
         usage_at_seal = _parse_usage_at_seal(d.pop("usage_at_seal"))
 
@@ -594,15 +571,11 @@ class Run:
         def _parse_wait_reason(data: object) -> WaitReason | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                wait_reason_type_0 = WaitReason(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            wait_reason_type_0 = WaitReason(data)
 
-                return wait_reason_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(WaitReason | None, data)
+            return wait_reason_type_0
 
         wait_reason = _parse_wait_reason(d.pop("wait_reason"))
 
@@ -622,15 +595,11 @@ class Run:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                browser_binding_type_0 = BrowserBinding.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            browser_binding_type_0 = BrowserBinding.from_dict(data)
 
-                return browser_binding_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserBinding | Omit | None, data)
+            return browser_binding_type_0
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
 
@@ -657,15 +626,11 @@ class Run:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                input_type_0 = RunInputType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            input_type_0 = RunInputType0.from_dict(data)
 
-                return input_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RunInputType0 | Omit | None, data)
+            return input_type_0
 
         input_ = _parse_input_(d.pop("input", OMIT))
 
@@ -674,15 +639,11 @@ class Run:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                schedule_origin_type_0 = ScheduleOrigin.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            schedule_origin_type_0 = ScheduleOrigin.from_dict(data)
 
-                return schedule_origin_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ScheduleOrigin | Omit | None, data)
+            return schedule_origin_type_0
 
         schedule_origin = _parse_schedule_origin(d.pop("schedule_origin", OMIT))
 
@@ -771,13 +732,15 @@ class Run:
         return TypeAdapter(model).validate_python(self.output)
 
     @property
-    def pending_approvals(self):
+    def pending_approvals(self) -> list[PendingCall]:
+        from .historical_desktop_pending import HistoricalDesktopPending
         from .pending import Pending
 
-        return self.pending.approvals if isinstance(self.pending, Pending) else []
+        return self.pending.approvals if isinstance(self.pending, (Pending, HistoricalDesktopPending)) else []
 
     @property
-    def pending_calls(self):
+    def pending_calls(self) -> list[PendingCall]:
+        from .historical_desktop_pending import HistoricalDesktopPending
         from .pending import Pending
 
-        return self.pending.calls if isinstance(self.pending, Pending) else []
+        return self.pending.calls if isinstance(self.pending, (Pending, HistoricalDesktopPending)) else []

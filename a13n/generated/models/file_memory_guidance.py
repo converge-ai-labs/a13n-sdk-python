@@ -82,20 +82,16 @@ class FileMemoryGuidance:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                modules_type_0 = []
-                _modules_type_0 = data
-                for modules_type_0_item_data in _modules_type_0:
-                    modules_type_0_item = GuideModule(modules_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            modules_type_0 = []
+            _modules_type_0 = data
+            for modules_type_0_item_data in _modules_type_0:
+                modules_type_0_item = GuideModule(modules_type_0_item_data)
 
-                    modules_type_0.append(modules_type_0_item)
+                modules_type_0.append(modules_type_0_item)
 
-                return modules_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[GuideModule] | Omit | None, data)
+            return modules_type_0
 
         modules = _parse_modules(d.pop("modules", OMIT))
 

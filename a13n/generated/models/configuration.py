@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -91,15 +91,11 @@ class Configuration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                collector_type_0 = Collector(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            collector_type_0 = Collector(data)
 
-                return collector_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Collector | Omit | None, data)
+            return collector_type_0
 
         collector = _parse_collector(d.pop("collector", OMIT))
 
@@ -108,15 +104,11 @@ class Configuration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                export_type_0 = Export.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            export_type_0 = Export.from_dict(data)
 
-                return export_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Export | Omit | None, data)
+            return export_type_0
 
         export = _parse_export(d.pop("export", OMIT))
 
@@ -125,15 +117,11 @@ class Configuration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                query_type_0 = Query.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            query_type_0 = Query.from_dict(data)
 
-                return query_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Query | Omit | None, data)
+            return query_type_0
 
         query = _parse_query(d.pop("query", OMIT))
 

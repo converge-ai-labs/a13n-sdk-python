@@ -15,8 +15,10 @@ from typing import Any
 
 if __name__ == "__main__":
     from resources import EXCLUDED, generate_resources, validate_overlay
+    from unions import annotate_unions, clean_annotations, write_metadata
 else:
     from codegen.resources import EXCLUDED, generate_resources, validate_overlay
+    from codegen.unions import annotate_unions, clean_annotations, write_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
@@ -36,6 +38,8 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
 
     def strip_defaults(schema: dict) -> None:
         schema.pop("default", None)
+        if len(schema.get("enum", ())) == 1 and schema["enum"][0] is not None:
+            schema["const"] = schema.pop("enum")[0]
         for keyword in ("properties", "patternProperties", "$defs"):
             for child in schema.get(keyword, {}).values():
                 strip_defaults(child)
@@ -125,11 +129,6 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
         for operation in operations.values():
             if not isinstance(operation, dict) or "responses" not in operation:
                 continue
-            if operation.get("operationId") == "get_model_catalog":
-                options = operation["responses"]["200"]["content"]["application/json"]["schema"]["anyOf"]
-                # The full catalog also accepts extra keys. Prefer the page
-                # model, whose required next_cursor discriminates that shape.
-                options.sort(key=lambda option: not option["$ref"].endswith("/ModelCatalogPage"))
             for response in operation["responses"].values():
                 if not isinstance(response, dict):
                     continue
@@ -220,6 +219,7 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
     document = project_operations(document)
     source = work / "openapi.json"
     projected = prepare(with_session_models(document, json.loads(session)), overlay["schema_merges"])
+    policies, shapes = annotate_unions(projected)
     source.write_text(json.dumps(projected))
     output = work / "output"
     run(
@@ -266,18 +266,15 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
             start = text.index(branch, first + len(branch))
             end = text.index("        field_dict: dict[str, Any] = {}", start)
             text = text[:first] + "        else:\n" + text[first + len(branch) : start] + "\n" + text[end:]
-        if path.name == "run.py":
-            text = text.replace(
-                "memory_mounts_item_type_0 = MemoryMount.from_dict(data)",
-                'if "roots" in data or "space_id" in data:\n'
-                "                        raise TypeError()\n"
-                "                    memory_mounts_item_type_0 = MemoryMount.from_dict(data)",
-            )
         if path.parent.name == "models":
             text = model_helpers(text, projected["components"]["schemas"])
         if "api" in path.relative_to(output).parts and path.name != "__init__.py":
             text = endpoint_code(text, binary_media.get(path.stem))
-        path.write_text(text)
+        try:
+            path.write_text(clean_annotations(text, policies))
+        except ValueError as exc:
+            raise ValueError(f"{path.relative_to(output)}: {exc}") from exc
+    write_metadata(output / "union_metadata.py", policies, shapes)
     (output / "__init__.py").write_text('"""Internal generated Service bindings."""\n')
     (output / "client.py").unlink()
     (output / "errors.py").unlink()
@@ -288,7 +285,12 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
         (output / name).write_bytes((SNAPSHOT / name).read_bytes())
     rate_headers = document["components"]["responses"]["RateLimited"]["headers"]
     retry_after = next(name for name in rate_headers if name.lower() == "retry-after")
-    (output / "http_metadata.py").write_text(f"RETRY_AFTER_HEADER = {retry_after!r}\n")
+    device_credential = document["components"]["securitySchemes"]["deviceCredential"]
+    if (device_credential.get("type"), device_credential.get("in")) != ("apiKey", "header"):
+        raise ValueError("Unsupported deviceCredential security scheme")
+    (output / "http_metadata.py").write_text(
+        f"RETRY_AFTER_HEADER = {retry_after!r}\nDEVICE_CREDENTIAL_HEADER = {device_credential['name']!r}\n"
+    )
     run(
         "uv",
         "tool",
@@ -399,6 +401,7 @@ def model_helpers(text: str, schemas: dict) -> str:
     if cls.name == "MemoryFileState":
         text += "\n    @property\n    def etag(self) -> str | None:\n        return self.file.etag if self.file is not None else None\n"
     if cls.name == "Run":
+        text = text.replace("if TYPE_CHECKING:\n", "if TYPE_CHECKING:\n  from .pending_call import PendingCall\n", 1)
         text += """
     @property
     def text(self) -> str | None:
@@ -410,16 +413,18 @@ def model_helpers(text: str, schemas: dict) -> str:
         return TypeAdapter(model).validate_python(self.output)
 
     @property
-    def pending_approvals(self):
+    def pending_approvals(self) -> list[PendingCall]:
+        from .historical_desktop_pending import HistoricalDesktopPending
         from .pending import Pending
 
-        return self.pending.approvals if isinstance(self.pending, Pending) else []
+        return self.pending.approvals if isinstance(self.pending, (Pending, HistoricalDesktopPending)) else []
 
     @property
-    def pending_calls(self):
+    def pending_calls(self) -> list[PendingCall]:
+        from .historical_desktop_pending import HistoricalDesktopPending
         from .pending import Pending
 
-        return self.pending.calls if isinstance(self.pending, Pending) else []
+        return self.pending.calls if isinstance(self.pending, (Pending, HistoricalDesktopPending)) else []
 """
     return text
 

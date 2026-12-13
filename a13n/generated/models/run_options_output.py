@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -30,6 +30,7 @@ class RunOptionsOutput:
         configuration (None | RunConfigurationOutput | Omit):
         context (None | RequestContext | Omit):
         environment (ExistingRunEnvironmentOutput | FreshRunEnvironmentOutput | None | NoPrimaryEnvironment | Omit):
+
         execution (ExecutionOverride | None | Omit):
         labels (RunOptionsOutputLabels | Omit):
         max_usage (None | Omit | UsageLimit):
@@ -149,15 +150,11 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                configuration_type_0 = RunConfigurationOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            configuration_type_0 = RunConfigurationOutput.from_dict(data)
 
-                return configuration_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RunConfigurationOutput | Omit | None, data)
+            return configuration_type_0
 
         configuration = _parse_configuration(d.pop("configuration", OMIT))
 
@@ -166,15 +163,11 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                context_type_0 = RequestContext.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            context_type_0 = RequestContext.from_dict(data)
 
-                return context_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RequestContext | Omit | None, data)
+            return context_type_0
 
         context = _parse_context(d.pop("context", OMIT))
 
@@ -185,33 +178,28 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "27847c29215a")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_run_environment_output_type_0 = FreshRunEnvironmentOutput.from_dict(data)
 
                 return componentsschemas_run_environment_output_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_run_environment_output_type_1 = ExistingRunEnvironmentOutput.from_dict(data)
 
                 return componentsschemas_run_environment_output_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 2:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_run_environment_output_type_2 = NoPrimaryEnvironment.from_dict(data)
 
                 return componentsschemas_run_environment_output_type_2
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(
-                ExistingRunEnvironmentOutput | FreshRunEnvironmentOutput | NoPrimaryEnvironment | Omit | None, data
-            )
+            raise ValueError("Value does not match its Service union branch")
 
         environment = _parse_environment(d.pop("environment", OMIT))
 
@@ -220,15 +208,11 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                execution_type_0 = ExecutionOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            execution_type_0 = ExecutionOverride.from_dict(data)
 
-                return execution_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExecutionOverride | Omit | None, data)
+            return execution_type_0
 
         execution = _parse_execution(d.pop("execution", OMIT))
 
@@ -244,15 +228,11 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                max_usage_type_0 = UsageLimit.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            max_usage_type_0 = UsageLimit.from_dict(data)
 
-                return max_usage_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Omit | UsageLimit | None, data)
+            return max_usage_type_0
 
         max_usage = _parse_max_usage(d.pop("max_usage", OMIT))
 
@@ -261,15 +241,11 @@ class RunOptionsOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                overrides_type_0 = AgentOverrideOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            overrides_type_0 = AgentOverrideOutput.from_dict(data)
 
-                return overrides_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentOverrideOutput | Omit | None, data)
+            return overrides_type_0
 
         overrides = _parse_overrides(d.pop("overrides", OMIT))
 

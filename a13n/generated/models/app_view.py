@@ -8,6 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.frontend_view import FrontendView
+    from ..models.provider_type_ref import ProviderTypeRef
 
 
 T = TypeVar("T", bound="AppView")
@@ -23,6 +24,7 @@ class AppView:
         factory_keys (list[str]):
         frontend (FrontendView | None):
         name (str):
+        provider_types (list[ProviderTypeRef]):
         version (str):
     """
 
@@ -32,6 +34,7 @@ class AppView:
     factory_keys: list[str]
     frontend: FrontendView | None
     name: str
+    provider_types: list[ProviderTypeRef]
     version: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -54,6 +57,11 @@ class AppView:
 
         name = self.name
 
+        provider_types = []
+        for provider_types_item_data in self.provider_types:
+            provider_types_item = provider_types_item_data.to_dict()
+            provider_types.append(provider_types_item)
+
         version = self.version
 
         field_dict: dict[str, Any] = {}
@@ -66,6 +74,7 @@ class AppView:
                 "factory_keys": factory_keys,
                 "frontend": frontend,
                 "name": name,
+                "provider_types": provider_types,
                 "version": version,
             }
         )
@@ -75,6 +84,7 @@ class AppView:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.frontend_view import FrontendView
+        from ..models.provider_type_ref import ProviderTypeRef
 
         d = dict(src_dict)
         app_id = d.pop("app_id")
@@ -88,19 +98,22 @@ class AppView:
         def _parse_frontend(data: object) -> FrontendView | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                frontend_type_0 = FrontendView.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            frontend_type_0 = FrontendView.from_dict(data)
 
-                return frontend_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FrontendView | None, data)
+            return frontend_type_0
 
         frontend = _parse_frontend(d.pop("frontend"))
 
         name = d.pop("name")
+
+        provider_types = []
+        _provider_types = d.pop("provider_types")
+        for provider_types_item_data in _provider_types:
+            provider_types_item = ProviderTypeRef.from_dict(provider_types_item_data)
+
+            provider_types.append(provider_types_item)
 
         version = d.pop("version")
 
@@ -111,6 +124,7 @@ class AppView:
             factory_keys=factory_keys,
             frontend=frontend,
             name=name,
+            provider_types=provider_types,
             version=version,
         )
 

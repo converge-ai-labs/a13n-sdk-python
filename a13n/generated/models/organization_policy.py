@@ -113,15 +113,11 @@ class OrganizationPolicy:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                history_type_0 = AutomaticOrganizationHistory.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            history_type_0 = AutomaticOrganizationHistory.from_dict(data)
 
-                return history_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AutomaticOrganizationHistory | Omit | None, data)
+            return history_type_0
 
         history = _parse_history(d.pop("history", OMIT))
 
@@ -146,19 +142,22 @@ class OrganizationPolicy:
         def _parse_trigger(data: object) -> AnyChangeTrigger | ChangeCountTrigger | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "bfc91e005410")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 trigger_type_0 = AnyChangeTrigger.from_dict(data)
 
                 return trigger_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            trigger_type_1 = ChangeCountTrigger.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                trigger_type_1 = ChangeCountTrigger.from_dict(data)
 
-            return trigger_type_1
+                return trigger_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         trigger = _parse_trigger(d.pop("trigger", OMIT))
 

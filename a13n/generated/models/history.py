@@ -122,9 +122,10 @@ class History:
 
         omitted_sources = d.pop("omitted_sources", OMIT)
 
-        source = cast(Literal["temporary"] | Omit, d.pop("source", OMIT))
-        if source != "temporary" and not isinstance(source, Omit):
-            raise ValueError(f"source must match const 'temporary', got '{source}'")
+        source = d.pop("source", OMIT)
+        if not isinstance(source, Omit) and (source != "temporary" or type(source) is not str):
+            raise ValueError("source does not match its Service const")
+        source = cast(Literal["temporary"] | Omit, source)
 
         temporary = d.pop("temporary", OMIT)
 

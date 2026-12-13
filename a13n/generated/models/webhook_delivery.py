@@ -104,15 +104,11 @@ class WebhookDelivery:
         def _parse_delivered_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                delivered_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            delivered_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return delivered_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return delivered_at_type_0
 
         delivered_at = _parse_delivered_at(d.pop("delivered_at"))
 

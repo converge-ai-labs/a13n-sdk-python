@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -88,15 +88,11 @@ class BrowserResizeResult:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                actual_type_0 = BrowserSize.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            actual_type_0 = BrowserSize.from_dict(data)
 
-                return actual_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserSize | Omit | None, data)
+            return actual_type_0
 
         actual = _parse_actual(d.pop("actual", OMIT))
 
@@ -105,15 +101,11 @@ class BrowserResizeResult:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                display_type_0 = BrowserSize.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            display_type_0 = BrowserSize.from_dict(data)
 
-                return display_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserSize | Omit | None, data)
+            return display_type_0
 
         display = _parse_display(d.pop("display", OMIT))
 

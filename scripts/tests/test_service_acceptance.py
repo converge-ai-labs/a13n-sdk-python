@@ -12,18 +12,19 @@ sys.modules[SPEC.name] = service_acceptance
 SPEC.loader.exec_module(service_acceptance)
 
 
-@pytest.mark.parametrize(
-    "missing",
-    [
-        "A13N_SERVICE_URL",
-        "A13N_API_KEY",
-        "A13N_AGENT",
-        "A13N_CLIENT_TOOL_AGENT",
-        "A13N_ASYNC_TOOL_AGENT",
-    ],
+FIXTURE_ENV = (
+    "A13N_SERVICE_URL",
+    "A13N_API_KEY",
+    "A13N_AGENT",
+    "A13N_CLIENT_TOOL_AGENT",
+    "A13N_ASYNC_TOOL_AGENT",
+    "A13N_LOGIN_CREDENTIALS_FILE",
 )
+
+
+@pytest.mark.parametrize("missing", FIXTURE_ENV)
 def test_acceptance_requires_explicit_fixture_environment(monkeypatch, missing):
-    for name in ("A13N_SERVICE_URL", "A13N_API_KEY", "A13N_AGENT", "A13N_CLIENT_TOOL_AGENT", "A13N_ASYNC_TOOL_AGENT"):
+    for name in FIXTURE_ENV:
         monkeypatch.setenv(name, "fixture")
     monkeypatch.delenv(missing)
     with pytest.raises(RuntimeError, match=missing):

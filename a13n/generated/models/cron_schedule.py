@@ -50,9 +50,10 @@ class CronSchedule:
 
         timezone = d.pop("timezone")
 
-        type_ = cast(Literal["cron"] | Omit, d.pop("type", OMIT))
-        if type_ != "cron" and not isinstance(type_, Omit):
-            raise ValueError(f"type must match const 'cron', got '{type_}'")
+        type_ = d.pop("type", OMIT)
+        if not isinstance(type_, Omit) and (type_ != "cron" or type(type_) is not str):
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["cron"] | Omit, type_)
 
         cron_schedule = cls(
             expression=expression,

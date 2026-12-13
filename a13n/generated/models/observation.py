@@ -160,15 +160,11 @@ class Observation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                last_sample_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            last_sample_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return last_sample_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return last_sample_at_type_0
 
         last_sample_at = _parse_last_sample_at(d.pop("last_sample_at", OMIT))
 
@@ -177,15 +173,11 @@ class Observation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                received_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            received_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return received_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return received_at_type_0
 
         received_at = _parse_received_at(d.pop("received_at", OMIT))
 
@@ -194,15 +186,11 @@ class Observation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                sample_type_0 = MetricsSample.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            sample_type_0 = MetricsSample.from_dict(data)
 
-                return sample_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MetricsSample | Omit | None, data)
+            return sample_type_0
 
         sample = _parse_sample(d.pop("sample", OMIT))
 
@@ -220,15 +208,11 @@ class Observation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                system_info_type_0 = SystemInfo.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            system_info_type_0 = SystemInfo.from_dict(data)
 
-                return system_info_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SystemInfo | Omit | None, data)
+            return system_info_type_0
 
         system_info = _parse_system_info(d.pop("system_info", OMIT))
 

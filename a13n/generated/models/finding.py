@@ -231,15 +231,11 @@ class Finding:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                closed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            closed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return closed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return closed_at_type_0
 
         closed_at = _parse_closed_at(d.pop("closed_at", OMIT))
 

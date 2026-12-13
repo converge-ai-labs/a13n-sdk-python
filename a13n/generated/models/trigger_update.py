@@ -65,27 +65,28 @@ class TriggerUpdate:
         def _parse_target(data: object) -> EventThreadTarget | ExistingThreadTarget | StoreOnly | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "fe2574e912c9")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_target_type_0 = StoreOnly.from_dict(data)
 
                 return componentsschemas_target_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_target_type_1 = EventThreadTarget.from_dict(data)
 
                 return componentsschemas_target_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
+            if branch == 2:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_target_type_2 = ExistingThreadTarget.from_dict(data)
 
-            return componentsschemas_target_type_2
+                return componentsschemas_target_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         target = _parse_target(d.pop("target", OMIT))
 

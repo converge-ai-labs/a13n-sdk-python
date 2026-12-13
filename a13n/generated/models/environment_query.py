@@ -74,19 +74,22 @@ class EnvironmentQuery:
         end = d.pop("end")
 
         def _parse_metric(data: object) -> EnvironmentQueryMetricType0 | EnvironmentQueryMetricType1:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "f2c52b39bbd0")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 metric_type_0 = EnvironmentQueryMetricType0(data)
 
                 return metric_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, str):
-                raise TypeError()
-            metric_type_1 = EnvironmentQueryMetricType1(data)
+            if branch == 1:
+                if not isinstance(data, str):
+                    raise ValueError("Value does not match its Service union branch")
+                metric_type_1 = EnvironmentQueryMetricType1(data)
 
-            return metric_type_1
+                return metric_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         metric = _parse_metric(d.pop("metric"))
 

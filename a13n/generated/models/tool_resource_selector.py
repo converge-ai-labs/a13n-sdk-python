@@ -41,9 +41,10 @@ class ToolResourceSelector:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["web_provider"], d.pop("kind"))
-        if kind != "web_provider":
-            raise ValueError(f"kind must match const 'web_provider', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "web_provider" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["web_provider"], kind)
 
         operation = WebOperation(d.pop("operation"))
 

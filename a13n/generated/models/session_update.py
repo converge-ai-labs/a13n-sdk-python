@@ -105,15 +105,11 @@ class SessionUpdate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                origin_type_0 = SessionOrigin.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            origin_type_0 = SessionOrigin.from_dict(data)
 
-                return origin_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionOrigin | Omit | None, data)
+            return origin_type_0
 
         origin = _parse_origin(d.pop("origin", OMIT))
 

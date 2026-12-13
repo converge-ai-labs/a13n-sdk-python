@@ -34,9 +34,10 @@ class NoPrimaryEnvironment:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["none"], d.pop("mode"))
-        if mode != "none":
-            raise ValueError(f"mode must match const 'none', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "none" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["none"], mode)
 
         no_primary_environment = cls(
             mode=mode,

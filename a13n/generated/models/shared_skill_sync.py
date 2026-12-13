@@ -48,9 +48,10 @@ class SharedSkillSync:
         d = dict(src_dict)
         cleanup = d.pop("cleanup", OMIT)
 
-        mode = cast(Literal["shared"] | Omit, d.pop("mode", OMIT))
-        if mode != "shared" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'shared', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "shared" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["shared"] | Omit, mode)
 
         overwrite = d.pop("overwrite", OMIT)
 

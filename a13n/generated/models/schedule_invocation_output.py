@@ -134,15 +134,11 @@ class ScheduleInvocationOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                browser_binding_type_0 = BrowserBinding.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            browser_binding_type_0 = BrowserBinding.from_dict(data)
 
-                return browser_binding_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserBinding | Omit | None, data)
+            return browser_binding_type_0
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
 

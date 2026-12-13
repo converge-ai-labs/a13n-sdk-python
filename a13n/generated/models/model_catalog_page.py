@@ -71,19 +71,22 @@ class ModelCatalogPage:
         for items_item_data in _items:
 
             def _parse_items_item(data: object) -> CatalogModel | ModelSummary:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "8c41fe78d8fa")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     items_item_type_0 = ModelSummary.from_dict(data)
 
                     return items_item_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                items_item_type_1 = CatalogModel.from_dict(data)
+                if branch == 1:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    items_item_type_1 = CatalogModel.from_dict(data)
 
-                return items_item_type_1
+                    return items_item_type_1
+                raise ValueError("Value does not match its Service union branch")
 
             items_item = _parse_items_item(items_item_data)
 

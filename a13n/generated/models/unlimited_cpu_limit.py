@@ -33,9 +33,10 @@ class UnlimitedCpuLimit:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["unlimited"], d.pop("kind"))
-        if kind != "unlimited":
-            raise ValueError(f"kind must match const 'unlimited', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "unlimited" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["unlimited"], kind)
 
         unlimited_cpu_limit = cls(
             kind=kind,

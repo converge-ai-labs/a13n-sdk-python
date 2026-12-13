@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Shared input selection for local imports and automatic proposals.
 files='{
+  "service-100-contract/item-patches.json": "packages/a13n-stream-protocol/tests/fixtures/item-patches.json",
   "sdk-overlay.json": "proto/a13n-service/sdk-overlay.json",
   "service-100-contract/realtime-stream.schema.json": "proto/a13n-service/realtime-stream.schema.json",
   "service-100-contract/openapi.json": "proto/a13n-service/openapi.json",

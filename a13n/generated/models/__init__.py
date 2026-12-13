@@ -113,6 +113,7 @@ __all__ = [
     "BrowserCreate",
     "BrowserCreateRecipe",
     "BrowserPage",
+    "BrowserProviderAvailability",
     "BrowserResizeResult",
     "BrowserResizeResultStatus",
     "BrowserSize",
@@ -327,6 +328,7 @@ __all__ = [
     "EnvironmentViewDesktopPreview",
     "EnvironmentViewKind",
     "EnvironmentViewMetricsLabels",
+    "EnvironmentViewProviderAvailability",
     "ErrorBody",
     "ErrorBodyDetails",
     "ErrorCode",
@@ -691,11 +693,13 @@ __all__ = [
     "PromQLQuery",
     "Provider",
     "ProviderAuthorizationRequest",
+    "ProviderAvailability",
     "ProviderConfig",
     "ProviderCreate",
     "ProviderCreateConfig",
     "ProviderCreateCredentialType0",
     "ProviderCreateExtraHeaders",
+    "ProviderKind",
     "ProviderModel",
     "ProviderPage",
     "ProviderReference",
@@ -708,6 +712,7 @@ __all__ = [
     "ProviderTypeEnvironmentSchemaType0",
     "ProviderTypeModelApiLabelsType0",
     "ProviderTypePage",
+    "ProviderTypeRef",
     "ProviderTypeSettingsSchemasType0",
     "ProviderTypeSettingsSchemasType0AdditionalProperty",
     "ProviderUpdate",
@@ -1046,7 +1051,6 @@ __all__ = [
     "VercelOptions",
     "VercelOptionsRequest",
     "VideoInputPolicy",
-    "VideoUrlType",
     "ViewportSize",
     "VmBackend",
     "VmIsolation",
@@ -1190,6 +1194,7 @@ if TYPE_CHECKING:
     from .browser_create import BrowserCreate as BrowserCreate
     from .browser_create_recipe import BrowserCreateRecipe as BrowserCreateRecipe
     from .browser_page import BrowserPage as BrowserPage
+    from .browser_provider_availability import BrowserProviderAvailability as BrowserProviderAvailability
     from .browser_resize_result import BrowserResizeResult as BrowserResizeResult
     from .browser_resize_result_status import BrowserResizeResultStatus as BrowserResizeResultStatus
     from .browser_size import BrowserSize as BrowserSize
@@ -1414,6 +1419,9 @@ if TYPE_CHECKING:
     from .environment_view_desktop_preview import EnvironmentViewDesktopPreview as EnvironmentViewDesktopPreview
     from .environment_view_kind import EnvironmentViewKind as EnvironmentViewKind
     from .environment_view_metrics_labels import EnvironmentViewMetricsLabels as EnvironmentViewMetricsLabels
+    from .environment_view_provider_availability import (
+        EnvironmentViewProviderAvailability as EnvironmentViewProviderAvailability,
+    )
     from .error_body import ErrorBody as ErrorBody
     from .error_body_details import ErrorBodyDetails as ErrorBodyDetails
     from .error_code import ErrorCode as ErrorCode
@@ -1794,11 +1802,13 @@ if TYPE_CHECKING:
     from .prom_ql_query import PromQLQuery as PromQLQuery
     from .provider import Provider as Provider
     from .provider_authorization_request import ProviderAuthorizationRequest as ProviderAuthorizationRequest
+    from .provider_availability import ProviderAvailability as ProviderAvailability
     from .provider_config import ProviderConfig as ProviderConfig
     from .provider_create import ProviderCreate as ProviderCreate
     from .provider_create_config import ProviderCreateConfig as ProviderCreateConfig
     from .provider_create_credential_type_0 import ProviderCreateCredentialType0 as ProviderCreateCredentialType0
     from .provider_create_extra_headers import ProviderCreateExtraHeaders as ProviderCreateExtraHeaders
+    from .provider_kind import ProviderKind as ProviderKind
     from .provider_model import ProviderModel as ProviderModel
     from .provider_page import ProviderPage as ProviderPage
     from .provider_reference import ProviderReference as ProviderReference
@@ -1819,6 +1829,7 @@ if TYPE_CHECKING:
         ProviderTypeModelApiLabelsType0 as ProviderTypeModelApiLabelsType0,
     )
     from .provider_type_page import ProviderTypePage as ProviderTypePage
+    from .provider_type_ref import ProviderTypeRef as ProviderTypeRef
     from .provider_type_settings_schemas_type_0 import (
         ProviderTypeSettingsSchemasType0 as ProviderTypeSettingsSchemasType0,
     )
@@ -2179,7 +2190,6 @@ if TYPE_CHECKING:
     from .vercel_options import VercelOptions as VercelOptions
     from .vercel_options_request import VercelOptionsRequest as VercelOptionsRequest
     from .video_input_policy import VideoInputPolicy as VideoInputPolicy
-    from .video_url_type import VideoUrlType as VideoUrlType
     from .viewport_size import ViewportSize as ViewportSize
     from .vm_backend import VmBackend as VmBackend
     from .vm_isolation import VmIsolation as VmIsolation
@@ -2308,6 +2318,7 @@ _MODULES = {
     "BrowserCreate": "browser_create",
     "BrowserCreateRecipe": "browser_create_recipe",
     "BrowserPage": "browser_page",
+    "BrowserProviderAvailability": "browser_provider_availability",
     "BrowserResizeResult": "browser_resize_result",
     "BrowserResizeResultStatus": "browser_resize_result_status",
     "BrowserSize": "browser_size",
@@ -2522,6 +2533,7 @@ _MODULES = {
     "EnvironmentViewDesktopPreview": "environment_view_desktop_preview",
     "EnvironmentViewKind": "environment_view_kind",
     "EnvironmentViewMetricsLabels": "environment_view_metrics_labels",
+    "EnvironmentViewProviderAvailability": "environment_view_provider_availability",
     "ErrorBody": "error_body",
     "ErrorBodyDetails": "error_body_details",
     "ErrorCode": "error_code",
@@ -2886,11 +2898,13 @@ _MODULES = {
     "PromQLQuery": "prom_ql_query",
     "Provider": "provider",
     "ProviderAuthorizationRequest": "provider_authorization_request",
+    "ProviderAvailability": "provider_availability",
     "ProviderConfig": "provider_config",
     "ProviderCreate": "provider_create",
     "ProviderCreateConfig": "provider_create_config",
     "ProviderCreateCredentialType0": "provider_create_credential_type_0",
     "ProviderCreateExtraHeaders": "provider_create_extra_headers",
+    "ProviderKind": "provider_kind",
     "ProviderModel": "provider_model",
     "ProviderPage": "provider_page",
     "ProviderReference": "provider_reference",
@@ -2903,6 +2917,7 @@ _MODULES = {
     "ProviderTypeEnvironmentSchemaType0": "provider_type_environment_schema_type_0",
     "ProviderTypeModelApiLabelsType0": "provider_type_model_api_labels_type_0",
     "ProviderTypePage": "provider_type_page",
+    "ProviderTypeRef": "provider_type_ref",
     "ProviderTypeSettingsSchemasType0": "provider_type_settings_schemas_type_0",
     "ProviderTypeSettingsSchemasType0AdditionalProperty": "provider_type_settings_schemas_type_0_additional_property",
     "ProviderUpdate": "provider_update",
@@ -3241,7 +3256,6 @@ _MODULES = {
     "VercelOptions": "vercel_options",
     "VercelOptionsRequest": "vercel_options_request",
     "VideoInputPolicy": "video_input_policy",
-    "VideoUrlType": "video_url_type",
     "ViewportSize": "viewport_size",
     "VmBackend": "vm_backend",
     "VmIsolation": "vm_isolation",

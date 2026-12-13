@@ -34,9 +34,10 @@ class Approve:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["approve"], d.pop("action"))
-        if action != "approve":
-            raise ValueError(f"action must match const 'approve', got '{action}'")
+        action = d.pop("action")
+        if action != "approve" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["approve"], action)
 
         approve = cls(
             action=action,

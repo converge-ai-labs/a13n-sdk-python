@@ -39,9 +39,10 @@ class ToolTrigger:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["tool"], d.pop("kind"))
-        if kind != "tool":
-            raise ValueError(f"kind must match const 'tool', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "tool" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["tool"], kind)
 
         tool_id = d.pop("tool_id")
 

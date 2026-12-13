@@ -64,9 +64,10 @@ class RangeQuery:
 
         step = d.pop("step")
 
-        kind = cast(Literal["range"] | Omit, d.pop("kind", OMIT))
-        if kind != "range" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'range', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "range" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["range"] | Omit, kind)
 
         range_query = cls(
             end=end,

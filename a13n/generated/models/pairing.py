@@ -133,15 +133,11 @@ class Pairing:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                device_type_0 = DeviceClaim.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            device_type_0 = DeviceClaim.from_dict(data)
 
-                return device_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DeviceClaim | Omit | None, data)
+            return device_type_0
 
         device = _parse_device(d.pop("device", OMIT))
 

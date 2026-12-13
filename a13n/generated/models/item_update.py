@@ -106,9 +106,10 @@ class ItemUpdate:
         else:
             fields = ItemFields.from_dict(_fields)
 
-        op = cast(Literal["update"] | Omit, d.pop("op", OMIT))
-        if op != "update" and not isinstance(op, Omit):
-            raise ValueError(f"op must match const 'update', got '{op}'")
+        op = d.pop("op", OMIT)
+        if not isinstance(op, Omit) and (op != "update" or type(op) is not str):
+            raise ValueError("op does not match its Service const")
+        op = cast(Literal["update"] | Omit, op)
 
         _set_ = d.pop("set", OMIT)
         set_: ItemUpdateSet | Omit

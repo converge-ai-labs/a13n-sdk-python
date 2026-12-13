@@ -8,7 +8,7 @@ import pytest
 from a13n.display import apply_item_patch
 from a13n.types import Item, ItemPatch
 
-VECTORS = json.loads(Path(__file__).with_name("fixtures").joinpath("item-patches.json").read_bytes())
+VECTORS = json.loads((Path(__file__).parents[1] / "contract/service-100-contract/item-patches.json").read_bytes())
 
 
 @pytest.mark.parametrize("vector", VECTORS, ids=["retained", "full"])

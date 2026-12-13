@@ -72,15 +72,11 @@ class SkillOverride:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                trigger_override_type_0 = SkillTriggerOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            trigger_override_type_0 = SkillTriggerOverride.from_dict(data)
 
-                return trigger_override_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SkillTriggerOverride | Omit | None, data)
+            return trigger_override_type_0
 
         trigger_override = _parse_trigger_override(d.pop("trigger_override", OMIT))
 

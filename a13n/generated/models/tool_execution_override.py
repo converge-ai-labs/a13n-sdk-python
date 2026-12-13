@@ -65,15 +65,11 @@ class ToolExecutionOverride:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                mode_type_0 = ToolExecutionOverrideModeType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            mode_type_0 = ToolExecutionOverrideModeType0(data)
 
-                return mode_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ToolExecutionOverrideModeType0 | Omit | None, data)
+            return mode_type_0
 
         mode = _parse_mode(d.pop("mode", OMIT))
 

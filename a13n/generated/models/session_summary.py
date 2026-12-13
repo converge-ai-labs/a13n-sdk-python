@@ -80,9 +80,10 @@ class SessionSummary:
 
         workspace_id = d.pop("workspace_id")
 
-        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
-        if view != "compact" and not isinstance(view, Omit):
-            raise ValueError(f"view must match const 'compact', got '{view}'")
+        view = d.pop("view", OMIT)
+        if not isinstance(view, Omit) and (view != "compact" or type(view) is not str):
+            raise ValueError("view does not match its Service const")
+        view = cast(Literal["compact"] | Omit, view)
 
         session_summary = cls(
             created_at=created_at,

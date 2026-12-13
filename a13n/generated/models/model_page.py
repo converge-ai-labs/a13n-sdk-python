@@ -87,15 +87,11 @@ class ModelPage:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                pricing_status_by_key_type_0 = ModelPagePricingStatusByKeyType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            pricing_status_by_key_type_0 = ModelPagePricingStatusByKeyType0.from_dict(data)
 
-                return pricing_status_by_key_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelPagePricingStatusByKeyType0 | Omit | None, data)
+            return pricing_status_by_key_type_0
 
         pricing_status_by_key = _parse_pricing_status_by_key(d.pop("pricing_status_by_key", OMIT))
 

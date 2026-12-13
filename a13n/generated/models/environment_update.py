@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -85,15 +85,11 @@ class EnvironmentUpdate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                idle_policy_type_0 = IdlePolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            idle_policy_type_0 = IdlePolicy.from_dict(data)
 
-                return idle_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(IdlePolicy | Omit | None, data)
+            return idle_policy_type_0
 
         idle_policy = _parse_idle_policy(d.pop("idle_policy", OMIT))
 

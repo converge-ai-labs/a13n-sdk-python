@@ -135,15 +135,11 @@ class AgentReviewer:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                model_settings_type_0 = AgentReviewerModelSettingsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            model_settings_type_0 = AgentReviewerModelSettingsType0.from_dict(data)
 
-                return model_settings_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentReviewerModelSettingsType0 | Omit | None, data)
+            return model_settings_type_0
 
         model_settings = _parse_model_settings(d.pop("model_settings", OMIT))
 

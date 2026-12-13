@@ -226,15 +226,18 @@ class NewThread:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "0088f9302a66")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_browser_binding_input_input_type_1 = BrowserBinding.from_dict(data)
 
                 return componentsschemas_browser_binding_input_input_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(BrowserBinding | str | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         browser_binding = _parse_browser_binding(d.pop("browser_binding", OMIT))
 
@@ -245,15 +248,18 @@ class NewThread:
             for componentsschemas_browser_bindings_input_input_item_data in _browser_bindings:
 
                 def _parse_componentsschemas_browser_bindings_input_input_item(data: object) -> BrowserBinding | str:
-                    try:
+                    from a13n._union import choose_union
+
+                    branch = choose_union(data, "944e10f4d832")
+                    if branch == 0:
+                        return cast(str, data)
+                    if branch == 1:
                         if not isinstance(data, dict):
-                            raise TypeError()
+                            raise ValueError("Value does not match its Service union branch")
                         componentsschemas_browser_binding_input_input_type_1 = BrowserBinding.from_dict(data)
 
                         return componentsschemas_browser_binding_input_input_type_1
-                    except (TypeError, ValueError, AttributeError, KeyError):
-                        pass
-                    return cast(BrowserBinding | str, data)
+                    raise ValueError("Value does not match its Service union branch")
 
                 componentsschemas_browser_bindings_input_input_item = (
                     _parse_componentsschemas_browser_bindings_input_input_item(
@@ -286,21 +292,18 @@ class NewThread:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                execution_type_0 = ExecutionOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            execution_type_0 = ExecutionOverride.from_dict(data)
 
-                return execution_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExecutionOverride | Omit | None, data)
+            return execution_type_0
 
         execution = _parse_execution(d.pop("execution", OMIT))
 
-        kind = cast(Literal["message"] | Omit, d.pop("kind", OMIT))
-        if kind != "message" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'message', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "message" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["message"] | Omit, kind)
 
         _mcp_headers = d.pop("mcp_headers", OMIT)
         mcp_headers: McpHeaders | Omit
@@ -341,15 +344,11 @@ class NewThread:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                session_type_0 = SessionCreate.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            session_type_0 = SessionCreate.from_dict(data)
 
-                return session_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionCreate | Omit | None, data)
+            return session_type_0
 
         session = _parse_session(d.pop("session", OMIT))
 

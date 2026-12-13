@@ -84,9 +84,10 @@ class ExistingThreadTarget:
 
         instruction = d.pop("instruction", OMIT)
 
-        mode = cast(Literal["thread"] | Omit, d.pop("mode", OMIT))
-        if mode != "thread" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'thread', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "thread" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["thread"] | Omit, mode)
 
         existing_thread_target = cls(
             agent_id=agent_id,

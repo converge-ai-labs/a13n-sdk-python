@@ -58,9 +58,10 @@ class Write:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["write"], d.pop("action"))
-        if action != "write":
-            raise ValueError(f"action must match const 'write', got '{action}'")
+        action = d.pop("action")
+        if action != "write" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["write"], action)
 
         binding = d.pop("binding")
 

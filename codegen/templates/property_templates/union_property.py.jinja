@@ -1,0 +1,120 @@
+{% macro construct(property, source) %}
+def _parse_{{ property.python_name }}(data: object) -> {{ property.get_type_string() | as_unembedded_code }}:
+    {% if PythonCode("None") in property.get_type_strings_in_union(json=True) %}
+    if data is None:
+        return data
+    {% endif %}
+    {% if PythonCode("Unset") in property.get_type_strings_in_union(json=True) %}
+    if isinstance(data, Unset):
+        return data
+    {% endif %}
+    {% set description = property.description.get_untrusted_value() if property.description else "" %}
+    {% set tagged = " [a13n-union:" in description %}
+    {% if tagged %}
+    from a13n._union import choose_union
+
+    {% set key = description.split(" [a13n-union:")[-1].split("]")[0] %}
+    # union-branches: {{ key }}, {{ property.inner_properties | length }}
+    branch = choose_union(data, "{{ key }}")
+    {% endif %}
+    {% set ns = namespace(non_null=0, constructed=false) %}
+    {% for inner_property in property.inner_properties %}
+        {% if inner_property.get_instance_type_string() == PythonCode("None") %}
+        {% continue %}
+        {% endif %}
+        {% set ns.non_null = ns.non_null + 1 %}
+        {% import "property_templates/" + inner_property.template as inner_template %}
+        {% if not tagged and not inner_template.construct %}
+        {% continue %}
+        {% endif %}
+        {% set ns.constructed = true %}
+        {% set indent = 4 %}
+        {% if tagged %}
+    if branch == {{ loop.index0 }}:
+        {% set indent = 8 %}
+        {% endif %}
+        {% if inner_template.check_type_for_construct %}
+{{ ('if not ' + inner_template.check_type_for_construct(inner_property, "data") + ':') | indent(indent, true) }}
+{{ 'raise ValueError("Value does not match its Service union branch")' | indent(indent + 4, true) }}
+        {% endif %}
+        {% if inner_template.construct %}
+{{ inner_template.construct(inner_property, "data") | indent(indent, true) }}
+{{ ('return ' + inner_property.python_name) | indent(indent, true) }}
+        {% else %}
+{{ ('return cast(' + (inner_property.get_type_string() | as_unembedded_code) + ', data)') | indent(indent, true) }}
+        {% endif %}
+    {% endfor %}
+    {% if not tagged and ns.non_null > 1 and ns.constructed %}
+    # missing-union-policy: {{ property.python_name }}
+    {% endif %}
+    {% if not tagged and ns.non_null > 0 and not ns.constructed %}
+    return cast({{ property.get_type_string() | as_unembedded_code }}, data)
+    {% endif %}
+    {% if tagged or ns.non_null == 0 %}
+    raise ValueError("Value does not match its Service union branch")
+    {% endif %}
+
+{{ property.python_name }} = _parse_{{ property.python_name }}({{ source }})
+{% endmacro %}
+
+{% macro transform(property, source, destination, declare_type=True, skip_unset=False) %}
+{% set ns = namespace(contains_properties_without_transform = false, contains_modified_properties = not property.required, has_if = false) %}
+{% if declare_type %}{{ destination }}: {{ property.get_type_string(json=True) | as_unembedded_code }}{% endif %}
+
+{% if not property.required and not skip_unset %}
+if isinstance({{ source }}, Unset):
+    {{ destination }} = UNSET
+    {% set ns.has_if = true %}
+{% endif %}
+{% for inner_property in property.inner_properties %}
+    {% import "property_templates/" + inner_property.template as inner_template %}
+    {% if not inner_template.transform %}
+        {% set ns.contains_properties_without_transform = true %}
+        {% continue %}
+    {% else %}
+        {% set ns.contains_modified_properties = true %}
+    {% endif %}
+    {% if not ns.has_if %}
+if isinstance({{ source }}, {{ inner_property.get_instance_type_string() | as_unembedded_code }}):
+        {% set ns.has_if = true %}
+    {% elif not loop.last or ns.contains_properties_without_transform %}
+elif isinstance({{ source }}, {{ inner_property.get_instance_type_string() | as_unembedded_code }}):
+    {% else %}
+else:
+    {% endif %}
+    {{ inner_template.transform(inner_property, source, destination, declare_type=False) | indent(4) }}
+{% endfor %}
+{% if ns.contains_properties_without_transform and ns.contains_modified_properties %}
+else:
+    {{ destination }} = {{ source }}
+{%- elif ns.contains_properties_without_transform %}
+{{ destination }} = {{ source }}
+{%- endif %}
+{% endmacro %}
+
+
+{% macro instance_check(inner_property, source) %}
+{% if inner_property.get_instance_type_string() == PythonCode("None") %}
+if {{ source }} is None:
+{% else %}
+if isinstance({{ source }}, {{ inner_property.get_instance_type_string() | as_unembedded_code }}):
+{% endif %}
+{% endmacro %}
+
+{% macro multipart(property, source, destination) %}
+{% set ns = namespace(has_if = false) %}
+{% for inner_property in property.inner_properties %}
+{% if not ns.has_if %}
+{{ instance_check(inner_property, source) }}
+{% set ns.has_if = true %}
+{% elif not loop.last %}
+
+el{{ instance_check(inner_property, source) }}
+{% else %}
+
+else:
+{% endif %}
+{% import "property_templates/" + inner_property.template as inner_template %}
+    {{ inner_template.multipart(inner_property, source, destination) | indent(4) | trim }}
+{%- endfor -%}
+{% endmacro %}

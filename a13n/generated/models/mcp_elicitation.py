@@ -152,9 +152,10 @@ class McpElicitation:
 
         thread_id = d.pop("thread_id")
 
-        kind = cast(Literal["mcp_elicitation"] | Omit, d.pop("kind", OMIT))
-        if kind != "mcp_elicitation" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'mcp_elicitation', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "mcp_elicitation" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["mcp_elicitation"] | Omit, kind)
 
         def _parse_run_id(data: object) -> str | Omit | None:
             if data is None:
@@ -170,15 +171,11 @@ class McpElicitation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                schema_type_0 = McpElicitationSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            schema_type_0 = McpElicitationSchemaType0.from_dict(data)
 
-                return schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(McpElicitationSchemaType0 | Omit | None, data)
+            return schema_type_0
 
         schema = _parse_schema(d.pop("schema", OMIT))
 

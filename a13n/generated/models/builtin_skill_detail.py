@@ -79,9 +79,10 @@ class BuiltinSkillDetail:
 
             files.append(files_item)
 
-        name = cast(Literal["platform-operations"], d.pop("name"))
-        if name != "platform-operations":
-            raise ValueError(f"name must match const 'platform-operations', got '{name}'")
+        name = d.pop("name")
+        if name != "platform-operations" or type(name) is not str:
+            raise ValueError("name does not match its Service const")
+        name = cast(Literal["platform-operations"], name)
 
         package_digest = d.pop("package_digest")
 

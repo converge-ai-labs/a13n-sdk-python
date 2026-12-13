@@ -41,9 +41,10 @@ class AssetPart:
         d = dict(src_dict)
         asset_id = d.pop("asset_id")
 
-        type_ = cast(Literal["asset"], d.pop("type"))
-        if type_ != "asset":
-            raise ValueError(f"type must match const 'asset', got '{type_}'")
+        type_ = d.pop("type")
+        if type_ != "asset" or type(type_) is not str:
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["asset"], type_)
 
         asset_part = cls(
             asset_id=asset_id,

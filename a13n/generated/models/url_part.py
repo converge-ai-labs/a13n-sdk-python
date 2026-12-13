@@ -39,9 +39,10 @@ class UrlPart:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        type_ = cast(Literal["url"], d.pop("type"))
-        if type_ != "url":
-            raise ValueError(f"type must match const 'url', got '{type_}'")
+        type_ = d.pop("type")
+        if type_ != "url" or type(type_) is not str:
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["url"], type_)
 
         url = d.pop("url")
 

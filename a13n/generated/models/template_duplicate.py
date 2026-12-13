@@ -82,15 +82,11 @@ class TemplateDuplicate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                labels_type_0 = TemplateDuplicateLabelsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            labels_type_0 = TemplateDuplicateLabelsType0.from_dict(data)
 
-                return labels_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(TemplateDuplicateLabelsType0 | Omit | None, data)
+            return labels_type_0
 
         labels = _parse_labels(d.pop("labels", OMIT))
 

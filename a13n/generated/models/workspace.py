@@ -101,15 +101,11 @@ class Workspace:
         def _parse_archived_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                archived_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            archived_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return archived_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return archived_at_type_0
 
         archived_at = _parse_archived_at(d.pop("archived_at"))
 

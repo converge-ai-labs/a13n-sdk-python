@@ -42,9 +42,10 @@ class IsolatedSkillSync:
         d = dict(src_dict)
         cache_count = d.pop("cache_count", OMIT)
 
-        mode = cast(Literal["isolated"] | Omit, d.pop("mode", OMIT))
-        if mode != "isolated" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'isolated', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "isolated" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["isolated"] | Omit, mode)
 
         isolated_skill_sync = cls(
             cache_count=cache_count,

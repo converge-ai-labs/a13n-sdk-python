@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -73,30 +73,22 @@ class OccurrenceExecution:
         def _parse_initial_entry_status(data: object) -> EntryStatus | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                initial_entry_status_type_0 = EntryStatus(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            initial_entry_status_type_0 = EntryStatus(data)
 
-                return initial_entry_status_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EntryStatus | None, data)
+            return initial_entry_status_type_0
 
         initial_entry_status = _parse_initial_entry_status(d.pop("initial_entry_status"))
 
         def _parse_initial_run(data: object) -> InitialRun | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                initial_run_type_0 = InitialRun.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            initial_run_type_0 = InitialRun.from_dict(data)
 
-                return initial_run_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(InitialRun | None, data)
+            return initial_run_type_0
 
         initial_run = _parse_initial_run(d.pop("initial_run"))
 

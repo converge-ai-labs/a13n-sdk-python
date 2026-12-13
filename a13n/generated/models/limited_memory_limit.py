@@ -40,9 +40,10 @@ class LimitedMemoryLimit:
         d = dict(src_dict)
         bytes_ = d.pop("bytes")
 
-        kind = cast(Literal["limited"], d.pop("kind"))
-        if kind != "limited":
-            raise ValueError(f"kind must match const 'limited', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "limited" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["limited"], kind)
 
         limited_memory_limit = cls(
             bytes_=bytes_,

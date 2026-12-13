@@ -97,15 +97,11 @@ class ScheduleDuplicate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                labels_type_0 = ScheduleDuplicateLabelsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            labels_type_0 = ScheduleDuplicateLabelsType0.from_dict(data)
 
-                return labels_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ScheduleDuplicateLabelsType0 | Omit | None, data)
+            return labels_type_0
 
         labels = _parse_labels(d.pop("labels", OMIT))
 
@@ -123,15 +119,11 @@ class ScheduleDuplicate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                target_type_0 = ScheduleTarget.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            target_type_0 = ScheduleTarget.from_dict(data)
 
-                return target_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ScheduleTarget | Omit | None, data)
+            return target_type_0
 
         target = _parse_target(d.pop("target", OMIT))
 

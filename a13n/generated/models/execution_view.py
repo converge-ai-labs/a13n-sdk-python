@@ -202,15 +202,11 @@ class ExecutionView:
         def _parse_cancel_requested_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                cancel_requested_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            cancel_requested_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return cancel_requested_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return cancel_requested_at_type_0
 
         cancel_requested_at = _parse_cancel_requested_at(d.pop("cancel_requested_at"))
 
@@ -219,30 +215,22 @@ class ExecutionView:
         def _parse_expires_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                expires_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            expires_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return expires_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return expires_at_type_0
 
         expires_at = _parse_expires_at(d.pop("expires_at"))
 
         def _parse_first_delivered_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                first_delivered_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            first_delivered_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return first_delivered_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return first_delivered_at_type_0
 
         first_delivered_at = _parse_first_delivered_at(d.pop("first_delivered_at"))
 
@@ -261,15 +249,11 @@ class ExecutionView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                completed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            completed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return completed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return completed_at_type_0
 
         completed_at = _parse_completed_at(d.pop("completed_at", OMIT))
 
@@ -296,15 +280,11 @@ class ExecutionView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                external_type_0 = ExternalExecutionView.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            external_type_0 = ExternalExecutionView.from_dict(data)
 
-                return external_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExternalExecutionView | Omit | None, data)
+            return external_type_0
 
         external = _parse_external(d.pop("external", OMIT))
 
@@ -313,15 +293,11 @@ class ExecutionView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                external_kind_type_0 = ExternalExecutionKind(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            external_kind_type_0 = ExternalExecutionKind(data)
 
-                return external_kind_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExternalExecutionKind | Omit | None, data)
+            return external_kind_type_0
 
         external_kind = _parse_external_kind(d.pop("external_kind", OMIT))
 

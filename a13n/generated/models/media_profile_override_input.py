@@ -126,15 +126,11 @@ class MediaProfileOverrideInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                supported_audio_media_types_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_audio_media_types_type_0 = cast(list[str], data)
 
-                return supported_audio_media_types_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return supported_audio_media_types_type_0
 
         supported_audio_media_types = _parse_supported_audio_media_types(d.pop("supported_audio_media_types", OMIT))
 
@@ -143,15 +139,11 @@ class MediaProfileOverrideInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                supported_document_media_types_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_document_media_types_type_0 = cast(list[str], data)
 
-                return supported_document_media_types_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return supported_document_media_types_type_0
 
         supported_document_media_types = _parse_supported_document_media_types(
             d.pop("supported_document_media_types", OMIT)
@@ -162,15 +154,11 @@ class MediaProfileOverrideInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                supported_image_media_types_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_image_media_types_type_0 = cast(list[str], data)
 
-                return supported_image_media_types_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return supported_image_media_types_type_0
 
         supported_image_media_types = _parse_supported_image_media_types(d.pop("supported_image_media_types", OMIT))
 
@@ -179,15 +167,11 @@ class MediaProfileOverrideInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                supported_video_media_types_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_video_media_types_type_0 = cast(list[str], data)
 
-                return supported_video_media_types_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return supported_video_media_types_type_0
 
         supported_video_media_types = _parse_supported_video_media_types(d.pop("supported_video_media_types", OMIT))
 

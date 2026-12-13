@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -69,30 +69,22 @@ class ModelPricing:
         def _parse_effective_pricing(data: object) -> ModelPricingEntryOutput | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                effective_pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            effective_pricing_type_0 = ModelPricingEntryOutput.from_dict(data)
 
-                return effective_pricing_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelPricingEntryOutput | None, data)
+            return effective_pricing_type_0
 
         effective_pricing = _parse_effective_pricing(d.pop("effective_pricing"))
 
         def _parse_source(data: object) -> ModelCostQuoteSource | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                source_type_0 = ModelCostQuoteSource(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            source_type_0 = ModelCostQuoteSource(data)
 
-                return source_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelCostQuoteSource | None, data)
+            return source_type_0
 
         source = _parse_source(d.pop("source"))
 

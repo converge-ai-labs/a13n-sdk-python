@@ -83,9 +83,10 @@ class DashboardConfig:
         else:
             refresh_seconds = DashboardConfigRefreshSeconds(_refresh_seconds)
 
-        schema_version = cast(Literal[1] | Omit, d.pop("schema_version", OMIT))
-        if schema_version != 1 and not isinstance(schema_version, Omit):
-            raise ValueError(f"schema_version must match const 1, got '{schema_version}'")
+        schema_version = d.pop("schema_version", OMIT)
+        if not isinstance(schema_version, Omit) and (schema_version != 1 or type(schema_version) is not int):
+            raise ValueError("schema_version does not match its Service const")
+        schema_version = cast(Literal[1] | Omit, schema_version)
 
         dashboard_config = cls(
             panels=panels,

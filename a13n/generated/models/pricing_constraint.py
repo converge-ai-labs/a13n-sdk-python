@@ -100,15 +100,11 @@ class PricingConstraint:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                start_date_type_0 = datetime.date.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            start_date_type_0 = datetime.date.fromisoformat(data)
 
-                return start_date_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.date | Omit | None, data)
+            return start_date_type_0
 
         start_date = _parse_start_date(d.pop("start_date", OMIT))
 

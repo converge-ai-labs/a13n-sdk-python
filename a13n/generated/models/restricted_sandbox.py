@@ -58,9 +58,10 @@ class RestrictedSandbox:
         from ..models.sandbox_grant import SandboxGrant
 
         d = dict(src_dict)
-        mode = cast(Literal["restricted"], d.pop("mode"))
-        if mode != "restricted":
-            raise ValueError(f"mode must match const 'restricted', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "restricted" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["restricted"], mode)
 
         full_disk_read = d.pop("full_disk_read", OMIT)
 

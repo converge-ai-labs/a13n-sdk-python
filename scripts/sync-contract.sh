@@ -27,14 +27,22 @@ if ! contract_inputs_changed "$upstream" "$previous" "$commit"; then
 fi
 
 # Stage the new inputs before modifying the SDK working tree.
-stage=$(mktemp -d)
+stage=$(mktemp -d "$root/.contract-sync.XXXXXXXX")
 trap 'rm -rf "$stage"' EXIT
 jq -n --arg repository "$repository" --arg commit "$commit" '{repository:$repository, commit:$commit, files:{}}' > "$stage/source.json"
 while IFS=$'\t' read -r name source_path; do
   mkdir -p "$stage/$(dirname "$name")"
   git -C "$upstream" show "$commit:$source_path" > "$stage/$name"
-  if [[ "$name" == *.json ]]; then
-    jq -e 'type == "object"' "$stage/$name" >/dev/null || fail "invalid source JSON: $source_path"
+  if [[ "$name" == */item-patches.json ]]; then
+    expected_type=array
+  elif [[ "$name" == *.json ]]; then
+    expected_type=object
+  else
+    expected_type=
+  fi
+  if [[ -n "$expected_type" ]]; then
+    jq -e --arg expected "$expected_type" 'type == $expected' "$stage/$name" >/dev/null \
+      || fail "invalid source JSON: $source_path"
   fi
   jq --arg name "$name" --arg source_path "$source_path" \
     '.files[$name] = {source_path:$source_path}' "$stage/source.json" > "$stage/next.json"
@@ -48,6 +56,10 @@ done < <(jq -r '.files | keys[]' "$stage/source.json")
 # Retire only inputs owned by the previous source manifest, never SDK-local files.
 while IFS= read -r name; do
   rm -f -- "contract/$name"
+  directory=$(dirname "contract/$name")
+  while [[ "$directory" != contract ]] && rmdir -- "$directory" 2>/dev/null; do
+    directory=$(dirname "$directory")
+  done
 done < <(jq -r --slurpfile next "$stage/source.json" \
   '.files | keys[] | select(. as $name | $next[0].files | has($name) | not)' contract/source.json)
 cp "$stage/source.json" contract/source.json
