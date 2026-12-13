@@ -66,35 +66,34 @@ class MessagePayload:
         for content_item_data in _content:
 
             def _parse_content_item(data: object) -> AssetPart | JsonPart | TextPart | UrlPart:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "d19c6087d447")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_part_type_0 = TextPart.from_dict(data)
 
                     return componentsschemas_part_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                try:
+                if branch == 1:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_part_type_1 = AssetPart.from_dict(data)
 
                     return componentsschemas_part_type_1
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                try:
+                if branch == 2:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_part_type_2 = UrlPart.from_dict(data)
 
                     return componentsschemas_part_type_2
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_part_type_3 = JsonPart.from_dict(data)
+                if branch == 3:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    componentsschemas_part_type_3 = JsonPart.from_dict(data)
 
-                return componentsschemas_part_type_3
+                    return componentsschemas_part_type_3
+                raise ValueError("Value does not match its Service union branch")
 
             content_item = _parse_content_item(content_item_data)
 

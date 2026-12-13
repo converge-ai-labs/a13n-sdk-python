@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -87,19 +87,22 @@ class OrganizationRequest:
         model = d.pop("model")
 
         def _parse_target(data: object) -> FileMemoryTarget | SpaceTarget:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "c3f03d3fcc62")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_organization_target_type_0 = FileMemoryTarget.from_dict(data)
 
                 return componentsschemas_organization_target_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_organization_target_type_1 = SpaceTarget.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_organization_target_type_1 = SpaceTarget.from_dict(data)
 
-            return componentsschemas_organization_target_type_1
+                return componentsschemas_organization_target_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         target = _parse_target(d.pop("target"))
 
@@ -108,15 +111,11 @@ class OrganizationRequest:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                history_type_0 = OrganizationHistory.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            history_type_0 = OrganizationHistory.from_dict(data)
 
-                return history_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OrganizationHistory | Omit | None, data)
+            return history_type_0
 
         history = _parse_history(d.pop("history", OMIT))
 

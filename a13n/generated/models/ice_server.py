@@ -64,15 +64,18 @@ class IceServer:
         d = dict(src_dict)
 
         def _parse_urls(data: object) -> list[str] | str:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "fbee1be1d415")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
                 if not isinstance(data, list):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 urls_type_1 = cast(list[str], data)
 
                 return urls_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | str, data)
+            raise ValueError("Value does not match its Service union branch")
 
         urls = _parse_urls(d.pop("urls"))
 

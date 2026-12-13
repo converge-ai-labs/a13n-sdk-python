@@ -81,9 +81,10 @@ class VmIsolation:
 
         memory_mib = d.pop("memory_mib")
 
-        mode = cast(Literal["vm"], d.pop("mode"))
-        if mode != "vm":
-            raise ValueError(f"mode must match const 'vm', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "vm" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["vm"], mode)
 
         _mounts = d.pop("mounts", OMIT)
         mounts: list[VmMount] | Omit = OMIT

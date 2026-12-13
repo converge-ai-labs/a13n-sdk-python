@@ -76,15 +76,11 @@ class OrganizationHistory:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                after_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            after_type_0 = datetime.datetime.fromisoformat(data)
 
-                return after_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return after_type_0
 
         after = _parse_after(d.pop("after", OMIT))
 
@@ -93,15 +89,11 @@ class OrganizationHistory:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                before_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            before_type_0 = datetime.datetime.fromisoformat(data)
 
-                return before_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return before_type_0
 
         before = _parse_before(d.pop("before", OMIT))
 

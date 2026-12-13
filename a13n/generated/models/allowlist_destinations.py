@@ -43,9 +43,10 @@ class AllowlistDestinations:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["allowlist"], d.pop("mode"))
-        if mode != "allowlist":
-            raise ValueError(f"mode must match const 'allowlist', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "allowlist" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["allowlist"], mode)
 
         hosts = cast(list[str], d.pop("hosts", OMIT))
 

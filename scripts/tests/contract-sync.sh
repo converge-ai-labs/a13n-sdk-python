@@ -38,6 +38,8 @@ printf '# Runs\n' > "$upstream/spec/a13n-service/05-runs.md"
 printf '# Facts and delivery\n' > "$upstream/spec/a13n-service/07-facts-and-delivery.md"
 printf '# API\n' > "$upstream/spec/a13n-service/10-api.md"
 printf '{}\n' > "$upstream/proto/a13n-service/sdk-overlay.json"
+mkdir -p "$upstream/packages/a13n-stream-protocol/tests/fixtures"
+printf '[]\n' > "$upstream/packages/a13n-stream-protocol/tests/fixtures/item-patches.json"
 initial=$(commit_source 'Initial Service contract')
 jq -n --arg commit "$initial" '{repository:"converge-ai-labs/agent-foundation",commit:$commit,files:{}}' > "$sdk/contract/source.json"
 while read -r name source; do
@@ -77,7 +79,7 @@ complete=$(commit_source 'Complete authority')
 # The working tree is deliberately dirty: only committed bytes may be imported.
 printf 'uncommitted and invalid JSON' > "$upstream/proto/a13n-service/openapi.json"
 sync "$complete"
-[[ $(jq '.files | length' "$sdk/contract/source.json") == 9 ]]
+[[ $(jq '.files | length' "$sdk/contract/source.json") == 10 ]]
 for retired in openapi.json semantics/api-conventions.md notification-client.schema.json run-stream-event.schema.json fixtures/wire.json \
   semantics/native-streaming-and-notifications.md semantics/queued-submissions.md; do
   [[ ! -e "$sdk/contract/$retired" ]]
@@ -88,6 +90,8 @@ done
 [[ -f "$sdk/contract/service-100-contract/thread-stream.schema.json" && -f "$sdk/contract/service-100-contract/session-stream.schema.json" ]]
 for name in runs facts-and-delivery api; do [[ -f "$sdk/contract/service-100-contract/semantics/$name.md" ]]; done
 cmp "$sdk/contract/service-100-contract/openapi.json" "$work/initial/openapi.json"
+cmp "$sdk/contract/service-100-contract/item-patches.json" "$upstream/packages/a13n-stream-protocol/tests/fixtures/item-patches.json"
+[[ -z $(find "$sdk/contract" -type d -empty -print) ]]
 [[ $(jq -r .commit "$sdk/contract/source.json") == "$complete" ]]
 cp -R "$sdk/contract" "$work/complete"
 # Same-SHA selection extension must import a previously unconsumed schema.
@@ -555,17 +559,17 @@ echo 'Contract sync integration checks passed (offline Git and fake GitHub only)
 # even though all upstream blobs at that SHA already exist and are unchanged.
 fresh
 git -C "$sdk" switch -q main
-jq 'del(.files["service-100-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/eight-inputs.json"
-cp "$work/eight-inputs.json" "$sdk/contract/source.json"
+jq 'del(.files["service-100-contract/session-stream.schema.json"])' "$sdk/contract/source.json" > "$work/nine-inputs.json"
+cp "$work/nine-inputs.json" "$sdk/contract/source.json"
 rm "$sdk/contract/service-100-contract/session-stream.schema.json"
 git -C "$sdk" add -A -- contract
-git -C "$sdk" commit -qm 'Fixture with eight consumed inputs'
+git -C "$sdk" commit -qm 'Fixture with nine consumed inputs'
 git -C "$sdk" push -q origin main
 : > "$TEST_PR_STATE"
 export TEST_GENERATE_FAIL=false
 accepted=$(jq -r .commit "$sdk/contract/source.json")
 propose "$accepted"
-[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 9 ]]
+[[ $(git -C "$sdk" show HEAD:contract/source.json | jq '.files | length') == 10 ]]
 git -C "$sdk" show HEAD:contract/service-100-contract/session-stream.schema.json > "$work/imported-session.json"
 git -C "$upstream" show "$accepted:proto/a13n-service/session-stream.schema.json" > "$work/expected-session.json"
 cmp "$work/imported-session.json" "$work/expected-session.json"

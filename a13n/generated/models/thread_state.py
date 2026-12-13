@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -93,15 +93,11 @@ class ThreadState:
         def _parse_current_run(data: object) -> Run | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                current_run_type_0 = Run.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            current_run_type_0 = Run.from_dict(data)
 
-                return current_run_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Run | None, data)
+            return current_run_type_0
 
         current_run = _parse_current_run(d.pop("current_run"))
 
@@ -115,15 +111,11 @@ class ThreadState:
         def _parse_last_run(data: object) -> Run | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                last_run_type_0 = Run.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            last_run_type_0 = Run.from_dict(data)
 
-                return last_run_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Run | None, data)
+            return last_run_type_0
 
         last_run = _parse_last_run(d.pop("last_run"))
 

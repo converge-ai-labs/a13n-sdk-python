@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -101,15 +101,11 @@ class SkillPolicy:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                instruction_catalog_type_0 = SkillPolicyInstructionCatalogType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            instruction_catalog_type_0 = SkillPolicyInstructionCatalogType0(data)
 
-                return instruction_catalog_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SkillPolicyInstructionCatalogType0 | Omit | None, data)
+            return instruction_catalog_type_0
 
         instruction_catalog = _parse_instruction_catalog(d.pop("instruction_catalog", OMIT))
 

@@ -117,15 +117,11 @@ class EventType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                payload_schema_type_0 = EventTypePayloadSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            payload_schema_type_0 = EventTypePayloadSchemaType0.from_dict(data)
 
-                return payload_schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EventTypePayloadSchemaType0 | Omit | None, data)
+            return payload_schema_type_0
 
         payload_schema = _parse_payload_schema(d.pop("payload_schema", OMIT))
 

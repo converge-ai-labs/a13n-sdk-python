@@ -129,15 +129,11 @@ class AuthorizationStatus:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                expires_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            expires_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return expires_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return expires_at_type_0
 
         expires_at = _parse_expires_at(d.pop("expires_at", OMIT))
 

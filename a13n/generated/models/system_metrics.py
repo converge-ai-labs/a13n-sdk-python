@@ -235,15 +235,11 @@ class SystemMetrics:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                cpu_time_seconds_type_0 = CpuTimeSeconds.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            cpu_time_seconds_type_0 = CpuTimeSeconds.from_dict(data)
 
-                return cpu_time_seconds_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CpuTimeSeconds | Omit | None, data)
+            return cpu_time_seconds_type_0
 
         cpu_time_seconds = _parse_cpu_time_seconds(d.pop("cpu_time_seconds", OMIT))
 
@@ -315,15 +311,11 @@ class SystemMetrics:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                pressure_type_0 = Pressures.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            pressure_type_0 = Pressures.from_dict(data)
 
-                return pressure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Pressures | Omit | None, data)
+            return pressure_type_0
 
         pressure = _parse_pressure(d.pop("pressure", OMIT))
 

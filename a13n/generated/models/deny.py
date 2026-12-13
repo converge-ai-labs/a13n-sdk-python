@@ -46,9 +46,10 @@ class Deny:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["deny"], d.pop("action"))
-        if action != "deny":
-            raise ValueError(f"action must match const 'deny', got '{action}'")
+        action = d.pop("action")
+        if action != "deny" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["deny"], action)
 
         def _parse_reason(data: object) -> str | Omit | None:
             if data is None:

@@ -235,15 +235,11 @@ class RealtimeSessionCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                max_usage_type_0 = UsageLimit.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            max_usage_type_0 = UsageLimit.from_dict(data)
 
-                return max_usage_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Omit | UsageLimit | None, data)
+            return max_usage_type_0
 
         max_usage = _parse_max_usage(d.pop("max_usage", OMIT))
 
@@ -261,15 +257,11 @@ class RealtimeSessionCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                memory_type_0 = SessionMemorySettings.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            memory_type_0 = SessionMemorySettings.from_dict(data)
 
-                return memory_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionMemorySettings | Omit | None, data)
+            return memory_type_0
 
         memory = _parse_memory(d.pop("memory", OMIT))
 

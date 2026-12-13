@@ -200,10 +200,16 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
             params.append(f"{arg}: {annotation}" + (f" = {ast.unparse(default)}" if default else ""))
             call_args.append(f"{arg}={value}")
         call_args.extend(f"{key}=self._bindings[{key!r}]" for key in sorted(bound))
+        device_auth = any("deviceCredential" in requirement for requirement in op.get("security", []))
+        if device_auth:
+            if op["security"] != [{"deviceCredential": []}] or row["workspace_scoped"] or row["pagination"] != "none":
+                raise ValueError(f"Unsupported native device credential policy: {op_id}")
+            params.append("device_credential: str")
         sig = "self" if not params else "self, *, " + ", ".join(params)
         request = f"endpoint.build_request({', '.join(call_args)})"
         meta = f"{tuple(row['success_statuses'])!r}, {row['workspace_scoped']}, {row['retry']!r}"
-        async_call = f"await self._client._request({request}, endpoint._parse_response, {meta})"
+        auth = ", device_credential=device_credential" if device_auth else ""
+        async_call = f"await self._client._request({request}, endpoint._parse_response, {meta}{auth})"
         if op_id in STREAMS:
             if raw:
                 return [
@@ -245,7 +251,7 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
                             and f.target.id == "items"
                             and isinstance(f.annotation, ast.Subscript)
                         ):
-                            item_types.add(typed(ast.unparse(f.annotation.slice)))
+                            item_types.update(typed(option) for option in alternatives(f.annotation.slice))
             if not item_types:
                 raise ValueError(f"Cursor endpoint missing typed items: {op_id}")
             page_args = [

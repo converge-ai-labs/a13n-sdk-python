@@ -70,9 +70,10 @@ class GitHubSource:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["github"], d.pop("kind"))
-        if kind != "github":
-            raise ValueError(f"kind must match const 'github', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "github" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["github"], kind)
 
         repository = d.pop("repository")
 

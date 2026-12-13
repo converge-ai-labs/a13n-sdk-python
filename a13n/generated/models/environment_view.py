@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 
 from ..models.environment_view_desktop_preview import EnvironmentViewDesktopPreview
 from ..models.environment_view_kind import EnvironmentViewKind
+from ..models.environment_view_provider_availability import EnvironmentViewProviderAvailability
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -57,8 +58,11 @@ class EnvironmentView:
         metrics_labels (EnvironmentViewMetricsLabels | Omit):
         preparation_deadline (datetime.datetime | None | Omit):
         preparation_failed_at (datetime.datetime | None | Omit):
+        provider_availability (EnvironmentViewProviderAvailability | Omit):
         reclamation (None | Reclamation | Omit):
         retirement_state (EnvironmentState | None | Omit):
+        supports_destroy (bool | Omit):
+        supports_stop (bool | Omit):
     """
 
     created_at: datetime.datetime
@@ -90,8 +94,11 @@ class EnvironmentView:
     metrics_labels: EnvironmentViewMetricsLabels | Omit = OMIT
     preparation_deadline: datetime.datetime | Omit | None = OMIT
     preparation_failed_at: datetime.datetime | Omit | None = OMIT
+    provider_availability: EnvironmentViewProviderAvailability | Omit = OMIT
     reclamation: Reclamation | Omit | None = OMIT
     retirement_state: EnvironmentState | Omit | None = OMIT
+    supports_destroy: bool | Omit = OMIT
+    supports_stop: bool | Omit = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -226,6 +233,10 @@ class EnvironmentView:
         else:
             preparation_failed_at = self.preparation_failed_at
 
+        provider_availability: str | Omit = OMIT
+        if not isinstance(self.provider_availability, Omit):
+            provider_availability = self.provider_availability.value
+
         reclamation: dict[str, Any] | Omit | None
         if isinstance(self.reclamation, Omit):
             reclamation = OMIT
@@ -241,6 +252,10 @@ class EnvironmentView:
             retirement_state = self.retirement_state.to_dict()
         else:
             retirement_state = self.retirement_state
+
+        supports_destroy = self.supports_destroy
+
+        supports_stop = self.supports_stop
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -287,10 +302,16 @@ class EnvironmentView:
             field_dict["preparation_deadline"] = preparation_deadline
         if preparation_failed_at is not OMIT:
             field_dict["preparation_failed_at"] = preparation_failed_at
+        if provider_availability is not OMIT:
+            field_dict["provider_availability"] = provider_availability
         if reclamation is not OMIT:
             field_dict["reclamation"] = reclamation
         if retirement_state is not OMIT:
             field_dict["retirement_state"] = retirement_state
+        if supports_destroy is not OMIT:
+            field_dict["supports_destroy"] = supports_destroy
+        if supports_stop is not OMIT:
+            field_dict["supports_stop"] = supports_stop
 
         return field_dict
 
@@ -326,15 +347,11 @@ class EnvironmentView:
         def _parse_failure(data: object) -> EnvironmentFailure | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = EnvironmentFailure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = EnvironmentFailure.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EnvironmentFailure | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure"))
 
@@ -345,15 +362,11 @@ class EnvironmentView:
         def _parse_last_used_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                last_used_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            last_used_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return last_used_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return last_used_at_type_0
 
         last_used_at = _parse_last_used_at(d.pop("last_used_at"))
 
@@ -369,15 +382,11 @@ class EnvironmentView:
         def _parse_operation_started_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                operation_started_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            operation_started_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return operation_started_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return operation_started_at_type_0
 
         operation_started_at = _parse_operation_started_at(d.pop("operation_started_at"))
 
@@ -426,15 +435,11 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                client_connection_type_0 = ClientConnectionObservation.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            client_connection_type_0 = ClientConnectionObservation.from_dict(data)
 
-                return client_connection_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ClientConnectionObservation | Omit | None, data)
+            return client_connection_type_0
 
         client_connection = _parse_client_connection(d.pop("client_connection", OMIT))
 
@@ -443,15 +448,11 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                debug_hold_until_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            debug_hold_until_type_0 = datetime.datetime.fromisoformat(data)
 
-                return debug_hold_until_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return debug_hold_until_type_0
 
         debug_hold_until = _parse_debug_hold_until(d.pop("debug_hold_until", OMIT))
 
@@ -467,15 +468,11 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                idle_policy_type_0 = IdlePolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            idle_policy_type_0 = IdlePolicy.from_dict(data)
 
-                return idle_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(IdlePolicy | Omit | None, data)
+            return idle_policy_type_0
 
         idle_policy = _parse_idle_policy(d.pop("idle_policy", OMIT))
 
@@ -484,15 +481,11 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                metrics_application_type_0 = MetricsApplication.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            metrics_application_type_0 = MetricsApplication.from_dict(data)
 
-                return metrics_application_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MetricsApplication | Omit | None, data)
+            return metrics_application_type_0
 
         metrics_application = _parse_metrics_application(d.pop("metrics_application", OMIT))
 
@@ -517,15 +510,11 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                preparation_deadline_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            preparation_deadline_type_0 = datetime.datetime.fromisoformat(data)
 
-                return preparation_deadline_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return preparation_deadline_type_0
 
         preparation_deadline = _parse_preparation_deadline(d.pop("preparation_deadline", OMIT))
 
@@ -534,32 +523,31 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                preparation_failed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            preparation_failed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return preparation_failed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return preparation_failed_at_type_0
 
         preparation_failed_at = _parse_preparation_failed_at(d.pop("preparation_failed_at", OMIT))
+
+        _provider_availability = d.pop("provider_availability", OMIT)
+        provider_availability: EnvironmentViewProviderAvailability | Omit
+        if isinstance(_provider_availability, Omit):
+            provider_availability = OMIT
+        else:
+            provider_availability = EnvironmentViewProviderAvailability(_provider_availability)
 
         def _parse_reclamation(data: object) -> Reclamation | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                reclamation_type_0 = Reclamation.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            reclamation_type_0 = Reclamation.from_dict(data)
 
-                return reclamation_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Reclamation | Omit | None, data)
+            return reclamation_type_0
 
         reclamation = _parse_reclamation(d.pop("reclamation", OMIT))
 
@@ -568,17 +556,17 @@ class EnvironmentView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                retirement_state_type_0 = EnvironmentState.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            retirement_state_type_0 = EnvironmentState.from_dict(data)
 
-                return retirement_state_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EnvironmentState | Omit | None, data)
+            return retirement_state_type_0
 
         retirement_state = _parse_retirement_state(d.pop("retirement_state", OMIT))
+
+        supports_destroy = d.pop("supports_destroy", OMIT)
+
+        supports_stop = d.pop("supports_stop", OMIT)
 
         environment_view = cls(
             created_at=created_at,
@@ -610,8 +598,11 @@ class EnvironmentView:
             metrics_labels=metrics_labels,
             preparation_deadline=preparation_deadline,
             preparation_failed_at=preparation_failed_at,
+            provider_availability=provider_availability,
             reclamation=reclamation,
             retirement_state=retirement_state,
+            supports_destroy=supports_destroy,
+            supports_stop=supports_stop,
         )
 
         environment_view.additional_properties = d

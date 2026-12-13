@@ -77,9 +77,10 @@ class ClientOutputAlternative:
         from ..models.client_output_alternative_schema import ClientOutputAlternativeSchema
 
         d = dict(src_dict)
-        kind = cast(Literal["client_tool"], d.pop("kind"))
-        if kind != "client_tool":
-            raise ValueError(f"kind must match const 'client_tool', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "client_tool" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["client_tool"], kind)
 
         name = d.pop("name")
 
@@ -94,9 +95,10 @@ class ClientOutputAlternative:
 
         description = _parse_description(d.pop("description", OMIT))
 
-        mode = cast(Literal["blocking"] | Omit, d.pop("mode", OMIT))
-        if mode != "blocking" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'blocking', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "blocking" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["blocking"] | Omit, mode)
 
         _resources = d.pop("resources", OMIT)
         resources: ClientOutputAlternativeResources | Omit

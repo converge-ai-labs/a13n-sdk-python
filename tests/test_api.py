@@ -320,6 +320,7 @@ def test_retry_after_beyond_delay_cap_or_deadline_preserves_status(delay, timeou
                 with pytest.raises(RateLimitError) as caught:
                     await client.health()
             assert caught.value.status_code == 429 and caught.value.request_id == "req_limit"
+            assert caught.value.headers["Retry-After"] == header and caught.value.retry_after == header
         assert len(seen) == 1
 
     asyncio.run(scenario())
@@ -372,3 +373,90 @@ def test_authoritative_service_error_is_not_an_ambiguous_write():
         assert len(seen) == 2 and caught.value.request_id == "req_fixture"
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("body", [b"<html>rate limited</html>", b'{"error":', b'{"error":{"code":123,"message":[]}}'])
+def test_error_keeps_http_evidence_when_body_is_not_a_service_envelope(body):
+    async def scenario():
+        headers = {"X-Request-ID": "req_gateway", "Retry-After": "12", "X-Gateway": "fixture"}
+
+        def handle(_):
+            return httpx.Response(429, headers=headers, content=body)
+
+        async with Client.public(
+            "https://service.example", transport=httpx.MockTransport(handle), max_retries=0
+        ) as client:
+            with pytest.raises(RateLimitError) as caught:
+                await client.health()
+        error = caught.value
+        assert (error.status_code, error.request_id, error.code) == (429, "req_gateway", "http_error")
+        assert error.headers["X-Gateway"] == "fixture"
+        assert error.headers["X-Request-ID"] == "req_gateway" and error.retry_after == "12"
+        assert "fixture" not in repr(error)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+def test_overlong_error_body_keeps_status_and_does_not_drain_stream(streaming):
+    class OversizedBody(httpx.AsyncByteStream):
+        closed = False
+
+        async def __aiter__(self):
+            yield b'{"error":{"message":"' + b"x" * (1024 * 1024)
+            pytest.fail("The SDK should close the oversized reply without reading the rest")
+
+        async def aclose(self):
+            self.closed = True
+
+    async def scenario():
+        body = OversizedBody()
+        headers = {"X-Request-ID": "req_proxy", "Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}
+
+        def handle(_):
+            return httpx.Response(503, headers=headers, stream=body)
+
+        async with Client.public(
+            "https://service.example", transport=httpx.MockTransport(handle), max_retries=0
+        ) as client:
+            with pytest.raises(InternalServerError) as caught:
+                if streaming:
+                    async with client.with_raw_response.threads("thr_fixture").stream():
+                        pytest.fail("An HTTP error cannot yield a stream")
+                else:
+                    await client.health()
+        assert body.closed
+        error = caught.value
+        assert (error.status_code, error.request_id, error.code) == (503, "req_proxy", "http_error")
+        assert error.headers["x-request-id"] == "req_proxy"
+        assert error.retry_after == headers["Retry-After"]
+
+    asyncio.run(scenario())
+
+
+def test_unreadable_error_body_does_not_replace_http_status_with_transport_error():
+    class BrokenBody(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield b'{"error":'
+            raise httpx.ReadError("fixture proxy disconnected")
+
+    async def scenario():
+        def handle(_):
+            return httpx.Response(502, headers={"X-Request-ID": "req_proxy"}, stream=BrokenBody())
+
+        async with Client.public(
+            "https://service.example", transport=httpx.MockTransport(handle), max_retries=0
+        ) as client:
+            with pytest.raises(InternalServerError) as caught:
+                await client.health()
+        assert (caught.value.status_code, caught.value.request_id) == (502, "req_proxy")
+        assert caught.value.headers["X-Request-ID"] == "req_proxy"
+        assert caught.value.retry_after is None
+
+    asyncio.run(scenario())
+
+
+def test_status_error_constructor_remains_compatible_without_headers():
+    error = APIStatusError(400, code="invalid_argument", message="fixture", request_id="req_legacy", details={})
+    assert not error.headers and error.retry_after is None
+    assert (error.status_code, error.request_id, error.details) == (400, "req_legacy", {})

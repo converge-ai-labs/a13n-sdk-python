@@ -53,9 +53,10 @@ class UnavailableConfiguration:
 
         kind = d.pop("kind")
 
-        reason = cast(Literal["configuration_unavailable"] | Omit, d.pop("reason", OMIT))
-        if reason != "configuration_unavailable" and not isinstance(reason, Omit):
-            raise ValueError(f"reason must match const 'configuration_unavailable', got '{reason}'")
+        reason = d.pop("reason", OMIT)
+        if not isinstance(reason, Omit) and (reason != "configuration_unavailable" or type(reason) is not str):
+            raise ValueError("reason does not match its Service const")
+        reason = cast(Literal["configuration_unavailable"] | Omit, reason)
 
         unavailable_configuration = cls(
             id=id,

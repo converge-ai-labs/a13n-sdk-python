@@ -229,15 +229,11 @@ class RunListItem:
         def _parse_sealed_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                sealed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            sealed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return sealed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return sealed_at_type_0
 
         sealed_at = _parse_sealed_at(d.pop("sealed_at"))
 
@@ -253,15 +249,11 @@ class RunListItem:
         def _parse_started_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                started_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            started_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return started_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return started_at_type_0
 
         started_at = _parse_started_at(d.pop("started_at"))
 
@@ -278,15 +270,11 @@ class RunListItem:
         def _parse_wait_reason(data: object) -> WaitReason | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                wait_reason_type_0 = WaitReason(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            wait_reason_type_0 = WaitReason(data)
 
-                return wait_reason_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(WaitReason | None, data)
+            return wait_reason_type_0
 
         wait_reason = _parse_wait_reason(d.pop("wait_reason"))
 

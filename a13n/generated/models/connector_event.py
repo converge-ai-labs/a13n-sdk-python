@@ -153,15 +153,11 @@ class ConnectorEvent:
         def _parse_payload(data: object) -> ConnectorEventPayloadType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                payload_type_0 = ConnectorEventPayloadType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            payload_type_0 = ConnectorEventPayloadType0.from_dict(data)
 
-                return payload_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectorEventPayloadType0 | None, data)
+            return payload_type_0
 
         payload = _parse_payload(d.pop("payload"))
 

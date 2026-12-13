@@ -43,9 +43,10 @@ class LimitedCpuLimit:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["limited"], d.pop("kind"))
-        if kind != "limited":
-            raise ValueError(f"kind must match const 'limited', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "limited" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["limited"], kind)
 
         period_usec = d.pop("period_usec")
 

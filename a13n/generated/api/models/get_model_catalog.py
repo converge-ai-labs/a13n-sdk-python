@@ -23,7 +23,11 @@ def build_request(
     offset: int | Omit = OMIT,
     text_limit: int | Omit = OMIT,
     version: str | Omit | None = OMIT,
+    x_workspace_id: str | Omit | None = OMIT,
 ) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+    if x_workspace_id is not None and not isinstance(x_workspace_id, Omit):
+        headers["X-Workspace-ID"] = x_workspace_id
 
     params: dict[str, Any] = {}
 
@@ -103,6 +107,7 @@ def build_request(
         "params": params,
     }
 
+    _kwargs["headers"] = headers
     return _kwargs
 
 
@@ -110,27 +115,28 @@ def _parse_response(response: httpx.Response) -> ModelCatalog | ModelCatalogPage
     if response.status_code == 200:
 
         def _parse_response_200(data: object) -> ModelCatalog | ModelCatalogPage | TextRead:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "489e8237f968")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
-                response_200_type_0 = ModelCatalogPage.from_dict(data)
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_0 = ModelCatalog.from_dict(data)
 
                 return response_200_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
-                response_200_type_1 = ModelCatalog.from_dict(data)
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_1 = ModelCatalogPage.from_dict(data)
 
                 return response_200_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            response_200_type_2 = TextRead.from_dict(data)
+            if branch == 2:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_2 = TextRead.from_dict(data)
 
-            return response_200_type_2
+                return response_200_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         response_200 = _parse_response_200(response.json())
 

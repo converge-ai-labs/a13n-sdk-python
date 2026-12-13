@@ -91,19 +91,22 @@ class ToolsetDefinition:
         display_name = d.pop("display_name")
 
         def _parse_key(data: object) -> BuiltinToolsetKey | PlatformGroup:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "c2b6ed7dc818")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_toolset_key_type_0 = BuiltinToolsetKey(data)
 
                 return componentsschemas_toolset_key_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, str):
-                raise TypeError()
-            componentsschemas_toolset_key_type_1 = PlatformGroup(data)
+            if branch == 1:
+                if not isinstance(data, str):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_toolset_key_type_1 = PlatformGroup(data)
 
-            return componentsschemas_toolset_key_type_1
+                return componentsschemas_toolset_key_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         key = _parse_key(d.pop("key"))
 

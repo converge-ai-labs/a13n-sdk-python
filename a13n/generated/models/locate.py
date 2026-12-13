@@ -55,9 +55,10 @@ class Locate:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        action = cast(Literal["locate"], d.pop("action"))
-        if action != "locate":
-            raise ValueError(f"action must match const 'locate', got '{action}'")
+        action = d.pop("action")
+        if action != "locate" or type(action) is not str:
+            raise ValueError("action does not match its Service const")
+        action = cast(Literal["locate"], action)
 
         environment_id = d.pop("environment_id")
 

@@ -117,9 +117,10 @@ class RealtimeSessionTicket:
 
         session_id = d.pop("session_id")
 
-        subprotocol = cast(Literal["a13n.realtime.v1"], d.pop("subprotocol"))
-        if subprotocol != "a13n.realtime.v1":
-            raise ValueError(f"subprotocol must match const 'a13n.realtime.v1', got '{subprotocol}'")
+        subprotocol = d.pop("subprotocol")
+        if subprotocol != "a13n.realtime.v1" or type(subprotocol) is not str:
+            raise ValueError("subprotocol does not match its Service const")
+        subprotocol = cast(Literal["a13n.realtime.v1"], subprotocol)
 
         thread_id = d.pop("thread_id")
 
@@ -136,9 +137,10 @@ class RealtimeSessionTicket:
 
                 ice_servers.append(ice_servers_item)
 
-        maturity = cast(Literal["alpha"] | Omit, d.pop("maturity", OMIT))
-        if maturity != "alpha" and not isinstance(maturity, Omit):
-            raise ValueError(f"maturity must match const 'alpha', got '{maturity}'")
+        maturity = d.pop("maturity", OMIT)
+        if not isinstance(maturity, Omit) and (maturity != "alpha" or type(maturity) is not str):
+            raise ValueError("maturity does not match its Service const")
+        maturity = cast(Literal["alpha"] | Omit, maturity)
 
         realtime_session_ticket = cls(
             audio_input_hz=audio_input_hz,

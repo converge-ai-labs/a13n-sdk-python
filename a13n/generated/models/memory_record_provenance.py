@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -63,15 +63,11 @@ class MemoryRecordProvenance:
         def _parse_created(data: object) -> MemoryRecordSource | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                created_type_0 = MemoryRecordSource.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            created_type_0 = MemoryRecordSource.from_dict(data)
 
-                return created_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MemoryRecordSource | None, data)
+            return created_type_0
 
         created = _parse_created(d.pop("created"))
 

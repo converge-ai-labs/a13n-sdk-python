@@ -59,19 +59,22 @@ class ItemPatch:
         for changes_item_data in _changes:
 
             def _parse_changes_item(data: object) -> ItemCreation | ItemUpdate:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "2d5e3fa41071")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_item_change_type_0 = ItemCreation.from_dict(data)
 
                     return componentsschemas_item_change_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_item_change_type_1 = ItemUpdate.from_dict(data)
+                if branch == 1:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    componentsschemas_item_change_type_1 = ItemUpdate.from_dict(data)
 
-                return componentsschemas_item_change_type_1
+                    return componentsschemas_item_change_type_1
+                raise ValueError("Value does not match its Service union branch")
 
             changes_item = _parse_changes_item(changes_item_data)
 

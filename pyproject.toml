@@ -11,7 +11,6 @@ dependencies = [
     "websockets>=15,<16",
     "pydantic>=2.12,<3",
     "attrs>=25,<27",
-    "python-dateutil>=2.9,<3",
     "jsonschema>=4.23,<5",
 ]
 

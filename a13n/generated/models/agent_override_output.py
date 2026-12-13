@@ -339,23 +339,18 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                builtin_skills_type_0 = []
-                _builtin_skills_type_0 = data
-                for builtin_skills_type_0_item_data in _builtin_skills_type_0:
-                    builtin_skills_type_0_item = cast(Literal["platform-operations"], builtin_skills_type_0_item_data)
-                    if builtin_skills_type_0_item != "platform-operations":
-                        raise ValueError(
-                            f"builtin_skills_type_0_item must match const 'platform-operations', got '{builtin_skills_type_0_item}'"
-                        )
-                    builtin_skills_type_0.append(builtin_skills_type_0_item)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            builtin_skills_type_0 = []
+            _builtin_skills_type_0 = data
+            for builtin_skills_type_0_item_data in _builtin_skills_type_0:
+                builtin_skills_type_0_item = builtin_skills_type_0_item_data
+                if builtin_skills_type_0_item != "platform-operations" or type(builtin_skills_type_0_item) is not str:
+                    raise ValueError("builtin_skills_type_0_item does not match its Service const")
+                builtin_skills_type_0_item = cast(Literal["platform-operations"], builtin_skills_type_0_item)
+                builtin_skills_type_0.append(builtin_skills_type_0_item)
 
-                return builtin_skills_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[Literal["platform-operations"]] | Omit | None, data)
+            return builtin_skills_type_0
 
         builtin_skills = _parse_builtin_skills(d.pop("builtin_skills", OMIT))
 
@@ -364,20 +359,16 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                client_tools_type_0 = []
-                _client_tools_type_0 = data
-                for client_tools_type_0_item_data in _client_tools_type_0:
-                    client_tools_type_0_item = ClientToolDefinition.from_dict(client_tools_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            client_tools_type_0 = []
+            _client_tools_type_0 = data
+            for client_tools_type_0_item_data in _client_tools_type_0:
+                client_tools_type_0_item = ClientToolDefinition.from_dict(client_tools_type_0_item_data)
 
-                    client_tools_type_0.append(client_tools_type_0_item)
+                client_tools_type_0.append(client_tools_type_0_item)
 
-                return client_tools_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[ClientToolDefinition] | Omit | None, data)
+            return client_tools_type_0
 
         client_tools = _parse_client_tools(d.pop("client_tools", OMIT))
 
@@ -386,20 +377,16 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                connection_tools_type_0 = []
-                _connection_tools_type_0 = data
-                for connection_tools_type_0_item_data in _connection_tools_type_0:
-                    connection_tools_type_0_item = ConnectionSelection.from_dict(connection_tools_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            connection_tools_type_0 = []
+            _connection_tools_type_0 = data
+            for connection_tools_type_0_item_data in _connection_tools_type_0:
+                connection_tools_type_0_item = ConnectionSelection.from_dict(connection_tools_type_0_item_data)
 
-                    connection_tools_type_0.append(connection_tools_type_0_item)
+                connection_tools_type_0.append(connection_tools_type_0_item)
 
-                return connection_tools_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[ConnectionSelection] | Omit | None, data)
+            return connection_tools_type_0
 
         connection_tools = _parse_connection_tools(d.pop("connection_tools", OMIT))
 
@@ -417,15 +404,18 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "664c667f99eb")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 lazy_environment_type_0 = AgentOverrideOutputLazyEnvironmentType0(data)
 
                 return lazy_environment_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentOverrideOutputLazyEnvironmentType0 | bool | Omit | None, data)
+            if branch == 1:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
 
         lazy_environment = _parse_lazy_environment(d.pop("lazy_environment", OMIT))
 
@@ -434,15 +424,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                media_understanding_type_0 = MediaUnderstandingSelection.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            media_understanding_type_0 = MediaUnderstandingSelection.from_dict(data)
 
-                return media_understanding_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MediaUnderstandingSelection | Omit | None, data)
+            return media_understanding_type_0
 
         media_understanding = _parse_media_understanding(d.pop("media_understanding", OMIT))
 
@@ -460,15 +446,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                model_characteristics_type_0 = AgentModelCharacteristics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            model_characteristics_type_0 = AgentModelCharacteristics.from_dict(data)
 
-                return model_characteristics_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentModelCharacteristics | Omit | None, data)
+            return model_characteristics_type_0
 
         model_characteristics = _parse_model_characteristics(d.pop("model_characteristics", OMIT))
 
@@ -477,15 +459,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                model_settings_type_0 = AgentOverrideOutputModelSettingsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            model_settings_type_0 = AgentOverrideOutputModelSettingsType0.from_dict(data)
 
-                return model_settings_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentOverrideOutputModelSettingsType0 | Omit | None, data)
+            return model_settings_type_0
 
         model_settings = _parse_model_settings(d.pop("model_settings", OMIT))
 
@@ -494,15 +472,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                output_spec_type_0 = OutputSpec.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            output_spec_type_0 = OutputSpec.from_dict(data)
 
-                return output_spec_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OutputSpec | Omit | None, data)
+            return output_spec_type_0
 
         output_spec = _parse_output_spec(d.pop("output_spec", OMIT))
 
@@ -511,20 +485,16 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                plugins_type_0 = []
-                _plugins_type_0 = data
-                for plugins_type_0_item_data in _plugins_type_0:
-                    plugins_type_0_item = PluginSelection.from_dict(plugins_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            plugins_type_0 = []
+            _plugins_type_0 = data
+            for plugins_type_0_item_data in _plugins_type_0:
+                plugins_type_0_item = PluginSelection.from_dict(plugins_type_0_item_data)
 
-                    plugins_type_0.append(plugins_type_0_item)
+                plugins_type_0.append(plugins_type_0_item)
 
-                return plugins_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[PluginSelection] | Omit | None, data)
+            return plugins_type_0
 
         plugins = _parse_plugins(d.pop("plugins", OMIT))
 
@@ -533,15 +503,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                retries_type_0 = RetryOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            retries_type_0 = RetryOverride.from_dict(data)
 
-                return retries_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RetryOverride | Omit | None, data)
+            return retries_type_0
 
         retries = _parse_retries(d.pop("retries", OMIT))
 
@@ -550,15 +516,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                reviewer_type_0 = AgentReviewer.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            reviewer_type_0 = AgentReviewer.from_dict(data)
 
-                return reviewer_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentReviewer | Omit | None, data)
+            return reviewer_type_0
 
         reviewer = _parse_reviewer(d.pop("reviewer", OMIT))
 
@@ -567,15 +529,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                skill_policy_type_0 = SkillPolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            skill_policy_type_0 = SkillPolicy.from_dict(data)
 
-                return skill_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SkillPolicy | Omit | None, data)
+            return skill_policy_type_0
 
         skill_policy = _parse_skill_policy(d.pop("skill_policy", OMIT))
 
@@ -584,23 +542,22 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "809a8f5a360b")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 skill_sync_type_0_type_0 = SharedSkillSync.from_dict(data)
 
                 return skill_sync_type_0_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 skill_sync_type_0_type_1 = IsolatedSkillSync.from_dict(data)
 
                 return skill_sync_type_0_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(IsolatedSkillSync | SharedSkillSync | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         skill_sync = _parse_skill_sync(d.pop("skill_sync", OMIT))
 
@@ -609,20 +566,16 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                skills_type_0 = []
-                _skills_type_0 = data
-                for skills_type_0_item_data in _skills_type_0:
-                    skills_type_0_item = SkillSelection.from_dict(skills_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            skills_type_0 = []
+            _skills_type_0 = data
+            for skills_type_0_item_data in _skills_type_0:
+                skills_type_0_item = SkillSelection.from_dict(skills_type_0_item_data)
 
-                    skills_type_0.append(skills_type_0_item)
+                skills_type_0.append(skills_type_0_item)
 
-                return skills_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[SkillSelection] | Omit | None, data)
+            return skills_type_0
 
         skills = _parse_skills(d.pop("skills", OMIT))
 
@@ -631,15 +584,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                subagents_type_0 = SubagentsOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            subagents_type_0 = SubagentsOutput.from_dict(data)
 
-                return subagents_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SubagentsOutput | Omit | None, data)
+            return subagents_type_0
 
         subagents = _parse_subagents(d.pop("subagents", OMIT))
 
@@ -648,23 +597,22 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "d826ca4a3804")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 tool_search_type_0 = ToolSearch.from_dict(data)
 
                 return tool_search_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 tool_search_type_1 = NativeToolSearch.from_dict(data)
 
                 return tool_search_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(NativeToolSearch | ToolSearch | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         tool_search = _parse_tool_search(d.pop("tool_search", OMIT))
 
@@ -673,15 +621,11 @@ class AgentOverrideOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                toolsets_type_0 = AgentOverrideOutputToolsetsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            toolsets_type_0 = AgentOverrideOutputToolsetsType0.from_dict(data)
 
-                return toolsets_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentOverrideOutputToolsetsType0 | Omit | None, data)
+            return toolsets_type_0
 
         toolsets = _parse_toolsets(d.pop("toolsets", OMIT))
 

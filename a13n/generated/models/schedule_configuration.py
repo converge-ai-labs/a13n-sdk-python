@@ -108,19 +108,22 @@ class ScheduleConfiguration:
         principal_id = d.pop("principal_id")
 
         def _parse_schedule(data: object) -> CronSchedule | OnceSchedule:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "e9cb1bffd1d7")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_schedule_rule_type_0 = CronSchedule.from_dict(data)
 
                 return componentsschemas_schedule_rule_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_schedule_rule_type_1 = OnceSchedule.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_schedule_rule_type_1 = OnceSchedule.from_dict(data)
 
-            return componentsschemas_schedule_rule_type_1
+                return componentsschemas_schedule_rule_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         schedule = _parse_schedule(d.pop("schedule"))
 

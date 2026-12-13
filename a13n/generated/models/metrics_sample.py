@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 
@@ -178,15 +178,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                cgroup_v2_type_0 = CgroupMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            cgroup_v2_type_0 = CgroupMetrics.from_dict(data)
 
-                return cgroup_v2_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CgroupMetrics | Omit | None, data)
+            return cgroup_v2_type_0
 
         cgroup_v2 = _parse_cgroup_v2(d.pop("cgroup_v2", OMIT))
 
@@ -195,15 +191,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                connections_type_0 = ConnectionMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            connections_type_0 = ConnectionMetrics.from_dict(data)
 
-                return connections_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectionMetrics | Omit | None, data)
+            return connections_type_0
 
         connections = _parse_connections(d.pop("connections", OMIT))
 
@@ -212,15 +204,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                daemon_type_0 = DaemonMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            daemon_type_0 = DaemonMetrics.from_dict(data)
 
-                return daemon_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DaemonMetrics | Omit | None, data)
+            return daemon_type_0
 
         daemon = _parse_daemon(d.pop("daemon", OMIT))
 
@@ -229,15 +217,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                disks_type_0 = DiskMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            disks_type_0 = DiskMetrics.from_dict(data)
 
-                return disks_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DiskMetrics | Omit | None, data)
+            return disks_type_0
 
         disks = _parse_disks(d.pop("disks", OMIT))
 
@@ -253,15 +237,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                local_filesystems_type_0 = FilesystemInventory.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            local_filesystems_type_0 = FilesystemInventory.from_dict(data)
 
-                return local_filesystems_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FilesystemInventory | Omit | None, data)
+            return local_filesystems_type_0
 
         local_filesystems = _parse_local_filesystems(d.pop("local_filesystems", OMIT))
 
@@ -270,15 +250,11 @@ class MetricsSample:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                network_type_0 = NetworkMetrics.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            network_type_0 = NetworkMetrics.from_dict(data)
 
-                return network_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(NetworkMetrics | Omit | None, data)
+            return network_type_0
 
         network = _parse_network(d.pop("network", OMIT))
 

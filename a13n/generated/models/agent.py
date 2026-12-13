@@ -138,15 +138,11 @@ class Agent:
         def _parse_archived_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                archived_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            archived_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return archived_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return archived_at_type_0
 
         archived_at = _parse_archived_at(d.pop("archived_at"))
 
@@ -193,15 +189,11 @@ class Agent:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                preset_kind_type_0 = PresetKind(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            preset_kind_type_0 = PresetKind(data)
 
-                return preset_kind_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PresetKind | Omit | None, data)
+            return preset_kind_type_0
 
         preset_kind = _parse_preset_kind(d.pop("preset_kind", OMIT))
 

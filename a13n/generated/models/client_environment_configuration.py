@@ -80,15 +80,11 @@ class ClientEnvironmentConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                declared_capabilities_type_0 = EnvironmentPermissionSetOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            declared_capabilities_type_0 = EnvironmentPermissionSetOutput.from_dict(data)
 
-                return declared_capabilities_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EnvironmentPermissionSetOutput | Omit | None, data)
+            return declared_capabilities_type_0
 
         declared_capabilities = _parse_declared_capabilities(d.pop("declared_capabilities", OMIT))
 

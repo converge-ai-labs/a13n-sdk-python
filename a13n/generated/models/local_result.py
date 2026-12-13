@@ -81,21 +81,18 @@ class LocalResult:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                export_type_0 = ExportHealth.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            export_type_0 = ExportHealth.from_dict(data)
 
-                return export_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExportHealth | Omit | None, data)
+            return export_type_0
 
         export = _parse_export(d.pop("export", OMIT))
 
-        source = cast(Literal["temporary"] | Omit, d.pop("source", OMIT))
-        if source != "temporary" and not isinstance(source, Omit):
-            raise ValueError(f"source must match const 'temporary', got '{source}'")
+        source = d.pop("source", OMIT)
+        if not isinstance(source, Omit) and (source != "temporary" or type(source) is not str):
+            raise ValueError("source does not match its Service const")
+        source = cast(Literal["temporary"] | Omit, source)
 
         local_result = cls(
             history=history,

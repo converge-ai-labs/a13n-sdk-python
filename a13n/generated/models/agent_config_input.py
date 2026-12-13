@@ -408,11 +408,10 @@ class AgentConfigInput:
         if _builtin_skills is not OMIT:
             builtin_skills = []
             for builtin_skills_item_data in _builtin_skills:
-                builtin_skills_item = cast(Literal["platform-operations"], builtin_skills_item_data)
-                if builtin_skills_item != "platform-operations":
-                    raise ValueError(
-                        f"builtin_skills_item must match const 'platform-operations', got '{builtin_skills_item}'"
-                    )
+                builtin_skills_item = builtin_skills_item_data
+                if builtin_skills_item != "platform-operations" or type(builtin_skills_item) is not str:
+                    raise ValueError("builtin_skills_item does not match its Service const")
+                builtin_skills_item = cast(Literal["platform-operations"], builtin_skills_item)
                 builtin_skills.append(builtin_skills_item)
 
         _client_tools = d.pop("client_tools", OMIT)
@@ -458,15 +457,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                default_session_configuration_type_0 = SessionConfiguration.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            default_session_configuration_type_0 = SessionConfiguration.from_dict(data)
 
-                return default_session_configuration_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionConfiguration | Omit | None, data)
+            return default_session_configuration_type_0
 
         default_session_configuration = _parse_default_session_configuration(
             d.pop("default_session_configuration", OMIT)
@@ -477,15 +472,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                execution_type_0 = ExecutionOverride.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            execution_type_0 = ExecutionOverride.from_dict(data)
 
-                return execution_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ExecutionOverride | Omit | None, data)
+            return execution_type_0
 
         execution = _parse_execution(d.pop("execution", OMIT))
 
@@ -494,15 +485,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                file_understanding_type_0 = FileUnderstandingPolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            file_understanding_type_0 = FileUnderstandingPolicy.from_dict(data)
 
-                return file_understanding_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FileUnderstandingPolicy | Omit | None, data)
+            return file_understanding_type_0
 
         file_understanding = _parse_file_understanding(d.pop("file_understanding", OMIT))
 
@@ -511,15 +498,18 @@ class AgentConfigInput:
         def _parse_lazy_environment(data: object) -> AgentConfigInputLazyEnvironmentType0 | bool | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "af13c62bd7c5")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 lazy_environment_type_0 = AgentConfigInputLazyEnvironmentType0(data)
 
                 return lazy_environment_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentConfigInputLazyEnvironmentType0 | bool | Omit, data)
+            if branch == 1:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
 
         lazy_environment = _parse_lazy_environment(d.pop("lazy_environment", OMIT))
 
@@ -565,15 +555,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                output_spec_type_0 = OutputSpec.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            output_spec_type_0 = OutputSpec.from_dict(data)
 
-                return output_spec_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OutputSpec | Omit | None, data)
+            return output_spec_type_0
 
         output_spec = _parse_output_spec(d.pop("output_spec", OMIT))
 
@@ -593,15 +579,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                retries_type_0 = RetryConfig.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            retries_type_0 = RetryConfig.from_dict(data)
 
-                return retries_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(RetryConfig | Omit | None, data)
+            return retries_type_0
 
         retries = _parse_retries(d.pop("retries", OMIT))
 
@@ -610,15 +592,11 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                reviewer_type_0 = AgentReviewer.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            reviewer_type_0 = AgentReviewer.from_dict(data)
 
-                return reviewer_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(AgentReviewer | Omit | None, data)
+            return reviewer_type_0
 
         reviewer = _parse_reviewer(d.pop("reviewer", OMIT))
 
@@ -627,34 +605,33 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                skill_policy_type_0 = SkillPolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            skill_policy_type_0 = SkillPolicy.from_dict(data)
 
-                return skill_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SkillPolicy | Omit | None, data)
+            return skill_policy_type_0
 
         skill_policy = _parse_skill_policy(d.pop("skill_policy", OMIT))
 
         def _parse_skill_sync(data: object) -> IsolatedSkillSync | SharedSkillSync | Omit:
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "22ad7752c730")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 skill_sync_type_0 = SharedSkillSync.from_dict(data)
 
                 return skill_sync_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            skill_sync_type_1 = IsolatedSkillSync.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                skill_sync_type_1 = IsolatedSkillSync.from_dict(data)
 
-            return skill_sync_type_1
+                return skill_sync_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         skill_sync = _parse_skill_sync(d.pop("skill_sync", OMIT))
 
@@ -681,23 +658,22 @@ class AgentConfigInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "d826ca4a3804")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 tool_search_type_0 = ToolSearch.from_dict(data)
 
                 return tool_search_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 tool_search_type_1 = NativeToolSearch.from_dict(data)
 
                 return tool_search_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(NativeToolSearch | ToolSearch | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         tool_search = _parse_tool_search(d.pop("tool_search", OMIT))
 

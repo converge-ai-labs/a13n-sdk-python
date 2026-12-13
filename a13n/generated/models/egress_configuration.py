@@ -64,19 +64,22 @@ class EgressConfiguration:
         d = dict(src_dict)
 
         def _parse_destinations(data: object) -> AllowlistDestinations | PublicDestinations:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "f1f8946db7f1")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_egress_destinations_type_0 = PublicDestinations.from_dict(data)
 
                 return componentsschemas_egress_destinations_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_egress_destinations_type_1 = AllowlistDestinations.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_egress_destinations_type_1 = AllowlistDestinations.from_dict(data)
 
-            return componentsschemas_egress_destinations_type_1
+                return componentsschemas_egress_destinations_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         destinations = _parse_destinations(d.pop("destinations"))
 

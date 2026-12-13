@@ -51,27 +51,28 @@ def _parse_response(response: httpx.Response) -> Directory | Document | FileLoca
     if response.status_code == 200:
 
         def _parse_response_200(data: object) -> Directory | Document | FileLocation:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "7972cee96233")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 response_200_type_0 = Directory.from_dict(data)
 
                 return response_200_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 response_200_type_1 = Document.from_dict(data)
 
                 return response_200_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            response_200_type_2 = FileLocation.from_dict(data)
+            if branch == 2:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                response_200_type_2 = FileLocation.from_dict(data)
 
-            return response_200_type_2
+                return response_200_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         response_200 = _parse_response_200(response.json())
 

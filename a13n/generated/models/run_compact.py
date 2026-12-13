@@ -283,15 +283,11 @@ class RunCompact:
         def _parse_failure(data: object) -> FailureSummary | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = FailureSummary.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = FailureSummary.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(FailureSummary | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure"))
 
@@ -319,15 +315,11 @@ class RunCompact:
         def _parse_sealed_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                sealed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            sealed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return sealed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return sealed_at_type_0
 
         sealed_at = _parse_sealed_at(d.pop("sealed_at"))
 
@@ -343,15 +335,11 @@ class RunCompact:
         def _parse_started_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                started_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            started_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return started_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return started_at_type_0
 
         started_at = _parse_started_at(d.pop("started_at"))
 
@@ -370,15 +358,11 @@ class RunCompact:
         def _parse_wait_reason(data: object) -> WaitReason | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                wait_reason_type_0 = WaitReason(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            wait_reason_type_0 = WaitReason(data)
 
-                return wait_reason_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(WaitReason | None, data)
+            return wait_reason_type_0
 
         wait_reason = _parse_wait_reason(d.pop("wait_reason"))
 
@@ -400,15 +384,11 @@ class RunCompact:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                schedule_origin_type_0 = ScheduleOrigin.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            schedule_origin_type_0 = ScheduleOrigin.from_dict(data)
 
-                return schedule_origin_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ScheduleOrigin | Omit | None, data)
+            return schedule_origin_type_0
 
         schedule_origin = _parse_schedule_origin(d.pop("schedule_origin", OMIT))
 
@@ -421,9 +401,10 @@ class RunCompact:
 
         trigger_app_id = _parse_trigger_app_id(d.pop("trigger_app_id", OMIT))
 
-        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
-        if view != "compact" and not isinstance(view, Omit):
-            raise ValueError(f"view must match const 'compact', got '{view}'")
+        view = d.pop("view", OMIT)
+        if not isinstance(view, Omit) and (view != "compact" or type(view) is not str):
+            raise ValueError("view does not match its Service const")
+        view = cast(Literal["compact"] | Omit, view)
 
         run_compact = cls(
             agent_id=agent_id,

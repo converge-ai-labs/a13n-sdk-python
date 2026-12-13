@@ -6,7 +6,9 @@ The SDK preserves the successful response shape, status, meaningful headers and 
 
 ## Errors and replay
 
-`A13nError` is the common base. `APIStatusError` preserves the Service reason, request ID and details when available and exposes validated `details.fields` entries as `field_issues`. `UnknownOutcomeError` reports write outcomes that cannot be established locally and includes the replay key when supplied. Replays require an overlay-authorized method and replayable body; keyed requests preserve the original key. The default maximum is two retries.
+`A13nError` is the common base. `APIStatusError` preserves the HTTP status, headers and available request ID, including when the error body is non-JSON, unreadable, or exceeds the 1 MiB parsing limit. `retry_after` exposes the original `Retry-After` header or `None`. A Service error envelope supplies the reason and details; `field_issues` exposes validated `details.fields` entries.
+
+`UnknownOutcomeError` reports write outcomes that cannot be established locally and includes the replay key when supplied. Replays require an overlay-authorized method and replayable body; keyed requests preserve the original key. The default maximum is two retries.
 
 The `a13n` logger and HTTP hooks expose operational metadata and omit credentials, URL bodies and request or response payloads. Raw access is opt-in application data.
 
@@ -16,4 +18,4 @@ The pinned Service inputs are copied byte-for-byte. OpenAPI owns wire paths, suc
 
 ## Compatibility and validation
 
-The public interface is async-only and targets the pinned Service 0.19.0 contract. Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.
+The public interface is async-only and targets the contract identified in the [source manifest](../contract/source.json). Source checks exercise typed models, navigation, request shaping and protocol vectors. A separate installed-artifact acceptance program exercises the SDK against a disposable Service fixture.

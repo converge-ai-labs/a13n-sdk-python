@@ -124,15 +124,11 @@ class ModelCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                catalog_ref_type_0 = CatalogRef.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            catalog_ref_type_0 = CatalogRef.from_dict(data)
 
-                return catalog_ref_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CatalogRef | Omit | None, data)
+            return catalog_ref_type_0
 
         catalog_ref = _parse_catalog_ref(d.pop("catalog_ref", OMIT))
 
@@ -154,15 +150,11 @@ class ModelCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                pricing_type_0 = ModelPricingEntryInput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            pricing_type_0 = ModelPricingEntryInput.from_dict(data)
 
-                return pricing_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ModelPricingEntryInput | Omit | None, data)
+            return pricing_type_0
 
         pricing = _parse_pricing(d.pop("pricing", OMIT))
 

@@ -146,9 +146,10 @@ class TextRead:
 
         query = _parse_query(d.pop("query", OMIT))
 
-        representation = cast(Literal["fragment"] | Omit, d.pop("representation", OMIT))
-        if representation != "fragment" and not isinstance(representation, Omit):
-            raise ValueError(f"representation must match const 'fragment', got '{representation}'")
+        representation = d.pop("representation", OMIT)
+        if not isinstance(representation, Omit) and (representation != "fragment" or type(representation) is not str):
+            raise ValueError("representation does not match its Service const")
+        representation = cast(Literal["fragment"] | Omit, representation)
 
         source_truncated = d.pop("source_truncated", OMIT)
 

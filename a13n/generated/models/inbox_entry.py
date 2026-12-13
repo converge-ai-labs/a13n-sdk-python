@@ -209,30 +209,22 @@ class InboxEntry:
         def _parse_failure(data: object) -> Failure | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = Failure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = Failure.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Failure | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure"))
 
         def _parse_finished_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                finished_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            finished_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return finished_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return finished_at_type_0
 
         finished_at = _parse_finished_at(d.pop("finished_at"))
 

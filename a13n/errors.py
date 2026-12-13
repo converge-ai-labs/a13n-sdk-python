@@ -1,6 +1,11 @@
 """Errors raised by the client, distinct from a Run's reported status."""
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, TypedDict
+
+import httpx
+
+from .generated.http_metadata import RETRY_AFTER_HEADER
 
 if TYPE_CHECKING:
     from .types import InboxEntry, Run
@@ -36,11 +41,13 @@ class APIStatusError(APIError):
         message: str,
         request_id: str | None = None,
         details: dict[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         self.status_code = status_code
         self.code = code
         self.message = message
         self.request_id = request_id
+        self.headers: Mapping[str, str] = httpx.Headers(headers)
         self.details = details if details is not None else {}
         self.reason = self.details.get("reason")
         summary = f"{status_code} {code}: {message}"
@@ -49,6 +56,11 @@ class APIStatusError(APIError):
         if status_code == 412 and (etag := self.details.get("current_etag")) is not None:
             summary += f"; read the current resource before retrying (current_etag={etag})"
         super().__init__(summary)
+
+    @property
+    def retry_after(self) -> str | None:
+        """The received Retry-After header, in its original HTTP form."""
+        return self.headers.get(RETRY_AFTER_HEADER)
 
     @property
     def field_issues(self) -> list[FieldIssue]:
@@ -111,17 +123,24 @@ _STATUS_ERRORS = {
 }
 
 
-def status_error(status_code: int, body: Any, request_id: str | None) -> APIStatusError:
+def status_error(
+    status_code: int,
+    body: Any,
+    request_id: str | None,
+    *,
+    headers: Mapping[str, str] | None = None,
+) -> APIStatusError:
     error = body.get("error") if isinstance(body, dict) else None
     error = error if isinstance(error, dict) else {}
-    details = error.get("details")
+    code, message, body_request_id, details = (error.get(key) for key in ("code", "message", "request_id", "details"))
     cls = _STATUS_ERRORS.get(status_code, InternalServerError if status_code >= 500 else APIStatusError)
     return cls(
         status_code,
-        code=error.get("code", "http_error"),
-        message=error.get("message", "Service did not return an error envelope"),
-        request_id=request_id or error.get("request_id"),
+        code=code if isinstance(code, str) else "http_error",
+        message=message if isinstance(message, str) else "Service did not return an error envelope",
+        request_id=request_id or (body_request_id if isinstance(body_request_id, str) else None),
         details=details if isinstance(details, dict) else None,
+        headers=headers,
     )
 
 

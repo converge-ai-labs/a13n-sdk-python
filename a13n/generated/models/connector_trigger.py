@@ -186,27 +186,28 @@ class ConnectorTrigger:
         state = ConnectorTriggerState(d.pop("state"))
 
         def _parse_target(data: object) -> ExistingThreadTarget | SavedNewThreadTarget | StoreOnly:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "9e4d09c679b6")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_saved_target_type_0 = StoreOnly.from_dict(data)
 
                 return componentsschemas_saved_target_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_saved_target_type_1 = SavedNewThreadTarget.from_dict(data)
 
                 return componentsschemas_saved_target_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_saved_target_type_2 = ExistingThreadTarget.from_dict(data)
+            if branch == 2:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_saved_target_type_2 = ExistingThreadTarget.from_dict(data)
 
-            return componentsschemas_saved_target_type_2
+                return componentsschemas_saved_target_type_2
+            raise ValueError("Value does not match its Service union branch")
 
         target = _parse_target(d.pop("target"))
 

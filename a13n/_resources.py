@@ -18,6 +18,10 @@ class RawResponse[T]:
     content: bytes
 
     @property
+    def etag(self) -> str | None:
+        return self.headers.get("etag")
+
+    @property
     def request_id(self) -> str | None:
         return self.headers.get("x-request-id")
 

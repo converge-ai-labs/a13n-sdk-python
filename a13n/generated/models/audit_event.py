@@ -108,15 +108,11 @@ class AuditEvent:
         def _parse_actor(data: object) -> PrincipalSummary | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                actor_type_0 = PrincipalSummary.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            actor_type_0 = PrincipalSummary.from_dict(data)
 
-                return actor_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PrincipalSummary | None, data)
+            return actor_type_0
 
         actor = _parse_actor(d.pop("actor"))
 

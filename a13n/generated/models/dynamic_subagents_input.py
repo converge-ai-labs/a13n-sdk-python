@@ -78,7 +78,14 @@ class DynamicSubagentsInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            return cast(bool | str | Omit | None, data)
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "949e91169ac1")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
 
         default_thinking = _parse_default_thinking(d.pop("default_thinking", OMIT))
 

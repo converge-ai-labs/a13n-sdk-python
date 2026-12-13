@@ -33,9 +33,10 @@ class NativeIsolation:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["native"], d.pop("mode"))
-        if mode != "native":
-            raise ValueError(f"mode must match const 'native', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "native" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["native"], mode)
 
         native_isolation = cls(
             mode=mode,

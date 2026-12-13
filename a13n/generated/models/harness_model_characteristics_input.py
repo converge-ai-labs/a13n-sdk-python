@@ -149,15 +149,11 @@ class HarnessModelCharacteristicsInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                image_input_type_0 = ImageInputPolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            image_input_type_0 = ImageInputPolicy.from_dict(data)
 
-                return image_input_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ImageInputPolicy | Omit | None, data)
+            return image_input_type_0
 
         image_input = _parse_image_input(d.pop("image_input", OMIT))
 
@@ -166,15 +162,11 @@ class HarnessModelCharacteristicsInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                media_profile_type_0 = MediaProfileOverrideInput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            media_profile_type_0 = MediaProfileOverrideInput.from_dict(data)
 
-                return media_profile_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(MediaProfileOverrideInput | Omit | None, data)
+            return media_profile_type_0
 
         media_profile = _parse_media_profile(d.pop("media_profile", OMIT))
 

@@ -99,15 +99,11 @@ class TemplateConfig:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                reclamation_type_0 = Reclamation.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            reclamation_type_0 = Reclamation.from_dict(data)
 
-                return reclamation_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Reclamation | Omit | None, data)
+            return reclamation_type_0
 
         reclamation = _parse_reclamation(d.pop("reclamation", OMIT))
 

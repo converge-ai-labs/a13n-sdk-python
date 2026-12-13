@@ -42,7 +42,14 @@ class PriceTierInput:
         d = dict(src_dict)
 
         def _parse_price(data: object) -> float | str:
-            return cast(float | str, data)
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "a3deab72bdbc")
+            if branch == 0:
+                return cast(float, data)
+            if branch == 1:
+                return cast(str, data)
+            raise ValueError("Value does not match its Service union branch")
 
         price = _parse_price(d.pop("price"))
 

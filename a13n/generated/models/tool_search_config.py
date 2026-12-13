@@ -88,9 +88,10 @@ class ToolSearchConfig:
 
         max_search_bytes = d.pop("max_search_bytes", OMIT)
 
-        mode = cast(Literal["proxy"] | Omit, d.pop("mode", OMIT))
-        if mode != "proxy" and not isinstance(mode, Omit):
-            raise ValueError(f"mode must match const 'proxy', got '{mode}'")
+        mode = d.pop("mode", OMIT)
+        if not isinstance(mode, Omit) and (mode != "proxy" or type(mode) is not str):
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["proxy"] | Omit, mode)
 
         search_name = d.pop("search_name", OMIT)
 

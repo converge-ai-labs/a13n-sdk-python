@@ -52,9 +52,10 @@ class FilesystemSandbox:
         from ..models.sandbox_grant import SandboxGrant
 
         d = dict(src_dict)
-        mode = cast(Literal["filesystem"], d.pop("mode"))
-        if mode != "filesystem":
-            raise ValueError(f"mode must match const 'filesystem', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "filesystem" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["filesystem"], mode)
 
         _grants = d.pop("grants", OMIT)
         grants: list[SandboxGrant] | Omit = OMIT

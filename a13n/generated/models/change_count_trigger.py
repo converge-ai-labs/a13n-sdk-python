@@ -43,9 +43,10 @@ class ChangeCountTrigger:
         d = dict(src_dict)
         count = d.pop("count")
 
-        type_ = cast(Literal["change_count"] | Omit, d.pop("type", OMIT))
-        if type_ != "change_count" and not isinstance(type_, Omit):
-            raise ValueError(f"type must match const 'change_count', got '{type_}'")
+        type_ = d.pop("type", OMIT)
+        if not isinstance(type_, Omit) and (type_ != "change_count" or type(type_) is not str):
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["change_count"] | Omit, type_)
 
         change_count_trigger = cls(
             count=count,

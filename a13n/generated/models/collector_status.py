@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import datetime
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -71,19 +71,22 @@ class CollectorStatus:
         d = dict(src_dict)
 
         def _parse_state(data: object) -> CollectorStatusStateType1 | State:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "038c0c792328")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 state_type_0 = State(data)
 
                 return state_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, str):
-                raise TypeError()
-            state_type_1 = CollectorStatusStateType1(data)
+            if branch == 1:
+                if not isinstance(data, str):
+                    raise ValueError("Value does not match its Service union branch")
+                state_type_1 = CollectorStatusStateType1(data)
 
-            return state_type_1
+                return state_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         state = _parse_state(d.pop("state"))
 
@@ -92,15 +95,11 @@ class CollectorStatus:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                checked_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            checked_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return checked_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return checked_at_type_0
 
         checked_at = _parse_checked_at(d.pop("checked_at", OMIT))
 
@@ -109,15 +108,11 @@ class CollectorStatus:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                collector_type_0 = Collector(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            collector_type_0 = Collector(data)
 
-                return collector_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Collector | Omit | None, data)
+            return collector_type_0
 
         collector = _parse_collector(d.pop("collector", OMIT))
 

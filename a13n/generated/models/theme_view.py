@@ -124,15 +124,18 @@ class ThemeView:
         id = d.pop("id")
 
         def _parse_label(data: object) -> str | ThemeViewLabelType1:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "4714985b1ab5")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 label_type_1 = ThemeViewLabelType1.from_dict(data)
 
                 return label_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(str | ThemeViewLabelType1, data)
+            raise ValueError("Value does not match its Service union branch")
 
         label = _parse_label(d.pop("label"))
 
@@ -150,15 +153,18 @@ class ThemeView:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "e7b1574cad98")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 description_type_1 = ThemeViewDescriptionType1.from_dict(data)
 
                 return description_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(str | ThemeViewDescriptionType1 | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         description = _parse_description(d.pop("description", OMIT))
 

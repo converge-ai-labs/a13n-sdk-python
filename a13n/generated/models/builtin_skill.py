@@ -42,9 +42,10 @@ class BuiltinSkill:
         d = dict(src_dict)
         description = d.pop("description")
 
-        name = cast(Literal["platform-operations"], d.pop("name"))
-        if name != "platform-operations":
-            raise ValueError(f"name must match const 'platform-operations', got '{name}'")
+        name = d.pop("name")
+        if name != "platform-operations" or type(name) is not str:
+            raise ValueError("name does not match its Service const")
+        name = cast(Literal["platform-operations"], name)
 
         builtin_skill = cls(
             description=description,

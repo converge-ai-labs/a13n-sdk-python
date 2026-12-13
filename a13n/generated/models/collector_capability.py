@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, TypeVar, cast
+from typing import Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -65,15 +65,11 @@ class CollectorCapability:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                reason_type_0 = CollectorCapabilityReasonType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            reason_type_0 = CollectorCapabilityReasonType0(data)
 
-                return reason_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(CollectorCapabilityReasonType0 | Omit | None, data)
+            return reason_type_0
 
         reason = _parse_reason(d.pop("reason", OMIT))
 

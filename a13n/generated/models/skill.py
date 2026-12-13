@@ -124,15 +124,11 @@ class Skill:
         def _parse_archived_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                archived_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            archived_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return archived_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return archived_at_type_0
 
         archived_at = _parse_archived_at(d.pop("archived_at"))
 
@@ -143,15 +139,11 @@ class Skill:
         def _parse_default_revision(data: object) -> SkillRevisionSummary | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                default_revision_type_0 = SkillRevisionSummary.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            default_revision_type_0 = SkillRevisionSummary.from_dict(data)
 
-                return default_revision_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SkillRevisionSummary | None, data)
+            return default_revision_type_0
 
         default_revision = _parse_default_revision(d.pop("default_revision"))
 

@@ -39,9 +39,10 @@ class FilePathTrigger:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        kind = cast(Literal["file_path"], d.pop("kind"))
-        if kind != "file_path":
-            raise ValueError(f"kind must match const 'file_path', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "file_path" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["file_path"], kind)
 
         path = d.pop("path")
 

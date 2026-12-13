@@ -167,30 +167,22 @@ class Analysis:
         def _parse_focus_after(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                focus_after_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            focus_after_type_0 = datetime.datetime.fromisoformat(data)
 
-                return focus_after_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return focus_after_type_0
 
         focus_after = _parse_focus_after(d.pop("focus_after"))
 
         def _parse_focus_before(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                focus_before_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            focus_before_type_0 = datetime.datetime.fromisoformat(data)
 
-                return focus_before_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return focus_before_type_0
 
         focus_before = _parse_focus_before(d.pop("focus_before"))
 

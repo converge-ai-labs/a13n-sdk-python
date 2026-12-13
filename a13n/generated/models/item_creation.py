@@ -51,9 +51,10 @@ class ItemCreation:
         d = dict(src_dict)
         item = Item.from_dict(d.pop("item"))
 
-        op = cast(Literal["create"] | Omit, d.pop("op", OMIT))
-        if op != "create" and not isinstance(op, Omit):
-            raise ValueError(f"op must match const 'create', got '{op}'")
+        op = d.pop("op", OMIT)
+        if not isinstance(op, Omit) and (op != "create" or type(op) is not str):
+            raise ValueError("op does not match its Service const")
+        op = cast(Literal["create"] | Omit, op)
 
         item_creation = cls(
             item=item,

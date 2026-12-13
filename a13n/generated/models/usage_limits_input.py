@@ -123,7 +123,14 @@ class UsageLimitsInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            return cast(float | str | Omit | None, data)
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "b594ca7432cb")
+            if branch == 0:
+                return cast(float, data)
+            if branch == 1:
+                return cast(str, data)
+            raise ValueError("Value does not match its Service union branch")
 
         cost_limit = _parse_cost_limit(d.pop("cost_limit", OMIT))
 

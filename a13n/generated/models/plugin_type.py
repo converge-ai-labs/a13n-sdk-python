@@ -78,15 +78,11 @@ class PluginType:
         def _parse_config_schema(data: object) -> PluginTypeConfigSchemaType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                config_schema_type_0 = PluginTypeConfigSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            config_schema_type_0 = PluginTypeConfigSchemaType0.from_dict(data)
 
-                return config_schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(PluginTypeConfigSchemaType0 | None, data)
+            return config_schema_type_0
 
         config_schema = _parse_config_schema(d.pop("config_schema"))
 

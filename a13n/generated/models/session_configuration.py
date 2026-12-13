@@ -156,15 +156,11 @@ class SessionConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                egress_type_0 = EgressConfiguration.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            egress_type_0 = EgressConfiguration.from_dict(data)
 
-                return egress_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EgressConfiguration | Omit | None, data)
+            return egress_type_0
 
         egress = _parse_egress(d.pop("egress", OMIT))
 
@@ -173,15 +169,11 @@ class SessionConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                egress_mode_type_0 = EgressMode(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            egress_mode_type_0 = EgressMode(data)
 
-                return egress_mode_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(EgressMode | Omit | None, data)
+            return egress_mode_type_0
 
         egress_mode = _parse_egress_mode(d.pop("egress_mode", OMIT))
 
@@ -190,23 +182,22 @@ class SessionConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "da24301b4417")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_session_isolation_type_0 = NativeIsolation.from_dict(data)
 
                 return componentsschemas_session_isolation_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_session_isolation_type_1 = VmIsolation.from_dict(data)
 
                 return componentsschemas_session_isolation_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(NativeIsolation | Omit | VmIsolation | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         isolation = _parse_isolation(d.pop("isolation", OMIT))
 
@@ -215,15 +206,11 @@ class SessionConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                lifecycle_type_0 = SessionLifecyclePolicy.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            lifecycle_type_0 = SessionLifecyclePolicy.from_dict(data)
 
-                return lifecycle_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionLifecyclePolicy | Omit | None, data)
+            return lifecycle_type_0
 
         lifecycle = _parse_lifecycle(d.pop("lifecycle", OMIT))
 
@@ -232,31 +219,28 @@ class SessionConfiguration:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "220b2c3905f1")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_sandbox_policy_type_0 = DisabledSandbox.from_dict(data)
 
                 return componentsschemas_sandbox_policy_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 1:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_sandbox_policy_type_1 = RestrictedSandbox.from_dict(data)
 
                 return componentsschemas_sandbox_policy_type_1
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            try:
+            if branch == 2:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_sandbox_policy_type_2 = FilesystemSandbox.from_dict(data)
 
                 return componentsschemas_sandbox_policy_type_2
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DisabledSandbox | FilesystemSandbox | RestrictedSandbox | Omit | None, data)
+            raise ValueError("Value does not match its Service union branch")
 
         sandbox = _parse_sandbox(d.pop("sandbox", OMIT))
 

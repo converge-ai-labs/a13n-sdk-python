@@ -134,42 +134,39 @@ class OutputSpec:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                alternatives_type_0 = []
-                _alternatives_type_0 = data
-                for alternatives_type_0_item_data in _alternatives_type_0:
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            alternatives_type_0 = []
+            _alternatives_type_0 = data
+            for alternatives_type_0_item_data in _alternatives_type_0:
 
-                    def _parse_alternatives_type_0_item(
-                        data: object,
-                    ) -> ClientOutputAlternative | str | StructuredOutputAlternative:
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            componentsschemas_output_definition_type_0 = StructuredOutputAlternative.from_dict(data)
+                def _parse_alternatives_type_0_item(
+                    data: object,
+                ) -> ClientOutputAlternative | str | StructuredOutputAlternative:
+                    from a13n._union import choose_union
 
-                            return componentsschemas_output_definition_type_0
-                        except (TypeError, ValueError, AttributeError, KeyError):
-                            pass
-                        try:
-                            if not isinstance(data, dict):
-                                raise TypeError()
-                            componentsschemas_output_definition_type_1 = ClientOutputAlternative.from_dict(data)
+                    branch = choose_union(data, "73d05999a83b")
+                    if branch == 0:
+                        return cast(str, data)
+                    if branch == 1:
+                        if not isinstance(data, dict):
+                            raise ValueError("Value does not match its Service union branch")
+                        componentsschemas_output_definition_type_0 = StructuredOutputAlternative.from_dict(data)
 
-                            return componentsschemas_output_definition_type_1
-                        except (TypeError, ValueError, AttributeError, KeyError):
-                            pass
-                        return cast(ClientOutputAlternative | str | StructuredOutputAlternative, data)
+                        return componentsschemas_output_definition_type_0
+                    if branch == 2:
+                        if not isinstance(data, dict):
+                            raise ValueError("Value does not match its Service union branch")
+                        componentsschemas_output_definition_type_1 = ClientOutputAlternative.from_dict(data)
 
-                    alternatives_type_0_item = _parse_alternatives_type_0_item(alternatives_type_0_item_data)
+                        return componentsschemas_output_definition_type_1
+                    raise ValueError("Value does not match its Service union branch")
 
-                    alternatives_type_0.append(alternatives_type_0_item)
+                alternatives_type_0_item = _parse_alternatives_type_0_item(alternatives_type_0_item_data)
 
-                return alternatives_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[ClientOutputAlternative | str | StructuredOutputAlternative] | Omit | None, data)
+                alternatives_type_0.append(alternatives_type_0_item)
+
+            return alternatives_type_0
 
         alternatives = _parse_alternatives(d.pop("alternatives", OMIT))
 
@@ -203,15 +200,11 @@ class OutputSpec:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                schema_type_0 = OutputSpecSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            schema_type_0 = OutputSpecSchemaType0.from_dict(data)
 
-                return schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OutputSpecSchemaType0 | Omit | None, data)
+            return schema_type_0
 
         schema = _parse_schema(d.pop("schema", OMIT))
 
@@ -220,20 +213,16 @@ class OutputSpec:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                variants_type_0 = []
-                _variants_type_0 = data
-                for variants_type_0_item_data in _variants_type_0:
-                    variants_type_0_item = OutputVariant.from_dict(variants_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            variants_type_0 = []
+            _variants_type_0 = data
+            for variants_type_0_item_data in _variants_type_0:
+                variants_type_0_item = OutputVariant.from_dict(variants_type_0_item_data)
 
-                    variants_type_0.append(variants_type_0_item)
+                variants_type_0.append(variants_type_0_item)
 
-                return variants_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[OutputVariant] | Omit | None, data)
+            return variants_type_0
 
         variants = _parse_variants(d.pop("variants", OMIT))
 

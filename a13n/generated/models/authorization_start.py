@@ -60,9 +60,10 @@ class AuthorizationStart:
 
         expires_at = datetime.datetime.fromisoformat(d.pop("expires_at"))
 
-        method = cast(Literal["manual_callback"] | Omit, d.pop("method", OMIT))
-        if method != "manual_callback" and not isinstance(method, Omit):
-            raise ValueError(f"method must match const 'manual_callback', got '{method}'")
+        method = d.pop("method", OMIT)
+        if not isinstance(method, Omit) and (method != "manual_callback" or type(method) is not str):
+            raise ValueError("method does not match its Service const")
+        method = cast(Literal["manual_callback"] | Omit, method)
 
         authorization_start = cls(
             attempt_id=attempt_id,

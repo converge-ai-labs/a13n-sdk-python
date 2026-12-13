@@ -217,15 +217,11 @@ class OccurrenceSummary:
         def _parse_covered_from_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                covered_from_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            covered_from_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return covered_from_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return covered_from_at_type_0
 
         covered_from_at = _parse_covered_from_at(d.pop("covered_from_at"))
 
@@ -245,15 +241,11 @@ class OccurrenceSummary:
         def _parse_finished_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                finished_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            finished_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return finished_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return finished_at_type_0
 
         finished_at = _parse_finished_at(d.pop("finished_at"))
 
@@ -269,15 +261,11 @@ class OccurrenceSummary:
         def _parse_next_attempt_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                next_attempt_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            next_attempt_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return next_attempt_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return next_attempt_at_type_0
 
         next_attempt_at = _parse_next_attempt_at(d.pop("next_attempt_at"))
 
@@ -295,15 +283,11 @@ class OccurrenceSummary:
         def _parse_scheduled_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                scheduled_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            scheduled_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return scheduled_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return scheduled_at_type_0
 
         scheduled_at = _parse_scheduled_at(d.pop("scheduled_at"))
 
@@ -338,15 +322,11 @@ class OccurrenceSummary:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                completed_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            completed_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return completed_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | Omit | None, data)
+            return completed_at_type_0
 
         completed_at = _parse_completed_at(d.pop("completed_at", OMIT))
 
@@ -364,15 +344,11 @@ class OccurrenceSummary:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                execution_type_0 = OccurrenceExecution.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            execution_type_0 = OccurrenceExecution.from_dict(data)
 
-                return execution_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OccurrenceExecution | Omit | None, data)
+            return execution_type_0
 
         execution = _parse_execution(d.pop("execution", OMIT))
 
@@ -381,15 +357,11 @@ class OccurrenceSummary:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                execution_outcome_type_0 = OccurrenceSummaryExecutionOutcomeType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            execution_outcome_type_0 = OccurrenceSummaryExecutionOutcomeType0(data)
 
-                return execution_outcome_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(OccurrenceSummaryExecutionOutcomeType0 | Omit | None, data)
+            return execution_outcome_type_0
 
         execution_outcome = _parse_execution_outcome(d.pop("execution_outcome", OMIT))
 

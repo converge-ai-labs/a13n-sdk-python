@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.provider_availability import ProviderAvailability
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -34,7 +35,9 @@ class Provider:
         updated_by_id (None | str):
         version (int):
         workspace_id (str):
+        availability (ProviderAvailability | Omit):
         managed_deployment (bool | Omit):
+        owner_app_id (None | str | Omit):
     """
 
     config: ProviderConfig
@@ -51,7 +54,9 @@ class Provider:
     updated_by_id: str | None
     version: int
     workspace_id: str
+    availability: ProviderAvailability | Omit = OMIT
     managed_deployment: bool | Omit = OMIT
+    owner_app_id: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -85,7 +90,17 @@ class Provider:
 
         workspace_id = self.workspace_id
 
+        availability: str | Omit = OMIT
+        if not isinstance(self.availability, Omit):
+            availability = self.availability.value
+
         managed_deployment = self.managed_deployment
+
+        owner_app_id: str | Omit | None
+        if isinstance(self.owner_app_id, Omit):
+            owner_app_id = OMIT
+        else:
+            owner_app_id = self.owner_app_id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -107,8 +122,12 @@ class Provider:
                 "workspace_id": workspace_id,
             }
         )
+        if availability is not OMIT:
+            field_dict["availability"] = availability
         if managed_deployment is not OMIT:
             field_dict["managed_deployment"] = managed_deployment
+        if owner_app_id is not OMIT:
+            field_dict["owner_app_id"] = owner_app_id
 
         return field_dict
 
@@ -155,7 +174,23 @@ class Provider:
 
         workspace_id = d.pop("workspace_id")
 
+        _availability = d.pop("availability", OMIT)
+        availability: ProviderAvailability | Omit
+        if isinstance(_availability, Omit):
+            availability = OMIT
+        else:
+            availability = ProviderAvailability(_availability)
+
         managed_deployment = d.pop("managed_deployment", OMIT)
+
+        def _parse_owner_app_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        owner_app_id = _parse_owner_app_id(d.pop("owner_app_id", OMIT))
 
         provider = cls(
             config=config,
@@ -172,7 +207,9 @@ class Provider:
             updated_by_id=updated_by_id,
             version=version,
             workspace_id=workspace_id,
+            availability=availability,
             managed_deployment=managed_deployment,
+            owner_app_id=owner_app_id,
         )
 
         provider.additional_properties = d

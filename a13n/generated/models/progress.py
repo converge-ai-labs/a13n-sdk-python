@@ -63,15 +63,11 @@ class Progress:
         def _parse_next_fire_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                next_fire_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            next_fire_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return next_fire_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return next_fire_at_type_0
 
         next_fire_at = _parse_next_fire_at(d.pop("next_fire_at"))
 

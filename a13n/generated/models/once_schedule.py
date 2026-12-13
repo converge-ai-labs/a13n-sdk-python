@@ -41,9 +41,10 @@ class OnceSchedule:
         d = dict(src_dict)
         run_at = datetime.datetime.fromisoformat(d.pop("run_at"))
 
-        type_ = cast(Literal["once"], d.pop("type"))
-        if type_ != "once":
-            raise ValueError(f"type must match const 'once', got '{type_}'")
+        type_ = d.pop("type")
+        if type_ != "once" or type(type_) is not str:
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["once"], type_)
 
         once_schedule = cls(
             run_at=run_at,

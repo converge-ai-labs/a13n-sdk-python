@@ -41,9 +41,10 @@ class ToolGroupTrigger:
         d = dict(src_dict)
         group = d.pop("group")
 
-        kind = cast(Literal["tool_group"], d.pop("kind"))
-        if kind != "tool_group":
-            raise ValueError(f"kind must match const 'tool_group', got '{kind}'")
+        kind = d.pop("kind")
+        if kind != "tool_group" or type(kind) is not str:
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["tool_group"], kind)
 
         tool_group_trigger = cls(
             group=group,

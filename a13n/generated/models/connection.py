@@ -177,19 +177,22 @@ class Connection:
         client_secret_configured = d.pop("client_secret_configured")
 
         def _parse_config(data: object) -> ConnectorConfig | McpConfig:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "268d4ed80a78")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_connection_config_type_0 = McpConfig.from_dict(data)
 
                 return componentsschemas_connection_config_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_connection_config_type_1 = ConnectorConfig.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_connection_config_type_1 = ConnectorConfig.from_dict(data)
 
-            return componentsschemas_connection_config_type_1
+                return componentsschemas_connection_config_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         config = _parse_config(d.pop("config"))
 
@@ -211,15 +214,11 @@ class Connection:
         def _parse_failure(data: object) -> ConnectionFailure | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                failure_type_0 = ConnectionFailure.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            failure_type_0 = ConnectionFailure.from_dict(data)
 
-                return failure_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectionFailure | None, data)
+            return failure_type_0
 
         failure = _parse_failure(d.pop("failure"))
 
@@ -228,15 +227,11 @@ class Connection:
         def _parse_last_test(data: object) -> ConnectionTestOutcome | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                last_test_type_0 = ConnectionTestOutcome.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            last_test_type_0 = ConnectionTestOutcome.from_dict(data)
 
-                return last_test_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ConnectionTestOutcome | None, data)
+            return last_test_type_0
 
         last_test = _parse_last_test(d.pop("last_test"))
 

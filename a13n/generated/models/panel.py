@@ -109,19 +109,22 @@ class Panel:
         for queries_item_data in _queries:
 
             def _parse_queries_item(data: object) -> PromQLQuery | TypedQuery:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "494a89adb0fc")
+                if branch == 0:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_panel_query_type_0 = TypedQuery.from_dict(data)
 
                     return componentsschemas_panel_query_type_0
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                if not isinstance(data, dict):
-                    raise TypeError()
-                componentsschemas_panel_query_type_1 = PromQLQuery.from_dict(data)
+                if branch == 1:
+                    if not isinstance(data, dict):
+                        raise ValueError("Value does not match its Service union branch")
+                    componentsschemas_panel_query_type_1 = PromQLQuery.from_dict(data)
 
-                return componentsschemas_panel_query_type_1
+                    return componentsschemas_panel_query_type_1
+                raise ValueError("Value does not match its Service union branch")
 
             queries_item = _parse_queries_item(queries_item_data)
 

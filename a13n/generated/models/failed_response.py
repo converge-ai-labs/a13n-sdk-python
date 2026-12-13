@@ -41,9 +41,10 @@ class FailedResponse:
         d = dict(src_dict)
         error = d.pop("error")
 
-        status = cast(Literal["failed"], d.pop("status"))
-        if status != "failed":
-            raise ValueError(f"status must match const 'failed', got '{status}'")
+        status = d.pop("status")
+        if status != "failed" or type(status) is not str:
+            raise ValueError("status does not match its Service const")
+        status = cast(Literal["failed"], status)
 
         failed_response = cls(
             error=error,

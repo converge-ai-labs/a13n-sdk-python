@@ -42,6 +42,7 @@ class ProviderType:
         model_apis (list[str] | None | Omit):
         oauth_scheme (None | str | Omit):
         operations (list[WebOperation] | None | Omit):
+        owner_app_id (None | str | Omit):
         realtime_model_apis (list[str] | None | Omit):
         settings_schemas (None | ProviderTypeSettingsSchemasType0 | Omit):
         supports_destroy (bool | None | Omit):
@@ -67,6 +68,7 @@ class ProviderType:
     model_apis: list[str] | Omit | None = OMIT
     oauth_scheme: str | Omit | None = OMIT
     operations: list[WebOperation] | Omit | None = OMIT
+    owner_app_id: str | Omit | None = OMIT
     realtime_model_apis: list[str] | Omit | None = OMIT
     settings_schemas: ProviderTypeSettingsSchemasType0 | Omit | None = OMIT
     supports_destroy: bool | Omit | None = OMIT
@@ -171,6 +173,12 @@ class ProviderType:
         else:
             operations = self.operations
 
+        owner_app_id: str | Omit | None
+        if isinstance(self.owner_app_id, Omit):
+            owner_app_id = OMIT
+        else:
+            owner_app_id = self.owner_app_id
+
         realtime_model_apis: list[str] | Omit | None
         if isinstance(self.realtime_model_apis, Omit):
             realtime_model_apis = OMIT
@@ -244,6 +252,8 @@ class ProviderType:
             field_dict["oauth_scheme"] = oauth_scheme
         if operations is not OMIT:
             field_dict["operations"] = operations
+        if owner_app_id is not OMIT:
+            field_dict["owner_app_id"] = owner_app_id
         if realtime_model_apis is not OMIT:
             field_dict["realtime_model_apis"] = realtime_model_apis
         if settings_schemas is not OMIT:
@@ -281,15 +291,11 @@ class ProviderType:
         def _parse_credential_schema(data: object) -> ProviderTypeCredentialSchemaType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                credential_schema_type_0 = ProviderTypeCredentialSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            credential_schema_type_0 = ProviderTypeCredentialSchemaType0.from_dict(data)
 
-                return credential_schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderTypeCredentialSchemaType0 | None, data)
+            return credential_schema_type_0
 
         credential_schema = _parse_credential_schema(d.pop("credential_schema"))
 
@@ -318,15 +324,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                browser_recipe_schema_type_0 = ProviderTypeBrowserRecipeSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            browser_recipe_schema_type_0 = ProviderTypeBrowserRecipeSchemaType0.from_dict(data)
 
-                return browser_recipe_schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderTypeBrowserRecipeSchemaType0 | Omit | None, data)
+            return browser_recipe_schema_type_0
 
         browser_recipe_schema = _parse_browser_recipe_schema(d.pop("browser_recipe_schema", OMIT))
 
@@ -335,15 +337,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                catalog_providers_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            catalog_providers_type_0 = cast(list[str], data)
 
-                return catalog_providers_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return catalog_providers_type_0
 
         catalog_providers = _parse_catalog_providers(d.pop("catalog_providers", OMIT))
 
@@ -361,15 +359,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                environment_schema_type_0 = ProviderTypeEnvironmentSchemaType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            environment_schema_type_0 = ProviderTypeEnvironmentSchemaType0.from_dict(data)
 
-                return environment_schema_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderTypeEnvironmentSchemaType0 | Omit | None, data)
+            return environment_schema_type_0
 
         environment_schema = _parse_environment_schema(d.pop("environment_schema", OMIT))
 
@@ -378,15 +372,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                model_api_labels_type_0 = ProviderTypeModelApiLabelsType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            model_api_labels_type_0 = ProviderTypeModelApiLabelsType0.from_dict(data)
 
-                return model_api_labels_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderTypeModelApiLabelsType0 | Omit | None, data)
+            return model_api_labels_type_0
 
         model_api_labels = _parse_model_api_labels(d.pop("model_api_labels", OMIT))
 
@@ -395,15 +385,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                model_apis_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            model_apis_type_0 = cast(list[str], data)
 
-                return model_apis_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return model_apis_type_0
 
         model_apis = _parse_model_apis(d.pop("model_apis", OMIT))
 
@@ -421,37 +407,38 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                operations_type_0 = []
-                _operations_type_0 = data
-                for operations_type_0_item_data in _operations_type_0:
-                    operations_type_0_item = WebOperation(operations_type_0_item_data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            operations_type_0 = []
+            _operations_type_0 = data
+            for operations_type_0_item_data in _operations_type_0:
+                operations_type_0_item = WebOperation(operations_type_0_item_data)
 
-                    operations_type_0.append(operations_type_0_item)
+                operations_type_0.append(operations_type_0_item)
 
-                return operations_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[WebOperation] | Omit | None, data)
+            return operations_type_0
 
         operations = _parse_operations(d.pop("operations", OMIT))
+
+        def _parse_owner_app_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        owner_app_id = _parse_owner_app_id(d.pop("owner_app_id", OMIT))
 
         def _parse_realtime_model_apis(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, list):
-                    raise TypeError()
-                realtime_model_apis_type_0 = cast(list[str], data)
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            realtime_model_apis_type_0 = cast(list[str], data)
 
-                return realtime_model_apis_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(list[str] | Omit | None, data)
+            return realtime_model_apis_type_0
 
         realtime_model_apis = _parse_realtime_model_apis(d.pop("realtime_model_apis", OMIT))
 
@@ -460,15 +447,11 @@ class ProviderType:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                settings_schemas_type_0 = ProviderTypeSettingsSchemasType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            settings_schemas_type_0 = ProviderTypeSettingsSchemasType0.from_dict(data)
 
-                return settings_schemas_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ProviderTypeSettingsSchemasType0 | Omit | None, data)
+            return settings_schemas_type_0
 
         settings_schemas = _parse_settings_schemas(d.pop("settings_schemas", OMIT))
 
@@ -527,6 +510,7 @@ class ProviderType:
             model_apis=model_apis,
             oauth_scheme=oauth_scheme,
             operations=operations,
+            owner_app_id=owner_app_id,
             realtime_model_apis=realtime_model_apis,
             settings_schemas=settings_schemas,
             supports_destroy=supports_destroy,

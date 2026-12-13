@@ -33,9 +33,10 @@ class PublicDestinations:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["public"], d.pop("mode"))
-        if mode != "public":
-            raise ValueError(f"mode must match const 'public', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "public" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["public"], mode)
 
         public_destinations = cls(
             mode=mode,

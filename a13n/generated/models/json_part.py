@@ -39,9 +39,10 @@ class JsonPart:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        type_ = cast(Literal["json"], d.pop("type"))
-        if type_ != "json":
-            raise ValueError(f"type must match const 'json', got '{type_}'")
+        type_ = d.pop("type")
+        if type_ != "json" or type(type_) is not str:
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["json"], type_)
 
         value = d.pop("value")
 

@@ -135,15 +135,11 @@ class SubagentSelectionOutput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                usage_limits_type_0 = UsageLimitsOutput.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            usage_limits_type_0 = UsageLimitsOutput.from_dict(data)
 
-                return usage_limits_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Omit | UsageLimitsOutput | None, data)
+            return usage_limits_type_0
 
         usage_limits = _parse_usage_limits(d.pop("usage_limits", OMIT))
 

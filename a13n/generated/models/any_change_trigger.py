@@ -33,9 +33,10 @@ class AnyChangeTrigger:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        type_ = cast(Literal["any_change"] | Omit, d.pop("type", OMIT))
-        if type_ != "any_change" and not isinstance(type_, Omit):
-            raise ValueError(f"type must match const 'any_change', got '{type_}'")
+        type_ = d.pop("type", OMIT)
+        if not isinstance(type_, Omit) and (type_ != "any_change" or type(type_) is not str):
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["any_change"] | Omit, type_)
 
         any_change_trigger = cls(
             type_=type_,

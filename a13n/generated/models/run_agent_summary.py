@@ -109,9 +109,10 @@ class RunAgentSummary:
 
         omitted_sections = cast(list[str], d.pop("omitted_sections", OMIT))
 
-        view = cast(Literal["compact"] | Omit, d.pop("view", OMIT))
-        if view != "compact" and not isinstance(view, Omit):
-            raise ValueError(f"view must match const 'compact', got '{view}'")
+        view = d.pop("view", OMIT)
+        if not isinstance(view, Omit) and (view != "compact" or type(view) is not str):
+            raise ValueError("view does not match its Service const")
+        view = cast(Literal["compact"] | Omit, view)
 
         run_agent_summary = cls(
             config=config,

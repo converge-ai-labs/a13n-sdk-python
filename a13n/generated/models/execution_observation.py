@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -75,15 +75,11 @@ class ExecutionObservation:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                shell_type_0 = ShellPreview.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            shell_type_0 = ShellPreview.from_dict(data)
 
-                return shell_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ShellPreview | Omit | None, data)
+            return shell_type_0
 
         shell = _parse_shell(d.pop("shell", OMIT))
 

@@ -1,4 +1,4 @@
-from typing import Any, cast
+from typing import Any
 
 import httpx
 
@@ -29,15 +29,11 @@ def _parse_response(response: httpx.Response) -> DeploymentPreset | None:
         def _parse_response_200(data: object) -> DeploymentPreset | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                response_200_type_0 = DeploymentPreset.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            response_200_type_0 = DeploymentPreset.from_dict(data)
 
-                return response_200_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DeploymentPreset | None, data)
+            return response_200_type_0
 
         response_200 = _parse_response_200(response.json())
 

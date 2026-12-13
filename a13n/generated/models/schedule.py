@@ -184,15 +184,11 @@ class Schedule:
         def _parse_archived_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                archived_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            archived_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return archived_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return archived_at_type_0
 
         archived_at = _parse_archived_at(d.pop("archived_at"))
 
@@ -209,34 +205,33 @@ class Schedule:
         def _parse_pause_reason(data: object) -> SchedulePauseReasonType0 | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                pause_reason_type_0 = SchedulePauseReasonType0(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            pause_reason_type_0 = SchedulePauseReasonType0(data)
 
-                return pause_reason_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SchedulePauseReasonType0 | None, data)
+            return pause_reason_type_0
 
         pause_reason = _parse_pause_reason(d.pop("pause_reason"))
 
         principal_id = d.pop("principal_id")
 
         def _parse_schedule(data: object) -> CronSchedule | OnceSchedule:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "e9cb1bffd1d7")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 componentsschemas_schedule_rule_type_0 = CronSchedule.from_dict(data)
 
                 return componentsschemas_schedule_rule_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            componentsschemas_schedule_rule_type_1 = OnceSchedule.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                componentsschemas_schedule_rule_type_1 = OnceSchedule.from_dict(data)
 
-            return componentsschemas_schedule_rule_type_1
+                return componentsschemas_schedule_rule_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         schedule = _parse_schedule(d.pop("schedule"))
 

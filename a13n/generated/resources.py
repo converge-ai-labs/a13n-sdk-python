@@ -1002,7 +1002,7 @@ class EnvironmentsClientsPairingsPairingId(Resource):
             )
         ).parsed
 
-    async def claim(self, *, body: wire.DeviceClaim) -> wire.ClaimResult:
+    async def claim(self, *, body: wire.DeviceClaim, device_credential: str) -> wire.ClaimResult:
         from .api.client_environments import claim_client_pairing as endpoint
 
         return (
@@ -1012,6 +1012,7 @@ class EnvironmentsClientsPairingsPairingId(Resource):
                 (200,),
                 False,
                 "none",
+                device_credential=device_credential,
             )
         ).parsed
 
@@ -1028,7 +1029,7 @@ class EnvironmentsClientsPairingsPairingId(Resource):
             )
         ).parsed
 
-    async def recognize(self, *, body: wire.Recognition) -> wire.Pairing:
+    async def recognize(self, *, body: wire.Recognition, device_credential: str) -> wire.Pairing:
         from .api.client_environments import recognize_client_pairing as endpoint
 
         return (
@@ -1038,6 +1039,7 @@ class EnvironmentsClientsPairingsPairingId(Resource):
                 (200,),
                 False,
                 "none",
+                device_credential=device_credential,
             )
         ).parsed
 
@@ -6491,10 +6493,7 @@ class ModelsCatalog(Resource):
         offset: int | Omit = OMIT,
         text_limit: int | Omit = OMIT,
         version: str | Omit | None = OMIT,
-    ) -> CursorPage[
-        wire.ModelCatalog | wire.ModelCatalogPage | wire.TextRead,
-        wire.CatalogModel | wire.CatalogModel | wire.ModelSummary,
-    ]:
+    ) -> CursorPage[wire.ModelCatalog | wire.ModelCatalogPage | wire.TextRead, wire.CatalogModel | wire.ModelSummary]:
         from .api.models import get_model_catalog as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
@@ -6515,7 +6514,7 @@ class ModelsCatalog(Resource):
                     ),
                     endpoint._parse_response,
                     (200,),
-                    False,
+                    True,
                     "safe_read",
                 )
             ).parsed
@@ -6895,6 +6894,8 @@ class Traces(Resource):
         thread_id: str | Omit | None = OMIT,
         run_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
+        skill_available: str | Omit | None = OMIT,
+        skill_accessed: str | Omit | None = OMIT,
         attribute: list[str] | Omit | None = OMIT,
         started_after: datetime.datetime | Omit | None = OMIT,
         started_before: datetime.datetime | Omit | None = OMIT,
@@ -6904,7 +6905,7 @@ class Traces(Resource):
         tool_name: str | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.Span | wire.SpanOverview | wire.SpanSummary]:
+    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.SpanOverview | wire.SpanSummary]:
         from .api.runs import list_traces as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
@@ -6915,6 +6916,8 @@ class Traces(Resource):
                         thread_id=thread_id,
                         run_id=run_id,
                         agent_id=agent_id,
+                        skill_available=skill_available,
+                        skill_accessed=skill_accessed,
                         attribute=attribute,
                         started_after=started_after,
                         started_before=started_before,
@@ -7001,7 +7004,7 @@ class TracesTraceIdSpans(Resource):
         tool_name: str | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.Span | wire.SpanOverview | wire.SpanSummary]:
+    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.SpanOverview | wire.SpanSummary]:
         from .api.runs import list_trace_spans as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
@@ -7222,7 +7225,7 @@ class RunsRunIdAttemptsAttemptIdTrace(Resource):
         tool_name: str | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
         cursor: str | Omit | None = OMIT,
-    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.Span | wire.SpanOverview | wire.SpanSummary]:
+    ) -> CursorPage[wire.SpanPage | wire.SpanReadPage, wire.Span | wire.SpanOverview | wire.SpanSummary]:
         from .api.runs import list_attempt_spans as endpoint
 
         async def fetch(next_cursor: str | Omit | None):
@@ -7453,11 +7456,7 @@ class ProvidersTypesKind(Resource):
 
         return (
             await self._client._request(
-                endpoint.build_request(kind=self._bindings["kind"]),
-                endpoint._parse_response,
-                (200,),
-                False,
-                "safe_read",
+                endpoint.build_request(kind=self._bindings["kind"]), endpoint._parse_response, (200,), True, "safe_read"
             )
         ).parsed
 
@@ -8325,6 +8324,8 @@ class TracesSearch(Resource):
         thread_id: str | Omit | None = OMIT,
         run_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
+        skill_available: str | Omit | None = OMIT,
+        skill_accessed: str | Omit | None = OMIT,
         attribute: list[str] | Omit = OMIT,
         started_after: datetime.datetime,
         started_before: datetime.datetime,
@@ -8347,6 +8348,8 @@ class TracesSearch(Resource):
                         thread_id=thread_id,
                         run_id=run_id,
                         agent_id=agent_id,
+                        skill_available=skill_available,
+                        skill_accessed=skill_accessed,
                         attribute=attribute,
                         started_after=started_after,
                         started_before=started_before,
@@ -9400,7 +9403,7 @@ class RawEnvironmentsClientsPairingsPairingId(Resource):
             "none",
         )
 
-    async def claim(self, *, body: wire.DeviceClaim) -> RawResponse[wire.ClaimResult]:
+    async def claim(self, *, body: wire.DeviceClaim, device_credential: str) -> RawResponse[wire.ClaimResult]:
         from .api.client_environments import claim_client_pairing as endpoint
 
         return await self._client._request(
@@ -9409,6 +9412,7 @@ class RawEnvironmentsClientsPairingsPairingId(Resource):
             (200,),
             False,
             "none",
+            device_credential=device_credential,
         )
 
     async def get(self) -> RawResponse[wire.Pairing]:
@@ -9422,7 +9426,7 @@ class RawEnvironmentsClientsPairingsPairingId(Resource):
             "safe_read",
         )
 
-    async def recognize(self, *, body: wire.Recognition) -> RawResponse[wire.Pairing]:
+    async def recognize(self, *, body: wire.Recognition, device_credential: str) -> RawResponse[wire.Pairing]:
         from .api.client_environments import recognize_client_pairing as endpoint
 
         return await self._client._request(
@@ -9431,6 +9435,7 @@ class RawEnvironmentsClientsPairingsPairingId(Resource):
             (200,),
             False,
             "none",
+            device_credential=device_credential,
         )
 
 
@@ -14037,7 +14042,7 @@ class RawModelsCatalog(Resource):
             ),
             endpoint._parse_response,
             (200,),
-            False,
+            True,
             "safe_read",
         )
 
@@ -14370,6 +14375,8 @@ class RawTraces(Resource):
         thread_id: str | Omit | None = OMIT,
         run_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
+        skill_available: str | Omit | None = OMIT,
+        skill_accessed: str | Omit | None = OMIT,
         attribute: list[str] | Omit | None = OMIT,
         started_after: datetime.datetime | Omit | None = OMIT,
         started_before: datetime.datetime | Omit | None = OMIT,
@@ -14388,6 +14395,8 @@ class RawTraces(Resource):
                 thread_id=thread_id,
                 run_id=run_id,
                 agent_id=agent_id,
+                skill_available=skill_available,
+                skill_accessed=skill_accessed,
                 attribute=attribute,
                 started_after=started_after,
                 started_before=started_before,
@@ -14821,7 +14830,7 @@ class RawProvidersTypesKind(Resource):
         from .api.providers import list_provider_types as endpoint
 
         return await self._client._request(
-            endpoint.build_request(kind=self._bindings["kind"]), endpoint._parse_response, (200,), False, "safe_read"
+            endpoint.build_request(kind=self._bindings["kind"]), endpoint._parse_response, (200,), True, "safe_read"
         )
 
 
@@ -15550,6 +15559,8 @@ class RawTracesSearch(Resource):
         thread_id: str | Omit | None = OMIT,
         run_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
+        skill_available: str | Omit | None = OMIT,
+        skill_accessed: str | Omit | None = OMIT,
         attribute: list[str] | Omit = OMIT,
         started_after: datetime.datetime,
         started_before: datetime.datetime,
@@ -15570,6 +15581,8 @@ class RawTracesSearch(Resource):
                 thread_id=thread_id,
                 run_id=run_id,
                 agent_id=agent_id,
+                skill_available=skill_available,
+                skill_accessed=skill_accessed,
                 attribute=attribute,
                 started_after=started_after,
                 started_before=started_before,

@@ -100,15 +100,11 @@ class ThreadNavigation:
         def _parse_origin_thread(data: object) -> ThreadReference | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                origin_thread_type_0 = ThreadReference.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            origin_thread_type_0 = ThreadReference.from_dict(data)
 
-                return origin_thread_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(ThreadReference | None, data)
+            return origin_thread_type_0
 
         origin_thread = _parse_origin_thread(d.pop("origin_thread"))
 

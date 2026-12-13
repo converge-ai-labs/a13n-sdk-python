@@ -17,7 +17,7 @@ except UnknownOutcomeError as error:
 
 ## Handle Service rejections separately from execution failures
 
-`A13nError` is the common base. `APIStatusError` has status-specific subclasses and carries Service code, reason and request ID when available. `UnexpectedResponseError` identifies a malformed or unexpected successful response. Agent business failures are part of the saved Run data. `InboxEntryError` carries the failed or withdrawn entry and its associated `run` when known.
+`A13nError` is the common base. `APIStatusError` has status-specific subclasses. Read `error.status_code`, `error.request_id`, and `error.headers` to diagnose an HTTP rejection even when the body is not a Service error envelope. `error.retry_after` contains the original `Retry-After` header when present. A Service envelope supplies the error code, reason, and details. `UnexpectedResponseError` identifies a malformed or unexpected successful response. Agent business failures are part of the saved Run data. `InboxEntryError` carries the failed or withdrawn entry and its associated `run` when known.
 
 For field-level `400 invalid_argument` errors, iterate `error.field_issues` to read `{field, reason}` pairs in Service order. `error.details` retains the full details object. An invalid Skill policy raises `UnprocessableEntityError` with `error.code == "invalid_skill_policy"`.
 

@@ -57,15 +57,18 @@ class BrowserBindingsUpdate:
         for componentsschemas_browser_bindings_input_input_item_data in _items:
 
             def _parse_componentsschemas_browser_bindings_input_input_item(data: object) -> BrowserBinding | str:
-                try:
+                from a13n._union import choose_union
+
+                branch = choose_union(data, "944e10f4d832")
+                if branch == 0:
+                    return cast(str, data)
+                if branch == 1:
                     if not isinstance(data, dict):
-                        raise TypeError()
+                        raise ValueError("Value does not match its Service union branch")
                     componentsschemas_browser_binding_input_input_type_1 = BrowserBinding.from_dict(data)
 
                     return componentsschemas_browser_binding_input_input_type_1
-                except (TypeError, ValueError, AttributeError, KeyError):
-                    pass
-                return cast(BrowserBinding | str, data)
+                raise ValueError("Value does not match its Service union branch")
 
             componentsschemas_browser_bindings_input_input_item = (
                 _parse_componentsschemas_browser_bindings_input_input_item(

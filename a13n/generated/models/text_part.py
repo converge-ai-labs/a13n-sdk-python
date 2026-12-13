@@ -41,9 +41,10 @@ class TextPart:
         d = dict(src_dict)
         text = d.pop("text")
 
-        type_ = cast(Literal["text"], d.pop("type"))
-        if type_ != "text":
-            raise ValueError(f"type must match const 'text', got '{type_}'")
+        type_ = d.pop("type")
+        if type_ != "text" or type(type_) is not str:
+            raise ValueError("type does not match its Service const")
+        type_ = cast(Literal["text"], type_)
 
         text_part = cls(
             text=text,

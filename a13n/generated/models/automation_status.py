@@ -87,30 +87,22 @@ class AutomationStatus:
         def _parse_last_analysis(data: object) -> Analysis | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                last_analysis_type_0 = Analysis.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            last_analysis_type_0 = Analysis.from_dict(data)
 
-                return last_analysis_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(Analysis | None, data)
+            return last_analysis_type_0
 
         last_analysis = _parse_last_analysis(d.pop("last_analysis"))
 
         def _parse_last_dispatch_outcome(data: object) -> DispatchOutcome | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                last_dispatch_outcome_type_0 = DispatchOutcome(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            last_dispatch_outcome_type_0 = DispatchOutcome(data)
 
-                return last_dispatch_outcome_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DispatchOutcome | None, data)
+            return last_dispatch_outcome_type_0
 
         last_dispatch_outcome = _parse_last_dispatch_outcome(d.pop("last_dispatch_outcome"))
 
@@ -124,30 +116,22 @@ class AutomationStatus:
         def _parse_next_due_at(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                next_due_at_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            next_due_at_type_0 = datetime.datetime.fromisoformat(data)
 
-                return next_due_at_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return next_due_at_type_0
 
         next_due_at = _parse_next_due_at(d.pop("next_due_at"))
 
         def _parse_watermark(data: object) -> datetime.datetime | None:
             if data is None:
                 return data
-            try:
-                if not isinstance(data, str):
-                    raise TypeError()
-                watermark_type_0 = datetime.datetime.fromisoformat(data)
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            watermark_type_0 = datetime.datetime.fromisoformat(data)
 
-                return watermark_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(datetime.datetime | None, data)
+            return watermark_type_0
 
         watermark = _parse_watermark(d.pop("watermark"))
 

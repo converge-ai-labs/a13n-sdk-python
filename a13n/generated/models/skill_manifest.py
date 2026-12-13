@@ -151,19 +151,22 @@ class SkillManifest:
         size = d.pop("size")
 
         def _parse_source(data: object) -> GitHubSource | UploadSource:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "a44407a510ae")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 source_type_0 = UploadSource.from_dict(data)
 
                 return source_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            source_type_1 = GitHubSource.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                source_type_1 = GitHubSource.from_dict(data)
 
-            return source_type_1
+                return source_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         source = _parse_source(d.pop("source"))
 
@@ -185,35 +188,34 @@ class SkillManifest:
                 def _parse_triggers_item(
                     data: object,
                 ) -> FilePathTrigger | ShellCommandTrigger | ToolGroupTrigger | ToolTrigger:
-                    try:
+                    from a13n._union import choose_union
+
+                    branch = choose_union(data, "3b123e1fac74")
+                    if branch == 0:
                         if not isinstance(data, dict):
-                            raise TypeError()
+                            raise ValueError("Value does not match its Service union branch")
                         componentsschemas_skill_trigger_type_0 = ShellCommandTrigger.from_dict(data)
 
                         return componentsschemas_skill_trigger_type_0
-                    except (TypeError, ValueError, AttributeError, KeyError):
-                        pass
-                    try:
+                    if branch == 1:
                         if not isinstance(data, dict):
-                            raise TypeError()
+                            raise ValueError("Value does not match its Service union branch")
                         componentsschemas_skill_trigger_type_1 = FilePathTrigger.from_dict(data)
 
                         return componentsschemas_skill_trigger_type_1
-                    except (TypeError, ValueError, AttributeError, KeyError):
-                        pass
-                    try:
+                    if branch == 2:
                         if not isinstance(data, dict):
-                            raise TypeError()
+                            raise ValueError("Value does not match its Service union branch")
                         componentsschemas_skill_trigger_type_2 = ToolTrigger.from_dict(data)
 
                         return componentsschemas_skill_trigger_type_2
-                    except (TypeError, ValueError, AttributeError, KeyError):
-                        pass
-                    if not isinstance(data, dict):
-                        raise TypeError()
-                    componentsschemas_skill_trigger_type_3 = ToolGroupTrigger.from_dict(data)
+                    if branch == 3:
+                        if not isinstance(data, dict):
+                            raise ValueError("Value does not match its Service union branch")
+                        componentsschemas_skill_trigger_type_3 = ToolGroupTrigger.from_dict(data)
 
-                    return componentsschemas_skill_trigger_type_3
+                        return componentsschemas_skill_trigger_type_3
+                    raise ValueError("Value does not match its Service union branch")
 
                 triggers_item = _parse_triggers_item(triggers_item_data)
 

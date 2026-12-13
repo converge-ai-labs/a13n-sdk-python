@@ -104,15 +104,11 @@ class MountCreate:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                session_configuration_type_0 = SessionConfiguration.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            session_configuration_type_0 = SessionConfiguration.from_dict(data)
 
-                return session_configuration_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionConfiguration | Omit | None, data)
+            return session_configuration_type_0
 
         session_configuration = _parse_session_configuration(d.pop("session_configuration", OMIT))
 

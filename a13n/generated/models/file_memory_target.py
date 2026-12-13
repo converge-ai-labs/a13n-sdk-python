@@ -43,9 +43,10 @@ class FileMemoryTarget:
         d = dict(src_dict)
         id = d.pop("id")
 
-        kind = cast(Literal["memory"] | Omit, d.pop("kind", OMIT))
-        if kind != "memory" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'memory', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "memory" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["memory"] | Omit, kind)
 
         file_memory_target = cls(
             id=id,

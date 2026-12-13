@@ -53,9 +53,10 @@ class InstantQuery:
         d = dict(src_dict)
         expression = d.pop("expression")
 
-        kind = cast(Literal["instant"] | Omit, d.pop("kind", OMIT))
-        if kind != "instant" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'instant', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "instant" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["instant"] | Omit, kind)
 
         def _parse_time(data: object) -> float | Omit | None:
             if data is None:

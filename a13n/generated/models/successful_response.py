@@ -39,9 +39,10 @@ class SuccessfulResponse:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        status = cast(Literal["succeeded"], d.pop("status"))
-        if status != "succeeded":
-            raise ValueError(f"status must match const 'succeeded', got '{status}'")
+        status = d.pop("status")
+        if status != "succeeded" or type(status) is not str:
+            raise ValueError("status does not match its Service const")
+        status = cast(Literal["succeeded"], status)
 
         value = d.pop("value")
 

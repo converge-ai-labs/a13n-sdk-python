@@ -87,9 +87,10 @@ class FreshRunEnvironmentInput:
         from ..models.session_configuration import SessionConfiguration
 
         d = dict(src_dict)
-        mode = cast(Literal["fresh"], d.pop("mode"))
-        if mode != "fresh":
-            raise ValueError(f"mode must match const 'fresh', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "fresh" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["fresh"], mode)
 
         template_id = d.pop("template_id")
 
@@ -107,15 +108,11 @@ class FreshRunEnvironmentInput:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                session_configuration_type_0 = SessionConfiguration.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            session_configuration_type_0 = SessionConfiguration.from_dict(data)
 
-                return session_configuration_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(SessionConfiguration | Omit | None, data)
+            return session_configuration_type_0
 
         session_configuration = _parse_session_configuration(d.pop("session_configuration", OMIT))
 

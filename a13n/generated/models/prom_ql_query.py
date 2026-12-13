@@ -50,9 +50,10 @@ class PromQLQuery:
 
         source_id = d.pop("source_id")
 
-        kind = cast(Literal["promql"] | Omit, d.pop("kind", OMIT))
-        if kind != "promql" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'promql', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "promql" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["promql"] | Omit, kind)
 
         prom_ql_query = cls(
             expression=expression,

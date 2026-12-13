@@ -91,15 +91,11 @@ class DirectResult:
                 return data
             if isinstance(data, Omit):
                 return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                result_type_0 = DirectResultResultType0.from_dict(data)
+            if not isinstance(data, dict):
+                raise ValueError("Value does not match its Service union branch")
+            result_type_0 = DirectResultResultType0.from_dict(data)
 
-                return result_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DirectResultResultType0 | Omit | None, data)
+            return result_type_0
 
         result = _parse_result(d.pop("result", OMIT))
 

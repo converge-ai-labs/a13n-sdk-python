@@ -82,19 +82,22 @@ class SkillCreate:
         d = dict(src_dict)
 
         def _parse_source(data: object) -> GitHubSource | UploadSource:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "a44407a510ae")
+            if branch == 0:
                 if not isinstance(data, dict):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 source_type_0 = UploadSource.from_dict(data)
 
                 return source_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, dict):
-                raise TypeError()
-            source_type_1 = GitHubSource.from_dict(data)
+            if branch == 1:
+                if not isinstance(data, dict):
+                    raise ValueError("Value does not match its Service union branch")
+                source_type_1 = GitHubSource.from_dict(data)
 
-            return source_type_1
+                return source_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         source = _parse_source(d.pop("source"))
 

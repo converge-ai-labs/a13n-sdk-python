@@ -33,9 +33,10 @@ class DisabledSandbox:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        mode = cast(Literal["disabled"], d.pop("mode"))
-        if mode != "disabled":
-            raise ValueError(f"mode must match const 'disabled', got '{mode}'")
+        mode = d.pop("mode")
+        if mode != "disabled" or type(mode) is not str:
+            raise ValueError("mode does not match its Service const")
+        mode = cast(Literal["disabled"], mode)
 
         disabled_sandbox = cls(
             mode=mode,

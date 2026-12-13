@@ -1,14 +1,19 @@
 from enum import StrEnum
 
 
-class VideoUrlType(StrEnum):
-    YOUTUBE = "youtube"
+class ProviderKind(StrEnum):
+    BROWSER = "browser"
+    CONNECTOR = "connector"
+    ENVIRONMENT = "environment"
+    MEMORY = "memory"
+    MODEL = "model"
+    WEB = "web"
 
     def __str__(self) -> str:
         return str(self.value)
 
     @classmethod
-    def _missing_(cls, value: object) -> "VideoUrlType | None":
+    def _missing_(cls, value: object) -> "ProviderKind | None":
         if not isinstance(value, str):
             return None
         member = str.__new__(cls, value)

@@ -58,19 +58,22 @@ class TypedQuery:
         d = dict(src_dict)
 
         def _parse_metric(data: object) -> TypedQueryMetricType0 | TypedQueryMetricType1:
-            try:
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "f2c52b39bbd0")
+            if branch == 0:
                 if not isinstance(data, str):
-                    raise TypeError()
+                    raise ValueError("Value does not match its Service union branch")
                 metric_type_0 = TypedQueryMetricType0(data)
 
                 return metric_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            if not isinstance(data, str):
-                raise TypeError()
-            metric_type_1 = TypedQueryMetricType1(data)
+            if branch == 1:
+                if not isinstance(data, str):
+                    raise ValueError("Value does not match its Service union branch")
+                metric_type_1 = TypedQueryMetricType1(data)
 
-            return metric_type_1
+                return metric_type_1
+            raise ValueError("Value does not match its Service union branch")
 
         metric = _parse_metric(d.pop("metric"))
 
@@ -81,9 +84,10 @@ class TypedQuery:
         else:
             history = TypedQueryHistory(_history)
 
-        kind = cast(Literal["metric"] | Omit, d.pop("kind", OMIT))
-        if kind != "metric" and not isinstance(kind, Omit):
-            raise ValueError(f"kind must match const 'metric', got '{kind}'")
+        kind = d.pop("kind", OMIT)
+        if not isinstance(kind, Omit) and (kind != "metric" or type(kind) is not str):
+            raise ValueError("kind does not match its Service const")
+        kind = cast(Literal["metric"] | Omit, kind)
 
         typed_query = cls(
             metric=metric,

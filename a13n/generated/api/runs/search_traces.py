@@ -15,6 +15,8 @@ def build_request(
     thread_id: str | Omit | None = OMIT,
     run_id: str | Omit | None = OMIT,
     agent_id: str | Omit | None = OMIT,
+    skill_available: str | Omit | None = OMIT,
+    skill_accessed: str | Omit | None = OMIT,
     attribute: list[str] | Omit = OMIT,
     started_after: datetime.datetime,
     started_before: datetime.datetime,
@@ -61,6 +63,20 @@ def build_request(
     else:
         json_agent_id = agent_id
     params["agent_id"] = json_agent_id
+
+    json_skill_available: str | Omit | None
+    if isinstance(skill_available, Omit):
+        json_skill_available = OMIT
+    else:
+        json_skill_available = skill_available
+    params["skill_available"] = json_skill_available
+
+    json_skill_accessed: str | Omit | None
+    if isinstance(skill_accessed, Omit):
+        json_skill_accessed = OMIT
+    else:
+        json_skill_accessed = skill_accessed
+    params["skill_accessed"] = json_skill_accessed
 
     json_attribute: list[str] | Omit = OMIT
     if not isinstance(attribute, Omit):
