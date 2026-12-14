@@ -1,6 +1,6 @@
-# Execution settings and migration to 0.19.0
+# Execution settings and migration to 0.20.0
 
-The async Python SDK targets the pinned Service 0.19.0 wire contract. Native operations are available directly from `Client`.
+The async Python SDK targets the Service 0.20.0 wire contract. Native operations are available directly from `Client`.
 
 ## Set Thread defaults and one Run override
 
@@ -10,7 +10,7 @@ Service resolves revision values, Thread defaults, per-turn overrides, and runti
 
 ## Update an existing integration
 
-| Workflow                                | Service 0.19.0 SDK                                                                                                                                                                                                               |
+| Workflow                                | Service 0.20.0 SDK                                                                                                                                                                                                               |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Archive a Schedule                      | `client.schedules(schedule_id).archive(if_match=schedule.etag)` returns the archived `Schedule`.                                                                                                                                 |
 | Retire an Asset                         | `client.assets(asset_id).retire(if_match=asset.etag)` returns the retired `Asset`.                                                                                                                                               |
