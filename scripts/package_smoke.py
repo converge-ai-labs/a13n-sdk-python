@@ -22,10 +22,19 @@ def verify_imports() -> None:
     assert "a13n.generated.resources" not in sys.modules
     from a13n import types
 
-    assert "Agent" in dir(types) and "File" in dir(types)
+    assert {"Agent", "AudioInputPolicy", "BudgetUpdate", "DesktopOverlaySnapshot", "File", "PlatformGroup"} <= set(
+        dir(types)
+    )
     assert "a13n.generated.models.agent" not in sys.modules
     assert not any(hasattr(a13n, name) for name in ("SyncClient", "Interaction", "Result", "UNSET"))
     assert files("a13n").joinpath("py.typed").is_file()
+    from a13n.realtime import DesktopOverlayFrame
+
+    assert DesktopOverlayFrame.__module__ == "a13n.realtime"
+    assert types.BudgetUpdate(limit_amount="10.50", warning_percent=None).to_dict() == {
+        "limit_amount": "10.50",
+        "warning_percent": None,
+    }
     for protocol in ("thread", "session", "realtime"):
         assert files("a13n.generated").joinpath(f"{protocol}-stream.schema.json").is_file()
 

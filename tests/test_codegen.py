@@ -18,12 +18,12 @@ OVERLAY = json.loads((ROOT / "contract/sdk-overlay.json").read_bytes())
 OPERATIONS = OVERLAY["operations"]
 
 
-def test_462_operations_have_unique_overlay_and_policy():
+def test_468_operations_have_unique_overlay_and_policy():
     rows = validate_overlay(DOCUMENT, OVERLAY)
-    assert len(rows) == 458 and len(OVERLAY["excluded"]) == 4
+    assert len(rows) == 464 and len(OVERLAY["excluded"]) == 4
     assert OVERLAY["schema_merges"] == {}
     counts = Counter(row["pagination"] for row in rows.values())
-    assert counts == {"cursor": 81, "hybrid": 1, "ordinal": 1, "none": 375}
+    assert counts == {"cursor": 82, "hybrid": 1, "ordinal": 1, "none": 380}
     projected = project_operations(DOCUMENT)
     assert not any(
         op["operationId"] in OVERLAY["excluded"] for item in projected["paths"].values() for op in item.values()
@@ -122,8 +122,8 @@ def test_all_patch_signatures_distinguish_absent_and_nullable_properties():
             assert ("Omit" in alternatives) == optional, context
             assert ("None" in alternatives) == nullable, context
             counts[optional, nullable] += 1
-    assert len(patch_ops) == 36
-    assert counts == {(True, True): 30, (True, False): 99, (False, False): 5}
+    assert len(patch_ops) == 37
+    assert counts == {(True, True): 32, (True, False): 105, (False, False): 5}
 
 
 def test_omission_null_secret_repr_and_decimal_round_trip():

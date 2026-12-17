@@ -80,6 +80,11 @@ POLICIES: dict[str, Any] = {
     "494a89adb0fc": (("kind", {"metric": 0, "promql": 1}), [{"$ref": "TypedQuery"}, {"$ref": "PromQLQuery"}]),
     "4ceb9b68e49d": ([0, 1], [{"$ref": "ItemSummary"}, {"$ref": "Item"}]),
     "4e59df01c3f0": ([0, 1, 2], [{"$ref": "Run"}, {"$ref": "RunCompact"}, {"$ref": "TextRead"}]),
+    "4f2c94f727c6": (
+        ("kind", {"arrow": 3, "box": 2, "ellipse": 2, "label": 1, "point": 0}),
+        [{"$ref": "OverlayPoint"}, {"$ref": "OverlayLabel"}, {"$ref": "OverlayShape"}, {"$ref": "OverlayArrow"}],
+    ),
+    "505610e260fa": ([0, 1], [{"type": "number"}, {"type": "string"}]),
     "5ec125453802": ([0, 1], [{"$ref": "BearerCredential"}, {"$ref": "HeadersCredential"}]),
     "664c667f99eb": (
         [0, 1, 2],
@@ -110,6 +115,7 @@ POLICIES: dict[str, Any] = {
     "92d4527f5837": ([0, 1], [{"$ref": "ToolPermissionMode"}, {"const": "inherit", "type": "string"}]),
     "944e10f4d832": ([0, 1], [{"type": "string"}, {"$ref": "BrowserBinding"}]),
     "949e91169ac1": ([0, 1, 2], [{"type": "string"}, {"type": "boolean"}, {"type": "null"}]),
+    "9dce35637b01": ([0, 1], [{"type": "string"}, {"type": "boolean"}]),
     "9e4d09c679b6": (
         ("mode", {"new_thread": 1, "store_only": 0, "thread": 2}),
         [{"$ref": "StoreOnly"}, {"$ref": "SavedNewThreadTarget"}, {"$ref": "ExistingThreadTarget"}],
@@ -121,6 +127,7 @@ POLICIES: dict[str, Any] = {
     "af13c62bd7c5": ([0, 1], [{"enum": ["on_demand", "warmup", "eager"], "type": "string"}, {"type": "boolean"}]),
     "b000f7123cd4": ([[0, 1], 2], [{"$ref": "BearerCredential"}, {"$ref": "HeadersCredential"}, {"type": "null"}]),
     "b594ca7432cb": ([0, 1, 2], [{"type": "number"}, {"type": "string"}, {"type": "null"}]),
+    "b87acad4226d": ([0, 1, 2], [{"type": "string"}, {"const": False, "type": "boolean"}, {"type": "null"}]),
     "bfc91e005410": (
         ("type", {"any_change": 0, "change_count": 1}),
         [{"$ref": "AnyChangeTrigger"}, {"$ref": "ChangeCountTrigger"}],
@@ -491,6 +498,7 @@ SHAPES: dict[str, Any] = {
         "required": ["type", "asset_id"],
         "type": "object",
     },
+    "AudioInputPolicy": {"properties": {"max_audio_bytes": {"type": "integer"}}, "type": "object"},
     "AutomaticOrganizationHistory": {
         "properties": {
             "after": {"anyOf": [{"type": "string"}, {"type": "null"}]},
@@ -556,6 +564,7 @@ SHAPES: dict[str, Any] = {
         },
         "type": "object",
     },
+    "BudgetScope": {"enum": ["workspace", "agent", "service_account"], "type": "string"},
     "BuiltinSkillName": {"const": "platform-operations", "type": "string"},
     "BuiltinToolsetKey": {
         "enum": ["files", "shell", "computer", "browser", "web", "memory", "assets", "object_store"],
@@ -792,6 +801,8 @@ SHAPES: dict[str, Any] = {
             "connection_id": {"type": "string"},
             "permission": {"$ref": "ToolPermissionSetting"},
             "permissions": {"additionalProperties": {"$ref": "ToolPermissionSetting"}, "type": "object"},
+            "tool_prefix": {"anyOf": [{"type": "string"}, {"type": "boolean"}, {"type": "null"}]},
+            "tool_prefix_explicit": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
             "tools": {"anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}]},
         },
         "required": ["connection_id"],
@@ -812,6 +823,7 @@ SHAPES: dict[str, Any] = {
             "actions": {"items": {"type": "string"}, "type": "array"},
             "app": {"type": "string"},
             "setup": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
+            "tool_prefix": {"anyOf": [{"type": "string"}, {"type": "boolean"}]},
         },
         "required": ["app", "actions"],
         "type": "object",
@@ -1567,6 +1579,7 @@ SHAPES: dict[str, Any] = {
     "GuideModule": {"enum": ["topics", "journal", "session_notes"], "type": "string"},
     "HarnessModelCharacteristics-Output": {
         "properties": {
+            "audio_input": {"$ref": "AudioInputPolicy"},
             "capabilities": {"items": {"type": "string"}, "type": "array"},
             "compact_threshold": {"maximum": 1.0, "type": "number"},
             "context_window_tokens": {"anyOf": [{"type": "integer"}, {"type": "null"}]},
@@ -1884,6 +1897,7 @@ SHAPES: dict[str, Any] = {
             "oauth": {"anyOf": [{"$ref": "OAuthSettings"}, {"type": "null"}]},
             "object_ref_tools": {"additionalProperties": {"type": "boolean"}, "type": "object"},
             "on_error": {"$ref": "StartupErrorPolicy"},
+            "tool_prefix": {"anyOf": [{"type": "string"}, {"type": "boolean"}]},
             "tools": {"anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}]},
             "url": {"type": "string"},
         },
@@ -2274,6 +2288,77 @@ SHAPES: dict[str, Any] = {
             "schema": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
         },
         "required": ["name", "schema"],
+        "type": "object",
+    },
+    "OverlayArrow": {
+        "properties": {
+            "id": {"type": "string"},
+            "kind": {"const": "arrow", "type": "string"},
+            "label": {"anyOf": [{"$ref": "_OverlayLabel"}, {"type": "null"}]},
+            "tone": {"enum": ["accent", "info", "warning", "success"], "type": "string"},
+            "x1": {"$ref": "_OverlayCoordinate"},
+            "x2": {"$ref": "_OverlayCoordinate"},
+            "y1": {"$ref": "_OverlayCoordinate"},
+            "y2": {"$ref": "_OverlayCoordinate"},
+        },
+        "required": ["id", "label", "tone", "kind", "x1", "y1", "x2", "y2"],
+        "type": "object",
+    },
+    "OverlayCursor": {
+        "properties": {
+            "action": {"type": "string"},
+            "x": {"$ref": "_OverlayCoordinate"},
+            "y": {"$ref": "_OverlayCoordinate"},
+        },
+        "required": ["x", "y", "action"],
+        "type": "object",
+    },
+    "OverlayLabel": {
+        "properties": {
+            "id": {"type": "string"},
+            "kind": {"const": "label", "type": "string"},
+            "label": {"anyOf": [{"$ref": "_OverlayLabel"}, {"type": "null"}]},
+            "text": {"$ref": "_OverlayLabel"},
+            "tone": {"enum": ["accent", "info", "warning", "success"], "type": "string"},
+            "x": {"$ref": "_OverlayCoordinate"},
+            "y": {"$ref": "_OverlayCoordinate"},
+        },
+        "required": ["id", "label", "tone", "kind", "x", "y", "text"],
+        "type": "object",
+    },
+    "OverlayPoint": {
+        "properties": {
+            "id": {"type": "string"},
+            "kind": {"const": "point", "type": "string"},
+            "label": {"anyOf": [{"$ref": "_OverlayLabel"}, {"type": "null"}]},
+            "tone": {"enum": ["accent", "info", "warning", "success"], "type": "string"},
+            "x": {"$ref": "_OverlayCoordinate"},
+            "y": {"$ref": "_OverlayCoordinate"},
+        },
+        "required": ["id", "label", "tone", "kind", "x", "y"],
+        "type": "object",
+    },
+    "OverlayShape": {
+        "properties": {
+            "height": {"$ref": "_OverlayCoordinate"},
+            "id": {"type": "string"},
+            "kind": {"enum": ["box", "ellipse"], "type": "string"},
+            "label": {"anyOf": [{"$ref": "_OverlayLabel"}, {"type": "null"}]},
+            "tone": {"enum": ["accent", "info", "warning", "success"], "type": "string"},
+            "width": {"$ref": "_OverlayCoordinate"},
+            "x": {"$ref": "_OverlayCoordinate"},
+            "y": {"$ref": "_OverlayCoordinate"},
+        },
+        "required": ["id", "label", "tone", "kind", "x", "y", "width", "height"],
+        "type": "object",
+    },
+    "OverlayTarget": {
+        "properties": {
+            "mount": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "share_epoch": {"type": "integer"},
+            "target_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        },
+        "required": ["mount", "target_id", "share_epoch"],
         "type": "object",
     },
     "Part": {"oneOf": [{"$ref": "TextPart"}, {"$ref": "AssetPart"}, {"$ref": "UrlPart"}, {"$ref": "JsonPart"}]},
@@ -3534,6 +3619,7 @@ SHAPES: dict[str, Any] = {
             "connections": {"items": {"type": "string"}, "type": "array"},
             "description": {"type": "string"},
             "platform": {"type": "boolean"},
+            "platform_groups": {"items": {"$ref": "PlatformGroup"}, "type": "array"},
             "plugins": {"items": {"type": "string"}, "type": "array"},
         },
         "required": ["description"],
@@ -3726,4 +3812,6 @@ SHAPES: dict[str, Any] = {
         "required": ["environment_id", "path", "binding", "action", "revision", "content"],
         "type": "object",
     },
+    "_OverlayCoordinate": {"maximum": 1000, "minimum": 0, "type": "integer"},
+    "_OverlayLabel": {"type": "string"},
 }

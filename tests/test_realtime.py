@@ -23,6 +23,24 @@ TICKET = {
 }
 
 
+def overlay_snapshot():
+    common = {"tone": "accent", "label": None}
+    xy = {"x": 0, "y": 1000}
+    return {
+        "revision": 7,
+        "target": {"mount": "workspace", "target_id": "share_fixture", "share_epoch": 3},
+        "items": [
+            {**common, **xy, "id": "p", "kind": "point"},
+            {**common, **xy, "id": "l", "kind": "label", "text": "Note"},
+            {**common, **xy, "id": "b", "kind": "box", "width": 20, "height": 10},
+            {**common, **xy, "id": "e", "kind": "ellipse", "width": 20, "height": 10, "label": "Oval"},
+            {**common, "id": "a", "kind": "arrow", "x1": 1, "y1": 2, "x2": 3, "y2": 4},
+        ],
+        "virtual_cursor": {**xy, "action": "move"},
+        "ttl_ms": 0,
+    }
+
+
 @pytest.mark.parametrize("seal", [False, True])
 def test_realtime_frames_controls_and_authoritative_http_result(monkeypatch, seal):
     async def scenario():
@@ -31,6 +49,7 @@ def test_realtime_frames_controls_and_authoritative_http_result(monkeypatch, sea
                 json.dumps({"type": "accepted", "run_id": "run_1", "session_id": "ses_1", "thread_id": "thr_1"}),
                 b"\x01\x02",
                 json.dumps({"type": "playback_position", "offset": 7}),
+                json.dumps({"type": "desktop_overlay", "snapshot": overlay_snapshot()}),
                 b"\x03\x04",
                 *([json.dumps({"type": "sealed", "run_id": "run_1", "status": "completed"})] if seal else []),
             ]
@@ -85,6 +104,21 @@ def test_realtime_frames_controls_and_authoritative_http_result(monkeypatch, sea
             assert run.id == "run_1" and run.status == "completed"
         assert [f.offset for f in frames if isinstance(f, protocol.PCMFrame)] == [0, 7]
         assert isinstance(frames[0], protocol.AcceptedFrame)
+        overlay = frames[3]
+        assert isinstance(overlay, protocol.DesktopOverlayFrame)
+        assert overlay.type == "desktop_overlay" and overlay.raw["snapshot"] == overlay_snapshot()
+        snapshot = overlay.snapshot
+        assert isinstance(snapshot, types.DesktopOverlaySnapshot) and snapshot.to_dict() == overlay_snapshot()
+        assert [type(item) for item in snapshot.items] == [
+            types.OverlayPoint,
+            types.OverlayLabel,
+            types.OverlayShape,
+            types.OverlayShape,
+            types.OverlayArrow,
+        ]
+        assert [item.kind for item in snapshot.items] == ["point", "label", "box", "ellipse", "arrow"]
+        assert snapshot.target.mount == "workspace" and snapshot.target.share_epoch == 3
+        assert snapshot.virtual_cursor.x == 0 and snapshot.ttl_ms == 0
         assert any(isinstance(f, protocol.SealedFrame) for f in frames) is seal
         assert sent == [
             {"type": "input", "text": "hello", "asset_ids": ["asset_1"], "respond": True},
@@ -119,3 +153,22 @@ def test_realtime_known_server_message_uses_the_pinned_schema():
     with pytest.raises(UnexpectedResponseError, match="Malformed realtime"):
         connection._parse('{"type":"playback_position","offset":"1"}')
     assert connection._parse('{"type":"future_signal","data":42}').raw["data"] == 42
+
+
+def test_realtime_overlay_includes_nullable_fields_and_validates_discriminator():
+    connection = protocol.RealtimeConnection(
+        Client.public("https://service.example"), types.RealtimeSessionTicket.from_dict(TICKET)
+    )
+    snapshot = {"revision": 8, "target": None, "virtual_cursor": None, "ttl_ms": None, "items": []}
+    frame = {"type": "desktop_overlay", "snapshot": snapshot}
+    decoded = connection._parse(json.dumps(frame))
+    assert isinstance(decoded, protocol.DesktopOverlayFrame)
+    assert decoded.snapshot.target is decoded.snapshot.virtual_cursor is decoded.snapshot.ttl_ms is None
+    assert decoded.snapshot.to_dict() == snapshot
+    for invalid in (
+        {k: v for k, v in snapshot.items() if k != "ttl_ms"},
+        {**snapshot, "items": [{**overlay_snapshot()["items"][2], "kind": "triangle"}]},
+        {**snapshot, "items": [{**overlay_snapshot()["items"][0], "x": True}]},
+    ):
+        with pytest.raises(UnexpectedResponseError, match="Malformed realtime"):
+            connection._parse(json.dumps({**frame, "snapshot": invalid}))

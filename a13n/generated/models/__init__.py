@@ -78,6 +78,7 @@ __all__ = [
     "AttemptViewStartReason",
     "AttemptViewStatus",
     "Attempts",
+    "AudioInputPolicy",
     "AuditEvent",
     "AuditEventDetails",
     "AuditPage",
@@ -122,6 +123,15 @@ __all__ = [
     "BrowserTakeover",
     "BrowserViewer",
     "BrowserViewerProtocol",
+    "Budget",
+    "BudgetCreate",
+    "BudgetMetric",
+    "BudgetMode",
+    "BudgetPage",
+    "BudgetPeriod",
+    "BudgetScope",
+    "BudgetState",
+    "BudgetUpdate",
     "BuiltinSkill",
     "BuiltinSkillCatalog",
     "BuiltinSkillDetail",
@@ -270,6 +280,7 @@ __all__ = [
     "DeploymentUpgrade",
     "DeploymentUpgradeTarget",
     "DeploymentUpgradeTargetType0",
+    "DesktopOverlaySnapshot",
     "DesktopTakeover",
     "DesktopViewer",
     "DesktopViewerMode",
@@ -647,6 +658,17 @@ __all__ = [
     "OutputVariant",
     "OutputVariantResources",
     "OutputVariantSchema",
+    "OverlayArrow",
+    "OverlayArrowTone",
+    "OverlayCursor",
+    "OverlayLabel",
+    "OverlayLabelTone",
+    "OverlayPoint",
+    "OverlayPointTone",
+    "OverlayShape",
+    "OverlayShapeKind",
+    "OverlayShapeTone",
+    "OverlayTarget",
     "Pairing",
     "PairingApproval",
     "PairingCreated",
@@ -1159,6 +1181,7 @@ if TYPE_CHECKING:
     from .attempt_view_start_reason import AttemptViewStartReason as AttemptViewStartReason
     from .attempt_view_status import AttemptViewStatus as AttemptViewStatus
     from .attempts import Attempts as Attempts
+    from .audio_input_policy import AudioInputPolicy as AudioInputPolicy
     from .audit_event import AuditEvent as AuditEvent
     from .audit_event_details import AuditEventDetails as AuditEventDetails
     from .audit_page import AuditPage as AuditPage
@@ -1203,6 +1226,15 @@ if TYPE_CHECKING:
     from .browser_takeover import BrowserTakeover as BrowserTakeover
     from .browser_viewer import BrowserViewer as BrowserViewer
     from .browser_viewer_protocol import BrowserViewerProtocol as BrowserViewerProtocol
+    from .budget import Budget as Budget
+    from .budget_create import BudgetCreate as BudgetCreate
+    from .budget_metric import BudgetMetric as BudgetMetric
+    from .budget_mode import BudgetMode as BudgetMode
+    from .budget_page import BudgetPage as BudgetPage
+    from .budget_period import BudgetPeriod as BudgetPeriod
+    from .budget_scope import BudgetScope as BudgetScope
+    from .budget_state import BudgetState as BudgetState
+    from .budget_update import BudgetUpdate as BudgetUpdate
     from .builtin_skill import BuiltinSkill as BuiltinSkill
     from .builtin_skill_catalog import BuiltinSkillCatalog as BuiltinSkillCatalog
     from .builtin_skill_detail import BuiltinSkillDetail as BuiltinSkillDetail
@@ -1361,6 +1393,7 @@ if TYPE_CHECKING:
     from .deployment_upgrade import DeploymentUpgrade as DeploymentUpgrade
     from .deployment_upgrade_target import DeploymentUpgradeTarget as DeploymentUpgradeTarget
     from .deployment_upgrade_target_type_0 import DeploymentUpgradeTargetType0 as DeploymentUpgradeTargetType0
+    from .desktop_overlay_snapshot import DesktopOverlaySnapshot as DesktopOverlaySnapshot
     from .desktop_takeover import DesktopTakeover as DesktopTakeover
     from .desktop_viewer import DesktopViewer as DesktopViewer
     from .desktop_viewer_mode import DesktopViewerMode as DesktopViewerMode
@@ -1756,6 +1789,17 @@ if TYPE_CHECKING:
     from .output_variant import OutputVariant as OutputVariant
     from .output_variant_resources import OutputVariantResources as OutputVariantResources
     from .output_variant_schema import OutputVariantSchema as OutputVariantSchema
+    from .overlay_arrow import OverlayArrow as OverlayArrow
+    from .overlay_arrow_tone import OverlayArrowTone as OverlayArrowTone
+    from .overlay_cursor import OverlayCursor as OverlayCursor
+    from .overlay_label import OverlayLabel as OverlayLabel
+    from .overlay_label_tone import OverlayLabelTone as OverlayLabelTone
+    from .overlay_point import OverlayPoint as OverlayPoint
+    from .overlay_point_tone import OverlayPointTone as OverlayPointTone
+    from .overlay_shape import OverlayShape as OverlayShape
+    from .overlay_shape_kind import OverlayShapeKind as OverlayShapeKind
+    from .overlay_shape_tone import OverlayShapeTone as OverlayShapeTone
+    from .overlay_target import OverlayTarget as OverlayTarget
     from .pairing import Pairing as Pairing
     from .pairing_approval import PairingApproval as PairingApproval
     from .pairing_created import PairingCreated as PairingCreated
@@ -2283,6 +2327,7 @@ _MODULES = {
     "AttemptViewStartReason": "attempt_view_start_reason",
     "AttemptViewStatus": "attempt_view_status",
     "Attempts": "attempts",
+    "AudioInputPolicy": "audio_input_policy",
     "AuditEvent": "audit_event",
     "AuditEventDetails": "audit_event_details",
     "AuditPage": "audit_page",
@@ -2327,6 +2372,15 @@ _MODULES = {
     "BrowserTakeover": "browser_takeover",
     "BrowserViewer": "browser_viewer",
     "BrowserViewerProtocol": "browser_viewer_protocol",
+    "Budget": "budget",
+    "BudgetCreate": "budget_create",
+    "BudgetMetric": "budget_metric",
+    "BudgetMode": "budget_mode",
+    "BudgetPage": "budget_page",
+    "BudgetPeriod": "budget_period",
+    "BudgetScope": "budget_scope",
+    "BudgetState": "budget_state",
+    "BudgetUpdate": "budget_update",
     "BuiltinSkill": "builtin_skill",
     "BuiltinSkillCatalog": "builtin_skill_catalog",
     "BuiltinSkillDetail": "builtin_skill_detail",
@@ -2475,6 +2529,7 @@ _MODULES = {
     "DeploymentUpgrade": "deployment_upgrade",
     "DeploymentUpgradeTarget": "deployment_upgrade_target",
     "DeploymentUpgradeTargetType0": "deployment_upgrade_target_type_0",
+    "DesktopOverlaySnapshot": "desktop_overlay_snapshot",
     "DesktopTakeover": "desktop_takeover",
     "DesktopViewer": "desktop_viewer",
     "DesktopViewerMode": "desktop_viewer_mode",
@@ -2852,6 +2907,17 @@ _MODULES = {
     "OutputVariant": "output_variant",
     "OutputVariantResources": "output_variant_resources",
     "OutputVariantSchema": "output_variant_schema",
+    "OverlayArrow": "overlay_arrow",
+    "OverlayArrowTone": "overlay_arrow_tone",
+    "OverlayCursor": "overlay_cursor",
+    "OverlayLabel": "overlay_label",
+    "OverlayLabelTone": "overlay_label_tone",
+    "OverlayPoint": "overlay_point",
+    "OverlayPointTone": "overlay_point_tone",
+    "OverlayShape": "overlay_shape",
+    "OverlayShapeKind": "overlay_shape_kind",
+    "OverlayShapeTone": "overlay_shape_tone",
+    "OverlayTarget": "overlay_target",
     "Pairing": "pairing",
     "PairingApproval": "pairing_approval",
     "PairingCreated": "pairing_created",

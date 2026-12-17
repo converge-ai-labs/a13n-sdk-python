@@ -9,6 +9,7 @@ from ..models.model_capability import ModelCapability
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
+    from ..models.audio_input_policy import AudioInputPolicy
     from ..models.image_input_policy import ImageInputPolicy
     from ..models.media_profile_override_input import MediaProfileOverrideInput
     from ..models.url_input_support_input import UrlInputSupportInput
@@ -23,6 +24,8 @@ class HarnessModelCharacteristicsInput:
     """Resolved Harness characteristics of the active Agent model.
 
     Attributes:
+        audio_input (AudioInputPolicy | Omit): Base64-after byte budget for one audio file and all inline audio in a
+            request.
         capabilities (list[ModelCapability] | Omit):
         compact_threshold (float | Omit):
         context_window_tokens (int | None | Omit):
@@ -36,6 +39,7 @@ class HarnessModelCharacteristicsInput:
             request.
     """
 
+    audio_input: AudioInputPolicy | Omit = OMIT
     capabilities: list[ModelCapability] | Omit = OMIT
     compact_threshold: float | Omit = OMIT
     context_window_tokens: int | Omit | None = OMIT
@@ -48,6 +52,10 @@ class HarnessModelCharacteristicsInput:
     def to_dict(self) -> dict[str, Any]:
         from ..models.image_input_policy import ImageInputPolicy
         from ..models.media_profile_override_input import MediaProfileOverrideInput
+
+        audio_input: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.audio_input, Omit):
+            audio_input = self.audio_input.to_dict()
 
         capabilities: list[str] | Omit = OMIT
         if not isinstance(self.capabilities, Omit):
@@ -97,6 +105,8 @@ class HarnessModelCharacteristicsInput:
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
+        if audio_input is not OMIT:
+            field_dict["audio_input"] = audio_input
         if capabilities is not OMIT:
             field_dict["capabilities"] = capabilities
         if compact_threshold is not OMIT:
@@ -118,12 +128,20 @@ class HarnessModelCharacteristicsInput:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.audio_input_policy import AudioInputPolicy
         from ..models.image_input_policy import ImageInputPolicy
         from ..models.media_profile_override_input import MediaProfileOverrideInput
         from ..models.url_input_support_input import UrlInputSupportInput
         from ..models.video_input_policy import VideoInputPolicy
 
         d = dict(src_dict)
+        _audio_input = d.pop("audio_input", OMIT)
+        audio_input: AudioInputPolicy | Omit
+        if isinstance(_audio_input, Omit):
+            audio_input = OMIT
+        else:
+            audio_input = AudioInputPolicy.from_dict(_audio_input)
+
         _capabilities = d.pop("capabilities", OMIT)
         capabilities: list[ModelCapability] | Omit = OMIT
         if _capabilities is not OMIT:
@@ -196,6 +214,7 @@ class HarnessModelCharacteristicsInput:
             video_input = VideoInputPolicy.from_dict(_video_input)
 
         harness_model_characteristics_input = cls(
+            audio_input=audio_input,
             capabilities=capabilities,
             compact_threshold=compact_threshold,
             context_window_tokens=context_window_tokens,

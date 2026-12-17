@@ -1,6 +1,6 @@
-# Execution settings and migration to 0.20.0
+# Execution settings and migration to 0.23.0
 
-The async Python SDK targets the Service 0.20.0 wire contract. Native operations are available directly from `Client`.
+The async Python SDK targets the Service 0.23.0 wire contract. Native operations are available directly from `Client`.
 
 ## Set Thread defaults and one Run override
 
@@ -8,9 +8,26 @@ Use native Thread configuration operations for defaults. Pass `options=RunOption
 
 Service resolves revision values, Thread defaults, per-turn overrides, and runtime policy for the execution. Read the saved Run configuration for the effective result.
 
+## Keep raw MCP and connector tool names when upgrading
+
+Service 0.23.0 enables Connection tool prefixes by default. For newly saved `McpConfig` and `ConnectorConfig` configurations, omitting `tool_prefix` or setting it to `True` derives a prefix from the Connection name. Use `tool_prefix=False` to keep existing raw names, or pass a string for a stable custom prefix. Existing revisions that stored no prefix continue to use raw names; new revisions and Run overrides can inherit the Connection default.
+
+```python
+from a13n import types
+
+config = types.McpConfig(url="https://mcp.example/mcp", tool_prefix=False)
+selection = types.ConnectionSelection(connection_id=connection_id, tool_prefix=False)
+```
+
+Use a string on `ConnectionSelection` to override a Connection's default for that selection. On readback, `tool_prefix_explicit` distinguishes a stored explicit prefix from an inherited prefix when Service records that distinction. To inspect discovery names, call `client.agents.toolsets.list(connection_ids=[connection_id])` and read each `discovery_sources` entry's `default_tool_prefix` and `fallback_group_name`.
+
+## Select platform tool groups
+
+Set `ToolSearchGroup.platform_groups` to specific `PlatformGroup` values, such as `PlatformGroup.AGENTS` and `PlatformGroup.MODELS`. Omit `platform=True` when selecting specific groups; that flag claims all platform toolsets for the group.
+
 ## Update an existing integration
 
-| Workflow                                | Service 0.20.0 SDK                                                                                                                                                                                                               |
+| Workflow                                | Service 0.23.0 SDK                                                                                                                                                                                                               |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Archive a Schedule                      | `client.schedules(schedule_id).archive(if_match=schedule.etag)` returns the archived `Schedule`.                                                                                                                                 |
 | Retire an Asset                         | `client.assets(asset_id).retire(if_match=asset.etag)` returns the retired `Asset`.                                                                                                                                               |

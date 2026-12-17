@@ -29,7 +29,7 @@ Generation replaces generator-owned output directly. Run `make generate` after c
 
 ### Installed artifact smoke test
 
-Build with `make build` and run `bash scripts/check-installed.sh dist/*.whl` and `bash scripts/check-installed.sh dist/*.tar.gz`. Each check installs the artifact in a separate Python 3.13 environment and runs the smoke test outside the source tree. The wheel check also type-checks an external consumer with strict Pyright and with `ty` when available.
+Build with `make build` and run `bash scripts/check-installed.sh dist/*.whl` and `bash scripts/check-installed.sh dist/*.tar.gz`. Each check installs the artifact in a separate Python 3.13 environment and runs the smoke test outside the source tree. The wheel check also type-checks an external consumer with strict Pyright and with `ty` when available. The Service 0.23.0 integration workflow installs the wheel, starts the digest-pinned Service fixture in CI, and exercises the SDK on live routes, including budget lifecycle, toolset discovery, and model catalog reads.
 
 ## Releases
 

@@ -31,6 +31,7 @@ class McpConfig:
             matches any characters. Exact names win, then more literal characters, with false winning equally specific
             patterns. Use {'*': true} to enable all tools; unmatched tools retain native metadata, defaulting to false.
         on_error (StartupErrorPolicy | Omit):
+        tool_prefix (bool | str | Omit):
         tools (list[str] | None | Omit):
     """
 
@@ -42,6 +43,7 @@ class McpConfig:
     oauth: OAuthSettings | Omit | None = OMIT
     object_ref_tools: McpConfigObjectRefTools | Omit = OMIT
     on_error: StartupErrorPolicy | Omit = OMIT
+    tool_prefix: bool | str | Omit = OMIT
     tools: list[str] | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
@@ -77,6 +79,12 @@ class McpConfig:
         if not isinstance(self.on_error, Omit):
             on_error = self.on_error.value
 
+        tool_prefix: bool | str | Omit
+        if isinstance(self.tool_prefix, Omit):
+            tool_prefix = OMIT
+        else:
+            tool_prefix = self.tool_prefix
+
         tools: list[str] | Omit | None
         if isinstance(self.tools, Omit):
             tools = OMIT
@@ -107,6 +115,8 @@ class McpConfig:
             field_dict["object_ref_tools"] = object_ref_tools
         if on_error is not OMIT:
             field_dict["on_error"] = on_error
+        if tool_prefix is not OMIT:
+            field_dict["tool_prefix"] = tool_prefix
         if tools is not OMIT:
             field_dict["tools"] = tools
 
@@ -160,6 +170,20 @@ class McpConfig:
         else:
             on_error = StartupErrorPolicy(_on_error)
 
+        def _parse_tool_prefix(data: object) -> bool | str | Omit:
+            if isinstance(data, Omit):
+                return data
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "9dce35637b01")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
+
+        tool_prefix = _parse_tool_prefix(d.pop("tool_prefix", OMIT))
+
         def _parse_tools(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
@@ -182,6 +206,7 @@ class McpConfig:
             oauth=oauth,
             object_ref_tools=object_ref_tools,
             on_error=on_error,
+            tool_prefix=tool_prefix,
             tools=tools,
         )
 

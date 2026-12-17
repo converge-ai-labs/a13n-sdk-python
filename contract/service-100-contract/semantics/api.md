@@ -48,7 +48,7 @@ Large execution reads return bounded summaries and authenticated content referen
 
 The selected model's actual adapter prepares tool schemas before use. Known incompatibility fails explicitly with the tool name and schema context; tools, constraints and models are never silently changed. Contract tests separately cover JSON Schema validity and real provider-adapter serialization.
 
-Before Service 0.1, Service may make breaking changes and developers are responsible for migrating their own existing data. This internal-tool replacement is such a change. There is no old configuration compatibility layer, internal catalog, argument alias, migration switch or old Run recovery guarantee. Developers migrate their own existing data and explicitly reauthor affected complete Agent configurations through the supported management interface. Normalization stored the full tool catalog, including disabled entries, so all existing normalized Agents may require reauthoring, even if they never enabled platform tools. Removed names are not translated or silently enabled under replacements. Historical record inspection preserves recorded tool selections without interpreting them as executable current configuration; this does not promise support for every older stored schema. Old approvals, waiting Runs and frozen configurations have no execution or recovery compatibility guarantee. [Runtime cutover](09-runtime.md#startup-readiness-and-shutdown) owns the coordinated Control/Worker deployment boundary.
+The internal platform-tool replacement has a [coordinated runtime cutover](09-runtime.md#startup-readiness-and-shutdown). Reauthor affected complete Agent configurations through the supported management interface. Earlier normalization stored disabled entries too, so an Agent may need reauthoring even if it never enabled platform tools. Removed tool selections remain recorded for historical inspection; they are not translated to replacement names or interpreted as current configuration. Old approvals, waiting Runs and frozen configurations from before this cutover cannot be executed or recovered.
 
 ## Conventions
 
@@ -142,7 +142,7 @@ These commands require `Idempotency-Key`: 1 to 512 visible ASCII characters (`^[
 | `POST …/runs/{run}/resume`                                                                             | The successor run; unique `(workspace_id, resumed_by_id, request_key)`                                                      | Digest of the run ID and request     | 409 `conflict`, `idempotency_key_reused` |
 | `POST …/uploads`                                                                                       | The upload; unique `(workspace_id, created_by_id, request_key)`                                                             | The bytes, filename and content type | 409 `conflict`, `idempotency_key_reused` |
 
-Authentication and current scope permission precede the lookup, and the lookup precedes validation of mutable state. A first call answers 201 (uploads: 200); a replay answers 200 with the created objects in their current state, not a byte-for-byte copy of the first response. Concurrent callers are arbitrated by the unique index: the loser rolls back everything it tentatively created and replays the winner. Pending edits never change the stored digest, and keys and withdrawn entries stay with history, so a key is never reusable. Submissions return `Submitted {thread, entry, run | null}`; resume returns the successor run.
+Authentication and current scope permission precede the lookup, and the lookup precedes validation of mutable state. A first call answers 201; a replay answers 200 with the created objects in their current state, not a byte-for-byte copy of the first response. Concurrent callers are arbitrated by the unique index: the loser rolls back everything it tentatively created and replays the winner. Pending edits never change the stored digest, and keys and withdrawn entries stay with history, so a key is never reusable. Submissions return `Submitted {thread, entry, run | null}`; resume returns the successor run.
 
 Two internal commands replay the same way without a header: a child spawn is unique by its delegating tool call, and a child result by its sealed child run ([05](05-runs.md#child-runs)). Asset creation replays by its upload without a header ([04](04-resources.md#uploads-and-assets)). Finding submissions replay by workspace, producer and source key. Tool execution cancellation targets one durable stop intent; a repeated external tool response settles only once under the same response key. Other creations promise no replay; they rely on resource uniqueness (`already_exists`) and readback.
 
@@ -506,6 +506,20 @@ See [Schedule management](13-schedules.md#management-api) for preview, commands 
 | `/threads/{thread}/memories/{name}`          | PATCH, DELETE      | [11](11-memory.md#mounts)                            |
 
 A file `{path}` is the file's path in the memory, with its `/` separators. A file's ETag names its current version; creating a file takes no `If-Match`, and a restore takes one only when a file exists at the revision's path. A `{record}` is the backend's record ID, at most 256 characters; records carry no ETag.
+
+### Budgets
+
+| Path                         | Methods       | Authority                                                                          |
+| ---------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `/budgets`                   | GET           | Workspace `read`, with `admin` for Service Account scope or principal filters      |
+| `/budgets`                   | POST          | Workspace `admin` (201 and a strong `ETag`)                                        |
+| `/budgets/{budget_id}`       | GET           | Workspace `read`; Service Account budgets are `not_found` without `admin`          |
+| `/budgets/{budget_id}`       | PATCH, DELETE | Workspace `admin`, strong `If-Match`; update returns an `ETag`, delete returns 204 |
+| `/budgets/{budget_id}/reset` | POST          | Workspace `admin`, strong `If-Match`; returns the reset view and `ETag`            |
+
+List filters are `scope`, `agent_id`, and `principal_id`. The keyset orders by scope (Workspace, Agent, Service Account), creation time, then ID. Service Account rows are excluded for non-admins before pagination, and a cursor is bound to its filters and authorization visibility. List and detail are admitted as read-only MCP operations.
+
+A budget view includes target identity, name and activity; policy and version; `period_start`, `period_end`, `effective_start`, `last_reset_at`, and `as_of`; decimal-string amounts; `requests`, `unpriced_requests`, unclipped `progress_percent`, `state` (`normal`, `warning`, `exceeded`, `disabled`), and `blocking`. The last field is true only for enabled block-mode budgets at or above their limit.
 
 ### Usage and traces
 
