@@ -2,6 +2,8 @@ from enum import StrEnum
 
 
 class LifecycleKind(StrEnum):
+    BUDGET_EXCEEDED = "budget.exceeded"
+    BUDGET_WARNING = "budget.warning"
     RUN_ACCEPTED = "run.accepted"
     RUN_ATTEMPT_CANCELLED = "run_attempt.cancelled"
     RUN_ATTEMPT_FAILED = "run_attempt.failed"

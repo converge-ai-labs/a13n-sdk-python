@@ -6,6 +6,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.builtin_toolset_key import BuiltinToolsetKey
+from ..models.platform_group import PlatformGroup
 from ..types import OMIT, Omit
 
 T = TypeVar("T", bound="ToolSearchGroup")
@@ -19,6 +20,7 @@ class ToolSearchGroup:
         capabilities (list[BuiltinToolsetKey] | Omit):
         connections (list[str] | Omit):
         platform (bool | Omit):
+        platform_groups (list[PlatformGroup] | Omit):
         plugins (list[str] | Omit):
     """
 
@@ -26,6 +28,7 @@ class ToolSearchGroup:
     capabilities: list[BuiltinToolsetKey] | Omit = OMIT
     connections: list[str] | Omit = OMIT
     platform: bool | Omit = OMIT
+    platform_groups: list[PlatformGroup] | Omit = OMIT
     plugins: list[str] | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
@@ -44,6 +47,13 @@ class ToolSearchGroup:
 
         platform = self.platform
 
+        platform_groups: list[str] | Omit = OMIT
+        if not isinstance(self.platform_groups, Omit):
+            platform_groups = []
+            for platform_groups_item_data in self.platform_groups:
+                platform_groups_item = platform_groups_item_data.value
+                platform_groups.append(platform_groups_item)
+
         plugins: list[str] | Omit = OMIT
         if not isinstance(self.plugins, Omit):
             plugins = self.plugins
@@ -61,6 +71,8 @@ class ToolSearchGroup:
             field_dict["connections"] = connections
         if platform is not OMIT:
             field_dict["platform"] = platform
+        if platform_groups is not OMIT:
+            field_dict["platform_groups"] = platform_groups
         if plugins is not OMIT:
             field_dict["plugins"] = plugins
 
@@ -84,6 +96,15 @@ class ToolSearchGroup:
 
         platform = d.pop("platform", OMIT)
 
+        _platform_groups = d.pop("platform_groups", OMIT)
+        platform_groups: list[PlatformGroup] | Omit = OMIT
+        if _platform_groups is not OMIT:
+            platform_groups = []
+            for platform_groups_item_data in _platform_groups:
+                platform_groups_item = PlatformGroup(platform_groups_item_data)
+
+                platform_groups.append(platform_groups_item)
+
         plugins = cast(list[str], d.pop("plugins", OMIT))
 
         tool_search_group = cls(
@@ -91,6 +112,7 @@ class ToolSearchGroup:
             capabilities=capabilities,
             connections=connections,
             platform=platform,
+            platform_groups=platform_groups,
             plugins=plugins,
         )
 

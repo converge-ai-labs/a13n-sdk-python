@@ -10,7 +10,7 @@ import json
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 from .errors import A13nError
 
@@ -47,6 +47,13 @@ class ScheduleWebhookEvent(WebhookEvent):
 @dataclass(frozen=True, repr=False)
 class OccurrenceWebhookEvent(WebhookEvent):
     occurrence: dict[str, Any]
+
+
+@dataclass(frozen=True, repr=False)
+class BudgetWebhookEvent(WebhookEvent):
+    type: Literal["budget.warning", "budget.exceeded"]
+    budget: dict[str, Any]
+    alert: dict[str, Any]
 
 
 def unwrap(raw_body: bytes, headers: Mapping[str, str], secret: str, tolerance: int = 300) -> WebhookEvent:
@@ -99,6 +106,11 @@ def unwrap(raw_body: bytes, headers: Mapping[str, str], secret: str, tolerance: 
             return OccurrenceWebhookEvent(*common, raw["occurrence"])
         if family in {"schedule", "occurrence"}:
             raise ValueError
+        if kind in {"budget.warning", "budget.exceeded"}:
+            budget, alert = raw["budget"], raw["alert"]
+            if not isinstance(budget, dict) or not isinstance(alert, dict):
+                raise ValueError
+            return BudgetWebhookEvent(*common, budget, alert)
         return WebhookEvent(*common)
     except (ValueError, KeyError, TypeError):
         raise WebhookVerificationError("Invalid authenticated webhook payload") from None

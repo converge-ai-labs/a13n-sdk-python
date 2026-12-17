@@ -117,7 +117,7 @@ def test_all_generated_operations_apply_overlay_workspace_and_auth(monkeypatch):
             ) as login:
                 await run_matrix(login.with_workspace("ws_selected"), OVERLAY)
             assert set(observed) == OVERLAY.keys()
-            assert sum(row["workspace_scoped"] for row in OVERLAY.values()) == 371
+            assert sum(row["workspace_scoped"] for row in OVERLAY.values()) == 377
             keys = ["claim_client_pairing", "recognize_client_pairing", "get_model_catalog", "list_provider_types"]
             mode = "api_key"
             async with Client(ORIGIN, "fixture-key", http_client=http) as api_key:

@@ -14,7 +14,7 @@ The `a13n` logger and HTTP hooks expose operational metadata and omit credential
 
 ## Contract inputs and generation
 
-The pinned Service inputs are copied byte-for-byte. OpenAPI owns wire paths, success statuses, write preconditions, replay admission, and `Retry-After` metadata. The Service overlay owns SDK method placement and pagination and is checked against OpenAPI. Generation verifies coverage of all 462 operations, including four explicitly excluded ingress operations, and rejects duplicate public methods.
+The pinned Service inputs are copied byte-for-byte. OpenAPI owns wire paths, success statuses, write preconditions, replay admission, and `Retry-After` metadata. The Service overlay owns SDK method placement and pagination and is checked against OpenAPI. Generation verifies coverage of all 468 operations, including four explicitly excluded ingress operations, and rejects duplicate public methods.
 
 ## Compatibility and validation
 

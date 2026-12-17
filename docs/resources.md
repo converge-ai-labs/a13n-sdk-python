@@ -40,9 +40,38 @@ renamed = await agent.update(body=types.AgentUpdate(name="Research"), if_match=c
 await agent.update(body=types.AgentUpdate(description=None), if_match=renamed.etag)
 ```
 
+## Manage periodic budgets
+
+Use `client.budgets` to list policies for a Workspace, Agent, or Service Account. Limit amounts in `BudgetCreate` and `BudgetUpdate` accept a number or a decimal string. Budget responses carry decimal strings; parse them with `Decimal` for comparisons and arithmetic.
+
+```python
+from a13n import types
+
+created = await client.budgets.create(
+    body=types.BudgetCreate(
+        scope=types.BudgetScope.WORKSPACE,
+        period=types.BudgetPeriod.MONTH,
+        metric=types.BudgetMetric.USD,
+        mode=types.BudgetMode.NOTIFY,
+        limit_amount="25.50",
+    ),
+)
+budget = client.budgets(created.id)
+updated = await budget.update(
+    body=types.BudgetUpdate(limit_amount=50, warning_percent=None),
+    if_match=created.etag,
+)
+reset = await budget.reset(if_match=updated.etag)
+await budget.delete(if_match=reset.etag)
+```
+
+Use `BudgetUpdate(warning_percent=None)` to clear the warning threshold. Monthly budgets default to reset day `1` when created and require a reset day while they remain monthly. Daily budgets require a null reset day. Use `BudgetUpdate(period=types.BudgetPeriod.DAY, reset_day=None)` to switch to a daily budget and clear the reset day in the same request. Omit a field to keep its stored value.
+
+On `client.budgets.list()`, use `scope=types.BudgetScope.WORKSPACE` to filter for Workspace policies; `agent_id` and `principal_id` select target IDs, and `limit` and `cursor` control pagination. Workspace administration is required for budget mutations and Service Account filters.
+
 ## Forward native Model settings
 
-Build bodies from `a13n.types`. For example, use `ModelConfigInput` for model settings and the generated image and video policy types for media characteristics. Use `RunOptionsInput` for per-turn settings and the Environment, Agent, or Memory management resources for durable settings.
+Build bodies from `a13n.types`. Use `ModelConfigInput` for model settings and the image, video, and audio policy types for media characteristics. `HarnessModelCharacteristicsInput(audio_input=types.AudioInputPolicy(max_audio_bytes=10485760))` sets the audio budget explicitly. Service defaults to 10,485,760 Base64-encoded bytes per audio file and in aggregate per model request. Use `RunOptionsInput` for per-turn settings and the Environment, Agent, or Memory management resources for durable settings.
 
 ## Browse bounded run history
 

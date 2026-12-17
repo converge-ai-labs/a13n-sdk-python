@@ -15,10 +15,10 @@ from typing import Any
 
 if __name__ == "__main__":
     from resources import EXCLUDED, generate_resources, validate_overlay
-    from unions import annotate_unions, clean_annotations, write_metadata
+    from unions import MARKER, annotate_unions, clean_annotations, write_metadata
 else:
     from codegen.resources import EXCLUDED, generate_resources, validate_overlay
-    from codegen.unions import annotate_unions, clean_annotations, write_metadata
+    from codegen.unions import MARKER, annotate_unions, clean_annotations, write_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "codegen"
@@ -125,6 +125,14 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
                 visit(child)
 
     visit(document)
+    # The nullable list filter repeats BudgetScope inline. Use the same public
+    # enum as BudgetCreate and Budget when the frozen definitions match.
+    budget_list = document["paths"].get("/api/v1/budgets", {}).get("get", {})
+    for parameter in budget_list.get("parameters", []):
+        if parameter.get("in") == "query" and parameter.get("name") == "scope":
+            branches = parameter["schema"]["anyOf"]
+            [index] = [i for i, branch in enumerate(branches) if branch == schemas["BudgetScope"]]
+            branches[index] = {"$ref": "#/components/schemas/BudgetScope"}
     for operations in document["paths"].values():
         for operation in operations.values():
             if not isinstance(operation, dict) or "responses" not in operation:
@@ -198,6 +206,45 @@ def with_session_models(document: dict, session: dict) -> dict:
     return document
 
 
+def with_realtime_overlay_models(document: dict, realtime: dict) -> dict:
+    """Reuse the generated model owner for the typed realtime overlay payload."""
+    schemas = document["components"]["schemas"]
+    definitions = realtime["$defs"]
+    frame_name = realtime["server_frames"]["desktop_overlay"]["$ref"].removeprefix("#/$defs/")
+    added: set[str] = set()
+
+    def project(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: project(child) for key, child in value.items()}
+        if isinstance(value, list):
+            return [project(child) for child in value]
+        if isinstance(value, str) and value.startswith("#/$defs/"):
+            name = value.removeprefix("#/$defs/")
+            if name not in added:
+                if name in schemas:
+                    raise ValueError(f"Realtime and HTTP/Session models share a name: {name}")
+                added.add(name)
+                schemas[name] = project(definitions[name])
+            return f"#/components/schemas/{name}"
+        return value
+
+    # realtime.py owns the frame wrapper and retains its raw payload.
+    project(definitions[frame_name]["properties"]["snapshot"])
+    return document
+
+
+def project_boolean_consts(value: object) -> None:
+    """Select openapi-python-client's const parser, which checks type before const."""
+    if isinstance(value, dict):
+        if value.get("type") == "boolean" and isinstance(value.get("const"), bool):
+            del value["type"]  # A boolean const already restricts the value and its type.
+        for child in value.values():
+            project_boolean_consts(child)
+    elif isinstance(value, list):
+        for child in value:
+            project_boolean_consts(child)
+
+
 def project_operations(document: dict) -> dict:
     """Omit provider protocol endpoints from callable bindings without changing the contract."""
     document = json.loads(json.dumps(document))
@@ -218,8 +265,11 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
     rows = validate_overlay(document, overlay)
     document = project_operations(document)
     source = work / "openapi.json"
-    projected = prepare(with_session_models(document, json.loads(session)), overlay["schema_merges"])
+    realtime = (SNAPSHOT / "realtime-stream.schema.json").read_bytes()
+    models = with_realtime_overlay_models(with_session_models(document, json.loads(session)), json.loads(realtime))
+    projected = prepare(models, overlay["schema_merges"])
     policies, shapes = annotate_unions(projected)
+    project_boolean_consts(projected)
     source.write_text(json.dumps(projected))
     output = work / "output"
     run(
@@ -280,9 +330,8 @@ def generate(document: dict, work: Path, session: bytes, overlay: dict) -> Path:
     (output / "errors.py").unlink()
     generate_resources(output, rows, document)
     (output / "session-stream.schema.json").write_bytes(session)
-    for stream in ("thread", "realtime"):
-        name = f"{stream}-stream.schema.json"
-        (output / name).write_bytes((SNAPSHOT / name).read_bytes())
+    (output / "realtime-stream.schema.json").write_bytes(realtime)
+    (output / "thread-stream.schema.json").write_bytes((SNAPSHOT / "thread-stream.schema.json").read_bytes())
     rate_headers = document["components"]["responses"]["RateLimited"]["headers"]
     retry_after = next(name for name in rate_headers if name.lower() == "retry-after")
     device_credential = document["components"]["securitySchemes"]["deviceCredential"]
@@ -398,6 +447,49 @@ def model_helpers(text: str, schemas: dict) -> str:
                 "from attrs import define as _attrs_define",
                 "from attrs import define as _attrs_define\nfrom attrs import field as _attrs_field",
             )
+    if cls.name in {"BudgetCreate", "BudgetUpdate"}:
+        # Keep invalid untyped callers from emitting JSON null for Budget PATCH
+        # fields or a JSON boolean for the numeric/string limit union.
+        non_nullable = [
+            name
+            for name, schema in properties.items()
+            if not any(option.get("type") == "null" for option in schema.get("anyOf", ()))
+        ]
+        encode_checks = "".join(
+            f'        if self.{name} is None:\n            raise ValueError("{name} cannot be null")\n'
+            for name in non_nullable
+        )
+        text = text.replace(
+            "    def to_dict(self) -> dict[str, Any]:\n",
+            "    def to_dict(self) -> dict[str, Any]:\n"
+            + encode_checks
+            + '        if isinstance(self.limit_amount, bool):\n            raise ValueError("limit_amount cannot be a boolean")\n',
+        )
+        if cls.name == "BudgetUpdate":
+            text = text.replace(
+                "        d = dict(src_dict)\n",
+                f"        for field in {tuple(non_nullable)!r}:\n"
+                "            if src_dict.get(field, OMIT) is None:\n"
+                '                raise ValueError(f"{field} cannot be null")\n'
+                "        d = dict(src_dict)\n",
+            )
+    false_const_unions = {
+        name: schema["description"].rsplit(MARKER, 1)[1].removesuffix("]")
+        for name, schema in properties.items()
+        if any(branch.get("const") is False for branch in schema.get("anyOf", ()))
+        and MARKER in schema.get("description", "")
+    }
+    if false_const_unions:
+        # Reuse the decode-side policy on the serialized values. JSON false
+        # has a distinct type from 0, even though Python compares them equal.
+        checks = "".join(
+            f"        if {name!r} in field_dict:\n            choose_union(field_dict[{name!r}], {policy!r})\n"
+            for name, policy in false_const_unions.items()
+        )
+        text = text.replace(
+            "        return field_dict\n",
+            "        from a13n._union import choose_union\n\n" + checks + "\n        return field_dict\n",
+        )
     if cls.name == "MemoryFileState":
         text += "\n    @property\n    def etag(self) -> str | None:\n        return self.file.etag if self.file is not None else None\n"
     if cls.name == "Run":

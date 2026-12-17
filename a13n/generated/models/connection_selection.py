@@ -23,12 +23,16 @@ class ConnectionSelection:
         connection_id (str):
         permission (Literal['inherit'] | ToolPermissionMode | Omit):
         permissions (ConnectionSelectionPermissions | Omit):
+        tool_prefix (bool | None | str | Omit):
+        tool_prefix_explicit (bool | None | Omit):
         tools (list[str] | None | Omit):
     """
 
     connection_id: str
     permission: Literal["inherit"] | ToolPermissionMode | Omit = OMIT
     permissions: ConnectionSelectionPermissions | Omit = OMIT
+    tool_prefix: bool | str | Omit | None = OMIT
+    tool_prefix_explicit: bool | Omit | None = OMIT
     tools: list[str] | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
@@ -45,6 +49,18 @@ class ConnectionSelection:
         permissions: dict[str, Any] | Omit = OMIT
         if not isinstance(self.permissions, Omit):
             permissions = self.permissions.to_dict()
+
+        tool_prefix: bool | str | Omit | None
+        if isinstance(self.tool_prefix, Omit):
+            tool_prefix = OMIT
+        else:
+            tool_prefix = self.tool_prefix
+
+        tool_prefix_explicit: bool | Omit | None
+        if isinstance(self.tool_prefix_explicit, Omit):
+            tool_prefix_explicit = OMIT
+        else:
+            tool_prefix_explicit = self.tool_prefix_explicit
 
         tools: list[str] | Omit | None
         if isinstance(self.tools, Omit):
@@ -66,6 +82,10 @@ class ConnectionSelection:
             field_dict["permission"] = permission
         if permissions is not OMIT:
             field_dict["permissions"] = permissions
+        if tool_prefix is not OMIT:
+            field_dict["tool_prefix"] = tool_prefix
+        if tool_prefix_explicit is not OMIT:
+            field_dict["tool_prefix_explicit"] = tool_prefix_explicit
         if tools is not OMIT:
             field_dict["tools"] = tools
 
@@ -114,6 +134,31 @@ class ConnectionSelection:
         else:
             permissions = ConnectionSelectionPermissions.from_dict(_permissions)
 
+        def _parse_tool_prefix(data: object) -> bool | str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            from a13n._union import choose_union
+
+            branch = choose_union(data, "949e91169ac1")
+            if branch == 0:
+                return cast(str, data)
+            if branch == 1:
+                return cast(bool, data)
+            raise ValueError("Value does not match its Service union branch")
+
+        tool_prefix = _parse_tool_prefix(d.pop("tool_prefix", OMIT))
+
+        def _parse_tool_prefix_explicit(data: object) -> bool | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(bool | Omit | None, data)
+
+        tool_prefix_explicit = _parse_tool_prefix_explicit(d.pop("tool_prefix_explicit", OMIT))
+
         def _parse_tools(data: object) -> list[str] | Omit | None:
             if data is None:
                 return data
@@ -131,6 +176,8 @@ class ConnectionSelection:
             connection_id=connection_id,
             permission=permission,
             permissions=permissions,
+            tool_prefix=tool_prefix,
+            tool_prefix_explicit=tool_prefix_explicit,
             tools=tools,
         )
 

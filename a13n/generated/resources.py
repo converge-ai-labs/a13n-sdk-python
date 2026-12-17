@@ -110,6 +110,10 @@ class ServiceResources(Resource):
         return Assets(self._client, self._bindings)
 
     @property
+    def budgets(self) -> Budgets:
+        return Budgets(self._client, self._bindings)
+
+    @property
     def connectors(self) -> Connectors:
         return Connectors(self._client, self._bindings)
 
@@ -3456,6 +3460,46 @@ class ProvidersBrowsers(Resource):
         return ProvidersBrowsersProviderId(self._client, self._bind("provider_id", provider_id))
 
 
+class Budgets(Resource):
+    async def create(self, *, body: wire.BudgetCreate) -> wire.Budget:
+        from .api.budgets import create_budget as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+            )
+        ).parsed
+
+    def list(
+        self,
+        *,
+        scope: wire.BudgetScope | Omit | None = OMIT,
+        agent_id: str | Omit | None = OMIT,
+        principal_id: str | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> CursorPage[wire.BudgetPage, wire.Budget]:
+        from .api.budgets import list_budgets as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(
+                        scope=scope, agent_id=agent_id, principal_id=principal_id, limit=limit, cursor=next_cursor
+                    ),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, budget_id: str) -> BudgetsBudgetId:
+        return BudgetsBudgetId(self._client, self._bind("budget_id", budget_id))
+
+
 class Connectors(Resource):
     @property
     def triggers(self) -> ConnectorsTriggers:
@@ -4774,6 +4818,60 @@ class ProvidersBrowsersProviderId(Resource):
         return (
             await self._client._request(
                 endpoint.build_request(body=body, if_match=if_match, provider_id=self._bindings["provider_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+
+class BudgetsBudgetId(Resource):
+    async def delete(self, *, if_match: str) -> None:
+        from .api.budgets import delete_budget as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, budget_id=self._bindings["budget_id"]),
+                endpoint._parse_response,
+                (204,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def get(self) -> wire.Budget:
+        from .api.budgets import get_budget as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(budget_id=self._bindings["budget_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def reset(self, *, if_match: str) -> wire.Budget:
+        from .api.budgets import reset_budget as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, budget_id=self._bindings["budget_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.BudgetUpdate, if_match: str) -> wire.Budget:
+        from .api.budgets import update_budget as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, budget_id=self._bindings["budget_id"]),
                 endpoint._parse_response,
                 (200,),
                 True,
@@ -8617,6 +8715,10 @@ class RawServiceResources(Resource):
         return RawAssets(self._client, self._bindings)
 
     @property
+    def budgets(self) -> RawBudgets:
+        return RawBudgets(self._client, self._bindings)
+
+    @property
     def connectors(self) -> RawConnectors:
         return RawConnectors(self._client, self._bindings)
 
@@ -11500,6 +11602,39 @@ class RawProvidersBrowsers(Resource):
         return RawProvidersBrowsersProviderId(self._client, self._bind("provider_id", provider_id))
 
 
+class RawBudgets(Resource):
+    async def create(self, *, body: wire.BudgetCreate) -> RawResponse[wire.Budget]:
+        from .api.budgets import create_budget as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+        )
+
+    async def list(
+        self,
+        *,
+        scope: wire.BudgetScope | Omit | None = OMIT,
+        agent_id: str | Omit | None = OMIT,
+        principal_id: str | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
+    ) -> RawResponse[wire.BudgetPage]:
+        from .api.budgets import list_budgets as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(
+                scope=scope, agent_id=agent_id, principal_id=principal_id, limit=limit, cursor=cursor
+            ),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    def __call__(self, budget_id: str) -> RawBudgetsBudgetId:
+        return RawBudgetsBudgetId(self._client, self._bind("budget_id", budget_id))
+
+
 class RawConnectors(Resource):
     @property
     def triggers(self) -> RawConnectorsTriggers:
@@ -12549,6 +12684,52 @@ class RawProvidersBrowsersProviderId(Resource):
 
         return await self._client._request(
             endpoint.build_request(body=body, if_match=if_match, provider_id=self._bindings["provider_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+
+class RawBudgetsBudgetId(Resource):
+    async def delete(self, *, if_match: str) -> RawResponse[None]:
+        from .api.budgets import delete_budget as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, budget_id=self._bindings["budget_id"]),
+            endpoint._parse_response,
+            (204,),
+            True,
+            "none",
+        )
+
+    async def get(self) -> RawResponse[wire.Budget]:
+        from .api.budgets import get_budget as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(budget_id=self._bindings["budget_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def reset(self, *, if_match: str) -> RawResponse[wire.Budget]:
+        from .api.budgets import reset_budget as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, budget_id=self._bindings["budget_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+    async def update(self, *, body: wire.BudgetUpdate, if_match: str) -> RawResponse[wire.Budget]:
+        from .api.budgets import update_budget as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, budget_id=self._bindings["budget_id"]),
             endpoint._parse_response,
             (200,),
             True,

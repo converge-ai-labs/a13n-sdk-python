@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator, Sequence
 from dataclasses import dataclass
 from functools import cache
 from importlib.resources import files
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import httpx
 from jsonschema import Draft202012Validator, ValidationError
@@ -17,6 +17,7 @@ from websockets.exceptions import ConnectionClosed, WebSocketException
 from websockets.typing import Subprotocol
 
 from .errors import APIConnectionError, UnexpectedResponseError
+from .generated.models.desktop_overlay_snapshot import DesktopOverlaySnapshot
 
 if TYPE_CHECKING:
     from .client import Client
@@ -67,6 +68,16 @@ class ErrorFrame(ControlFrame):
 @dataclass(frozen=True, repr=False)
 class PlaybackPositionFrame(ControlFrame):
     offset: int
+
+
+@dataclass(frozen=True, repr=False)
+class DesktopOverlayFrame(ControlFrame):
+    type: Literal["desktop_overlay"]
+    snapshot: DesktopOverlaySnapshot
+
+
+# Unknown JSON frame types continue to surface as a plain ControlFrame.
+type RealtimeEvent = PCMFrame | ControlFrame
 
 
 class _Connect(connect):
@@ -161,7 +172,7 @@ class RealtimeConnection:
     async def stop(self) -> None:
         await self._send({"type": "stop"})
 
-    async def __aiter__(self) -> AsyncIterator[PCMFrame | ControlFrame]:
+    async def __aiter__(self) -> AsyncIterator[RealtimeEvent]:
         if self._ws is None:
             raise RuntimeError("Enter the realtime connection before reading")
         while not self._eof:
@@ -198,6 +209,8 @@ class RealtimeConnection:
             if kind == "playback_position":
                 self._offset = raw["offset"]
                 return PlaybackPositionFrame(kind, raw, self._offset)
+            if kind == "desktop_overlay":
+                return DesktopOverlayFrame(kind, raw, DesktopOverlaySnapshot.from_dict(raw["snapshot"]))
             return ControlFrame(kind, raw)
         except (ValueError, KeyError, TypeError, ValidationError):
             raise UnexpectedResponseError("Malformed realtime control frame") from None
