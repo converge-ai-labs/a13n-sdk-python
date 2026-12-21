@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
+from attrs import field as _attrs_field
 
 from ..types import OMIT, Omit
 
@@ -26,6 +27,7 @@ class ConnectionMetrics:
     tcp_states: ConnectionMetricsTcpStates | Omit = OMIT
     tcp_total: int | Omit | None = OMIT
     udp_sockets: int | Omit | None = OMIT
+    additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         tcp_states: dict[str, Any] | Omit = OMIT
@@ -45,7 +47,7 @@ class ConnectionMetrics:
             udp_sockets = self.udp_sockets
 
         field_dict: dict[str, Any] = {}
-
+        field_dict.update(self.additional_properties)
         field_dict.update({})
         if tcp_states is not OMIT:
             field_dict["tcp_states"] = tcp_states
@@ -92,4 +94,21 @@ class ConnectionMetrics:
             udp_sockets=udp_sockets,
         )
 
+        connection_metrics.additional_properties = d
         return connection_metrics
+
+    @property
+    def additional_keys(self) -> list[str]:
+        return list(self.additional_properties.keys())
+
+    def __getitem__(self, key: str) -> Any:
+        return self.additional_properties[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        self.additional_properties[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        del self.additional_properties[key]
+
+    def __contains__(self, key: str) -> bool:
+        return key in self.additional_properties

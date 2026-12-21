@@ -36,7 +36,7 @@ class RunWebhookEvent(WebhookEvent):
 
 @dataclass(frozen=True, repr=False)
 class RunAttemptWebhookEvent(RunWebhookEvent):
-    pass
+    attempt: dict[str, Any]
 
 
 @dataclass(frozen=True, repr=False)
@@ -54,6 +54,25 @@ class BudgetWebhookEvent(WebhookEvent):
     type: Literal["budget.warning", "budget.exceeded"]
     budget: dict[str, Any]
     alert: dict[str, Any]
+
+
+def _valid_budget_payload(budget: object, alert: object, kind: str) -> bool:
+    return (
+        isinstance(budget, dict)
+        and isinstance(alert, dict)
+        and all(isinstance(budget.get(field), str) for field in ("id", "scope", "metric", "mode", "period", "timezone"))
+        and bool(budget["id"])
+        and all(budget[field] is None or isinstance(budget[field], str) for field in ("agent_id", "principal_id"))
+        and (budget["reset_day"] is None or type(budget["reset_day"]) is int)
+        and type(budget.get("reset_hour")) is int
+        and all(
+            isinstance(alert.get(field), str)
+            for field in ("id", "period_start", "period_end", "limit_amount", "observed_amount")
+        )
+        and bool(alert["id"])
+        and alert.get("kind") == kind
+        and all(type(alert.get(field)) is int for field in ("threshold_percent", "unpriced_requests"))
+    )
 
 
 def unwrap(raw_body: bytes, headers: Mapping[str, str], secret: str, tolerance: int = 300) -> WebhookEvent:
@@ -95,20 +114,25 @@ def unwrap(raw_body: bytes, headers: Mapping[str, str], secret: str, tolerance: 
         common = (delivery, kind, raw["occurred_at"], raw["workspace_id"], raw)
         family = kind.partition(".")[0]
         if family in {"run", "run_attempt"}:
-            attempt = raw.get("attempt")
-            if not isinstance(raw["run"], dict) or (attempt is not None and not isinstance(attempt, dict)):
+            run, attempt = raw["run"], raw["attempt"]
+            if not isinstance(run, dict):
                 raise ValueError
-            cls = RunAttemptWebhookEvent if family == "run_attempt" else RunWebhookEvent
-            return cls(*common, raw["run"], attempt)
+            if family == "run_attempt":
+                if not isinstance(attempt, dict):
+                    raise ValueError
+                return RunAttemptWebhookEvent(*common, run, attempt)
+            if attempt is not None and not isinstance(attempt, dict):
+                raise ValueError
+            return RunWebhookEvent(*common, run, attempt)
         if family == "schedule" and isinstance(raw["schedule"], dict):
             return ScheduleWebhookEvent(*common, raw["schedule"])
-        if family == "occurrence" and isinstance(raw["occurrence"], dict):
+        if family == "schedule_occurrence" and isinstance(raw["occurrence"], dict):
             return OccurrenceWebhookEvent(*common, raw["occurrence"])
-        if family in {"schedule", "occurrence"}:
+        if family in {"schedule", "schedule_occurrence"}:
             raise ValueError
         if kind in {"budget.warning", "budget.exceeded"}:
             budget, alert = raw["budget"], raw["alert"]
-            if not isinstance(budget, dict) or not isinstance(alert, dict):
+            if not _valid_budget_payload(budget, alert, kind.removeprefix("budget.")):
                 raise ValueError
             return BudgetWebhookEvent(*common, budget, alert)
         return WebhookEvent(*common)

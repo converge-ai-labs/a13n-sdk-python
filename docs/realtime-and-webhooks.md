@@ -30,4 +30,6 @@ from a13n.webhooks import unwrap
 event = unwrap(raw_request_body, request_headers, signing_secret)
 ```
 
-Pass the original bytes and original Standard Webhooks headers before decoding JSON. The default timestamp tolerance is 300 seconds. The verifier accepts any matching v1 signature in a multi-signature rotation header. Use the verified `event.delivery_id` to deduplicate delivery in your application. `budget.warning` and `budget.exceeded` decode as `BudgetWebhookEvent` with `budget` and `alert` mappings. Handle unknown event types through the event’s `raw` mapping.
+Pass the original bytes and original Standard Webhooks headers before decoding JSON. The default timestamp tolerance is 300 seconds. The verifier accepts any matching v1 signature in a multi-signature rotation header. Use the verified `event.delivery_id` to deduplicate delivery in your application.
+
+Schedule changes (`schedule.*`) decode as `ScheduleWebhookEvent`; occurrence changes (`schedule_occurrence.*`) decode as `OccurrenceWebhookEvent`. `budget.warning` and `budget.exceeded` decode as `BudgetWebhookEvent` with `budget` and `alert` mappings. Handle unknown event types through the event’s `raw` mapping.

@@ -1,4 +1,4 @@
-"""Run the installed Python SDK against the disposable Service 0.23.0 fixture.
+"""Run the installed Python SDK against the disposable Service 1.0.0 fixture.
 
 The runner owns provisioning and teardown. This program reports pass/fail and
 fixture IDs; it never prints request bodies or credentials.

@@ -50,7 +50,7 @@ def repository(tmp_path: Path) -> Path:
     return tmp_path
 
 
-@pytest.mark.parametrize("version", ["1.2.3", "0.0.0", "12.30.40-rc.21"])
+@pytest.mark.parametrize("version", ["1.0.0", "0.0.0", "12.30.40-rc.21"])
 def test_canonical_versions(version: str) -> None:
     assert parse_release_version(version).canonical == version
     assert release_tag(COMPONENT, version).endswith(version)
@@ -85,7 +85,7 @@ def test_preceding_channel_and_rc_train() -> None:
 
 
 @pytest.mark.parametrize("component", COMPONENTS)
-@pytest.mark.parametrize("version", ["1.2.3", "1.2.3-rc.4"])
+@pytest.mark.parametrize("version", ["1.0.0", "1.2.3-rc.4"])
 def test_release_command(component: str, version: str) -> None:
     command = build_release_command(
         component=component, version=version, repository="owner/repo", title="Release", assets=["dist/file"]
@@ -214,7 +214,7 @@ def test_release_requires_successful_owned_main_ci(repository: Path, state: str)
 
 
 @pytest.mark.parametrize("component", COMPONENTS)
-@pytest.mark.parametrize("version", ["1.2.3", "1.2.3-rc.4"])
+@pytest.mark.parametrize("version", ["1.0.0", "1.2.3-rc.4"])
 def test_only_own_manifest_and_lock_are_versioned(tmp_path: Path, component: str, version: str) -> None:
     from release_version import MANIFESTS
 

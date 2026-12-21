@@ -4,9 +4,10 @@ import json
 import httpx
 import pytest
 
-from a13n import Client
+from a13n import Client, UnexpectedResponseError
 from a13n.events import TextMessageContent, UnknownEvent
 from tests.test_interaction import entry_view, run_view, submitted
+from tests.test_run_items import display_item
 
 
 def sse(event: str, payload: dict, cursor: str | None = None) -> bytes:
@@ -195,5 +196,35 @@ def test_thread_delta_exposes_typed_item_patch():
             async with client.threads("thr_1").stream() as stream:
                 result = await anext(stream)
         assert isinstance(result.item, types.ItemPatch) and result.item.to_dict() == patch
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("op", ["create", "future"])
+def test_thread_delta_accepts_additions_but_validates_item_change_discriminator(op):
+    from a13n import types
+
+    async def scenario():
+        item = {**display_item(1, "deferred"), "future_field": 1}
+        patch = {"changes": [{"op": op, "item": item}]}
+        frame = {"run_id": "run_1", "attempt": 1, "sequence": 10, "event": {"type": "FUTURE_KIND"}, "item": patch}
+        transport = httpx.MockTransport(
+            lambda _: httpx.Response(
+                200, headers={"Content-Type": "text/event-stream"}, content=sse("delta", frame, "1-0")
+            )
+        )
+        async with Client.public("https://service.example", transport=transport) as client:
+            async with client.threads("thr_1").stream() as stream:
+                if op != "create":
+                    with pytest.raises(UnexpectedResponseError, match="Malformed thread stream frame: delta"):
+                        await anext(stream)
+                    return
+                result = await anext(stream)
+        assert result.data["item"] == patch
+        assert result.item is not None
+        change = result.item.changes[0]
+        assert isinstance(change, types.ItemCreation)
+        assert change.item.state.value == "deferred"
+        assert "future_field" not in change.item.to_dict()
 
     asyncio.run(scenario())

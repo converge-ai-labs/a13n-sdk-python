@@ -102,10 +102,36 @@ async def _events(response: httpx.Response, limit: int | None) -> AsyncGenerator
             raise UnexpectedResponseError("Stream ended with a truncated SSE frame")
 
 
+def _allow_response_additions(schema: dict[str, Any] | bool) -> None:
+    """Open a copy of the v1 producer schema for additive response changes."""
+    if isinstance(schema, bool):
+        return
+    if schema.get("additionalProperties") is False:
+        del schema["additionalProperties"]
+    # The SSE exports use const for discriminator tags; those remain strict.
+    if schema.get("type") == "string" and "enum" in schema:
+        del schema["enum"]
+        schema["minLength"] = max(1, schema.get("minLength", 0))
+    for key in ("$defs", "properties", "patternProperties"):
+        for child in schema.get(key, {}).values():
+            _allow_response_additions(child)
+    for key in ("items", "additionalProperties", "propertyNames"):
+        if key in schema:
+            _allow_response_additions(schema[key])
+    for key in ("anyOf", "oneOf", "allOf"):
+        for child in schema.get(key, ()):
+            _allow_response_additions(child)
+
+
 @cache
 def _validators(protocol: str) -> dict[str, Draft202012Validator]:
     schema = json.loads(files("a13n.generated").joinpath(f"{protocol}-stream.schema.json").read_bytes())
-    return {name: Draft202012Validator({**ref, "$defs": schema["$defs"]}) for name, ref in schema["frames"].items()}
+    definitions = schema["$defs"]
+    for definition in definitions.values():
+        _allow_response_additions(definition)
+    for frame in schema["frames"].values():
+        _allow_response_additions(frame)
+    return {name: Draft202012Validator({**ref, "$defs": definitions}) for name, ref in schema["frames"].items()}
 
 
 def _decode(protocol: str, event: str, data: list[str]) -> dict[str, Any] | None:
