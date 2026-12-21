@@ -37,7 +37,7 @@ async with client.sessions(session_id).stream() as stream:
         print(frame.event_type)
 ```
 
-Session streams expose typed Thread state, Run items, deltas, gaps, Schedule events, Occurrence events, app readiness, and pending interaction frames. Fragmented items and citations are assembled before delivery to the caller. `stream.reconnect()` opens a fresh snapshot connection, so replace any local projection on its new snapshot boundary.
+Session streams expose typed Thread state, Run items, deltas, gaps, Schedule events, Occurrence events, app readiness, and pending interaction frames. Fragmented items and citations are assembled before delivery to the caller. `stream.reconnect()` opens a fresh snapshot connection, so replace any local projection on its new snapshot boundary. The SDK preserves new occurrence status strings in `frame.data.occurrence.status.value`; include a fallback when branching on known statuses.
 
 ## Read a saved display value
 

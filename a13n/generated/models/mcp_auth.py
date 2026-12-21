@@ -12,7 +12,7 @@ class McpAuth(StrEnum):
 
     @classmethod
     def _missing_(cls, value: object) -> "McpAuth | None":
-        if not isinstance(value, str):
+        if not isinstance(value, str) or not value:
             return None
         member = str.__new__(cls, value)
         member._name_ = value

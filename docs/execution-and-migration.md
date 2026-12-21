@@ -1,6 +1,6 @@
-# Execution settings and migration to 0.23.0
+# Execution settings and migration to 1.0.0
 
-The async Python SDK targets the Service 0.23.0 wire contract. Native operations are available directly from `Client`.
+`a13n` 1.0.0 targets the Service 1.0.0 wire contract. Native operations are available directly from `Client`.
 
 ## Set Thread defaults and one Run override
 
@@ -10,7 +10,7 @@ Service resolves revision values, Thread defaults, per-turn overrides, and runti
 
 ## Keep raw MCP and connector tool names when upgrading
 
-Service 0.23.0 enables Connection tool prefixes by default. For newly saved `McpConfig` and `ConnectorConfig` configurations, omitting `tool_prefix` or setting it to `True` derives a prefix from the Connection name. Use `tool_prefix=False` to keep existing raw names, or pass a string for a stable custom prefix. Existing revisions that stored no prefix continue to use raw names; new revisions and Run overrides can inherit the Connection default.
+Service enables Connection tool prefixes by default. For newly saved `McpConfig` and `ConnectorConfig` configurations, omitting `tool_prefix` or setting it to `True` derives a prefix from the Connection name. Use `tool_prefix=False` to keep existing raw names, or pass a string for a stable custom prefix. Existing revisions that stored no prefix continue to use raw names; new revisions and Run overrides can inherit the Connection default.
 
 ```python
 from a13n import types
@@ -27,7 +27,7 @@ Set `ToolSearchGroup.platform_groups` to specific `PlatformGroup` values, such a
 
 ## Update an existing integration
 
-| Workflow                                | Service 0.23.0 SDK                                                                                                                                                                                                               |
+| Workflow                                | Service 1.0.0 SDK                                                                                                                                                                                                                |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Archive a Schedule                      | `client.schedules(schedule_id).archive(if_match=schedule.etag)` returns the archived `Schedule`.                                                                                                                                 |
 | Retire an Asset                         | `client.assets(asset_id).retire(if_match=asset.etag)` returns the retired `Asset`.                                                                                                                                               |

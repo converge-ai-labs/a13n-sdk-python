@@ -7,7 +7,13 @@ import pytest
 
 from a13n import Client, UnexpectedResponseError
 from a13n.events import ObservationGap, TextCitationsEvent, UnknownEvent
-from a13n.session_streaming import SessionDeltaFrame, SessionItemsFrame, SessionSnapshotReset
+from a13n.session_streaming import (
+    SessionDeltaFrame,
+    SessionGapFrame,
+    SessionItemsFrame,
+    SessionOccurrenceFrame,
+    SessionSnapshotReset,
+)
 from tests.test_interaction import entry_view, run_view, thread_view
 from tests.test_run_items import display_item
 from tests.test_streaming import sse
@@ -79,6 +85,57 @@ def test_all_eight_session_frames_are_typed_and_reconnect_resets_snapshot():
                 assert isinstance(await anext(fresh), SessionSnapshotReset)
                 assert (await anext(fresh)).event_type == "thread"
             assert len(seen) == 2 and all("Last-Event-ID" not in req.headers and not req.url.params for req in seen)
+
+    asyncio.run(scenario())
+
+
+def test_session_accepts_additive_occurrence_fields_and_enum_values():
+    async def scenario():
+        payload = read_fixture("OccurrenceEvent")
+        payload["occurrence"].update(status="deferred", trigger="future", future_field=1)
+        data = sse("occurrence", payload) + sse("gap", {"thread_id": "thr_1", "run_id": "run_1"})
+        async with Client.public(
+            "https://service.example",
+            transport=httpx.MockTransport(
+                lambda _: httpx.Response(200, headers={"Content-Type": "text/event-stream"}, content=data),
+            ),
+        ) as client:
+            async with client.sessions("ses").stream() as stream:
+                occurrence, gap = [frame async for frame in stream]
+            assert isinstance(occurrence, SessionOccurrenceFrame)
+            assert occurrence.data.occurrence.status.value == "deferred"
+            assert occurrence.data.occurrence.trigger.value == "future"
+            del payload["occurrence"]["future_field"]
+            assert occurrence.data.to_dict() == payload
+            assert isinstance(gap, SessionGapFrame) and gap.data.run_id == "run_1"
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "fields,missing_field",
+    [
+        pytest.param({}, "status", id="missing-status"),
+        pytest.param({"status": ""}, "status", id="empty-status"),
+        pytest.param({"status": 123}, "status", id="integer-status"),
+        pytest.param({}, "id", id="missing-occurrence-id"),
+    ],
+)
+def test_session_rejects_malformed_occurrence(fields, missing_field):
+    async def scenario():
+        payload = read_fixture("OccurrenceEvent")
+        payload["occurrence"].pop(missing_field)
+        payload["occurrence"].update(fields)
+        response = httpx.Response(
+            200, headers={"Content-Type": "text/event-stream"}, content=sse("occurrence", payload)
+        )
+        async with Client.public(
+            "https://service.example", transport=httpx.MockTransport(lambda _: response)
+        ) as client:
+            async with client.sessions("ses").stream() as stream:
+                with pytest.raises(UnexpectedResponseError, match="Malformed session stream frame: occurrence"):
+                    await anext(stream)
+        assert response.is_closed
 
     asyncio.run(scenario())
 

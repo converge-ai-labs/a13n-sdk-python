@@ -34,6 +34,11 @@ def test_generated_history_and_resume_wire_roundtrip() -> None:
     assert wire.Resume.from_dict({"approvals": {}, "calls": {}, "input": None}).to_dict()["input"] is None
 
 
+def test_generated_occurrence_status_rejects_empty_strings() -> None:
+    with pytest.raises(ValueError):
+        wire.OccurrenceStatus("")
+
+
 def test_generated_request_omission_and_explicit_null() -> None:
     absent = wire.Message(agent_id="agt_1", input_=wire.MessagePayload(content=[wire.TextPart(text="x", type_="text")]))
     explicit_null = wire.Message(agent_id="agt_1", input_=absent.input_, agent_revision_id=None)

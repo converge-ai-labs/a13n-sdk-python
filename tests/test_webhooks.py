@@ -21,6 +21,28 @@ HEADERS = {
 }
 
 
+@pytest.fixture
+def signed_unwrap(monkeypatch):
+    monkeypatch.setattr(webhooks.time, "time", lambda: 1796107200)
+
+    def unwrap(kind, **fields):
+        envelope = {
+            "id": "dlv_fixture",
+            "type": kind,
+            "occurred_at": "2026-12-01T12:00:00Z",
+            "workspace_id": "ws_1",
+            **fields,
+        }
+        raw = json.dumps(envelope, separators=(",", ":")).encode()
+        signed = b"dlv_fixture.1796107200." + raw
+        signature = base64.b64encode(hmac.digest(b"sdk-vector-key", signed, hashlib.sha256)).decode()
+        return webhooks.unwrap(
+            raw, {**HEADERS, "Webhook-Id": "dlv_fixture", "Webhook-Signature": f"v1,{signature}"}, SECRET
+        )
+
+    return unwrap
+
+
 def test_standard_webhooks_vector_and_rotation_header(monkeypatch):
     monkeypatch.setattr(webhooks.time, "time", lambda: 1796107200)
     event = webhooks.unwrap(RAW, HEADERS, SECRET)
@@ -43,14 +65,52 @@ def test_webhooks_authenticate_original_bytes_and_delivery_id(monkeypatch):
             webhooks.unwrap(raw, headers, SECRET)
 
 
+@pytest.mark.parametrize(
+    "fields", [{"run": {}}, {"run": {}, "attempt": None, "id": "other"}], ids=["missing-attempt", "mismatched-id"]
+)
+def test_signed_run_webhook_requires_attempt_key_and_matching_delivery_id(signed_unwrap, fields):
+    with pytest.raises(webhooks.WebhookVerificationError, match="authenticated webhook payload"):
+        signed_unwrap("run.accepted", **fields)
+
+
+def test_signed_run_attempt_webhook_requires_an_attempt(signed_unwrap):
+    event = signed_unwrap("run_attempt.leased", run={"id": "run_1"}, attempt={"id": "att_1"})
+    assert isinstance(event, webhooks.RunAttemptWebhookEvent)
+    assert event.run == {"id": "run_1"} and event.attempt == {"id": "att_1"}
+    for fields in ({}, {"attempt": None}, {"attempt": []}):
+        with pytest.raises(webhooks.WebhookVerificationError, match="authenticated webhook payload"):
+            signed_unwrap("run_attempt.leased", run={"id": "run_1"}, **fields)
+
+
+def test_signed_schedule_webhook_is_typed(signed_unwrap):
+    schedule = {"id": "sch_1", "state": "enabled"}
+    event = signed_unwrap("schedule.enabled", schedule=schedule)
+    assert isinstance(event, webhooks.ScheduleWebhookEvent)
+    assert event.schedule == schedule
+
+
+@pytest.mark.parametrize("status", ["submitted", "completed"])
+def test_signed_schedule_occurrence_webhook_is_typed(signed_unwrap, status):
+    occurrence = {"id": "occ_1", "schedule_id": "sch_1", "status": status}
+    event = signed_unwrap(f"schedule_occurrence.{status}", occurrence=occurrence)
+    assert isinstance(event, webhooks.OccurrenceWebhookEvent)
+    assert event.type == f"schedule_occurrence.{status}" and event.occurrence == occurrence
+
+
+@pytest.mark.parametrize("status", ["submitted", "completed"])
+@pytest.mark.parametrize("fields", [{}, {"occurrence": None}, {"occurrence": []}], ids=["missing", "null", "list"])
+def test_signed_schedule_occurrence_webhook_requires_occurrence_object(signed_unwrap, status, fields):
+    with pytest.raises(webhooks.WebhookVerificationError, match="authenticated webhook payload"):
+        signed_unwrap(f"schedule_occurrence.{status}", **fields)
+
+
+def test_obsolete_occurrence_webhook_family_is_not_typed(signed_unwrap):
+    assert type(signed_unwrap("occurrence.submitted", occurrence={"id": "occ_1"})) is webhooks.WebhookEvent
+
+
 @pytest.mark.parametrize("kind,threshold", [("warning", 80), ("exceeded", 100)])
-def test_signed_budget_webhook_is_typed(monkeypatch, kind, threshold):
-    monkeypatch.setattr(webhooks.time, "time", lambda: 1796107200)
-    envelope = {
-        "id": "dlv_fixture",
-        "type": f"budget.{kind}",
-        "occurred_at": "2026-12-01T12:00:00Z",
-        "workspace_id": "ws_1",
+def test_signed_budget_webhook_is_typed(signed_unwrap, kind, threshold):
+    fields = {
         "budget": {
             "id": "bgt_fixture",
             "scope": "workspace",
@@ -75,18 +135,20 @@ def test_signed_budget_webhook_is_typed(monkeypatch, kind, threshold):
         },
     }
 
-    def unwrap(payload):
-        raw = json.dumps(payload, separators=(",", ":")).encode()
-        signed = b"dlv_fixture.1796107200." + raw
-        signature = base64.b64encode(hmac.digest(b"sdk-vector-key", signed, hashlib.sha256)).decode()
-        return webhooks.unwrap(
-            raw, {**HEADERS, "Webhook-Id": "dlv_fixture", "Webhook-Signature": f"v1,{signature}"}, SECRET
-        )
-
-    event = unwrap(envelope)
+    event = signed_unwrap(f"budget.{kind}", **fields)
     assert isinstance(event, webhooks.BudgetWebhookEvent)
     assert event.type == f"budget.{kind}" and event.delivery_id == "dlv_fixture"
-    assert event.budget == envelope["budget"] and event.alert == envelope["alert"] and event.raw == envelope
-    with pytest.raises(webhooks.WebhookVerificationError, match="authenticated webhook payload"):
-        unwrap({**envelope, "alert": None})
-    assert type(unwrap({**envelope, "type": "budget.future"})) is webhooks.WebhookEvent
+    assert event.budget == event.raw["budget"] == fields["budget"]
+    assert event.alert == event.raw["alert"] == fields["alert"]
+    opposite = "exceeded" if kind == "warning" else "warning"
+    for malformed in (
+        {"budget": {}},
+        {"alert": {}},
+        {"alert": None},
+        {"alert": {**fields["alert"], "kind": opposite}},
+        {"alert": {**fields["alert"], "threshold_percent": True}},
+        {"budget": {**fields["budget"], "id": ""}},
+    ):
+        with pytest.raises(webhooks.WebhookVerificationError, match="authenticated webhook payload"):
+            signed_unwrap(f"budget.{kind}", **{**fields, **malformed})
+    assert type(signed_unwrap("budget.future", **fields)) is webhooks.WebhookEvent
