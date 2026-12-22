@@ -1,6 +1,6 @@
 {
   "repository": "converge-ai-labs/agent-foundation",
-  "commit": "3a9e630d20a762c904c85deebeb5fb32c9797141",
+  "commit": "f8ccb52ce9326037fbc95c78e5d547682895e5a6",
   "files": {
     "service-100-contract/item-patches.json": {
       "source_path": "packages/a13n-stream-protocol/tests/fixtures/item-patches.json"
