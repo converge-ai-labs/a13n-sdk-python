@@ -15,40 +15,60 @@ class MediaProfileOverrideOutput:
     """Explicit native file-input capabilities. Null fields inherit the provider's value.
 
     Attributes:
-        supported_audio_media_types (list[str] | Omit):
-        supported_document_media_types (list[str] | Omit):
-        supported_image_media_types (list[str] | Omit):
-        supported_video_media_types (list[str] | Omit):
+        supported_audio_media_types (list[str] | None | Omit):
+        supported_document_media_types (list[str] | None | Omit):
+        supported_image_media_types (list[str] | None | Omit):
+        supported_video_media_types (list[str] | None | Omit):
         supports_audio_file_input (bool | None | Omit):
         supports_document_input (bool | None | Omit):
         supports_image_input (bool | None | Omit):
         supports_video_input (bool | None | Omit):
     """
 
-    supported_audio_media_types: list[str] | Omit = OMIT
-    supported_document_media_types: list[str] | Omit = OMIT
-    supported_image_media_types: list[str] | Omit = OMIT
-    supported_video_media_types: list[str] | Omit = OMIT
+    supported_audio_media_types: list[str] | Omit | None = OMIT
+    supported_document_media_types: list[str] | Omit | None = OMIT
+    supported_image_media_types: list[str] | Omit | None = OMIT
+    supported_video_media_types: list[str] | Omit | None = OMIT
     supports_audio_file_input: bool | Omit | None = OMIT
     supports_document_input: bool | Omit | None = OMIT
     supports_image_input: bool | Omit | None = OMIT
     supports_video_input: bool | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
-        supported_audio_media_types: list[str] | Omit = OMIT
-        if not isinstance(self.supported_audio_media_types, Omit):
+        supported_audio_media_types: list[str] | Omit | None
+        if isinstance(self.supported_audio_media_types, Omit):
+            supported_audio_media_types = OMIT
+        elif isinstance(self.supported_audio_media_types, list):
             supported_audio_media_types = self.supported_audio_media_types
 
-        supported_document_media_types: list[str] | Omit = OMIT
-        if not isinstance(self.supported_document_media_types, Omit):
+        else:
+            supported_audio_media_types = self.supported_audio_media_types
+
+        supported_document_media_types: list[str] | Omit | None
+        if isinstance(self.supported_document_media_types, Omit):
+            supported_document_media_types = OMIT
+        elif isinstance(self.supported_document_media_types, list):
             supported_document_media_types = self.supported_document_media_types
 
-        supported_image_media_types: list[str] | Omit = OMIT
-        if not isinstance(self.supported_image_media_types, Omit):
+        else:
+            supported_document_media_types = self.supported_document_media_types
+
+        supported_image_media_types: list[str] | Omit | None
+        if isinstance(self.supported_image_media_types, Omit):
+            supported_image_media_types = OMIT
+        elif isinstance(self.supported_image_media_types, list):
             supported_image_media_types = self.supported_image_media_types
 
-        supported_video_media_types: list[str] | Omit = OMIT
-        if not isinstance(self.supported_video_media_types, Omit):
+        else:
+            supported_image_media_types = self.supported_image_media_types
+
+        supported_video_media_types: list[str] | Omit | None
+        if isinstance(self.supported_video_media_types, Omit):
+            supported_video_media_types = OMIT
+        elif isinstance(self.supported_video_media_types, list):
+            supported_video_media_types = self.supported_video_media_types
+
+        else:
             supported_video_media_types = self.supported_video_media_types
 
         supports_audio_file_input: bool | Omit | None
@@ -100,13 +120,60 @@ class MediaProfileOverrideOutput:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         d = dict(src_dict)
-        supported_audio_media_types = cast(list[str], d.pop("supported_audio_media_types", OMIT))
 
-        supported_document_media_types = cast(list[str], d.pop("supported_document_media_types", OMIT))
+        def _parse_supported_audio_media_types(data: object) -> list[str] | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_audio_media_types_type_1 = cast(list[str], data)
 
-        supported_image_media_types = cast(list[str], d.pop("supported_image_media_types", OMIT))
+            return supported_audio_media_types_type_1
 
-        supported_video_media_types = cast(list[str], d.pop("supported_video_media_types", OMIT))
+        supported_audio_media_types = _parse_supported_audio_media_types(d.pop("supported_audio_media_types", OMIT))
+
+        def _parse_supported_document_media_types(data: object) -> list[str] | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_document_media_types_type_1 = cast(list[str], data)
+
+            return supported_document_media_types_type_1
+
+        supported_document_media_types = _parse_supported_document_media_types(
+            d.pop("supported_document_media_types", OMIT)
+        )
+
+        def _parse_supported_image_media_types(data: object) -> list[str] | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_image_media_types_type_1 = cast(list[str], data)
+
+            return supported_image_media_types_type_1
+
+        supported_image_media_types = _parse_supported_image_media_types(d.pop("supported_image_media_types", OMIT))
+
+        def _parse_supported_video_media_types(data: object) -> list[str] | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, list):
+                raise ValueError("Value does not match its Service union branch")
+            supported_video_media_types_type_1 = cast(list[str], data)
+
+            return supported_video_media_types_type_1
+
+        supported_video_media_types = _parse_supported_video_media_types(d.pop("supported_video_media_types", OMIT))
 
         def _parse_supports_audio_file_input(data: object) -> bool | Omit | None:
             if data is None:

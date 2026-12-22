@@ -67,6 +67,43 @@ def test_model_price_rule_selectors_preserve_omission_null_and_values(
         assert parsed.to_dict() == payload
 
 
+@pytest.mark.parametrize("model", [wire.MediaProfileOverrideInput, wire.MediaProfileOverrideOutput])
+@pytest.mark.parametrize("media_types", [None, ["audio/mp3"]])
+def test_media_profile_override_round_trips_nullable_media_types(
+    model: type[wire.MediaProfileOverrideInput] | type[wire.MediaProfileOverrideOutput],
+    media_types: list[str] | None,
+) -> None:
+    assert model().to_dict() == {}
+    payload = {
+        "supported_audio_media_types": media_types,
+        "supported_document_media_types": media_types,
+        "supported_image_media_types": media_types,
+        "supported_video_media_types": media_types,
+    }
+    parsed = model.from_dict(payload)
+    assert parsed.supported_audio_media_types == media_types
+    assert parsed.supported_document_media_types == media_types
+    assert parsed.supported_image_media_types == media_types
+    assert parsed.supported_video_media_types == media_types
+    assert parsed.to_dict() == payload
+
+
+@pytest.mark.parametrize("model", [wire.UsageLimitsInput, wire.UsageLimitsOutput])
+def test_usage_limits_preserve_v1_extra_property_mapping(
+    model: type[wire.UsageLimitsInput] | type[wire.UsageLimitsOutput],
+) -> None:
+    payload = {"request_limit": 6, "future_limit": {"value": 2}}
+    parsed = model.from_dict(payload)
+    assert parsed.additional_properties == {"future_limit": {"value": 2}}
+    assert parsed.additional_keys == ["future_limit"]
+    assert "future_limit" in parsed and parsed["future_limit"] == {"value": 2}
+    assert parsed.to_dict() == payload
+    parsed["future_limit"] = 3
+    assert parsed.to_dict() == {**payload, "future_limit": 3}
+    del parsed["future_limit"]
+    assert "future_limit" not in parsed and parsed.to_dict() == {"request_limit": 6}
+
+
 def test_binary_upload_does_not_expose_secret_in_generated_repr() -> None:
     body = wire.UploadCreate(file=File(payload=BytesIO(b"private-upload"), file_name="private.txt"))
     assert "private-upload" not in repr(body)

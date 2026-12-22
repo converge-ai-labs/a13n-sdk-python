@@ -1,7 +1,7 @@
 # pyright: strict
 """An external consumer of the installed public SDK types."""
 
-from typing import Literal, assert_type
+from typing import Any, Literal, assert_type
 
 from a13n import APIStatusError, Client, RawResponse, types
 from a13n.generated.types import Omit
@@ -50,6 +50,15 @@ async def service_023(client: Client, budget_id: str) -> None:
     assert_type(group.platform_groups, list[types.PlatformGroup] | Omit)
     model = types.HarnessModelCharacteristicsInput(audio_input=types.AudioInputPolicy(max_audio_bytes=10485760))
     assert_type(model.audio_input, types.AudioInputPolicy | Omit)
+
+
+def media_profiles_and_usage_limits() -> None:
+    request = types.MediaProfileOverrideInput(supported_audio_media_types=None)
+    response = types.MediaProfileOverrideOutput(supported_audio_media_types=None)
+    assert_type(request.supported_audio_media_types, list[str] | Omit | None)
+    assert_type(response.supported_audio_media_types, list[str] | Omit | None)
+    assert_type(types.UsageLimitsInput().additional_properties, dict[str, Any])
+    assert_type(types.UsageLimitsOutput().additional_properties, dict[str, Any])
 
 
 def desktop_overlay(frame: RealtimeEvent) -> None:

@@ -13,6 +13,7 @@ from a13n.session_streaming import (
     SessionItemsFrame,
     SessionOccurrenceFrame,
     SessionSnapshotReset,
+    SessionThreadFrame,
 )
 from tests.test_interaction import entry_view, run_view, thread_view
 from tests.test_run_items import display_item
@@ -108,6 +109,30 @@ def test_session_accepts_additive_occurrence_fields_and_enum_values():
             del payload["occurrence"]["future_field"]
             assert occurrence.data.to_dict() == payload
             assert isinstance(gap, SessionGapFrame) and gap.data.run_id == "run_1"
+
+    asyncio.run(scenario())
+
+
+def test_session_thread_snapshot_preserves_additive_usage_limits() -> None:
+    async def scenario() -> None:
+        payload = session_state()
+        limits = {"request_limit": 6, "future_limit": {"value": 2}}
+        payload["current_run"]["options"] = {
+            "overrides": {
+                "subagents": {
+                    "named": {"worker": {"agent_id": "agt_0123456789abcdef0123", "usage_limits": limits}},
+                },
+            },
+        }
+        response = httpx.Response(200, headers={"Content-Type": "text/event-stream"}, content=sse("thread", payload))
+        async with Client.public(
+            "https://service.example", transport=httpx.MockTransport(lambda _: response)
+        ) as client:
+            async with client.sessions("ses").stream() as stream:
+                frame = await anext(stream)
+                assert isinstance(frame, SessionThreadFrame)
+                run = frame.data.to_dict()["current_run"]
+                assert run["options"]["overrides"]["subagents"]["named"]["worker"]["usage_limits"] == limits
 
     asyncio.run(scenario())
 

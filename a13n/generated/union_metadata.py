@@ -1927,10 +1927,18 @@ SHAPES: dict[str, Any] = {
     },
     "MediaProfileOverride-Output": {
         "properties": {
-            "supported_audio_media_types": {"items": {"type": "string"}, "type": "array"},
-            "supported_document_media_types": {"items": {"type": "string"}, "type": "array"},
-            "supported_image_media_types": {"items": {"type": "string"}, "type": "array"},
-            "supported_video_media_types": {"items": {"type": "string"}, "type": "array"},
+            "supported_audio_media_types": {
+                "anyOf": [{"type": "null"}, {"items": {"type": "string"}, "type": "array"}]
+            },
+            "supported_document_media_types": {
+                "anyOf": [{"type": "null"}, {"items": {"type": "string"}, "type": "array"}]
+            },
+            "supported_image_media_types": {
+                "anyOf": [{"type": "null"}, {"items": {"type": "string"}, "type": "array"}]
+            },
+            "supported_video_media_types": {
+                "anyOf": [{"type": "null"}, {"items": {"type": "string"}, "type": "array"}]
+            },
             "supports_audio_file_input": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
             "supports_document_input": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
             "supports_image_input": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},

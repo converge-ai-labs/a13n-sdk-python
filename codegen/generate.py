@@ -108,6 +108,10 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
         # the generator otherwise collides their names and drops response refs.
         if name.endswith(("-Input", "-Output")) or name == "ToolSearchConfig":
             schema.pop("title", None)
+        if name in {"UsageLimits-Input", "UsageLimits-Output"} and schema.get("additionalProperties") is False:
+            # Preserve the public SDK v1.0.0 additional_properties mapping;
+            # Service remains authoritative for validating input fields.
+            del schema["additionalProperties"]
         if name == "UploadCreate":
             file_part = schema["properties"]["file"]
             if file_part.get("contentMediaType") != "application/octet-stream" or file_part.get("type") != "string":
