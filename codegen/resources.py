@@ -288,7 +288,11 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
         bases = "Resource" if raw or name not in HELPERS else HELPERS[name]
         lines = [f"class {prefix}{name}({bases}):"]
         for method, (op_id, row) in node.operations.items():
-            lines += member_lines(method, op_id, row, raw)
+            member = member_lines(method, op_id, row, raw)
+            # A resource's list method shadows the built-in in its annotations.
+            if "list" in node.operations or "list" in node.children:
+                member[0] = re.sub(r"\blist\[", "builtins.list[", member[0])
+            lines += member
         for key, child in node.children.items():
             if key in node.operations:
                 raise ValueError(f"Operation is also a resource: {name}.{key}")
@@ -313,6 +317,7 @@ def generate_resources(output: Path, rows: dict, document: dict) -> None:
     classes = "\n\n".join(render(node, raw) for raw in (False, True) for node in nodes)
     prelude = '''"""Generated Service resource tree. Do not edit; run make generate."""
 from __future__ import annotations
+import builtins
 import datetime
 from contextlib import AbstractAsyncContextManager
 from typing import Any, Literal, TYPE_CHECKING

@@ -19,6 +19,7 @@ class GetRunAgentPart(StrEnum):
     MODEL_SETTINGS = "model_settings"
     OUTPUT_SPEC = "output_spec"
     PLUGINS = "plugins"
+    REFERENCE_DUPLICATE_IMAGES = "reference_duplicate_images"
     RETRIES = "retries"
     REVIEWER = "reviewer"
     SKILLS = "skills"

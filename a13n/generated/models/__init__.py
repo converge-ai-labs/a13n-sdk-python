@@ -237,6 +237,7 @@ __all__ = [
     "CredentialMode",
     "CredentialPage",
     "CredentialRotation",
+    "CredentialSource",
     "CredentialState",
     "CredentialUpdate",
     "Credentials",
@@ -368,6 +369,7 @@ __all__ = [
     "ExternalExecutionKind",
     "ExternalExecutionView",
     "ExternalExecutionViewArguments",
+    "ExternalSecretRef",
     "ExternalTargetCreate",
     "ExternalTargetCreateMetricsLabels",
     "Failed",
@@ -708,6 +710,7 @@ __all__ = [
     "PricingMode",
     "PricingStatus",
     "PrincipalSummary",
+    "PrivateNetworkAccess",
     "ProcessStatusProjection",
     "Profile",
     "ProfileUpdate",
@@ -851,6 +854,18 @@ __all__ = [
     "SearchTracesDirection",
     "SearchTracesOrderBy",
     "SecretReference",
+    "SecretStore",
+    "SecretStoreConfig",
+    "SecretStoreCreate",
+    "SecretStoreCreateConfig",
+    "SecretStoreCreateCredential",
+    "SecretStorePage",
+    "SecretStoreType",
+    "SecretStoreTypeConfigurationSchema",
+    "SecretStoreTypeCredentialSchema",
+    "SecretStoreUpdate",
+    "SecretStoreUpdateConfig",
+    "SecretStoreUpdateCredential",
     "SecurityAdvisory",
     "SecurityAdvisorySeverity",
     "Selection",
@@ -920,10 +935,12 @@ __all__ = [
     "SpaceTarget",
     "Span",
     "SpanAttributes",
+    "SpanCostDetails",
     "SpanEvent",
     "SpanEventAttributes",
     "SpanLink",
     "SpanLinkAttributes",
+    "SpanModelParameters",
     "SpanOverview",
     "SpanOverviewStatus",
     "SpanPage",
@@ -1346,6 +1363,7 @@ if TYPE_CHECKING:
     from .credential_mode import CredentialMode as CredentialMode
     from .credential_page import CredentialPage as CredentialPage
     from .credential_rotation import CredentialRotation as CredentialRotation
+    from .credential_source import CredentialSource as CredentialSource
     from .credential_state import CredentialState as CredentialState
     from .credential_update import CredentialUpdate as CredentialUpdate
     from .credentials import Credentials as Credentials
@@ -1483,6 +1501,7 @@ if TYPE_CHECKING:
     from .external_execution_kind import ExternalExecutionKind as ExternalExecutionKind
     from .external_execution_view import ExternalExecutionView as ExternalExecutionView
     from .external_execution_view_arguments import ExternalExecutionViewArguments as ExternalExecutionViewArguments
+    from .external_secret_ref import ExternalSecretRef as ExternalSecretRef
     from .external_target_create import ExternalTargetCreate as ExternalTargetCreate
     from .external_target_create_metrics_labels import (
         ExternalTargetCreateMetricsLabels as ExternalTargetCreateMetricsLabels,
@@ -1839,6 +1858,7 @@ if TYPE_CHECKING:
     from .pricing_mode import PricingMode as PricingMode
     from .pricing_status import PricingStatus as PricingStatus
     from .principal_summary import PrincipalSummary as PrincipalSummary
+    from .private_network_access import PrivateNetworkAccess as PrivateNetworkAccess
     from .process_status_projection import ProcessStatusProjection as ProcessStatusProjection
     from .profile import Profile as Profile
     from .profile_update import ProfileUpdate as ProfileUpdate
@@ -1998,6 +2018,20 @@ if TYPE_CHECKING:
     from .search_traces_direction import SearchTracesDirection as SearchTracesDirection
     from .search_traces_order_by import SearchTracesOrderBy as SearchTracesOrderBy
     from .secret_reference import SecretReference as SecretReference
+    from .secret_store import SecretStore as SecretStore
+    from .secret_store_config import SecretStoreConfig as SecretStoreConfig
+    from .secret_store_create import SecretStoreCreate as SecretStoreCreate
+    from .secret_store_create_config import SecretStoreCreateConfig as SecretStoreCreateConfig
+    from .secret_store_create_credential import SecretStoreCreateCredential as SecretStoreCreateCredential
+    from .secret_store_page import SecretStorePage as SecretStorePage
+    from .secret_store_type import SecretStoreType as SecretStoreType
+    from .secret_store_type_configuration_schema import (
+        SecretStoreTypeConfigurationSchema as SecretStoreTypeConfigurationSchema,
+    )
+    from .secret_store_type_credential_schema import SecretStoreTypeCredentialSchema as SecretStoreTypeCredentialSchema
+    from .secret_store_update import SecretStoreUpdate as SecretStoreUpdate
+    from .secret_store_update_config import SecretStoreUpdateConfig as SecretStoreUpdateConfig
+    from .secret_store_update_credential import SecretStoreUpdateCredential as SecretStoreUpdateCredential
     from .security_advisory import SecurityAdvisory as SecurityAdvisory
     from .security_advisory_severity import SecurityAdvisorySeverity as SecurityAdvisorySeverity
     from .selection import Selection as Selection
@@ -2071,10 +2105,12 @@ if TYPE_CHECKING:
     from .space_target import SpaceTarget as SpaceTarget
     from .span import Span as Span
     from .span_attributes import SpanAttributes as SpanAttributes
+    from .span_cost_details import SpanCostDetails as SpanCostDetails
     from .span_event import SpanEvent as SpanEvent
     from .span_event_attributes import SpanEventAttributes as SpanEventAttributes
     from .span_link import SpanLink as SpanLink
     from .span_link_attributes import SpanLinkAttributes as SpanLinkAttributes
+    from .span_model_parameters import SpanModelParameters as SpanModelParameters
     from .span_overview import SpanOverview as SpanOverview
     from .span_overview_status import SpanOverviewStatus as SpanOverviewStatus
     from .span_page import SpanPage as SpanPage
@@ -2486,6 +2522,7 @@ _MODULES = {
     "CredentialMode": "credential_mode",
     "CredentialPage": "credential_page",
     "CredentialRotation": "credential_rotation",
+    "CredentialSource": "credential_source",
     "CredentialState": "credential_state",
     "CredentialUpdate": "credential_update",
     "Credentials": "credentials",
@@ -2617,6 +2654,7 @@ _MODULES = {
     "ExternalExecutionKind": "external_execution_kind",
     "ExternalExecutionView": "external_execution_view",
     "ExternalExecutionViewArguments": "external_execution_view_arguments",
+    "ExternalSecretRef": "external_secret_ref",
     "ExternalTargetCreate": "external_target_create",
     "ExternalTargetCreateMetricsLabels": "external_target_create_metrics_labels",
     "Failed": "failed",
@@ -2957,6 +2995,7 @@ _MODULES = {
     "PricingMode": "pricing_mode",
     "PricingStatus": "pricing_status",
     "PrincipalSummary": "principal_summary",
+    "PrivateNetworkAccess": "private_network_access",
     "ProcessStatusProjection": "process_status_projection",
     "Profile": "profile",
     "ProfileUpdate": "profile_update",
@@ -3100,6 +3139,18 @@ _MODULES = {
     "SearchTracesDirection": "search_traces_direction",
     "SearchTracesOrderBy": "search_traces_order_by",
     "SecretReference": "secret_reference",
+    "SecretStore": "secret_store",
+    "SecretStoreConfig": "secret_store_config",
+    "SecretStoreCreate": "secret_store_create",
+    "SecretStoreCreateConfig": "secret_store_create_config",
+    "SecretStoreCreateCredential": "secret_store_create_credential",
+    "SecretStorePage": "secret_store_page",
+    "SecretStoreType": "secret_store_type",
+    "SecretStoreTypeConfigurationSchema": "secret_store_type_configuration_schema",
+    "SecretStoreTypeCredentialSchema": "secret_store_type_credential_schema",
+    "SecretStoreUpdate": "secret_store_update",
+    "SecretStoreUpdateConfig": "secret_store_update_config",
+    "SecretStoreUpdateCredential": "secret_store_update_credential",
     "SecurityAdvisory": "security_advisory",
     "SecurityAdvisorySeverity": "security_advisory_severity",
     "Selection": "selection",
@@ -3169,10 +3220,12 @@ _MODULES = {
     "SpaceTarget": "space_target",
     "Span": "span",
     "SpanAttributes": "span_attributes",
+    "SpanCostDetails": "span_cost_details",
     "SpanEvent": "span_event",
     "SpanEventAttributes": "span_event_attributes",
     "SpanLink": "span_link",
     "SpanLinkAttributes": "span_link_attributes",
+    "SpanModelParameters": "span_model_parameters",
     "SpanOverview": "span_overview",
     "SpanOverviewStatus": "span_overview_status",
     "SpanPage": "span_page",

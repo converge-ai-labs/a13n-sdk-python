@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import datetime
 from contextlib import AbstractAsyncContextManager
 from typing import TYPE_CHECKING, Any, Literal
@@ -128,6 +129,10 @@ class ServiceResources(Resource):
     @property
     def realtime(self) -> Realtime:
         return Realtime(self._client, self._bindings)
+
+    @property
+    def secret_stores(self) -> SecretStores:
+        return SecretStores(self._client, self._bindings)
 
     @property
     def sessions(self) -> Sessions:
@@ -436,10 +441,10 @@ class Threads(Resource):
         event_target: bool | Omit = OMIT,
         session_id: str | Omit | None = OMIT,
         occurrence_id: str | Omit | None = OMIT,
-        origin: list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
+        origin: builtins.list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
         origin_run_id: str | Omit | None = OMIT,
         text_query: str | Omit | None = OMIT,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> CursorPage[wire.ThreadPage | wire.ThreadSummaryPage, wire.Thread | wire.ThreadSummary]:
@@ -693,7 +698,7 @@ class Memories(Resource):
     def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         kind: wire.MemoryKind | Omit | None = OMIT,
         type_: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
@@ -1061,7 +1066,7 @@ class Agents(Resource):
     def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         archived: bool | Omit | None = OMIT,
         source: wire.AgentSource | Omit | None = OMIT,
@@ -1222,7 +1227,7 @@ class Schedules(Resource):
         state: wire.ScheduleState | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
         principal_id: str | Omit | None = OMIT,
-        label: list[str] | Omit = OMIT,
+        label: builtins.list[str] | Omit = OMIT,
         q: str | Omit | None = OMIT,
     ) -> CursorPage[wire.SchedulePage, wire.Schedule]:
         from .api.schedules import list_schedules as endpoint
@@ -1376,7 +1381,7 @@ class Skills(Resource):
     def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         source: wire.ListSkillsSourceType0 | Omit | None = OMIT,
         archived: bool | Omit | None = OMIT,
@@ -2078,7 +2083,7 @@ class Runs(Resource):
         sealed_before: datetime.datetime | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
         agent_revision_id: str | Omit | None = OMIT,
-        session_ids: list[str] | Omit = OMIT,
+        session_ids: builtins.list[str] | Omit = OMIT,
     ) -> wire.RunSummary:
         from .api.runs import summarize_runs as endpoint
 
@@ -3712,7 +3717,11 @@ class EnvironmentsTemplates(Resource):
         ).parsed
 
     def list(
-        self, *, label: list[str] | Omit | None = OMIT, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+        self,
+        *,
+        label: builtins.list[str] | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
     ) -> CursorPage[wire.TemplatePage, wire.Template]:
         from .api.environments import list_environment_templates as endpoint
 
@@ -4014,6 +4023,45 @@ class Realtime(RealtimeMethods):
         ).parsed
 
 
+class SecretStores(Resource):
+    async def create(self, *, body: wire.SecretStoreCreate) -> wire.SecretStore:
+        from .api.secret_stores import create_secret_store as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+            )
+        ).parsed
+
+    async def list_types(self) -> builtins.list[wire.SecretStoreType]:
+        from .api.secret_stores import list_secret_store_types as endpoint
+
+        return (
+            await self._client._request(endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read")
+        ).parsed
+
+    def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> CursorPage[wire.SecretStorePage, wire.SecretStore]:
+        from .api.secret_stores import list_secret_stores as endpoint
+
+        async def fetch(next_cursor: str | Omit | None):
+            return (
+                await self._client._request(
+                    endpoint.build_request(limit=limit, cursor=next_cursor),
+                    endpoint._parse_response,
+                    (200,),
+                    True,
+                    "safe_read",
+                )
+            ).parsed
+
+        return CursorPage(fetch, cursor)
+
+    def __call__(self, store_id: str) -> SecretStoresStoreId:
+        return SecretStoresStoreId(self._client, self._bind("store_id", store_id))
+
+
 class WorkspacesWorkspaceIdServiceAccounts(Resource):
     async def create(self, *, body: wire.ServiceAccountCreate) -> wire.ServiceAccount:
         from .api.tenancy import create_service_account as endpoint
@@ -4173,11 +4221,11 @@ class Sessions(Resource):
         application: str | Omit | None = OMIT,
         app_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
-        status: list[wire.RunStatus] | Omit = OMIT,
-        trigger: list[wire.Trigger] | Omit = OMIT,
+        status: builtins.list[wire.RunStatus] | Omit = OMIT,
+        trigger: builtins.list[wire.Trigger] | Omit = OMIT,
         updated_after: datetime.datetime | Omit | None = OMIT,
         updated_before: datetime.datetime | Omit | None = OMIT,
-        label: list[str] | Omit = OMIT,
+        label: builtins.list[str] | Omit = OMIT,
         sort: wire.ListSessionsSort | Omit = OMIT,
         direction: wire.ListSessionsDirection | Omit = OMIT,
         limit: int | Omit = OMIT,
@@ -4269,7 +4317,7 @@ class MemoriesSpaces(Resource):
     def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         enabled: bool | Omit | None = OMIT,
         app_id: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
@@ -4686,7 +4734,7 @@ class ProvidersConnectorsProviderIdAppsAppActionsDefinitions(Resource):
 
 
 class AgentsToolsets(Resource):
-    async def list(self, *, connection_ids: list[str] | Omit | None = OMIT) -> wire.ToolsetCatalog:
+    async def list(self, *, connection_ids: builtins.list[str] | Omit | None = OMIT) -> wire.ToolsetCatalog:
         from .api.agents import list_toolsets as endpoint
 
         return (
@@ -5261,6 +5309,60 @@ class MemoriesMemoryIdRecordsRecordId(Resource):
         ).parsed
 
 
+class SecretStoresStoreId(Resource):
+    async def delete(self, *, if_match: str) -> None:
+        from .api.secret_stores import delete_secret_store as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(if_match=if_match, store_id=self._bindings["store_id"]),
+                endpoint._parse_response,
+                (204,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def get(self) -> wire.SecretStore:
+        from .api.secret_stores import get_secret_store as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(store_id=self._bindings["store_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "safe_read",
+            )
+        ).parsed
+
+    async def test(self) -> None:
+        from .api.secret_stores import test_secret_store as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(store_id=self._bindings["store_id"]),
+                endpoint._parse_response,
+                (204,),
+                True,
+                "none",
+            )
+        ).parsed
+
+    async def update(self, *, body: wire.SecretStoreUpdate, if_match: str) -> wire.SecretStore:
+        from .api.secret_stores import update_secret_store as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(body=body, if_match=if_match, store_id=self._bindings["store_id"]),
+                endpoint._parse_response,
+                (200,),
+                True,
+                "none",
+            )
+        ).parsed
+
+
 class MemoriesSpacesSpaceId(Resource):
     async def delete(self, *, if_match: str) -> None:
         from .api.memory_spaces import delete_space as endpoint
@@ -5580,7 +5682,7 @@ class ThreadsThreadIdInbox(Resource):
     def list(
         self,
         *,
-        status: list[wire.EntryStatus] | Omit | None = OMIT,
+        status: builtins.list[wire.EntryStatus] | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
         kind: wire.EntryKind | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
@@ -6162,6 +6264,19 @@ class EnvironmentsEgressCredentialsCredentialId(Resource):
                 (200,),
                 True,
                 "safe_read",
+            )
+        ).parsed
+
+    async def refresh(self) -> wire.Credential:
+        from .api.egress_credentials import refresh_egress_credential as endpoint
+
+        return (
+            await self._client._request(
+                endpoint.build_request(credential_id=self._bindings["credential_id"]),
+                endpoint._parse_response,
+                (202,),
+                True,
+                "none",
             )
         ).parsed
 
@@ -6994,7 +7109,7 @@ class Traces(Resource):
         agent_id: str | Omit | None = OMIT,
         skill_available: str | Omit | None = OMIT,
         skill_accessed: str | Omit | None = OMIT,
-        attribute: list[str] | Omit | None = OMIT,
+        attribute: builtins.list[str] | Omit | None = OMIT,
         started_after: datetime.datetime | Omit | None = OMIT,
         started_before: datetime.datetime | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
@@ -7437,7 +7552,7 @@ class UsersMeLoginSessions(Resource):
 
 
 class RunsRunIdMcpInputs(Resource):
-    async def list(self) -> list[wire.McpElicitation]:
+    async def list(self) -> builtins.list[wire.McpElicitation]:
         from .api.runs import list_mcp_inputs as endpoint
 
         return (
@@ -7667,8 +7782,8 @@ class SessionsSessionIdThreads(Resource):
     def list(
         self,
         *,
-        origin: list[wire.ListSessionThreadsOriginType0Item] | Omit | None = OMIT,
-        thread_id: list[str] | Omit | None = OMIT,
+        origin: builtins.list[wire.ListSessionThreadsOriginType0Item] | Omit | None = OMIT,
+        thread_id: builtins.list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> CursorPage[wire.ThreadNavigationPage, wire.ThreadNavigation]:
@@ -8424,7 +8539,7 @@ class TracesSearch(Resource):
         agent_id: str | Omit | None = OMIT,
         skill_available: str | Omit | None = OMIT,
         skill_accessed: str | Omit | None = OMIT,
-        attribute: list[str] | Omit = OMIT,
+        attribute: builtins.list[str] | Omit = OMIT,
         started_after: datetime.datetime,
         started_before: datetime.datetime,
         order_by: wire.SearchTracesOrderBy | Omit = OMIT,
@@ -8735,6 +8850,10 @@ class RawServiceResources(Resource):
         return RawRealtime(self._client, self._bindings)
 
     @property
+    def secret_stores(self) -> RawSecretStores:
+        return RawSecretStores(self._client, self._bindings)
+
+    @property
     def sessions(self) -> RawSessions:
         return RawSessions(self._client, self._bindings)
 
@@ -9010,10 +9129,10 @@ class RawThreads(Resource):
         event_target: bool | Omit = OMIT,
         session_id: str | Omit | None = OMIT,
         occurrence_id: str | Omit | None = OMIT,
-        origin: list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
+        origin: builtins.list[wire.ListThreadsOriginType0Item] | Omit | None = OMIT,
         origin_run_id: str | Omit | None = OMIT,
         text_query: str | Omit | None = OMIT,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> RawResponse[wire.ThreadPage | wire.ThreadSummaryPage]:
@@ -9241,7 +9360,7 @@ class RawMemories(Resource):
     async def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         kind: wire.MemoryKind | Omit | None = OMIT,
         type_: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
@@ -9552,7 +9671,7 @@ class RawAgents(Resource):
     async def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         archived: bool | Omit | None = OMIT,
         source: wire.AgentSource | Omit | None = OMIT,
@@ -9692,7 +9811,7 @@ class RawSchedules(Resource):
         state: wire.ScheduleState | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
         principal_id: str | Omit | None = OMIT,
-        label: list[str] | Omit = OMIT,
+        label: builtins.list[str] | Omit = OMIT,
         q: str | Omit | None = OMIT,
     ) -> RawResponse[wire.SchedulePage]:
         from .api.schedules import list_schedules as endpoint
@@ -9824,7 +9943,7 @@ class RawSkills(Resource):
     async def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         q: str | Omit | None = OMIT,
         source: wire.ListSkillsSourceType0 | Omit | None = OMIT,
         archived: bool | Omit | None = OMIT,
@@ -10426,7 +10545,7 @@ class RawRuns(Resource):
         sealed_before: datetime.datetime | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
         agent_revision_id: str | Omit | None = OMIT,
-        session_ids: list[str] | Omit = OMIT,
+        session_ids: builtins.list[str] | Omit = OMIT,
     ) -> RawResponse[wire.RunSummary]:
         from .api.runs import summarize_runs as endpoint
 
@@ -11794,7 +11913,11 @@ class RawEnvironmentsTemplates(Resource):
         )
 
     async def list(
-        self, *, label: list[str] | Omit | None = OMIT, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+        self,
+        *,
+        label: builtins.list[str] | Omit | None = OMIT,
+        limit: int | Omit = OMIT,
+        cursor: str | Omit | None = OMIT,
     ) -> RawResponse[wire.TemplatePage]:
         from .api.environments import list_environment_templates as endpoint
 
@@ -12027,6 +12150,34 @@ class RawRealtime(Resource):
         )
 
 
+class RawSecretStores(Resource):
+    async def create(self, *, body: wire.SecretStoreCreate) -> RawResponse[wire.SecretStore]:
+        from .api.secret_stores import create_secret_store as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body), endpoint._parse_response, (201,), True, "none"
+        )
+
+    async def list_types(self) -> RawResponse[builtins.list[wire.SecretStoreType]]:
+        from .api.secret_stores import list_secret_store_types as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+    async def list(
+        self, *, limit: int | Omit = OMIT, cursor: str | Omit | None = OMIT
+    ) -> RawResponse[wire.SecretStorePage]:
+        from .api.secret_stores import list_secret_stores as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(limit=limit, cursor=cursor), endpoint._parse_response, (200,), True, "safe_read"
+        )
+
+    def __call__(self, store_id: str) -> RawSecretStoresStoreId:
+        return RawSecretStoresStoreId(self._client, self._bind("store_id", store_id))
+
+
 class RawWorkspacesWorkspaceIdServiceAccounts(Resource):
     async def create(self, *, body: wire.ServiceAccountCreate) -> RawResponse[wire.ServiceAccount]:
         from .api.tenancy import create_service_account as endpoint
@@ -12158,11 +12309,11 @@ class RawSessions(Resource):
         application: str | Omit | None = OMIT,
         app_id: str | Omit | None = OMIT,
         agent_id: str | Omit | None = OMIT,
-        status: list[wire.RunStatus] | Omit = OMIT,
-        trigger: list[wire.Trigger] | Omit = OMIT,
+        status: builtins.list[wire.RunStatus] | Omit = OMIT,
+        trigger: builtins.list[wire.Trigger] | Omit = OMIT,
         updated_after: datetime.datetime | Omit | None = OMIT,
         updated_before: datetime.datetime | Omit | None = OMIT,
-        label: list[str] | Omit = OMIT,
+        label: builtins.list[str] | Omit = OMIT,
         sort: wire.ListSessionsSort | Omit = OMIT,
         direction: wire.ListSessionsDirection | Omit = OMIT,
         limit: int | Omit = OMIT,
@@ -12240,7 +12391,7 @@ class RawMemoriesSpaces(Resource):
     async def list(
         self,
         *,
-        label: list[str] | Omit | None = OMIT,
+        label: builtins.list[str] | Omit | None = OMIT,
         enabled: bool | Omit | None = OMIT,
         app_id: str | Omit | None = OMIT,
         limit: int | Omit = OMIT,
@@ -12573,7 +12724,9 @@ class RawProvidersConnectorsProviderIdAppsAppActionsDefinitions(Resource):
 
 
 class RawAgentsToolsets(Resource):
-    async def list(self, *, connection_ids: list[str] | Omit | None = OMIT) -> RawResponse[wire.ToolsetCatalog]:
+    async def list(
+        self, *, connection_ids: builtins.list[str] | Omit | None = OMIT
+    ) -> RawResponse[wire.ToolsetCatalog]:
         from .api.agents import list_toolsets as endpoint
 
         return await self._client._request(
@@ -13064,6 +13217,48 @@ class RawMemoriesMemoryIdRecordsRecordId(Resource):
         )
 
 
+class RawSecretStoresStoreId(Resource):
+    async def delete(self, *, if_match: str) -> RawResponse[None]:
+        from .api.secret_stores import delete_secret_store as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(if_match=if_match, store_id=self._bindings["store_id"]),
+            endpoint._parse_response,
+            (204,),
+            True,
+            "none",
+        )
+
+    async def get(self) -> RawResponse[wire.SecretStore]:
+        from .api.secret_stores import get_secret_store as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(store_id=self._bindings["store_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "safe_read",
+        )
+
+    async def test(self) -> RawResponse[None]:
+        from .api.secret_stores import test_secret_store as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(store_id=self._bindings["store_id"]), endpoint._parse_response, (204,), True, "none"
+        )
+
+    async def update(self, *, body: wire.SecretStoreUpdate, if_match: str) -> RawResponse[wire.SecretStore]:
+        from .api.secret_stores import update_secret_store as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(body=body, if_match=if_match, store_id=self._bindings["store_id"]),
+            endpoint._parse_response,
+            (200,),
+            True,
+            "none",
+        )
+
+
 class RawMemoriesSpacesSpaceId(Resource):
     async def delete(self, *, if_match: str) -> RawResponse[None]:
         from .api.memory_spaces import delete_space as endpoint
@@ -13333,7 +13528,7 @@ class RawThreadsThreadIdInbox(Resource):
     async def list(
         self,
         *,
-        status: list[wire.EntryStatus] | Omit | None = OMIT,
+        status: builtins.list[wire.EntryStatus] | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
         kind: wire.EntryKind | Omit | None = OMIT,
         limit: int | Omit | None = OMIT,
@@ -13829,6 +14024,17 @@ class RawEnvironmentsEgressCredentialsCredentialId(Resource):
             (200,),
             True,
             "safe_read",
+        )
+
+    async def refresh(self) -> RawResponse[wire.Credential]:
+        from .api.egress_credentials import refresh_egress_credential as endpoint
+
+        return await self._client._request(
+            endpoint.build_request(credential_id=self._bindings["credential_id"]),
+            endpoint._parse_response,
+            (202,),
+            True,
+            "none",
         )
 
     async def revoke(self, *, if_match: str) -> RawResponse[wire.Credential]:
@@ -14558,7 +14764,7 @@ class RawTraces(Resource):
         agent_id: str | Omit | None = OMIT,
         skill_available: str | Omit | None = OMIT,
         skill_accessed: str | Omit | None = OMIT,
-        attribute: list[str] | Omit | None = OMIT,
+        attribute: builtins.list[str] | Omit | None = OMIT,
         started_after: datetime.datetime | Omit | None = OMIT,
         started_before: datetime.datetime | Omit | None = OMIT,
         view: wire.ReadView | Omit = OMIT,
@@ -14920,7 +15126,7 @@ class RawUsersMeLoginSessions(Resource):
 
 
 class RawRunsRunIdMcpInputs(Resource):
-    async def list(self) -> RawResponse[list[wire.McpElicitation]]:
+    async def list(self) -> RawResponse[builtins.list[wire.McpElicitation]]:
         from .api.runs import list_mcp_inputs as endpoint
 
         return await self._client._request(
@@ -15111,8 +15317,8 @@ class RawSessionsSessionIdThreads(Resource):
     async def list(
         self,
         *,
-        origin: list[wire.ListSessionThreadsOriginType0Item] | Omit | None = OMIT,
-        thread_id: list[str] | Omit | None = OMIT,
+        origin: builtins.list[wire.ListSessionThreadsOriginType0Item] | Omit | None = OMIT,
+        thread_id: builtins.list[str] | Omit | None = OMIT,
         limit: int | Omit = OMIT,
         cursor: str | Omit | None = OMIT,
     ) -> RawResponse[wire.ThreadNavigationPage]:
@@ -15742,7 +15948,7 @@ class RawTracesSearch(Resource):
         agent_id: str | Omit | None = OMIT,
         skill_available: str | Omit | None = OMIT,
         skill_accessed: str | Omit | None = OMIT,
-        attribute: list[str] | Omit = OMIT,
+        attribute: builtins.list[str] | Omit = OMIT,
         started_after: datetime.datetime,
         started_before: datetime.datetime,
         order_by: wire.SearchTracesOrderBy | Omit = OMIT,

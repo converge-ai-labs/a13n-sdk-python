@@ -3,6 +3,7 @@ import asyncio
 import inspect
 import json
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -18,12 +19,12 @@ OVERLAY = json.loads((ROOT / "contract/sdk-overlay.json").read_bytes())
 OPERATIONS = OVERLAY["operations"]
 
 
-def test_468_operations_have_unique_overlay_and_policy():
+def test_operations_have_unique_overlay_and_policy():
     rows = validate_overlay(DOCUMENT, OVERLAY)
-    assert len(rows) == 464 and len(OVERLAY["excluded"]) == 4
+    assert len(rows) == 472 and len(OVERLAY["excluded"]) == 4
     assert OVERLAY["schema_merges"] == {}
     counts = Counter(row["pagination"] for row in rows.values())
-    assert counts == {"cursor": 82, "hybrid": 1, "ordinal": 1, "none": 380}
+    assert counts == {"cursor": 83, "hybrid": 1, "ordinal": 1, "none": 387}
     projected = project_operations(DOCUMENT)
     assert not any(
         op["operationId"] in OVERLAY["excluded"] for item in projected["paths"].values() for op in item.values()
@@ -85,14 +86,15 @@ def test_preserve_directional_models_not_merged_by_the_service_overlay():
     assert len(names) == 23
     for name in names:
         assert name not in projection
+        public_name = {"RunOptionsInput": "RunOptions", "RunConfigurationInput": "RunConfiguration"}.get(name, name)
         for direction in ("Input", "Output"):
             key = f"{name}-{direction}"
             if source[key].keys() == {"$ref"}:
                 assert key not in projection  # A pure reference has no separate model shape.
                 continue
-            assert key in projection
+            assert f"{public_name}-{direction}" in projection
             if source[key].get("type") == "object":
-                assert f"{name}{direction}" in dir(types)
+                assert f"{public_name}{direction}" in dir(types)
     assert json.dumps(DOCUMENT) == before
     assert not hasattr(types, "RunView") and not hasattr(types, "Submitted")
     for path in (ROOT / "a13n/generated/api").rglob("*.py"):
@@ -122,8 +124,8 @@ def test_all_patch_signatures_distinguish_absent_and_nullable_properties():
             assert ("Omit" in alternatives) == optional, context
             assert ("None" in alternatives) == nullable, context
             counts[optional, nullable] += 1
-    assert len(patch_ops) == 37
-    assert counts == {(True, True): 32, (True, False): 105, (False, False): 5}
+    assert len(patch_ops) == 38
+    assert counts == {(True, True): 33, (True, False): 110, (False, False): 5}
 
 
 def test_omission_null_secret_repr_and_decimal_round_trip():
@@ -137,6 +139,19 @@ def test_omission_null_secret_repr_and_decimal_round_trip():
     assert (
         types.PriceTierOutput.from_dict({"price": "0.1234567", "start": 0, "end": 12}).to_dict()["price"] == "0.1234567"
     )
+
+
+@pytest.mark.parametrize("name", ["CredentialCreate", "CredentialRotation"])
+@pytest.mark.parametrize("one_of", [None, [{"required": ["secret_ref"]}]])
+def test_credential_source_projection_rejects_changed_exclusivity(name, one_of):
+    document = deepcopy(DOCUMENT)
+    schema = document["components"]["schemas"][name]
+    if one_of is None:
+        del schema["oneOf"]
+    else:
+        schema["oneOf"] = one_of
+    with pytest.raises(ValueError, match=f"Unsupported credential source schema: {name}"):
+        prepare(document, OVERLAY["schema_merges"])
 
 
 def test_explicit_merge_cannot_discard_directional_schema():

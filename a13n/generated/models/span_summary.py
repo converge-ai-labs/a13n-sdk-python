@@ -36,6 +36,7 @@ class SpanSummary:
         usage (Preview):
         omitted_sections (list[str] | Omit):
         view (Literal['compact'] | Omit):
+        time_to_first_token_seconds (float | None | Omit):
     """
 
     cost_usd: str | None
@@ -53,6 +54,7 @@ class SpanSummary:
     usage: Preview
     omitted_sections: list[str] | Omit = OMIT
     view: Literal["compact"] | Omit = OMIT
+    time_to_first_token_seconds: float | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -95,6 +97,12 @@ class SpanSummary:
 
         view = self.view
 
+        time_to_first_token_seconds: float | Omit | None
+        if isinstance(self.time_to_first_token_seconds, Omit):
+            time_to_first_token_seconds = OMIT
+        else:
+            time_to_first_token_seconds = self.time_to_first_token_seconds
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -118,6 +126,8 @@ class SpanSummary:
             field_dict["omitted_sections"] = omitted_sections
         if view is not OMIT:
             field_dict["view"] = view
+        if time_to_first_token_seconds is not OMIT:
+            field_dict["time_to_first_token_seconds"] = time_to_first_token_seconds
 
         return field_dict
 
@@ -184,6 +194,15 @@ class SpanSummary:
             raise ValueError("view does not match its Service const")
         view = cast(Literal["compact"] | Omit, view)
 
+        def _parse_time_to_first_token_seconds(data: object) -> float | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(float | Omit | None, data)
+
+        time_to_first_token_seconds = _parse_time_to_first_token_seconds(d.pop("time_to_first_token_seconds", OMIT))
+
         span_summary = cls(
             cost_usd=cost_usd,
             duration_ms=duration_ms,
@@ -200,6 +219,7 @@ class SpanSummary:
             usage=usage,
             omitted_sections=omitted_sections,
             view=view,
+            time_to_first_token_seconds=time_to_first_token_seconds,
         )
 
         span_summary.additional_properties = d

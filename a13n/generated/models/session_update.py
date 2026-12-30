@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.private_network_access import PrivateNetworkAccess
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -26,6 +27,7 @@ class SessionUpdate:
             Space.
         origin (None | SessionOrigin | Omit):
         title (None | str | Omit):
+        private_network_access (None | PrivateNetworkAccess | Omit):
     """
 
     auto_recreate_lost_environment: bool | Omit = OMIT
@@ -33,6 +35,7 @@ class SessionUpdate:
     memory: SessionMemorySettings | Omit = OMIT
     origin: SessionOrigin | Omit | None = OMIT
     title: str | Omit | None = OMIT
+    private_network_access: PrivateNetworkAccess | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.session_origin import SessionOrigin
@@ -61,6 +64,14 @@ class SessionUpdate:
         else:
             title = self.title
 
+        private_network_access: str | Omit | None
+        if isinstance(self.private_network_access, Omit):
+            private_network_access = OMIT
+        elif isinstance(self.private_network_access, PrivateNetworkAccess):
+            private_network_access = self.private_network_access.value
+        else:
+            private_network_access = self.private_network_access
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -74,6 +85,8 @@ class SessionUpdate:
             field_dict["origin"] = origin
         if title is not OMIT:
             field_dict["title"] = title
+        if private_network_access is not OMIT:
+            field_dict["private_network_access"] = private_network_access
 
         return field_dict
 
@@ -122,12 +135,26 @@ class SessionUpdate:
 
         title = _parse_title(d.pop("title", OMIT))
 
+        def _parse_private_network_access(data: object) -> PrivateNetworkAccess | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            private_network_access_type_0 = PrivateNetworkAccess(data)
+
+            return private_network_access_type_0
+
+        private_network_access = _parse_private_network_access(d.pop("private_network_access", OMIT))
+
         session_update = cls(
             auto_recreate_lost_environment=auto_recreate_lost_environment,
             labels=labels,
             memory=memory,
             origin=origin,
             title=title,
+            private_network_access=private_network_access,
         )
 
         return session_update

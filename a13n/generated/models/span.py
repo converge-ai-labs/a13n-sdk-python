@@ -8,12 +8,15 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.span_status import SpanStatus
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.instrumentation_scope import InstrumentationScope
     from ..models.span_attributes import SpanAttributes
+    from ..models.span_cost_details import SpanCostDetails
     from ..models.span_event import SpanEvent
     from ..models.span_link import SpanLink
+    from ..models.span_model_parameters import SpanModelParameters
     from ..models.span_resource_attributes import SpanResourceAttributes
     from ..models.span_usage import SpanUsage
 
@@ -49,6 +52,17 @@ class Span:
             status_message (None | str):
             trace_id (str):
             usage (SpanUsage):
+            cost_details (SpanCostDetails | Omit):
+            environment (None | str | Omit):
+            model_parameters (SpanModelParameters | Omit):
+            release (None | str | Omit):
+            session_id (None | str | Omit):
+            session_url (None | str | Omit):
+            tags (list[str] | Omit):
+            time_to_first_token_seconds (float | None | Omit):
+            trace_name (None | str | Omit):
+            user_id (None | str | Omit):
+            version (None | str | Omit):
     """
 
     attributes: SpanAttributes
@@ -72,6 +86,17 @@ class Span:
     status_message: str | None
     trace_id: str
     usage: SpanUsage
+    cost_details: SpanCostDetails | Omit = OMIT
+    environment: str | Omit | None = OMIT
+    model_parameters: SpanModelParameters | Omit = OMIT
+    release: str | Omit | None = OMIT
+    session_id: str | Omit | None = OMIT
+    session_url: str | Omit | None = OMIT
+    tags: list[str] | Omit = OMIT
+    time_to_first_token_seconds: float | Omit | None = OMIT
+    trace_name: str | Omit | None = OMIT
+    user_id: str | Omit | None = OMIT
+    version: str | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -139,6 +164,66 @@ class Span:
 
         usage = self.usage.to_dict()
 
+        cost_details: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.cost_details, Omit):
+            cost_details = self.cost_details.to_dict()
+
+        environment: str | Omit | None
+        if isinstance(self.environment, Omit):
+            environment = OMIT
+        else:
+            environment = self.environment
+
+        model_parameters: dict[str, Any] | Omit = OMIT
+        if not isinstance(self.model_parameters, Omit):
+            model_parameters = self.model_parameters.to_dict()
+
+        release: str | Omit | None
+        if isinstance(self.release, Omit):
+            release = OMIT
+        else:
+            release = self.release
+
+        session_id: str | Omit | None
+        if isinstance(self.session_id, Omit):
+            session_id = OMIT
+        else:
+            session_id = self.session_id
+
+        session_url: str | Omit | None
+        if isinstance(self.session_url, Omit):
+            session_url = OMIT
+        else:
+            session_url = self.session_url
+
+        tags: list[str] | Omit = OMIT
+        if not isinstance(self.tags, Omit):
+            tags = self.tags
+
+        time_to_first_token_seconds: float | Omit | None
+        if isinstance(self.time_to_first_token_seconds, Omit):
+            time_to_first_token_seconds = OMIT
+        else:
+            time_to_first_token_seconds = self.time_to_first_token_seconds
+
+        trace_name: str | Omit | None
+        if isinstance(self.trace_name, Omit):
+            trace_name = OMIT
+        else:
+            trace_name = self.trace_name
+
+        user_id: str | Omit | None
+        if isinstance(self.user_id, Omit):
+            user_id = OMIT
+        else:
+            user_id = self.user_id
+
+        version: str | Omit | None
+        if isinstance(self.version, Omit):
+            version = OMIT
+        else:
+            version = self.version
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -166,6 +251,28 @@ class Span:
                 "usage": usage,
             }
         )
+        if cost_details is not OMIT:
+            field_dict["cost_details"] = cost_details
+        if environment is not OMIT:
+            field_dict["environment"] = environment
+        if model_parameters is not OMIT:
+            field_dict["model_parameters"] = model_parameters
+        if release is not OMIT:
+            field_dict["release"] = release
+        if session_id is not OMIT:
+            field_dict["session_id"] = session_id
+        if session_url is not OMIT:
+            field_dict["session_url"] = session_url
+        if tags is not OMIT:
+            field_dict["tags"] = tags
+        if time_to_first_token_seconds is not OMIT:
+            field_dict["time_to_first_token_seconds"] = time_to_first_token_seconds
+        if trace_name is not OMIT:
+            field_dict["trace_name"] = trace_name
+        if user_id is not OMIT:
+            field_dict["user_id"] = user_id
+        if version is not OMIT:
+            field_dict["version"] = version
 
         return field_dict
 
@@ -173,8 +280,10 @@ class Span:
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.instrumentation_scope import InstrumentationScope
         from ..models.span_attributes import SpanAttributes
+        from ..models.span_cost_details import SpanCostDetails
         from ..models.span_event import SpanEvent
         from ..models.span_link import SpanLink
+        from ..models.span_model_parameters import SpanModelParameters
         from ..models.span_resource_attributes import SpanResourceAttributes
         from ..models.span_usage import SpanUsage
 
@@ -279,6 +388,94 @@ class Span:
 
         usage = SpanUsage.from_dict(d.pop("usage"))
 
+        _cost_details = d.pop("cost_details", OMIT)
+        cost_details: SpanCostDetails | Omit
+        if isinstance(_cost_details, Omit):
+            cost_details = OMIT
+        else:
+            cost_details = SpanCostDetails.from_dict(_cost_details)
+
+        def _parse_environment(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        environment = _parse_environment(d.pop("environment", OMIT))
+
+        _model_parameters = d.pop("model_parameters", OMIT)
+        model_parameters: SpanModelParameters | Omit
+        if isinstance(_model_parameters, Omit):
+            model_parameters = OMIT
+        else:
+            model_parameters = SpanModelParameters.from_dict(_model_parameters)
+
+        def _parse_release(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        release = _parse_release(d.pop("release", OMIT))
+
+        def _parse_session_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        session_id = _parse_session_id(d.pop("session_id", OMIT))
+
+        def _parse_session_url(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        session_url = _parse_session_url(d.pop("session_url", OMIT))
+
+        tags = cast(list[str], d.pop("tags", OMIT))
+
+        def _parse_time_to_first_token_seconds(data: object) -> float | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(float | Omit | None, data)
+
+        time_to_first_token_seconds = _parse_time_to_first_token_seconds(d.pop("time_to_first_token_seconds", OMIT))
+
+        def _parse_trace_name(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        trace_name = _parse_trace_name(d.pop("trace_name", OMIT))
+
+        def _parse_user_id(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        user_id = _parse_user_id(d.pop("user_id", OMIT))
+
+        def _parse_version(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        version = _parse_version(d.pop("version", OMIT))
+
         span = cls(
             attributes=attributes,
             cost_usd=cost_usd,
@@ -301,6 +498,17 @@ class Span:
             status_message=status_message,
             trace_id=trace_id,
             usage=usage,
+            cost_details=cost_details,
+            environment=environment,
+            model_parameters=model_parameters,
+            release=release,
+            session_id=session_id,
+            session_url=session_url,
+            tags=tags,
+            time_to_first_token_seconds=time_to_first_token_seconds,
+            trace_name=trace_name,
+            user_id=user_id,
+            version=version,
         )
 
         span.additional_properties = d

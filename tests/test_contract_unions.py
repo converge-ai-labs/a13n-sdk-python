@@ -30,6 +30,10 @@ ENDPOINTS = {
 NAMES = {
     "Configuration": "ScheduleConfiguration",
     "EntryView": "InboxEntry",
+    "RunConfigurationInput-Input": "RunConfigurationInput",
+    "RunConfigurationInput-Output": "RunConfigurationOutput",
+    "RunOptionsInput-Input": "RunOptionsInput",
+    "RunOptionsInput-Output": "RunOptionsOutput",
     "RunView": "Run",
     "SessionView": "Session",
     "Submitted": "SubmissionReceipt",
@@ -49,6 +53,8 @@ def _resolve(source, schema):
 
 
 def _model(source, name):
+    if source == "session" and name in {"RunConfigurationInput", "RunOptionsInput"}:
+        return getattr(types, name.removesuffix("Input") + "Output")
     candidate = NAMES.get(name, name.replace("-", ""))
     return getattr(types, candidate, None) or (
         getattr(types, candidate + "Output", None) if source == "session" else None
@@ -140,6 +146,7 @@ def _sample(source, schema, *, populated=False):
             "mds_fixture",
             "id_" + "0" * 20,
             "upl_" + "0" * 32,
+            "sstore_" + "0" * 32,
         ]
         candidates.extend("0" * n for n in (16, 32, 40, 64))
         for candidate in candidates:

@@ -11,9 +11,21 @@ if TYPE_CHECKING:
     from ._citations import DocumentCitationSource as DocumentCitationSource
     from ._citations import WebCitationSource as WebCitationSource
     from .generated.models import *  # noqa: F403
+    from .generated.models import RunConfigurationOutput as RunConfiguration
+    from .generated.models import RunOptionsOutput as RunOptions
     from .generated.types import File as File
 
-__all__ = ["Citation", "CitationAnchor", "DocumentCitationSource", "File", "WebCitationSource"]
+_RUN_ALIASES = {"RunConfiguration": "RunConfigurationOutput", "RunOptions": "RunOptionsOutput"}
+
+__all__ = [
+    "Citation",
+    "CitationAnchor",
+    "DocumentCitationSource",
+    "File",
+    "RunConfiguration",
+    "RunOptions",
+    "WebCitationSource",
+]
 __all__.extend(models.__all__)
 
 
@@ -24,7 +36,7 @@ def __getattr__(name: str):
         return File
     if name in {"Citation", "CitationAnchor", "DocumentCitationSource", "WebCitationSource"}:
         return getattr(import_module("._citations", __package__), name)
-    return getattr(models, name)
+    return getattr(models, _RUN_ALIASES.get(name, name))
 
 
 def __dir__() -> list[str]:

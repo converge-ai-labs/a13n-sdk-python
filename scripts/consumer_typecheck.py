@@ -18,6 +18,26 @@ def run_options() -> list[types.RunOptionsInput]:
     ]
 
 
+async def service_170(client: Client, run: types.Run, credential_id: str, store_id: str) -> None:
+    assert_type(run.options, types.RunOptionsOutput)
+    assert_type(run.options, types.RunOptions)
+    assert_type(run.options.configuration, types.RunConfiguration | Omit | None)
+    options = types.RunOptionsInput(
+        configuration=types.RunConfigurationInput(private_network_access=types.PrivateNetworkAccess.DENY)
+    )
+    await client.agents("agt_1").submit("hello", options=options)
+    assert_type(await client.secret_stores.list_types(), list[types.SecretStoreType])
+    assert_type(await client.secret_stores(store_id).get(), types.SecretStore)
+    credentials = client.environments.egress_credentials
+    assert_type(await credentials(credential_id).refresh(), types.Credential)
+    await credentials.create(body=types.CredentialCreate(["api.example"], "Inline", "value"))
+    await credentials.create(
+        body=types.CredentialCreate(
+            ["api.example"], "External", secret_ref=types.ExternalSecretRef(key="token", store_id=store_id)
+        )
+    )
+
+
 async def read(client: Client, run_id: str) -> None:
     result = await client.with_raw_response.runs(run_id).get()
     assert_type(result, RawResponse[types.Run | types.RunCompact | types.TextRead])

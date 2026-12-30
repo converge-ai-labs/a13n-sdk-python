@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 from attrs import define as _attrs_define
 
 from ..models.agent_config_input_lazy_environment_type_0 import AgentConfigInputLazyEnvironmentType0
+from ..models.private_network_access import PrivateNetworkAccess
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -76,6 +77,9 @@ class AgentConfigInput:
         tool_search (NativeToolSearch | None | ToolSearch | Omit):
         toolsets (AgentConfigInputToolsets | Omit):
         user_questions (bool | Omit):
+        compaction_model (None | str | Omit):
+        private_network_access (None | PrivateNetworkAccess | Omit):
+        reference_duplicate_images (bool | Omit):
     """
 
     model: str
@@ -109,6 +113,9 @@ class AgentConfigInput:
     tool_search: NativeToolSearch | ToolSearch | Omit | None = OMIT
     toolsets: AgentConfigInputToolsets | Omit = OMIT
     user_questions: bool | Omit = OMIT
+    compaction_model: str | Omit | None = OMIT
+    private_network_access: PrivateNetworkAccess | Omit | None = OMIT
+    reference_duplicate_images: bool | Omit = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_reviewer import AgentReviewer
@@ -295,6 +302,22 @@ class AgentConfigInput:
 
         user_questions = self.user_questions
 
+        compaction_model: str | Omit | None
+        if isinstance(self.compaction_model, Omit):
+            compaction_model = OMIT
+        else:
+            compaction_model = self.compaction_model
+
+        private_network_access: str | Omit | None
+        if isinstance(self.private_network_access, Omit):
+            private_network_access = OMIT
+        elif isinstance(self.private_network_access, PrivateNetworkAccess):
+            private_network_access = self.private_network_access.value
+        else:
+            private_network_access = self.private_network_access
+
+        reference_duplicate_images = self.reference_duplicate_images
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -362,6 +385,12 @@ class AgentConfigInput:
             field_dict["toolsets"] = toolsets
         if user_questions is not OMIT:
             field_dict["user_questions"] = user_questions
+        if compaction_model is not OMIT:
+            field_dict["compaction_model"] = compaction_model
+        if private_network_access is not OMIT:
+            field_dict["private_network_access"] = private_network_access
+        if reference_duplicate_images is not OMIT:
+            field_dict["reference_duplicate_images"] = reference_duplicate_images
 
         return field_dict
 
@@ -686,6 +715,30 @@ class AgentConfigInput:
 
         user_questions = d.pop("user_questions", OMIT)
 
+        def _parse_compaction_model(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        compaction_model = _parse_compaction_model(d.pop("compaction_model", OMIT))
+
+        def _parse_private_network_access(data: object) -> PrivateNetworkAccess | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            private_network_access_type_0 = PrivateNetworkAccess(data)
+
+            return private_network_access_type_0
+
+        private_network_access = _parse_private_network_access(d.pop("private_network_access", OMIT))
+
+        reference_duplicate_images = d.pop("reference_duplicate_images", OMIT)
+
         agent_config_input = cls(
             model=model,
             async_user_questions=async_user_questions,
@@ -718,6 +771,9 @@ class AgentConfigInput:
             tool_search=tool_search,
             toolsets=toolsets,
             user_questions=user_questions,
+            compaction_model=compaction_model,
+            private_network_access=private_network_access,
+            reference_duplicate_images=reference_duplicate_images,
         )
 
         return agent_config_input

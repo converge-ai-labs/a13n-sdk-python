@@ -7,6 +7,7 @@ from typing import Any, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..models.credential_source import CredentialSource
 from ..models.credential_state import CredentialState
 from ..types import OMIT, Omit
 
@@ -26,6 +27,8 @@ class Credential:
         name (str):
         organization_id (str):
         revoked_at (datetime.datetime | None):
+        secret_store_id (None | str):
+        source (CredentialSource):
         state (CredentialState):
         updated_at (datetime.datetime):
         updated_by_id (str):
@@ -43,6 +46,8 @@ class Credential:
     name: str
     organization_id: str
     revoked_at: datetime.datetime | None
+    secret_store_id: str | None = _attrs_field(default=None, kw_only=True)
+    source: CredentialSource = _attrs_field(default=CredentialSource.INLINE, kw_only=True)
     state: CredentialState
     updated_at: datetime.datetime
     updated_by_id: str
@@ -74,6 +79,11 @@ class Credential:
         else:
             revoked_at = self.revoked_at
 
+        secret_store_id: str | None
+        secret_store_id = self.secret_store_id
+
+        source = self.source.value
+
         state = self.state.value
 
         updated_at = self.updated_at.isoformat()
@@ -103,6 +113,8 @@ class Credential:
                 "name": name,
                 "organization_id": organization_id,
                 "revoked_at": revoked_at,
+                "secret_store_id": secret_store_id,
+                "source": source,
                 "state": state,
                 "updated_at": updated_at,
                 "updated_by_id": updated_by_id,
@@ -145,6 +157,15 @@ class Credential:
 
         revoked_at = _parse_revoked_at(d.pop("revoked_at"))
 
+        def _parse_secret_store_id(data: object) -> str | None:
+            if data is None:
+                return data
+            return cast(str | None, data)
+
+        secret_store_id = _parse_secret_store_id(d.pop("secret_store_id", None))
+
+        source = CredentialSource(d.pop("source", CredentialSource.INLINE.value))
+
         state = CredentialState(d.pop("state"))
 
         updated_at = datetime.datetime.fromisoformat(d.pop("updated_at"))
@@ -174,6 +195,8 @@ class Credential:
             name=name,
             organization_id=organization_id,
             revoked_at=revoked_at,
+            secret_store_id=secret_store_id,
+            source=source,
             state=state,
             updated_at=updated_at,
             updated_by_id=updated_by_id,
