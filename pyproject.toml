@@ -1,8 +1,9 @@
 [project]
 name = "a13n"
 version = "0.0.0"
-description = "Python SDK for a13n Service"
+description = "Python SDK for Agent Foundation (a13n) Service"
 readme = "README.md"
+keywords = ["a13n", "agent-foundation", "ai-agents", "sdk", "self-hosted", "managed-agents"]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
@@ -13,6 +14,12 @@ dependencies = [
     "attrs>=25,<27",
     "jsonschema>=4.23,<5",
 ]
+
+[project.urls]
+Homepage = "https://a13n.dev"
+Documentation = "https://a13n.dev/docs/a13n-service/sdks/"
+Repository = "https://github.com/converge-ai-labs/a13n-sdk-python"
+Issues = "https://github.com/converge-ai-labs/a13n-sdk-python/issues"
 
 [build-system]
 requires = ["hatchling"]
