@@ -33,8 +33,9 @@ T = TypeVar("T", bound="AgentOverrideOutput")
 
 @_attrs_define(repr=False)
 class AgentOverrideOutput:
-    """What one run changes of its revision's configuration; an omitted or null field keeps the revision's.
+    """Configuration overrides for one run. Omitted fields inherit the revision's values.
 
+    An explicit null clears `compaction_model` and preserves the revision's value for other fields.
     `toolsets` replaces whole toolsets; `retries` replaces supplied members.
     Every other field, including `subagents`, replaces the whole value.
 
@@ -58,6 +59,8 @@ class AgentOverrideOutput:
             subagents (None | SubagentsOutput | Omit):
             tool_search (NativeToolSearch | None | ToolSearch | Omit):
             toolsets (AgentOverrideOutputToolsetsType0 | None | Omit):
+            compaction_model (None | str | Omit):
+            reference_duplicate_images (bool | None | Omit):
     """
 
     builtin_skills: list[Literal["platform-operations"]] | Omit | None = OMIT
@@ -79,6 +82,8 @@ class AgentOverrideOutput:
     subagents: SubagentsOutput | Omit | None = OMIT
     tool_search: NativeToolSearch | ToolSearch | Omit | None = OMIT
     toolsets: AgentOverrideOutputToolsetsType0 | Omit | None = OMIT
+    compaction_model: str | Omit | None = OMIT
+    reference_duplicate_images: bool | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.agent_model_characteristics import AgentModelCharacteristics
@@ -266,6 +271,18 @@ class AgentOverrideOutput:
         else:
             toolsets = self.toolsets
 
+        compaction_model: str | Omit | None
+        if isinstance(self.compaction_model, Omit):
+            compaction_model = OMIT
+        else:
+            compaction_model = self.compaction_model
+
+        reference_duplicate_images: bool | Omit | None
+        if isinstance(self.reference_duplicate_images, Omit):
+            reference_duplicate_images = OMIT
+        else:
+            reference_duplicate_images = self.reference_duplicate_images
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -307,6 +324,10 @@ class AgentOverrideOutput:
             field_dict["tool_search"] = tool_search
         if toolsets is not OMIT:
             field_dict["toolsets"] = toolsets
+        if compaction_model is not OMIT:
+            field_dict["compaction_model"] = compaction_model
+        if reference_duplicate_images is not OMIT:
+            field_dict["reference_duplicate_images"] = reference_duplicate_images
 
         return field_dict
 
@@ -629,6 +650,24 @@ class AgentOverrideOutput:
 
         toolsets = _parse_toolsets(d.pop("toolsets", OMIT))
 
+        def _parse_compaction_model(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        compaction_model = _parse_compaction_model(d.pop("compaction_model", OMIT))
+
+        def _parse_reference_duplicate_images(data: object) -> bool | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(bool | Omit | None, data)
+
+        reference_duplicate_images = _parse_reference_duplicate_images(d.pop("reference_duplicate_images", OMIT))
+
         agent_override_output = cls(
             builtin_skills=builtin_skills,
             client_tools=client_tools,
@@ -649,6 +688,8 @@ class AgentOverrideOutput:
             subagents=subagents,
             tool_search=tool_search,
             toolsets=toolsets,
+            compaction_model=compaction_model,
+            reference_duplicate_images=reference_duplicate_images,
         )
 
         return agent_override_output

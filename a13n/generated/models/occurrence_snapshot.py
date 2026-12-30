@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
+
+from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
     from ..models.cron_schedule import CronSchedule
@@ -24,6 +26,7 @@ class OccurrenceSnapshot:
         schedule (CronSchedule | OnceSchedule):
         timezone_data_version (str):
         utc_offset_seconds (int | None):
+        environment_paths (Literal['alias'] | None | Omit):
     """
 
     invocation: ScheduleInvocationOutput
@@ -32,6 +35,7 @@ class OccurrenceSnapshot:
     schedule: CronSchedule | OnceSchedule
     timezone_data_version: str
     utc_offset_seconds: int | None
+    environment_paths: Literal["alias"] | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.cron_schedule import CronSchedule
@@ -53,6 +57,12 @@ class OccurrenceSnapshot:
         utc_offset_seconds: int | None
         utc_offset_seconds = self.utc_offset_seconds
 
+        environment_paths: Literal["alias"] | Omit | None
+        if isinstance(self.environment_paths, Omit):
+            environment_paths = OMIT
+        else:
+            environment_paths = self.environment_paths
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update(
@@ -65,6 +75,8 @@ class OccurrenceSnapshot:
                 "utc_offset_seconds": utc_offset_seconds,
             }
         )
+        if environment_paths is not OMIT:
+            field_dict["environment_paths"] = environment_paths
 
         return field_dict
 
@@ -110,6 +122,19 @@ class OccurrenceSnapshot:
 
         utc_offset_seconds = _parse_utc_offset_seconds(d.pop("utc_offset_seconds"))
 
+        def _parse_environment_paths(data: object) -> Literal["alias"] | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            environment_paths_type_0 = data
+            if environment_paths_type_0 != "alias" or type(environment_paths_type_0) is not str:
+                raise ValueError("environment_paths_type_0 does not match its Service const")
+            environment_paths_type_0 = cast(Literal["alias"], environment_paths_type_0)
+            return environment_paths_type_0
+
+        environment_paths = _parse_environment_paths(d.pop("environment_paths", OMIT))
+
         occurrence_snapshot = cls(
             invocation=invocation,
             max_lateness_seconds=max_lateness_seconds,
@@ -117,6 +142,7 @@ class OccurrenceSnapshot:
             schedule=schedule,
             timezone_data_version=timezone_data_version,
             utc_offset_seconds=utc_offset_seconds,
+            environment_paths=environment_paths,
         )
 
         return occurrence_snapshot

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..models.private_network_access import PrivateNetworkAccess
 from ..types import OMIT, Omit
 
 if TYPE_CHECKING:
@@ -16,19 +17,18 @@ T = TypeVar("T", bound="RunConfigurationInput")
 
 @_attrs_define(repr=False)
 class RunConfigurationInput:
-    """An accepted snapshot, independent of Agent definitions and Capability configuration.
+    """Submitted Run options; null or omitted private network access inherits a host-selected default.
 
-    Consumers explicitly opt into namespaced extensions and own their validation.
-    Extension lookups return detached values, not mutable shared state.
-
-        Attributes:
-            allowed_hosts (list[str] | None | Omit): Allowed normalized hostnames/IP literals or regex:<Python pattern>
-                rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.
-            extensions (RunConfigurationInputExtensions | Omit):
+    Attributes:
+        allowed_hosts (list[str] | None | Omit): Allowed normalized hostnames/IP literals or regex:<Python pattern>
+            rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.
+        extensions (RunConfigurationInputExtensions | Omit):
+        private_network_access (None | PrivateNetworkAccess | Omit):
     """
 
     allowed_hosts: list[str] | Omit | None = OMIT
     extensions: RunConfigurationInputExtensions | Omit = OMIT
+    private_network_access: PrivateNetworkAccess | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         allowed_hosts: list[str] | Omit | None
@@ -44,6 +44,14 @@ class RunConfigurationInput:
         if not isinstance(self.extensions, Omit):
             extensions = self.extensions.to_dict()
 
+        private_network_access: str | Omit | None
+        if isinstance(self.private_network_access, Omit):
+            private_network_access = OMIT
+        elif isinstance(self.private_network_access, PrivateNetworkAccess):
+            private_network_access = self.private_network_access.value
+        else:
+            private_network_access = self.private_network_access
+
         field_dict: dict[str, Any] = {}
 
         field_dict.update({})
@@ -51,6 +59,8 @@ class RunConfigurationInput:
             field_dict["allowed_hosts"] = allowed_hosts
         if extensions is not OMIT:
             field_dict["extensions"] = extensions
+        if private_network_access is not OMIT:
+            field_dict["private_network_access"] = private_network_access
 
         return field_dict
 
@@ -80,9 +90,23 @@ class RunConfigurationInput:
         else:
             extensions = RunConfigurationInputExtensions.from_dict(_extensions)
 
+        def _parse_private_network_access(data: object) -> PrivateNetworkAccess | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            if not isinstance(data, str):
+                raise ValueError("Value does not match its Service union branch")
+            private_network_access_type_0 = PrivateNetworkAccess(data)
+
+            return private_network_access_type_0
+
+        private_network_access = _parse_private_network_access(d.pop("private_network_access", OMIT))
+
         run_configuration_input = cls(
             allowed_hosts=allowed_hosts,
             extensions=extensions,
+            private_network_access=private_network_access,
         )
 
         return run_configuration_input

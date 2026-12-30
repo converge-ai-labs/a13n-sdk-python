@@ -8,6 +8,8 @@ Use native Thread configuration operations for defaults. Pass `options=RunOption
 
 Service resolves revision values, Thread defaults, per-turn overrides, and runtime policy for the execution. Read the saved Run configuration for the effective result.
 
+With Service 1.7.0, set `RunConfigurationInput(private_network_access=types.PrivateNetworkAccess.DENY)` inside `RunOptionsInput(configuration=...)` to request that the Run reject private-network access. Use `None` to inherit the policy. `RunOptions` and `RunConfiguration` are response aliases for `RunOptionsOutput` and `RunConfigurationOutput`; existing imports continue to work.
+
 ## Keep raw MCP and connector tool names when upgrading
 
 Service enables Connection tool prefixes by default. For newly saved `McpConfig` and `ConnectorConfig` configurations, omitting `tool_prefix` or setting it to `True` derives a prefix from the Connection name. Use `tool_prefix=False` to keep existing raw names, or pass a string for a stable custom prefix. Existing revisions that stored no prefix continue to use raw names; new revisions and Run overrides can inherit the Connection default.

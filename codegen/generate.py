@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,38 @@ CONFIG = ROOT / "codegen"
 TARGET = ROOT / "a13n/generated"
 SNAPSHOT = ROOT / "contract/service-100-contract"
 OVERLAY = ROOT / "contract/sdk-overlay.json"
+
+# Append new optional properties to preserve existing positional constructors.
+AGENT_CONFIG_ADDITIONS = ("compaction_model", "private_network_access", "reference_duplicate_images")
+AGENT_OVERRIDE_ADDITIONS = ("compaction_model", "reference_duplicate_images")
+POSITIONAL_ADDITIONS = {
+    "AgentConfig-Input": AGENT_CONFIG_ADDITIONS,
+    "AgentConfig-Output": AGENT_CONFIG_ADDITIONS,
+    "AgentOverride-Input": AGENT_OVERRIDE_ADDITIONS,
+    "AgentOverride-Output": AGENT_OVERRIDE_ADDITIONS,
+    "FilePathTrigger": ("alias",),
+    "OccurrenceSnapshot": ("environment_paths",),
+    "RunConfiguration-Input": ("private_network_access",),
+    "RunConfiguration-Output": ("private_network_access",),
+    "Session": ("private_network_access",),
+    "SessionCreate": ("private_network_access",),
+    "SessionUpdate": ("private_network_access",),
+    "Span": (
+        "cost_details",
+        "environment",
+        "model_parameters",
+        "release",
+        "session_id",
+        "session_url",
+        "tags",
+        "time_to_first_token_seconds",
+        "trace_name",
+        "user_id",
+        "version",
+    ),
+    "SpanOverview": ("time_to_first_token_seconds",),
+    "SpanSummary": ("time_to_first_token_seconds",),
+}
 
 
 def run(*args: str, cwd: Path = ROOT) -> None:
@@ -51,7 +84,7 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
             for child in schema.get(keyword, []):
                 strip_defaults(child)
 
-    # The official overlay is the sole source of input/output model pairings.
+    # The official overlay owns merges of equivalent input/output models.
     renames = {
         "RunView": "Run",
         "ThreadView": "Thread",
@@ -59,6 +92,33 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
         "SessionView": "Session",
         "Submitted": "SubmissionReceipt",
     }
+    # The Service now distinguishes echoed invocation input from the effective
+    # run snapshot. Keep the v1.x Python output classes for both response sites.
+    # Only the new private_network_access property needs a wider response type.
+    if "RunOptionsInput-Output" in schemas:
+        for name in ("RunConfiguration", "RunOptions"):
+            output = f"{name}Input-Output"
+            projected = deepcopy(schemas[name])
+            echoed = deepcopy(schemas[output])
+            for shape in (projected, echoed):
+                shape.pop("title", None)
+                shape.pop("description", None)
+                strip_defaults(shape)
+            properties = projected["properties"]
+            if name == "RunConfiguration":
+                properties["private_network_access"] = {
+                    "anyOf": [properties["private_network_access"], {"type": "null"}]
+                }
+            else:
+                for branch in properties["configuration"]["anyOf"]:
+                    if branch.get("$ref") == "#/components/schemas/RunConfiguration":
+                        branch["$ref"] = "#/components/schemas/RunConfigurationInput-Output"
+            if projected != echoed:
+                raise ValueError(f"Run output models differ beyond the SDK compatibility projection: {name}")
+            schemas[name] = {"$ref": f"#/components/schemas/{output}"}
+            renames[f"{name}Input-Input"] = f"{name}-Input"
+            renames[output] = f"{name}-Output"
+
     for name, merge in merges.items():
         input_name, output_name = merge["input"], merge["output"]
         if name in schemas or input_name not in schemas or output_name not in schemas:
@@ -112,6 +172,17 @@ def prepare(document: dict, merges: dict[str, dict[str, str]]) -> dict:
             # Preserve the public SDK v1.0.0 additional_properties mapping;
             # Service remains authoritative for validating input fields.
             del schema["additionalProperties"]
+        if name in {"CredentialCreate", "CredentialRotation"} and "secret_ref" in schema.get("properties", {}):
+            if schema.pop("oneOf", None) != [{"required": ["value"]}, {"required": ["secret_ref"]}]:
+                raise ValueError(f"Unsupported credential source schema: {name}")
+            # A required-only oneOf becomes a union of untyped values in the
+            # generator, hiding the model's actual properties. Keep the object
+            # and apply the exclusive choice in its generated serializer.
+            properties = schema["properties"]
+            schema["properties"] = {"value": properties["value"], **properties}
+        for field in POSITIONAL_ADDITIONS.get(name, ()):
+            if field in schema["properties"] and field not in schema.get("required", ()):
+                schema["properties"][field] = schema["properties"].pop(field)
         if name == "UploadCreate":
             file_part = schema["properties"]["file"]
             if file_part.get("contentMediaType") != "application/octet-stream" or file_part.get("type") != "string":
@@ -429,6 +500,24 @@ def model_helpers(text: str, schemas: dict) -> str:
     key = "key" if cls.name == "Model" else "id"
     if key in properties and properties.get("version", {}).get("type") == "integer":
         text += f"\n    @property\n    def etag(self) -> str:\n        return f'\"{{self.{key}}}:{{self.version}}\"'\n"
+    if cls.name == "Credential" and "secret_store_id" in properties:
+        # A 1.1 Credential has no source fields; it always used an inline value.
+        defaults = {"secret_store_id": "None", "source": "CredentialSource.INLINE"}
+        text, fields = re.subn(
+            r"(?m)^(    (secret_store_id|source): [^=\n]+)$",
+            lambda match: f"{match[1]} = _attrs_field(default={defaults[match[2]]}, kw_only=True)",
+            text,
+        )
+        if fields != len(defaults):
+            raise ValueError("Credential source fields could not be made keyword-only")
+        text = text.replace('d.pop("secret_store_id")', 'd.pop("secret_store_id", None)').replace(
+            'd.pop("source")', 'd.pop("source", CredentialSource.INLINE.value)'
+        )
+        if "from attrs import field as _attrs_field" not in text:
+            text = text.replace(
+                "from attrs import define as _attrs_define",
+                "from attrs import define as _attrs_define\nfrom attrs import field as _attrs_field",
+            )
     if cls.name in {
         "Approve",
         "Deny",
@@ -451,6 +540,21 @@ def model_helpers(text: str, schemas: dict) -> str:
                 "from attrs import define as _attrs_define",
                 "from attrs import define as _attrs_define\nfrom attrs import field as _attrs_field",
             )
+    if cls.name in {"CredentialCreate", "CredentialRotation"} and "secret_ref" in properties:
+        text = text.replace(
+            "    def to_dict(self) -> dict[str, Any]:\n",
+            "    def to_dict(self) -> dict[str, Any]:\n"
+            "        if isinstance(self.value, Omit) == isinstance(self.secret_ref, Omit):\n"
+            '            raise ValueError("Exactly one of value or secret_ref must be provided")\n'
+            "        if self.value is None or self.secret_ref is None:\n"
+            '            raise ValueError("Credential sources cannot be null")\n',
+        )
+        # Omit is a type, not a singleton; a copied request can carry fresh instances.
+        text = re.sub(
+            r"(?m)^        if (value|secret_ref|description) is not OMIT:$",
+            r"        if not isinstance(\1, Omit):",
+            text,
+        )
     if cls.name in {"BudgetCreate", "BudgetUpdate"}:
         # Keep invalid untyped callers from emitting JSON null for Budget PATCH
         # fields or a JSON boolean for the numeric/string limit union.

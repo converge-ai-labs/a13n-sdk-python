@@ -30,6 +30,7 @@ class SpanOverview:
         status (SpanOverviewStatus):
         trace_id (str):
         view (Literal['overview'] | Omit):
+        time_to_first_token_seconds (float | None | Omit):
     """
 
     cost_usd: str | None
@@ -44,6 +45,7 @@ class SpanOverview:
     status: SpanOverviewStatus
     trace_id: str
     view: Literal["overview"] | Omit = OMIT
+    time_to_first_token_seconds: float | Omit | None = OMIT
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -79,6 +81,12 @@ class SpanOverview:
 
         view = self.view
 
+        time_to_first_token_seconds: float | Omit | None
+        if isinstance(self.time_to_first_token_seconds, Omit):
+            time_to_first_token_seconds = OMIT
+        else:
+            time_to_first_token_seconds = self.time_to_first_token_seconds
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -98,6 +106,8 @@ class SpanOverview:
         )
         if view is not OMIT:
             field_dict["view"] = view
+        if time_to_first_token_seconds is not OMIT:
+            field_dict["time_to_first_token_seconds"] = time_to_first_token_seconds
 
         return field_dict
 
@@ -161,6 +171,15 @@ class SpanOverview:
             raise ValueError("view does not match its Service const")
         view = cast(Literal["overview"] | Omit, view)
 
+        def _parse_time_to_first_token_seconds(data: object) -> float | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(float | Omit | None, data)
+
+        time_to_first_token_seconds = _parse_time_to_first_token_seconds(d.pop("time_to_first_token_seconds", OMIT))
+
         span_overview = cls(
             cost_usd=cost_usd,
             ended_at=ended_at,
@@ -174,6 +193,7 @@ class SpanOverview:
             status=status,
             trace_id=trace_id,
             view=view,
+            time_to_first_token_seconds=time_to_first_token_seconds,
         )
 
         span_overview.additional_properties = d

@@ -5,6 +5,8 @@ from typing import Any, Literal, TypeVar, cast
 
 from attrs import define as _attrs_define
 
+from ..types import OMIT, Omit
+
 T = TypeVar("T", bound="FilePathTrigger")
 
 
@@ -15,15 +17,23 @@ class FilePathTrigger:
     Attributes:
         kind (Literal['file_path']):
         path (str):
+        alias (None | str | Omit):
     """
 
     kind: Literal["file_path"]
     path: str
+    alias: str | Omit | None = OMIT
 
     def to_dict(self) -> dict[str, Any]:
         kind = self.kind
 
         path = self.path
+
+        alias: str | Omit | None
+        if isinstance(self.alias, Omit):
+            alias = OMIT
+        else:
+            alias = self.alias
 
         field_dict: dict[str, Any] = {}
 
@@ -33,6 +43,8 @@ class FilePathTrigger:
                 "path": path,
             }
         )
+        if alias is not OMIT:
+            field_dict["alias"] = alias
 
         return field_dict
 
@@ -46,9 +58,19 @@ class FilePathTrigger:
 
         path = d.pop("path")
 
+        def _parse_alias(data: object) -> str | Omit | None:
+            if data is None:
+                return data
+            if isinstance(data, Omit):
+                return data
+            return cast(str | Omit | None, data)
+
+        alias = _parse_alias(d.pop("alias", OMIT))
+
         file_path_trigger = cls(
             kind=kind,
             path=path,
+            alias=alias,
         )
 
         return file_path_trigger

@@ -218,6 +218,18 @@
             "title": "Client Tools",
             "type": "array"
           },
+          "compaction_model": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compaction Model"
+          },
           "connection_tools": {
             "default": [],
             "items": {
@@ -354,6 +366,21 @@
             "maxItems": 128,
             "title": "Plugins",
             "type": "array"
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_duplicate_images": {
+            "default": false,
+            "title": "Reference Duplicate Images",
+            "type": "boolean"
           },
           "respect_mcp_annotations": {
             "default": false,
@@ -490,6 +517,18 @@
             "title": "Client Tools",
             "type": "array"
           },
+          "compaction_model": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compaction Model"
+          },
           "connection_tools": {
             "default": [],
             "items": {
@@ -626,6 +665,21 @@
             "maxItems": 128,
             "title": "Plugins",
             "type": "array"
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_duplicate_images": {
+            "default": false,
+            "title": "Reference Duplicate Images",
+            "type": "boolean"
           },
           "respect_mcp_annotations": {
             "default": false,
@@ -864,7 +918,7 @@
       },
       "AgentOverride-Input": {
         "additionalProperties": false,
-        "description": "What one run changes of its revision's configuration; an omitted or null field keeps the revision's.\n\n`toolsets` replaces whole toolsets; `retries` replaces supplied members.\nEvery other field, including `subagents`, replaces the whole value.",
+        "description": "Configuration overrides for one run. Omitted fields inherit the revision's values.\n\nAn explicit null clears `compaction_model` and preserves the revision's value for other fields.\n`toolsets` replaces whole toolsets; `retries` replaces supplied members.\nEvery other field, including `subagents`, replaces the whole value.",
         "properties": {
           "builtin_skills": {
             "anyOf": [
@@ -895,6 +949,18 @@
               }
             ],
             "title": "Client Tools"
+          },
+          "compaction_model": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compaction Model"
           },
           "connection_tools": {
             "anyOf": [
@@ -1012,6 +1078,17 @@
               }
             ],
             "title": "Plugins"
+          },
+          "reference_duplicate_images": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Duplicate Images"
           },
           "retries": {
             "anyOf": [
@@ -1130,7 +1207,7 @@
       },
       "AgentOverride-Output": {
         "additionalProperties": false,
-        "description": "What one run changes of its revision's configuration; an omitted or null field keeps the revision's.\n\n`toolsets` replaces whole toolsets; `retries` replaces supplied members.\nEvery other field, including `subagents`, replaces the whole value.",
+        "description": "Configuration overrides for one run. Omitted fields inherit the revision's values.\n\nAn explicit null clears `compaction_model` and preserves the revision's value for other fields.\n`toolsets` replaces whole toolsets; `retries` replaces supplied members.\nEvery other field, including `subagents`, replaces the whole value.",
         "properties": {
           "builtin_skills": {
             "anyOf": [
@@ -1161,6 +1238,18 @@
               }
             ],
             "title": "Client Tools"
+          },
+          "compaction_model": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9][a-z0-9.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compaction Model"
           },
           "connection_tools": {
             "anyOf": [
@@ -1278,6 +1367,17 @@
               }
             ],
             "title": "Plugins"
+          },
+          "reference_duplicate_images": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Duplicate Images"
           },
           "retries": {
             "anyOf": [
@@ -6226,6 +6326,7 @@
           "model_settings",
           "model_characteristics",
           "summarize",
+          "reference_duplicate_images",
           "instructions",
           "toolsets",
           "skills",
@@ -8144,6 +8245,25 @@
             ],
             "title": "Revoked At"
           },
+          "secret_store_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Store Id"
+          },
+          "source": {
+            "enum": [
+              "inline",
+              "external"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
           "state": {
             "enum": [
               "active",
@@ -8177,6 +8297,8 @@
           "name",
           "description",
           "allowed_hosts",
+          "source",
+          "secret_store_id",
           "state",
           "credential_version",
           "version",
@@ -8191,6 +8313,18 @@
       },
       "CredentialCreate": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "value"
+            ]
+          },
+          {
+            "required": [
+              "secret_ref"
+            ]
+          }
+        ],
         "properties": {
           "allowed_hosts": {
             "$ref": "#/components/schemas/Hosts"
@@ -8202,14 +8336,17 @@
           "name": {
             "$ref": "#/components/schemas/Name"
           },
+          "secret_ref": {
+            "$ref": "#/components/schemas/ExternalSecretRef",
+            "writeOnly": true
+          },
           "value": {
             "$ref": "#/components/schemas/CredentialValue"
           }
         },
         "required": [
           "name",
-          "allowed_hosts",
-          "value"
+          "allowed_hosts"
         ],
         "title": "CredentialCreate",
         "type": "object"
@@ -8253,14 +8390,27 @@
       },
       "CredentialRotation": {
         "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": [
+              "value"
+            ]
+          },
+          {
+            "required": [
+              "secret_ref"
+            ]
+          }
+        ],
         "properties": {
+          "secret_ref": {
+            "$ref": "#/components/schemas/ExternalSecretRef",
+            "writeOnly": true
+          },
           "value": {
             "$ref": "#/components/schemas/CredentialValue"
           }
         },
-        "required": [
-          "value"
-        ],
         "title": "CredentialRotation",
         "type": "object"
       },
@@ -10708,7 +10858,7 @@
             "$ref": "#/components/schemas/MessagePayload"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           }
         },
         "title": "EntryUpdate",
@@ -10839,7 +10989,7 @@
             "$ref": "#/components/schemas/EntryKind"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Output"
+            "$ref": "#/components/schemas/RunOptionsInput-Output"
           },
           "origin_run_id": {
             "anyOf": [
@@ -12710,6 +12860,58 @@
         "title": "ExternalExecutionView",
         "type": "object"
       },
+      "ExternalSecretRef": {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "key": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          },
+          "store_id": {
+            "pattern": "^sstore_[0-9a-f]{32}$",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 9223372036854775807,
+                "type": "integer"
+              },
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "key",
+          "store_id"
+        ],
+        "title": "ExternalSecretRef",
+        "type": "object"
+      },
       "ExternalTargetCreate": {
         "additionalProperties": false,
         "description": "An envd daemon someone runs, registered by its endpoint and the token it accepts.",
@@ -12955,6 +13157,18 @@
         "additionalProperties": false,
         "description": "Match a logical path or a glob anchored by a literal component.",
         "properties": {
+          "alias": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alias"
+          },
           "kind": {
             "const": "file_path",
             "title": "Kind",
@@ -13528,7 +13742,7 @@
             "type": "array"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           }
         },
         "required": [
@@ -18596,7 +18810,7 @@
             "type": "string"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           }
         },
         "required": [
@@ -20526,7 +20740,7 @@
             "$ref": "#/components/schemas/MessageHistory"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           },
           "session": {
             "anyOf": [
@@ -21087,6 +21301,18 @@
       "OccurrenceSnapshot": {
         "additionalProperties": false,
         "properties": {
+          "environment_paths": {
+            "anyOf": [
+              {
+                "const": "alias",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Environment Paths"
+          },
           "invocation": {
             "$ref": "#/components/schemas/ScheduleInvocation-Output"
           },
@@ -23140,6 +23366,13 @@
         "title": "PrincipalSummary",
         "type": "object"
       },
+      "PrivateNetworkAccess": {
+        "enum": [
+          "deny",
+          "allow_local"
+        ],
+        "type": "string"
+      },
       "ProcessStatusProjection": {
         "properties": {
           "cleanup": {
@@ -24446,7 +24679,7 @@
             ]
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           },
           "thread_id": {
             "anyOf": [
@@ -25771,38 +26004,7 @@
         "title": "RunCompact",
         "type": "object"
       },
-      "RunConfiguration-Input": {
-        "additionalProperties": false,
-        "description": "An accepted snapshot, independent of Agent definitions and Capability configuration.\n\nConsumers explicitly opt into namespaced extensions and own their validation.\nExtension lookups return detached values, not mutable shared state.",
-        "properties": {
-          "allowed_hosts": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array",
-                "uniqueItems": true
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Allowed normalized hostnames/IP literals or regex:<Python pattern> rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.",
-            "title": "Allowed Hosts"
-          },
-          "extensions": {
-            "additionalProperties": {
-              "$ref": "#/components/schemas/JsonValue"
-            },
-            "title": "Extensions",
-            "type": "object"
-          }
-        },
-        "title": "RunConfiguration",
-        "type": "object"
-      },
-      "RunConfiguration-Output": {
+      "RunConfiguration": {
         "additionalProperties": false,
         "description": "An accepted snapshot, independent of Agent definitions and Capability configuration.\n\nConsumers explicitly opt into namespaced extensions and own their validation.\nExtension lookups return detached values, not mutable shared state.",
         "properties": {
@@ -25827,9 +26029,94 @@
             },
             "title": "Extensions",
             "type": "object"
+          },
+          "private_network_access": {
+            "$ref": "#/components/schemas/PrivateNetworkAccess",
+            "default": "deny"
           }
         },
         "title": "RunConfiguration",
+        "type": "object"
+      },
+      "RunConfigurationInput-Input": {
+        "additionalProperties": false,
+        "description": "Submitted Run options; null or omitted private network access inherits a host-selected default.",
+        "properties": {
+          "allowed_hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "uniqueItems": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Allowed normalized hostnames/IP literals or regex:<Python pattern> rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.",
+            "title": "Allowed Hosts"
+          },
+          "extensions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Extensions",
+            "type": "object"
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RunConfigurationInput",
+        "type": "object"
+      },
+      "RunConfigurationInput-Output": {
+        "additionalProperties": false,
+        "description": "Submitted Run options; null or omitted private network access inherits a host-selected default.",
+        "properties": {
+          "allowed_hosts": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Allowed normalized hostnames/IP literals or regex:<Python pattern> rules matched against the entire normalized hostname. Null is unrestricted; an empty array denies all.",
+            "title": "Allowed Hosts"
+          },
+          "extensions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Extensions",
+            "type": "object"
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RunConfigurationInput",
         "type": "object"
       },
       "RunContent": {
@@ -26240,95 +26527,14 @@
         "title": "RunMetrics",
         "type": "object"
       },
-      "RunOptions-Input": {
+      "RunOptions": {
         "additionalProperties": false,
-        "description": "What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.",
+        "description": "Options frozen at acceptance; older Runs may omit the configuration.",
         "properties": {
           "configuration": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/RunConfiguration-Input"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "context": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RequestContext"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "environment": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunEnvironment-Input"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "execution": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ExecutionOverride"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "labels": {
-            "additionalProperties": {
-              "maxLength": 128,
-              "type": "string"
-            },
-            "maxProperties": 32,
-            "propertyNames": {
-              "maxLength": 128,
-              "minLength": 1
-            },
-            "title": "Labels",
-            "type": "object"
-          },
-          "max_usage": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UsageLimit"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "overrides": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AgentOverride-Input"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "title": "RunOptions",
-        "type": "object"
-      },
-      "RunOptions-Output": {
-        "additionalProperties": false,
-        "description": "What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.",
-        "properties": {
-          "configuration": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/RunConfiguration-Output"
+                "$ref": "#/components/schemas/RunConfiguration"
               },
               {
                 "type": "null"
@@ -26400,6 +26606,168 @@
           }
         },
         "title": "RunOptions",
+        "type": "object"
+      },
+      "RunOptionsInput-Input": {
+        "additionalProperties": false,
+        "description": "What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.",
+        "properties": {
+          "configuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunConfigurationInput-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEnvironment-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionOverride"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "type": "string"
+            },
+            "maxProperties": 32,
+            "propertyNames": {
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "max_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overrides": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentOverride-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RunOptionsInput",
+        "type": "object"
+      },
+      "RunOptionsInput-Output": {
+        "additionalProperties": false,
+        "description": "What a message may choose for the run it starts. A steer joins a run with the defaults or equal options.",
+        "properties": {
+          "configuration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunConfigurationInput-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunEnvironment-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionOverride"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "labels": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "type": "string"
+            },
+            "maxProperties": 32,
+            "propertyNames": {
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "title": "Labels",
+            "type": "object"
+          },
+          "max_usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UsageLimit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "overrides": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentOverride-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "RunOptionsInput",
         "type": "object"
       },
       "RunPage": {
@@ -26789,7 +27157,7 @@
             "type": "array"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Output"
+            "$ref": "#/components/schemas/RunOptions"
           },
           "output": {
             "anyOf": [
@@ -27476,7 +27844,7 @@
             "type": "array"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Input"
+            "$ref": "#/components/schemas/RunOptionsInput-Input"
           },
           "payload": {
             "$ref": "#/components/schemas/MessagePayload"
@@ -27539,7 +27907,7 @@
             "type": "array"
           },
           "options": {
-            "$ref": "#/components/schemas/RunOptions-Output"
+            "$ref": "#/components/schemas/RunOptionsInput-Output"
           },
           "payload": {
             "$ref": "#/components/schemas/MessagePayload"
@@ -27888,6 +28256,259 @@
           "inject_hosts"
         ],
         "title": "SecretReference",
+        "type": "object"
+      },
+      "SecretStore": {
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_id": {
+            "title": "Created By Id",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_id": {
+            "title": "Updated By Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace_id": {
+            "title": "Workspace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "workspace_id",
+          "name",
+          "description",
+          "type",
+          "profile",
+          "config",
+          "enabled",
+          "version",
+          "created_by_id",
+          "updated_by_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SecretStore",
+        "type": "object"
+      },
+      "SecretStoreCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "credential": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Credential",
+            "type": "object",
+            "writeOnly": true
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2048,
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "type": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "title": "SecretStoreCreate",
+        "type": "object"
+      },
+      "SecretStorePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SecretStore"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "SecretStorePage",
+        "type": "object"
+      },
+      "SecretStoreType": {
+        "properties": {
+          "configuration_schema": {
+            "additionalProperties": true,
+            "title": "Configuration Schema",
+            "type": "object"
+          },
+          "credential_schema": {
+            "additionalProperties": true,
+            "title": "Credential Schema",
+            "type": "object"
+          },
+          "profiles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Profiles",
+            "type": "array"
+          },
+          "requires_field": {
+            "title": "Requires Field",
+            "type": "boolean"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "configuration_schema",
+          "credential_schema",
+          "requires_field",
+          "profiles"
+        ],
+        "title": "SecretStoreType",
+        "type": "object"
+      },
+      "SecretStoreUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "config": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Config",
+            "type": "object"
+          },
+          "credential": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Credential",
+            "type": "object",
+            "writeOnly": true
+          },
+          "description": {
+            "maxLength": 2048,
+            "title": "Description",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "title": "SecretStoreUpdate",
         "type": "object"
       },
       "SecurityAdvisory": {
@@ -28381,6 +29002,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SessionOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
               },
               {
                 "type": "null"
@@ -28926,6 +29557,16 @@
               }
             ]
           },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "title": {
             "anyOf": [
               {
@@ -29081,6 +29722,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/SessionPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "private_network_access": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PrivateNetworkAccess"
               },
               {
                 "type": "null"
@@ -30182,6 +30833,13 @@
             "title": "Attributes",
             "type": "object"
           },
+          "cost_details": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Cost Details",
+            "type": "object"
+          },
           "cost_usd": {
             "anyOf": [
               {
@@ -30204,6 +30862,17 @@
               }
             ],
             "title": "Ended At"
+          },
+          "environment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Environment"
           },
           "events": {
             "items": {
@@ -30252,6 +30921,13 @@
             ],
             "title": "Model"
           },
+          "model_parameters": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Model Parameters",
+            "type": "object"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -30270,6 +30946,17 @@
             ],
             "title": "Parent Id"
           },
+          "release": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Release"
+          },
           "resource_attributes": {
             "additionalProperties": {
               "$ref": "#/components/schemas/JsonValue"
@@ -30286,6 +30973,28 @@
                 "type": "null"
               }
             ]
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "session_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Url"
           },
           "source_url": {
             "anyOf": [
@@ -30322,9 +31031,38 @@
             ],
             "title": "Status Message"
           },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "time_to_first_token_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To First Token Seconds"
+          },
           "trace_id": {
             "title": "Trace Id",
             "type": "string"
+          },
+          "trace_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Name"
           },
           "usage": {
             "additionalProperties": {
@@ -30332,6 +31070,28 @@
             },
             "title": "Usage",
             "type": "object"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
           }
         },
         "required": [
@@ -30499,6 +31259,17 @@
             "title": "Status",
             "type": "string"
           },
+          "time_to_first_token_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To First Token Seconds"
+          },
           "trace_id": {
             "title": "Trace Id",
             "type": "string"
@@ -30651,6 +31422,8 @@
               "output",
               "attributes",
               "resource_attributes",
+              "model_parameters",
+              "cost_details",
               "events",
               "links",
               "usage"
@@ -30684,6 +31457,17 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "time_to_first_token_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time To First Token Seconds"
           },
           "trace_id": {
             "title": "Trace Id",
@@ -36779,6 +37563,7 @@
                 "model_settings",
                 "model_characteristics",
                 "summarize",
+                "reference_duplicate_images",
                 "instructions",
                 "toolsets",
                 "skills",
@@ -46536,6 +47321,7 @@
         "x-a13n-mcp-effect": "read"
       },
       "post": {
+        "description": "Create a credential from an inline value or an external secret reference.",
         "operationId": "create_egress_credential",
         "parameters": [
           {
@@ -46791,6 +47577,82 @@
           "owner": "egress_credential",
           "required": true
         }
+      }
+    },
+    "/api/v1/egress-credentials/{credential_id}/refresh": {
+      "post": {
+        "description": "Re-read an active external credential and notify existing Sessions. Advance its version when the value changes, disappears, or returns.",
+        "operationId": "refresh_egress_credential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credential_id",
+            "required": true,
+            "schema": {
+              "title": "Credential Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Credential"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the resource version.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "csrf": [],
+            "loginSession": []
+          }
+        ],
+        "summary": "Refresh Egress Credential",
+        "tags": [
+          "egress-credentials"
+        ]
       }
     },
     "/api/v1/egress-credentials/{credential_id}/revoke": {
@@ -47065,6 +47927,7 @@
     },
     "/api/v1/egress-credentials/{credential_id}/value": {
       "put": {
+        "description": "Replace the inline value or external secret reference and advance the credential version.",
         "operationId": "rotate_egress_credential",
         "parameters": [
           {
@@ -62019,6 +62882,7 @@
                 "model_settings",
                 "model_characteristics",
                 "summarize",
+                "reference_duplicate_images",
                 "instructions",
                 "toolsets",
                 "skills",
@@ -65393,6 +66257,566 @@
         ],
         "x-a13n-mcp": true,
         "x-a13n-mcp-effect": "read"
+      }
+    },
+    "/api/v1/secret-store-types": {
+      "get": {
+        "description": "List registered secret store types and operator profiles available to the workspace.",
+        "operationId": "list_secret_store_types",
+        "parameters": [
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SecretStoreType"
+                  },
+                  "title": "Response List Secret Store Types",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "loginSession": []
+          }
+        ],
+        "summary": "List Secret Store Types",
+        "tags": [
+          "secret-stores"
+        ],
+        "x-a13n-mcp": true,
+        "x-a13n-mcp-effect": "read"
+      }
+    },
+    "/api/v1/secret-stores": {
+      "get": {
+        "description": "List secret stores in the selected workspace.",
+        "operationId": "list_secret_stores",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretStorePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "loginSession": []
+          }
+        ],
+        "summary": "List Secret Stores",
+        "tags": [
+          "secret-stores"
+        ],
+        "x-a13n-mcp": true,
+        "x-a13n-mcp-effect": "read"
+      },
+      "post": {
+        "description": "Register a workspace secret store using supplied credentials or an operator profile.",
+        "operationId": "create_secret_store",
+        "parameters": [
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretStoreCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretStore"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the resource version.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "csrf": [],
+            "loginSession": []
+          }
+        ],
+        "summary": "Create Secret Store",
+        "tags": [
+          "secret-stores"
+        ]
+      }
+    },
+    "/api/v1/secret-stores/{store_id}": {
+      "delete": {
+        "description": "Delete a secret store that no egress credential references.",
+        "operationId": "delete_secret_store",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "pattern": "^sstore_[0-9a-f]{32}$",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The resource's ETag: `\"{id}:{version}\"` of its current view, `\"{key}:{version}\"` for a model",
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The resource's ETag: `\"{id}:{version}\"` of its current view, `\"{key}:{version}\"` for a model",
+              "title": "If-Match",
+              "x-a13n-mcp-entity-tag": "expected_version"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "csrf": [],
+            "loginSession": []
+          }
+        ],
+        "summary": "Delete Secret Store",
+        "tags": [
+          "secret-stores"
+        ],
+        "x-a13n-if-match": {
+          "owner": "secret_store",
+          "required": true
+        }
+      },
+      "get": {
+        "description": "Get secret store metadata without its authentication material.",
+        "operationId": "get_secret_store",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "pattern": "^sstore_[0-9a-f]{32}$",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretStore"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the resource version.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "loginSession": []
+          }
+        ],
+        "summary": "Get Secret Store",
+        "tags": [
+          "secret-stores"
+        ],
+        "x-a13n-mcp": true,
+        "x-a13n-mcp-effect": "read"
+      },
+      "patch": {
+        "description": "Update a secret store. Replacing the configuration requires a complete replacement credential.",
+        "operationId": "update_secret_store",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "pattern": "^sstore_[0-9a-f]{32}$",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The resource's ETag: `\"{id}:{version}\"` of its current view, `\"{key}:{version}\"` for a model",
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 512,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The resource's ETag: `\"{id}:{version}\"` of its current view, `\"{key}:{version}\"` for a model",
+              "title": "If-Match",
+              "x-a13n-mcp-entity-tag": "expected_version"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretStoreUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecretStore"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "ETag": {
+                "description": "Strong entity tag for the resource version.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "csrf": [],
+            "loginSession": []
+          }
+        ],
+        "summary": "Update Secret Store",
+        "tags": [
+          "secret-stores"
+        ],
+        "x-a13n-if-match": {
+          "owner": "secret_store",
+          "required": true
+        }
+      }
+    },
+    "/api/v1/secret-stores/{store_id}/test": {
+      "post": {
+        "description": "Probe the secret store's authentication without accessing a selected secret.",
+        "operationId": "test_secret_store",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "store_id",
+            "required": true,
+            "schema": {
+              "pattern": "^sstore_[0-9a-f]{32}$",
+              "title": "Store Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+            "in": "header",
+            "name": "X-Workspace-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 41,
+                  "pattern": "^[a-z][a-z0-9]{1,7}_[0-9a-f]{20,32}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The workspace ID a login session acts in; required with a login session. An API key acts in its own workspace and needs none; naming another is forbidden.",
+              "title": "X-Workspace-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "csrf": [],
+            "loginSession": []
+          }
+        ],
+        "summary": "Test Secret Store",
+        "tags": [
+          "secret-stores"
+        ]
       }
     },
     "/api/v1/sessions": {

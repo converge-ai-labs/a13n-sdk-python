@@ -177,6 +177,10 @@ POLICIES: dict[str, Any] = {
         [{"type": "string"}, {"additionalProperties": {"type": "string"}, "type": "object"}, {"type": "null"}],
     ),
     "e9cb1bffd1d7": ([0, 1], [{"$ref": "CronSchedule"}, {"$ref": "OnceSchedule"}]),
+    "eb6cf91c5bb9": (
+        [0, 1, 2],
+        [{"maximum": 9223372036854775807, "type": "integer"}, {"type": "string"}, {"type": "null"}],
+    ),
     "f1806a251e4d": (
         ("mode", {"existing": 1, "fresh": 0, "none": 2}),
         [
@@ -256,6 +260,7 @@ SHAPES: dict[str, Any] = {
             "background_compaction": {"$ref": "BackgroundCompactionPolicy"},
             "builtin_skills": {"items": {"$ref": "BuiltinSkillName"}, "type": "array"},
             "client_tools": {"items": {"$ref": "ClientToolDefinition"}, "type": "array"},
+            "compaction_model": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "connection_tools": {"items": {"$ref": "ConnectionSelection"}, "type": "array"},
             "default_environment_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "default_environment_template_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
@@ -274,6 +279,8 @@ SHAPES: dict[str, Any] = {
             "model_settings": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
             "output_spec": {"anyOf": [{"$ref": "OutputSpec"}, {"type": "null"}]},
             "plugins": {"items": {"$ref": "PluginSelection"}, "type": "array"},
+            "private_network_access": {"anyOf": [{"$ref": "PrivateNetworkAccess"}, {"type": "null"}]},
+            "reference_duplicate_images": {"type": "boolean"},
             "respect_mcp_annotations": {"type": "boolean"},
             "retries": {"anyOf": [{"$ref": "RetryConfig"}, {"type": "null"}]},
             "reviewer": {"anyOf": [{"$ref": "AgentReviewer"}, {"type": "null"}]},
@@ -303,6 +310,7 @@ SHAPES: dict[str, Any] = {
         "properties": {
             "builtin_skills": {"anyOf": [{"items": {"$ref": "BuiltinSkillName"}, "type": "array"}, {"type": "null"}]},
             "client_tools": {"anyOf": [{"items": {"$ref": "ClientToolDefinition"}, "type": "array"}, {"type": "null"}]},
+            "compaction_model": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "connection_tools": {
                 "anyOf": [{"items": {"$ref": "ConnectionSelection"}, "type": "array"}, {"type": "null"}]
             },
@@ -322,6 +330,7 @@ SHAPES: dict[str, Any] = {
             },
             "output_spec": {"anyOf": [{"$ref": "OutputSpec"}, {"type": "null"}]},
             "plugins": {"anyOf": [{"items": {"$ref": "PluginSelection"}, "type": "array"}, {"type": "null"}]},
+            "reference_duplicate_images": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
             "retries": {"anyOf": [{"$ref": "RetryOverride"}, {"type": "null"}]},
             "reviewer": {"anyOf": [{"$ref": "AgentReviewer"}, {"type": "null"}]},
             "skill_policy": {"anyOf": [{"$ref": "SkillPolicy"}, {"type": "null"}]},
@@ -341,6 +350,7 @@ SHAPES: dict[str, Any] = {
         "properties": {
             "builtin_skills": {"anyOf": [{"items": {"$ref": "BuiltinSkillName"}, "type": "array"}, {"type": "null"}]},
             "client_tools": {"anyOf": [{"items": {"$ref": "ClientToolDefinition"}, "type": "array"}, {"type": "null"}]},
+            "compaction_model": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "connection_tools": {
                 "anyOf": [{"items": {"$ref": "ConnectionSelection"}, "type": "array"}, {"type": "null"}]
             },
@@ -360,6 +370,7 @@ SHAPES: dict[str, Any] = {
             },
             "output_spec": {"anyOf": [{"$ref": "OutputSpec"}, {"type": "null"}]},
             "plugins": {"anyOf": [{"items": {"$ref": "PluginSelection"}, "type": "array"}, {"type": "null"}]},
+            "reference_duplicate_images": {"anyOf": [{"type": "boolean"}, {"type": "null"}]},
             "retries": {"anyOf": [{"$ref": "RetryOverride"}, {"type": "null"}]},
             "reviewer": {"anyOf": [{"$ref": "AgentReviewer"}, {"type": "null"}]},
             "skill_policy": {"anyOf": [{"$ref": "SkillPolicy"}, {"type": "null"}]},
@@ -724,6 +735,7 @@ SHAPES: dict[str, Any] = {
             "model_settings",
             "model_characteristics",
             "summarize",
+            "reference_duplicate_images",
             "instructions",
             "toolsets",
             "skills",
@@ -1480,7 +1492,11 @@ SHAPES: dict[str, Any] = {
         "type": "object",
     },
     "FilePathTrigger": {
-        "properties": {"kind": {"const": "file_path", "type": "string"}, "path": {"type": "string"}},
+        "properties": {
+            "alias": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "kind": {"const": "file_path", "type": "string"},
+            "path": {"type": "string"},
+        },
         "required": ["kind", "path"],
         "type": "object",
     },
@@ -2506,6 +2522,7 @@ SHAPES: dict[str, Any] = {
         "required": ["id", "kind", "name", "email", "status", "image_url"],
         "type": "object",
     },
+    "PrivateNetworkAccess": {"enum": ["deny", "allow_local"], "type": "string"},
     "ProcessStatusProjection": {
         "properties": {
             "cleanup": {"anyOf": [{"type": "string"}, {"type": "null"}]},
@@ -2853,6 +2870,7 @@ SHAPES: dict[str, Any] = {
         "properties": {
             "allowed_hosts": {"anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}]},
             "extensions": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
+            "private_network_access": {"anyOf": [{"$ref": "PrivateNetworkAccess"}, {"type": "null"}]},
         },
         "type": "object",
     },
@@ -2860,6 +2878,7 @@ SHAPES: dict[str, Any] = {
         "properties": {
             "allowed_hosts": {"anyOf": [{"items": {"type": "string"}, "type": "array"}, {"type": "null"}]},
             "extensions": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
+            "private_network_access": {"anyOf": [{"$ref": "PrivateNetworkAccess"}, {"type": "null"}]},
         },
         "type": "object",
     },
@@ -2980,6 +2999,7 @@ SHAPES: dict[str, Any] = {
             "memory": {"$ref": "SessionMemorySettings"},
             "origin": {"anyOf": [{"$ref": "SessionOrigin"}, {"type": "null"}]},
             "preview": {"anyOf": [{"$ref": "SessionPreview"}, {"type": "null"}]},
+            "private_network_access": {"anyOf": [{"$ref": "PrivateNetworkAccess"}, {"type": "null"}]},
             "purpose": {"enum": ["conversation", "memory_organization"], "type": "string"},
             "run_count": {"type": "integer"},
             "schedule_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
@@ -3023,6 +3043,7 @@ SHAPES: dict[str, Any] = {
             "labels": {"additionalProperties": {"type": "string"}, "type": "object"},
             "memory": {"anyOf": [{"$ref": "SessionMemorySettings"}, {"type": "null"}]},
             "origin": {"anyOf": [{"$ref": "SessionOrigin"}, {"type": "null"}]},
+            "private_network_access": {"anyOf": [{"$ref": "PrivateNetworkAccess"}, {"type": "null"}]},
             "title": {"anyOf": [{"type": "string"}, {"type": "null"}]},
         },
         "type": "object",
@@ -3187,8 +3208,10 @@ SHAPES: dict[str, Any] = {
     "Span": {
         "properties": {
             "attributes": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
+            "cost_details": {"additionalProperties": {"type": "string"}, "type": "object"},
             "cost_usd": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "ended_at": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "environment": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "events": {"items": {"$ref": "SpanEvent"}, "type": "array"},
             "id": {"type": "string"},
             "input": {"$ref": "JsonValue"},
@@ -3196,17 +3219,26 @@ SHAPES: dict[str, Any] = {
             "level": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "links": {"items": {"$ref": "SpanLink"}, "type": "array"},
             "model": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "model_parameters": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
             "name": {"type": "string"},
             "output": {"$ref": "JsonValue"},
             "parent_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "release": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "resource_attributes": {"additionalProperties": {"$ref": "JsonValue"}, "type": "object"},
             "scope": {"anyOf": [{"$ref": "InstrumentationScope"}, {"type": "null"}]},
+            "session_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "session_url": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "source_url": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "started_at": {"type": "string"},
             "status": {"enum": ["ok", "error"], "type": "string"},
             "status_message": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "tags": {"items": {"type": "string"}, "type": "array"},
+            "time_to_first_token_seconds": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "trace_id": {"type": "string"},
+            "trace_name": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "usage": {"additionalProperties": {"type": "integer"}, "type": "object"},
+            "user_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+            "version": {"anyOf": [{"type": "string"}, {"type": "null"}]},
         },
         "required": [
             "trace_id",
@@ -3263,6 +3295,7 @@ SHAPES: dict[str, Any] = {
             "parent_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "started_at": {"type": "string"},
             "status": {"enum": ["ok", "error"], "type": "string"},
+            "time_to_first_token_seconds": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "trace_id": {"type": "string"},
             "view": {"const": "overview", "type": "string"},
         },
@@ -3314,6 +3347,7 @@ SHAPES: dict[str, Any] = {
             "parent_id": {"anyOf": [{"type": "string"}, {"type": "null"}]},
             "started_at": {"type": "string"},
             "status": {"enum": ["ok", "error"], "type": "string"},
+            "time_to_first_token_seconds": {"anyOf": [{"type": "number"}, {"type": "null"}]},
             "trace_id": {"type": "string"},
             "usage": {"$ref": "Preview"},
             "view": {"const": "compact", "type": "string"},

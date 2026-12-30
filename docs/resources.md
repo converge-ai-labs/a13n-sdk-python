@@ -69,6 +69,28 @@ Use `BudgetUpdate(warning_percent=None)` to clear the warning threshold. Monthly
 
 On `client.budgets.list()`, use `scope=types.BudgetScope.WORKSPACE` to filter for Workspace policies; `agent_id` and `principal_id` select target IDs, and `limit` and `cursor` control pagination. Workspace administration is required for budget mutations and Service Account filters.
 
+## Manage external egress credentials
+
+Use `await client.secret_stores.list_types()` to discover store types and profiles, and `client.secret_stores.list()` to find configured stores. For a specific store, use `client.secret_stores(store_id).test()` to probe authentication. Updating or deleting a store requires its current ETag.
+
+To create or rotate an egress credential, supply either an inline `value` or a `secret_ref`. A reference keeps the secret value in the external store.
+
+```python
+from a13n import types
+
+credentials = client.environments.egress_credentials
+created = await credentials.create(
+    body=types.CredentialCreate(
+        name="Artifact registry",
+        allowed_hosts=["registry.example.com"],
+        secret_ref=types.ExternalSecretRef(store_id=store_id, key="registry/token"),
+    ),
+)
+refreshed = await credentials(created.id).refresh()
+```
+
+`refresh()` asks Service to re-read the current external reference and returns the credential metadata. Use `credentials(credential_id).value.replace(body=types.CredentialRotation(...), if_match=credential.etag)` to change the source or reference.
+
 ## Forward native Model settings
 
 Build bodies from `a13n.types`. Use `ModelConfigInput` for model settings and the image, video, and audio policy types for media characteristics. `HarnessModelCharacteristicsInput(audio_input=types.AudioInputPolicy(max_audio_bytes=10485760))` sets the audio budget explicitly. Service defaults to 10,485,760 Base64-encoded bytes per audio file and in aggregate per model request. Use `RunOptionsInput` for per-turn settings and the Environment, Agent, or Memory management resources for durable settings.
